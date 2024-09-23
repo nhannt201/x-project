@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import GridLayout, { Layout } from 'react-grid-layout'
 import ComponentRenderer from './ComponentRenderer'
 
@@ -21,6 +21,17 @@ type PreviewProps = {
 }
 
 const Preview: React.FC<PreviewProps> = ({ components }) => {
+    const [windowWidth, setWindowWidth] = useState<number>(window.innerWidth)
+
+    // Cập nhật kích thước cửa sổ khi thay đổi
+    useEffect(() => {
+        const handleResize = () => {
+            setWindowWidth(window.innerWidth)
+        }
+        window.addEventListener('resize', handleResize)
+        return () => window.removeEventListener('resize', handleResize)
+    }, [])
+
     // Thiết lập layout cho GridLayout
     const layout: Layout[] = components.map((comp) => ({
         i: comp.id.toString(),
@@ -36,7 +47,7 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
             layout={layout}
             cols={120} // Tăng số cột để có bước nhảy nhỏ hơn
             rowHeight={3} // Giảm chiều cao hàng để có bước nhảy nhỏ hơn
-            width={window.innerWidth}
+            width={windowWidth}
             isResizable={false}
             isDraggable={false}
             compactType={null} // Cho phép grid items đè lên nhau

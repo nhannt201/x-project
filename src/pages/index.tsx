@@ -72,51 +72,57 @@ const Home: React.FC = () => {
     }
 
     return (
-        <div className="flex h-screen">
-            {!showPreview && <Toolbar addComponent={addComponent} />}
-            <div className="flex-1 relative">
+        <div className="flex flex-col h-screen">
+            {/* Header */}
+            <header className="flex justify-between items-center bg-blue-600 text-white p-4">
+                <h1 className="text-xl font-bold">React Grid Layout Editor</h1>
                 {!showPreview ? (
-                    <LayoutComponent
-                        components={components}
-                        setComponents={setComponents}
-                        setSelectedComponent={setSelectedComponent}
-                        selectedComponent={selectedComponent} // Truyền selectedComponent vào LayoutComponent
-                    />
+                    <button
+                        onClick={handlePreview}
+                        className="p-2 bg-white text-blue-600 rounded hover:bg-gray-100"
+                    >
+                        Preview
+                    </button>
                 ) : (
-                    <Preview components={components} />
+                    <button
+                        onClick={handleEdit}
+                        className="p-2 bg-white text-blue-600 rounded hover:bg-gray-100"
+                    >
+                        Edit
+                    </button>
                 )}
-                <div className="absolute bottom-4 right-4">
+            </header>
+
+            {/* Nội dung chính */}
+            <div className="flex flex-grow">
+                {!showPreview && <Toolbar addComponent={addComponent} />}
+                <div className="flex-1 relative">
                     {!showPreview ? (
-                        <button
-                            onClick={handlePreview}
-                            className="p-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-                        >
-                            Preview
-                        </button>
+                        <LayoutComponent
+                            components={components}
+                            setComponents={setComponents}
+                            setSelectedComponent={setSelectedComponent}
+                            selectedComponent={selectedComponent} // Truyền selectedComponent vào LayoutComponent
+                        />
                     ) : (
-                        <button
-                            onClick={handleEdit}
-                            className="p-2 bg-gray-500 text-white rounded hover:bg-gray-600"
-                        >
-                            Edit
-                        </button>
+                        <Preview components={components} />
+                    )}
+                    {/* Popover chỉnh sửa component */}
+                    {selectedComponent !== null && !showPreview && selectedComp && (
+                        <Popover
+                            component={selectedComp}
+                            editComponent={(newProps) => {
+                                setComponents(
+                                    components.map((comp) =>
+                                        comp.id === selectedComponent ? { ...comp, ...newProps } : comp
+                                    )
+                                )
+                            }}
+                            removeComponent={handleRemoveComponent} // Truyền hàm xóa vào Popover
+                            closePopover={() => setSelectedComponent(null)}
+                        />
                     )}
                 </div>
-                {/* Popover chỉnh sửa component */}
-                {selectedComponent !== null && !showPreview && selectedComp && (
-                    <Popover
-                        component={selectedComp}
-                        editComponent={(newProps) => {
-                            setComponents(
-                                components.map((comp) =>
-                                    comp.id === selectedComponent ? { ...comp, ...newProps } : comp
-                                )
-                            )
-                        }}
-                        removeComponent={handleRemoveComponent} // Truyền hàm xóa vào Popover
-                        closePopover={() => setSelectedComponent(null)}
-                    />
-                )}
             </div>
         </div>
     )

@@ -1,4 +1,5 @@
 // src/components/Layout.tsx
+
 import React, { useState } from 'react'
 import GridLayout, { Layout } from 'react-grid-layout'
 import ComponentRenderer from './ComponentRenderer'
@@ -29,7 +30,7 @@ const LayoutComponent: React.FC<LayoutProps> = ({
     components,
     setComponents,
     setSelectedComponent,
-    selectedComponent
+    selectedComponent,
 }) => {
     const [isDragging, setIsDragging] = useState(false)
 
@@ -89,55 +90,58 @@ const LayoutComponent: React.FC<LayoutProps> = ({
     }
 
     return (
-        <GridLayout
-            className="layout"
-            layout={layout}
-            cols={120} // Tăng số cột để có bước nhảy nhỏ hơn
-            rowHeight={3} // Giảm chiều cao hàng để có bước nhảy nhỏ hơn
-            width={1200}
-            onLayoutChange={onLayoutChange}
-            isDroppable={true}
-            onDrop={onDrop}
-            dropTargetType="COMPONENT"
-            isResizable={true}
-            onDragStart={() => setIsDragging(true)}
-            onDragStop={() => setIsDragging(false)}
-            compactType={null} // Cho phép grid items đè lên nhau
-            margin={[0, 0]} // Không có margin giữa các items
-            containerPadding={[0, 0]}
-            allowOverlap={true} // Cho phép đè lên nhau
-            autoSize={true} // Container swells/contracts to fit contents
-        //   resizeHandles={['s', 'w', 'e', 'n', 'sw', 'nw', 'se', 'ne']} // Các resize handles
-        >
-            {components.map((comp) => (
-                <div
-                    key={comp.id}
-                    id={`grid-item-${comp.id}`}
-                    className={`cursor-pointer bg-transparent ${comp.id === selectedComponent
-                        ? 'border border-blue-500'
-                        : 'border border-gray-300'
-                        }`}
-                    onClick={() => {
-                        if (!isDragging) {
-                            setSelectedComponent(comp.id)
-                        }
-                    }}
+        <div className="bg-gray-200 min-h-screen flex items-center">
+            <div className="mx-auto mt-4" style={{ width: '1200px', height: '1000px' }}>
+                <GridLayout
+                    className="layout"
+                    layout={layout}
+                    cols={120} // Tăng số cột để có bước nhảy nhỏ hơn
+                    rowHeight={3} // Giảm chiều cao hàng để có bước nhảy nhỏ hơn
+                    width={1200}
+                    onLayoutChange={onLayoutChange}
+                    isDroppable={true}
+                    onDrop={onDrop}
+                    dropTargetType="COMPONENT"
+                    isResizable={true}
+                    onDragStart={() => setIsDragging(true)}
+                    onDragStop={() => setIsDragging(false)}
+                    compactType={null} // Cho phép grid items đè lên nhau
+                    margin={[0, 0]} // Không có margin giữa các items
+                    containerPadding={[0, 0]}
+                    allowOverlap={true} // Cho phép đè lên nhau
+                    autoSize={true} // Container không tự động điều chỉnh kích thước
                 >
-                    <ComponentRenderer
-                        component={comp}
-                        editComponent={(newProps) => editComponent(comp.id, newProps)}
-                    />
-                </div>
-            ))}
-            {selectedComponent !== null && (
-                <Popover
-                    component={components.find((comp) => comp.id === selectedComponent)!}
-                    editComponent={(newProps) => editComponent(selectedComponent, newProps)}
-                    removeComponent={() => removeComponent(selectedComponent)}
-                    closePopover={() => setSelectedComponent(null)}
-                />
-            )}
-        </GridLayout>
+                    {components.map((comp) => (
+                        <div
+                            key={comp.id}
+                            id={`grid-item-${comp.id}`}
+                            className={`cursor-pointer bg-transparent ${comp.id === selectedComponent
+                                ? 'border border-blue-500'
+                                : 'border border-gray-300'
+                                }`}
+                            onClick={() => {
+                                if (!isDragging) {
+                                    setSelectedComponent(comp.id)
+                                }
+                            }}
+                        >
+                            <ComponentRenderer
+                                component={comp}
+                                editComponent={(newProps) => editComponent(comp.id, newProps)}
+                            />
+                        </div>
+                    ))}
+                    {selectedComponent !== null && (
+                        <Popover
+                            component={components.find((comp) => comp.id === selectedComponent)!}
+                            editComponent={(newProps) => editComponent(selectedComponent, newProps)}
+                            removeComponent={() => removeComponent(selectedComponent)}
+                            closePopover={() => setSelectedComponent(null)}
+                        />
+                    )}
+                </GridLayout>
+            </div>
+        </div>
     )
 }
 

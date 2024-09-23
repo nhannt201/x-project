@@ -15,7 +15,7 @@
 
 /* Đặt nền cho layout chính */
 .layout {
-  background-color: #e0f7fa; /* Màu nền xanh nhạt để dễ nhìn */
+  background-color: #ffffff; /* Màu nền xanh nhạt để dễ nhìn */
   position: relative;
   height: 100vh; /* Chiều cao đầy đủ màn hình */
 }
