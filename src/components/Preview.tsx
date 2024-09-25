@@ -1,20 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import GridLayout, { Layout } from 'react-grid-layout'
 import ComponentRenderer from './ComponentRenderer'
-
-type ComponentType = {
-    id: number
-    type: string
-    content: string
-    x: number
-    y: number
-    w: number
-    h: number
-    fontSize?: number
-    backgroundColor?: string
-    isLocked?: boolean
-    textColor?: string
-}
+import { ComponentType } from '@/types/layout'
 
 type PreviewProps = {
     components: ComponentType[]
@@ -54,7 +41,7 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
             margin={[0, 0]} // Không có margin giữa các items
             containerPadding={[0, 0]}
             allowOverlap={true} // Cho phép đè lên nhau
-            autoSize={true} // Container tự động điều chỉnh kích thước
+            autoSize={false} // Container tự động điều chỉnh kích thước
         >
             {components.map((comp) => (
                 <div key={comp.id}>

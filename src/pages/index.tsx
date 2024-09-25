@@ -3,23 +3,9 @@ import { useState, useEffect } from 'react'
 import Toolbar from '@/components/Toolbar'
 import LayoutComponent from '@/components/Layout'
 import Preview from '@/components/Preview'
-import Popover from '@/components/Popover'
+import { ComponentType } from '@/types/layout'
+import Editor from '@/components/Edittor'
 
-type ComponentType = {
-    id: number
-    type: string
-    content: string
-    x: number
-    y: number
-    w: number
-    h: number
-    minH: number
-    minW: number
-    fontSize?: number
-    backgroundColor?: string
-    isLocked?: boolean
-    textColor?: string
-}
 
 const Home: React.FC = () => {
     const [components, setComponents] = useState<ComponentType[]>([])
@@ -98,35 +84,38 @@ const Home: React.FC = () => {
             </header>
 
             {/* Nội dung chính */}
-            <div className="flex flex-grow">
-                {!showPreview && <Toolbar addComponent={addComponent} />}
-                <div className="flex-1 relative">
+            <div className="flex flex-grow overflow-hidden">
+                {/* Toolbar bên trái */}
+                {!showPreview && (
+                    <div className="w-64 bg-gray-100 p-4 flex-shrink-0">
+                        <Toolbar addComponent={addComponent} />
+                    </div>
+                )}
+                {/* Khu vực chính có thể cuộn */}
+                <div className="flex-1 overflow-auto bg-gray-200">
                     {!showPreview ? (
                         <LayoutComponent
                             components={components}
                             setComponents={setComponents}
                             setSelectedComponent={setSelectedComponent}
-                            selectedComponent={selectedComponent} // Truyền selectedComponent vào LayoutComponent
+                            selectedComponent={selectedComponent}
                         />
                     ) : (
                         <Preview components={components} />
                     )}
-                    {/* Popover chỉnh sửa component */}
-                    {selectedComponent !== null && !showPreview && selectedComp && (
-                        <Popover
-                            component={selectedComp}
-                            editComponent={(newProps) => {
-                                setComponents(
-                                    components.map((comp) =>
-                                        comp.id === selectedComponent ? { ...comp, ...newProps } : comp
-                                    )
-                                )
-                            }}
-                            removeComponent={handleRemoveComponent} // Truyền hàm xóa vào Popover
-                            closePopover={() => setSelectedComponent(null)}
-                        />
-                    )}
                 </div>
+
+                {!showPreview && <Editor
+                    component={selectedComp}
+                    editComponent={(newProps) => {
+                        setComponents(
+                            components.map((comp) =>
+                                comp.id === selectedComponent ? { ...comp, ...newProps } : comp
+                            )
+                        )
+                    }}
+                    removeComponent={handleRemoveComponent}
+                />}
             </div>
         </div>
     )

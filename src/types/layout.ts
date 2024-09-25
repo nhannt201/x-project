@@ -6,6 +6,8 @@ export type ComponentType = {
     y: number
     w: number
     h: number
+    minH: number
+    minW: number
     fontSize?: number
     backgroundColor?: string
     isLocked?: boolean
