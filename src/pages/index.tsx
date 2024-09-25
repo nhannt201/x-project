@@ -13,6 +13,8 @@ type ComponentType = {
     y: number
     w: number
     h: number
+    minH: number
+    minW: number
     fontSize?: number
     backgroundColor?: string
     isLocked?: boolean
@@ -45,6 +47,8 @@ const Home: React.FC = () => {
             y: Infinity, // Thêm vào vị trí mới nhất
             w: 3,
             h: 2,
+            minH: 3,
+            minW: 2
             // Thêm các thuộc tính khác nếu cần
         }
         setComponents([...components, newComponent])

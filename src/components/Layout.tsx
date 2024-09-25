@@ -4,20 +4,9 @@ import React, { useState } from 'react'
 import GridLayout, { Layout } from 'react-grid-layout'
 import ComponentRenderer from './ComponentRenderer'
 import Popover from './Popover'
+import { ComponentType } from '@/types/layout'
 
-type ComponentType = {
-    id: number
-    type: string
-    content: string
-    x: number
-    y: number
-    w: number
-    h: number
-    fontSize?: number
-    backgroundColor?: string
-    isLocked?: boolean
-    textColor?: string
-}
+
 
 type LayoutProps = {
     components: ComponentType[]
@@ -41,11 +30,37 @@ const LayoutComponent: React.FC<LayoutProps> = ({
         y: comp.y,
         w: Math.round(comp.w * 10), // Nhân với 10 để mô phỏng bước nhảy 0.1
         h: Math.round(comp.h * 10), // Nhân với 10 để mô phỏng bước nhảy 0.1
+        minW: 3,
+        minH: 2
     }))
 
+    // Helper function để so sánh layouts
+    const isLayoutEqual = (newLayout: Layout[], components: ComponentType[]) => {
+        // Kiểm tra số lượng phần tử
+        if (newLayout.length !== components.length) return false
+
+        return newLayout.every(layoutItem => {
+            const comp = components.find(c => c.id.toString() === layoutItem.i)
+            if (!comp) return false
+            return (
+                comp.x === layoutItem.x &&
+                comp.y === layoutItem.y &&
+                comp.w === layoutItem.w / 10 && // Chia lại để khôi phục kích thước ban đầu
+                comp.h === layoutItem.h / 10    // Chia lại để khôi phục kích thước ban đầu
+            )
+        })
+    }
+
+
     const onLayoutChange = (newLayout: Layout[]) => {
+        if (isLayoutEqual(newLayout, components)) {
+            return
+        }
+        console.log('updated layout.')
+
         const updatedComponents = components.map((comp) => {
             const layoutItem = newLayout.find((item) => item.i === comp.id.toString())
+
             if (layoutItem) {
                 return {
                     ...comp,
@@ -58,6 +73,7 @@ const LayoutComponent: React.FC<LayoutProps> = ({
             return comp
         })
         setComponents(updatedComponents)
+
     }
 
     const removeComponent = (id: number) => {
@@ -104,12 +120,15 @@ const LayoutComponent: React.FC<LayoutProps> = ({
                     dropTargetType="COMPONENT"
                     isResizable={true}
                     onDragStart={() => setIsDragging(true)}
-                    onDragStop={() => setIsDragging(false)}
+                    onDragStop={(item: Layout[]) => {
+                        //  setIsDragging(false)
+                        onLayoutChange(item)
+                    }}
                     compactType={null} // Cho phép grid items đè lên nhau
                     margin={[0, 0]} // Không có margin giữa các items
                     containerPadding={[0, 0]}
                     allowOverlap={true} // Cho phép đè lên nhau
-                    autoSize={true} // Container không tự động điều chỉnh kích thước
+                    autoSize={components.length > 0} // Container không tự động điều chỉnh kích thước
                 >
                     {components.map((comp) => (
                         <div
@@ -120,8 +139,9 @@ const LayoutComponent: React.FC<LayoutProps> = ({
                                 : 'border border-gray-300'
                                 }`}
                             onClick={() => {
-                                if (!isDragging) {
+                                if (isDragging) {
                                     setSelectedComponent(comp.id)
+                                    setIsDragging(false)
                                 }
                             }}
                         >
