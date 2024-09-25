@@ -4,7 +4,7 @@ import Toolbar from '@/components/Toolbar'
 import LayoutComponent from '@/components/Layout'
 import Preview from '@/components/Preview'
 import { ComponentType } from '@/types/layout'
-import Editor from '@/components/Edittor'
+import Editor from '@/components/Editor'
 
 
 const Home: React.FC = () => {

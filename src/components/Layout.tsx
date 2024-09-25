@@ -6,6 +6,7 @@ import ComponentRenderer from './ComponentRenderer'
 import { ComponentType } from '@/types/layout'
 import { isLayoutEqual } from '@/utils/layoutUtils'
 
+const DEFAULT_WIDTH = 1200
 
 
 type LayoutProps = {
@@ -82,15 +83,16 @@ const LayoutComponent: React.FC<LayoutProps> = ({
         }
     }
 
+
     return (
         <div className="bg-gray-200 min-h-screen">
-            <div className="mx-auto mt-4" style={{ width: '1200px', height: '1000px' }} >
+            <div className="mx-auto mt-4" style={{ width: `${DEFAULT_WIDTH}px`, height: '1000px' }} >
                 <GridLayout
                     className="layout"
                     layout={layout}
                     cols={120} // Tăng số cột để có bước nhảy nhỏ hơn
                     rowHeight={3} // Giảm chiều cao hàng để có bước nhảy nhỏ hơn
-                    width={1200}
+                    width={DEFAULT_WIDTH}
                     onLayoutChange={onLayoutChange}
                     isDroppable={true}
                     onDrop={onDrop}

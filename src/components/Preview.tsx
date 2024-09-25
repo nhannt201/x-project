@@ -41,7 +41,7 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
             margin={[0, 0]} // Không có margin giữa các items
             containerPadding={[0, 0]}
             allowOverlap={true} // Cho phép đè lên nhau
-            autoSize={false} // Container tự động điều chỉnh kích thước
+            autoSize={true} // Container tự động điều chỉnh kích thước
         >
             {components.map((comp) => (
                 <div key={comp.id}>
