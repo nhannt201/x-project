@@ -61,6 +61,8 @@ const Home: React.FC = () => {
         }
     }
 
+
+
     return (
         <div className="flex flex-col h-screen">
             {/* Header */}
@@ -84,26 +86,29 @@ const Home: React.FC = () => {
             </header>
 
             {/* Nội dung chính */}
-            <div className="flex flex-grow overflow-hidden">
+            <div className="flex flex-grow overflow-hidden relative">
                 {/* Toolbar bên trái */}
                 {!showPreview && (
                     <div className="w-64 bg-gray-100 p-4 flex-shrink-0">
                         <Toolbar addComponent={addComponent} />
                     </div>
                 )}
-                {/* Khu vực chính có thể cuộn */}
-                <div className="flex-1 overflow-auto bg-gray-200">
-                    {!showPreview ? (
-                        <LayoutComponent
-                            components={components}
-                            setComponents={setComponents}
-                            setSelectedComponent={setSelectedComponent}
-                            selectedComponent={selectedComponent}
-                        />
-                    ) : (
-                        <Preview components={components} />
-                    )}
-                </div>
+
+
+                {!showPreview ? (
+
+                    <LayoutComponent
+                        components={components}
+                        setComponents={setComponents}
+                        setSelectedComponent={setSelectedComponent}
+                        selectedComponent={selectedComponent}
+                    />
+
+                ) : (
+                    <Preview components={components} />
+                )}
+
+
 
                 {!showPreview && <Editor
                     component={selectedComp}

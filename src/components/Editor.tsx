@@ -9,14 +9,14 @@ type EditorProps = {
 const Editor: React.FC<EditorProps> = ({ component, editComponent, removeComponent }) => {
     if (!component) {
         return (
-            <div className="w-64 bg-gray-200 p-4">
+            <div className="w-64 bg-gray-100 p-4">
                 <h2 className="text-lg font-semibold mb-4">Editor</h2>
 
             </div>
         )
     }
     return (
-        <div className="w-64 bg-gray-200 p-4">
+        <div className="w-64 bg-gray-100 p-4">
             {/* Nội dung sidebar bên phải */}
             <h2 className="text-lg font-semibold mb-4">Editor</h2>
 
