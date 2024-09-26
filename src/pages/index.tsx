@@ -83,23 +83,24 @@ const Home: React.FC = () => {
     return (
         <div className="flex flex-col h-screen">
             {/* Header */}
-            <header className="flex justify-between items-center bg-blue-600 text-white p-4">
-                <h1 className="text-xl font-bold">React Grid Layout Editor</h1>
+            <header className="flex justify-between items-center bg-gray-900 text-white p-4">
+                <h1 className="text-xl font-bold">X Builder</h1>
                 {!showPreview ? (
                     <button
                         onClick={handlePreview}
-                        className="p-2 bg-white text-blue-600 rounded hover:bg-gray-100"
+                        className="p-2 bg-gray-600 text-white rounded hover:bg-gray-500 focus:outline-none transition duration-300"
                     >
                         Preview
                     </button>
                 ) : (
                     <button
                         onClick={handleEdit}
-                        className="p-2 bg-white text-blue-600 rounded hover:bg-gray-100"
+                        className="p-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 focus:outline-none transition duration-300"
                     >
                         Edit
                     </button>
                 )}
+
             </header>
 
             {/* Nội dung chính */}
@@ -118,14 +119,16 @@ const Home: React.FC = () => {
                         <Collapsed
                             isCollapsed={isPageListCollapsed}
                             onToggle={() => setIsPageListCollapsed(!isPageListCollapsed)}
+                            title='Page List'
                         >
 
-                            <PageList />
+                            <PageList isCollapsed={isPageListCollapsed} />
 
                         </Collapsed>
                         <Collapsed
                             isCollapsed={isListComponentCollapsed}
                             onToggle={() => setIsListComponentCollapsed(!isListComponentCollapsed)}
+                            title='Components'
                         >
                             <ListComponent addComponent={addComponent} />
                         </Collapsed></>

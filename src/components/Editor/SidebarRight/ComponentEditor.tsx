@@ -1,27 +1,44 @@
 import { ComponentType } from "@/types/layout"
+import { PencilSquareIcon } from "@heroicons/react/24/solid" // Import biểu tượng phù hợp từ Heroicons
 
-type EditorProps = {
+type ComponentEditorProps = {
     component?: ComponentType
     editComponent: (newProps: Partial<ComponentType>) => void
     removeComponent: () => void
 }
 
-const Editor: React.FC<EditorProps> = ({ component, editComponent, removeComponent }) => {
+const ComponentEditor: React.FC<ComponentEditorProps> = ({ component, editComponent, removeComponent }) => {
     if (!component) {
         return (
-            <div className="w-64 bg-gray-100 p-4">
-                <h2 className="text-lg font-semibold mb-4">Editor</h2>
+            <div className="w-64 bg-gray-100 border-l border-gray-500">
+                <div className="flex items-center justify-between p-2 bg-gray-800 h-12">
 
+                    {/* Tiêu đề phía trái */}
+                    <span className={`text-white text-lg font-semibold`}>
+                        Editor
+                    </span>
+
+
+                </div>
             </div>
         )
     }
     return (
-        <div className="w-64 bg-gray-100 p-4">
+        <div className="w-64 bg-gray-100 border-l border-gray-500">
             {/* Nội dung sidebar bên phải */}
-            <h2 className="text-lg font-semibold mb-4">Editor</h2>
+
+            <div className="flex items-center justify-between p-2 bg-gray-800 h-12">
+
+                {/* Tiêu đề phía trái */}
+                <span className={`text-white text-lg font-semibold`}>
+                    Editor
+                </span>
+
+
+            </div>
 
             <div
-                className="absolute z-50 bg-white border rounded shadow-lg p-4"
+                className="absolute z-50 bg-white border rounded shadow-lg p-4 m-4"
             >
                 <h4 className="text-md font-semibold mb-2">Edit Component</h4>
                 {component.type === 'text' && (
@@ -133,4 +150,4 @@ const Editor: React.FC<EditorProps> = ({ component, editComponent, removeCompone
     )
 }
 
-export default Editor
+export default ComponentEditor

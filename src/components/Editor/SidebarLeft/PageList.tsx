@@ -18,7 +18,11 @@ const mockPages: Page[] = [
     { id: 7, title: 'Trang số 7 với cái tên dài lắm nha, bạn muốn làm chi hả' },
 ];
 
-const PageList: React.FC = () => {
+type PageListProps = {
+    isCollapsed: boolean
+}
+
+const PageList: React.FC<PageListProps> = ({ isCollapsed = false }) => {
     const [pages, setPages] = useState<Page[]>([]);
 
     // Sắp xếp mockPages theo thứ tự giảm dần khi component khởi tạo
@@ -38,8 +42,8 @@ const PageList: React.FC = () => {
     };
 
     return (
-        <div className="flex flex-col h-full w-full">
-            <h2 className="text-lg font-semibold mb-4">Danh sách trang</h2>
+        <div className={`flex flex-col h-full w-full transition-opacity duration-500 ${!isCollapsed ? 'opacity-100' : 'opacity-0'
+            }`}>
 
             <div className="flex-grow overflow-y-auto space-y-2" style={{ height: 'calc(100vh - 250px)' }}>
                 <ul>
@@ -49,7 +53,7 @@ const PageList: React.FC = () => {
                                 key={page.id}
                                 className="group flex items-center space-x-3 p-2 hover:bg-gray-300 rounded cursor-pointer"
                             >
-                                <FiFile className="w-6 h-6 flex-shrink-0 text-gray-500 group-hover:text-gray-700" />
+                                <FiFile className="w-6 h-6 flex-shrink-0 text-gray-600 group-hover:text-gray-700" />
                                 <Tooltip title={page.title} disableInteractive>
                                     <span
                                         className="text-sm font-medium group-hover:text-gray-700 truncate"
@@ -69,12 +73,12 @@ const PageList: React.FC = () => {
                     </div>
                 </ul>
             </div>
-            <button
+            {!isCollapsed && <button
                 onClick={addPage}
                 className="mt-4 p-2 bg-gray-600 text-white rounded hover:bg-gray-700"
             >
                 + Tạo trang mới
-            </button>
+            </button>}
         </div>
     );
 };

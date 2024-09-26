@@ -27,7 +27,6 @@ const ListComponent: React.FC<ListComponentProps> = ({ addComponent }) => {
 
     return (
         <div className="flex flex-col h-full w-full">
-            <h2 className="text-lg font-semibold mb-4">Toolbar</h2>
 
             {/* Danh sách component với icon */}
             <div className="flex-grow overflow-y-auto">
@@ -37,15 +36,18 @@ const ListComponent: React.FC<ListComponentProps> = ({ addComponent }) => {
                             key={index}
                             draggable
                             onDragStart={(e) => handleDragStart(e, comp)}
-                            className="group flex items-center justify-between p-2 bg-gray-100 hover:bg-gray-300 rounded cursor-grab transition-all duration-200 ease-in-out w-full"
+                            className="group flex items-center p-2 bg-gray-200 hover:bg-gray-300 rounded cursor-grab transition-colors duration-200 ease-in-out w-full"
                         >
-                            <div className="flex items-center space-x-3">
+                            <div className="flex items-center space-x-3 w-full">
                                 {/* Hiển thị icon */}
-                                <div className="w-6 h-6 text-gray-500 group-hover:text-blue-600">
+                                <div className="flex items-center justify-center w-6 h-6 text-gray-600 group-hover:text-gray-800 flex-shrink-0">
                                     {comp.icon}
                                 </div>
                                 {/* Nội dung component */}
-                                <span className="text-sm font-medium text-gray-700 group-hover:text-blue-600">
+                                <span
+                                    className="flex-1 text-sm font-medium text-gray-700 group-hover:text-gray-900 truncate"
+                                    title={comp.content}
+                                >
                                     {comp.content}
                                 </span>
                             </div>

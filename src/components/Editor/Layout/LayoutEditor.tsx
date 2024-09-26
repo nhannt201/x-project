@@ -1,6 +1,6 @@
 // src/components/Layout.tsx
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import GridLayout, { Layout } from 'react-grid-layout';
 import ComponentRenderer from '../../ComponentRenderer';
 import { ComponentType } from '@/types/layout';
@@ -63,6 +63,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         setZoom(1)
     }
 
+
+    useEffect(() => {
+        handleFit();
+    }, [gridRef?.current?.clientWidth])
 
 
     // Thiết lập layout dựa trên components
@@ -136,7 +140,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             <div className="flex-1 overflow-auto bg-gray-200 relative">
 
                 <div
-                    className="mx-auto flex-1 m-8  relative  transition-all duration-300 ease-in-out"
+                    className="mx-auto flex-1 m-8  relative"
                     style={{
                         width: `${DEFAULT_WIDTH * zoom}px`,
                         height: `${DEFAULT_HEIGHT}px`,
@@ -183,7 +187,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                     transformOrigin: 'top left',
                                     width: `${comp.w * 10 * zoom}px`,
                                     height: `${comp.h * 10 * zoom}px`,
-                                    transition: 'width 0.3s ease, height 0.3s ease',
                                 }}
                             >
                                 <ComponentRenderer
