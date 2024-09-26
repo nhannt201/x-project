@@ -7,22 +7,11 @@
 
 /* Custom Styles */
 
-/* Đảm bảo Popover luôn nằm trên các phần tử khác */
-.popover {
-  position: absolute;
-  z-index: 50;
-}
-
 /* Đặt nền cho layout chính */
 .layout {
   background-color: #ffffff; /* Màu nền xanh nhạt để dễ nhìn */
   position: relative;
   height: 100vh; /* Chiều cao đầy đủ màn hình */
-}
-
-/* Đặt nền cho thanh Toolbar */
-.toolbar {
-  background-color: #f1f8e9; /* Màu nền xanh lá nhạt */
 }
 
 /* Định dạng cho các component có thể thay đổi kích thước */
@@ -48,3 +37,4 @@ button {
 .react-grid-layout > div {
   overflow: hidden;
 }
+

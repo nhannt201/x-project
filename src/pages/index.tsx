@@ -1,28 +1,33 @@
 // src/pages/index.tsx
-import { useState, useEffect } from 'react'
-import Toolbar from '@/components/Toolbar'
-import LayoutComponent from '@/components/Layout'
-import Preview from '@/components/Preview'
-import { ComponentType } from '@/types/layout'
-import Editor from '@/components/Editor'
-
+import { useState, useEffect } from 'react';
+import ListComponent from '@/components/Editor/SidebarLeft/ListComponent';
+import LayoutEditor from '@/components/Editor/Layout/LayoutEditor';
+import LayoutPreview from '@/components/Editor/Layout/LayoutPreview';
+import { ComponentType } from '@/types/layout';
+import ComponentEditor from '@/components/Editor/SidebarRight/ComponentEditor';
+import PageList from '@/components/Editor/SidebarLeft/PageList';
+import Collapsed from '@/components/Collapsed'; // Import component Collapsed
+import { FiHome, FiInfo, FiPhone, FiSettings, FiLayers } from 'react-icons/fi';
+import FixedIconSidebar from '@/components/Editor/SidebarLeft/FixedIconSidebar';
 
 const Home: React.FC = () => {
-    const [components, setComponents] = useState<ComponentType[]>([])
-    const [showPreview, setShowPreview] = useState(false)
-    const [selectedComponent, setSelectedComponent] = useState<number | null>(null)
+    const [components, setComponents] = useState<ComponentType[]>([]);
+    const [showPreview, setShowPreview] = useState(false);
+    const [selectedComponent, setSelectedComponent] = useState<number | null>(null);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false); // Trạng thái thu nhỏ sidebar
+    const [isToolbarCollapsed, setIsToolbarCollapsed] = useState(false); // Trạng thái thu nhỏ toolbar
 
     // Lưu trạng thái vào localStorage
     useEffect(() => {
-        const savedComponents = localStorage.getItem('components')
+        const savedComponents = localStorage.getItem('components');
         if (savedComponents) {
-            setComponents(JSON.parse(savedComponents))
+            setComponents(JSON.parse(savedComponents));
         }
-    }, [])
+    }, []);
 
     useEffect(() => {
-        localStorage.setItem('components', JSON.stringify(components))
-    }, [components])
+        localStorage.setItem('components', JSON.stringify(components));
+    }, [components]);
 
     const addComponent = (component: { type: string; content: string }) => {
         const newComponent: ComponentType = {
@@ -30,37 +35,49 @@ const Home: React.FC = () => {
             type: component.type,
             content: component.content,
             x: 0,
-            y: Infinity, // Thêm vào vị trí mới nhất
+            y: Infinity,
             w: 3,
             h: 2,
             minH: 3,
-            minW: 2
-            // Thêm các thuộc tính khác nếu cần
-        }
-        setComponents([...components, newComponent])
-    }
+            minW: 2,
+        };
+        setComponents([...components, newComponent]);
+    };
 
     const handlePreview = () => {
-        console.log('Components:', components)
-        setShowPreview(true)
-        setSelectedComponent(null)
-    }
+        setShowPreview(true);
+        setSelectedComponent(null);
+    };
 
     const handleEdit = () => {
-        setShowPreview(false)
-    }
+        setShowPreview(false);
+    };
 
     // Tìm component được chọn
-    const selectedComp = components.find((comp) => comp.id === selectedComponent)
+    const selectedComp = components.find((comp) => comp.id === selectedComponent);
 
     // Hàm xóa component
     const handleRemoveComponent = () => {
         if (selectedComponent !== null) {
-            setComponents(components.filter((comp) => comp.id !== selectedComponent))
-            setSelectedComponent(null)
+            setComponents(components.filter((comp) => comp.id !== selectedComponent));
+            setSelectedComponent(null);
         }
-    }
+    };
 
+    const leftMenuItems = [
+        { label: 'Trang Chủ', icon: FiHome, href: '#' },
+        { label: 'Giới Thiệu', icon: FiInfo, href: '#' },
+        { label: 'Liên Hệ', icon: FiPhone, href: '#' },
+    ];
+
+    const secondaryMenuItems = [
+        { label: 'Cài đặt', icon: FiSettings, href: '#' },
+        { label: 'Thành phần', icon: FiLayers, href: '#' },
+        // Thêm các mục menu bên phải nếu cần
+    ];
+
+    const [isPageListCollapsed, setIsPageListCollapsed] = useState(true);
+    const [isListComponentCollapsed, setIsListComponentCollapsed] = useState(true);
 
 
     return (
@@ -87,43 +104,60 @@ const Home: React.FC = () => {
 
             {/* Nội dung chính */}
             <div className="flex flex-grow overflow-hidden relative">
-                {/* Toolbar bên trái */}
+
                 {!showPreview && (
-                    <div className="w-64 bg-gray-100 p-4 flex-shrink-0">
-                        <Toolbar addComponent={addComponent} />
-                    </div>
+                    <>
+
+                        <FixedIconSidebar
+                            onTogglePageList={() => setIsPageListCollapsed(!isPageListCollapsed)}
+                            onToggleListComponent={() => setIsListComponentCollapsed(!isListComponentCollapsed)}
+                            isPageListCollapsed={isPageListCollapsed}
+                            isListComponentCollapsed={isListComponentCollapsed}
+                        />
+
+                        <Collapsed
+                            isCollapsed={isPageListCollapsed}
+                            onToggle={() => setIsPageListCollapsed(!isPageListCollapsed)}
+                        >
+
+                            <PageList />
+
+                        </Collapsed>
+                        <Collapsed
+                            isCollapsed={isListComponentCollapsed}
+                            onToggle={() => setIsListComponentCollapsed(!isListComponentCollapsed)}
+                        >
+                            <ListComponent addComponent={addComponent} />
+                        </Collapsed></>
                 )}
 
-
                 {!showPreview ? (
-
-                    <LayoutComponent
+                    <LayoutEditor
                         components={components}
                         setComponents={setComponents}
                         setSelectedComponent={setSelectedComponent}
                         selectedComponent={selectedComponent}
                     />
-
                 ) : (
-                    <Preview components={components} />
+                    <LayoutPreview components={components} />
                 )}
 
-
-
-                {!showPreview && <Editor
-                    component={selectedComp}
-                    editComponent={(newProps) => {
-                        setComponents(
-                            components.map((comp) =>
-                                comp.id === selectedComponent ? { ...comp, ...newProps } : comp
-                            )
-                        )
-                    }}
-                    removeComponent={handleRemoveComponent}
-                />}
+                {!showPreview && (
+                    <ComponentEditor
+                        component={selectedComp}
+                        editComponent={(newProps) => {
+                            setComponents(
+                                components.map((comp) =>
+                                    comp.id === selectedComponent ? { ...comp, ...newProps } : comp
+                                )
+                            );
+                        }}
+                        removeComponent={handleRemoveComponent}
+                    />
+                )}
             </div>
         </div>
-    )
-}
+    );
+};
 
-export default Home
+export default Home;

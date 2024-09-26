@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import GridLayout, { Layout } from 'react-grid-layout';
-import ComponentRenderer from './ComponentRenderer';
+import ComponentRenderer from '../../ComponentRenderer';
 import { ComponentType } from '@/types/layout';
 import { isLayoutEqual } from '@/utils/layoutUtils';
 import LayoutToolbar from './LayoutToolbar';
@@ -21,7 +21,7 @@ type LayoutProps = {
     selectedComponent: number | null;
 };
 
-const LayoutComponent: React.FC<LayoutProps> = ({
+const LayoutEditor: React.FC<LayoutProps> = ({
     components,
     setComponents,
     setSelectedComponent,
@@ -32,32 +32,32 @@ const LayoutComponent: React.FC<LayoutProps> = ({
     const gridRef = useRef<HTMLDivElement>(null);
 
 
-    // Hàm Zoom In
     const handleZoomIn = () => {
         setZoom((prevZoom) => Math.min(prevZoom + ZOOM_STEP, MAX_ZOOM))
     }
 
-    // Hàm Zoom Out
     const handleZoomOut = () => {
         setZoom((prevZoom) => Math.max(prevZoom - ZOOM_STEP, MIN_ZOOM))
     }
 
-    // Hàm Fit: Điều chỉnh zoom để vừa với container
     const handleFit = () => {
         if (gridRef.current) {
-            const containerWidth = gridRef.current.clientWidth
-            const containerHeight = gridRef.current.clientHeight
+            const containerWidth = gridRef.current.clientWidth;
+            const containerHeight = gridRef.current.clientHeight;
+
+            const PADDING = 20;
 
             // Tính toán zoom để vừa với chiều rộng và chiều cao
-            const zoomWidth = containerWidth / DEFAULT_WIDTH
-            const zoomHeight = containerHeight / DEFAULT_HEIGHT
+            const zoomWidth = (containerWidth - PADDING * 2) / DEFAULT_WIDTH;
+            const zoomHeight = (containerHeight) / DEFAULT_HEIGHT;
 
-            // Chọn zoom nhỏ hơn để vừa cả chiều rộng và chiều cao
-            const newZoom = Math.min(zoomWidth, zoomHeight, MAX_ZOOM)
+            // Chọn zoom nhỏ hơn để vừa cả chiều rộng và chiều cao, đảm bảo không vượt quá MAX_ZOOM
+            const newZoom = Math.min(zoomWidth, zoomHeight, MAX_ZOOM);
 
-            setZoom(newZoom)
+            setZoom(newZoom);
         }
-    }
+    };
+
 
     const handleReset = () => {
         setZoom(1)
@@ -201,4 +201,4 @@ const LayoutComponent: React.FC<LayoutProps> = ({
     );
 };
 
-export default LayoutComponent;
+export default LayoutEditor;

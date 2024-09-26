@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import GridLayout, { Layout } from 'react-grid-layout'
-import ComponentRenderer from './ComponentRenderer'
+import ComponentRenderer from '../../ComponentRenderer'
 import { ComponentType } from '@/types/layout'
 
 type PreviewProps = {

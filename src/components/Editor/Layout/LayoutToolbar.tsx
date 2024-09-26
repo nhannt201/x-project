@@ -1,5 +1,4 @@
 // src/components/LayoutToolbar.tsx
-
 import React from 'react';
 
 interface LayoutToolbarProps {
@@ -13,38 +12,39 @@ interface LayoutToolbarProps {
 const LayoutToolbar: React.FC<LayoutToolbarProps> = ({ zoomLevel, onZoomIn, onZoomOut, onFit, onReset }) => {
 
     return (
-        <div className="flex justify-end items-center bg-blue-500 p-2 w-full">
+        <div className="flex justify-end items-center bg-gray-800 p-2 w-full h-12">
             <div className="flex space-x-2 items-center">
                 <button
                     onClick={onZoomOut}
-                    className="px-3 py-1 bg-white text-blue-500 rounded hover:bg-gray-200"
-                    aria-label="Zoom Out"
+                    className="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200"
+                    aria-label="Thu nhỏ"
                 >
                     -
                 </button>
                 <button
                     onClick={onZoomIn}
-                    className="px-3 py-1 bg-white text-blue-500 rounded hover:bg-gray-200"
-                    aria-label="Zoom In"
+                    className="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200"
+                    aria-label="Phóng to"
                 >
                     +
                 </button>
                 <button
                     onClick={onFit}
-                    className="px-3 py-1 bg-white text-blue-500 rounded hover:bg-gray-200"
-                    aria-label="Fit"
+                    className="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200"
+                    aria-label="Phù hợp"
                 >
                     Fit
                 </button>
                 <button
                     onClick={onReset}
-                    className="px-3 py-1 bg-white text-blue-500 rounded hover:bg-gray-200"
-                    aria-label="Reset"
+                    className="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200"
+                    aria-label="Đặt lại"
                 >
                     Reset
                 </button>
-                <span className="ml-2  text-white ">{Math.round(zoomLevel * 100)}%</span>
-            </div>
+                <span className="ml-2 text-white w-16 text-center inline-block">
+                    {Math.round(zoomLevel * 100)}%
+                </span>            </div>
         </div>
     );
 };
