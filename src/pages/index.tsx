@@ -7,15 +7,12 @@ import { ComponentType } from '@/types/layout';
 import ComponentEditor from '@/components/Editor/SidebarRight/ComponentEditor';
 import PageList from '@/components/Editor/SidebarLeft/PageList';
 import Collapsed from '@/components/Collapsed'; // Import component Collapsed
-import { FiHome, FiInfo, FiPhone, FiSettings, FiLayers } from 'react-icons/fi';
 import FixedIconSidebar from '@/components/Editor/SidebarLeft/FixedIconSidebar';
 
 const Home: React.FC = () => {
     const [components, setComponents] = useState<ComponentType[]>([]);
     const [showPreview, setShowPreview] = useState(false);
     const [selectedComponent, setSelectedComponent] = useState<number | null>(null);
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false); // Trạng thái thu nhỏ sidebar
-    const [isToolbarCollapsed, setIsToolbarCollapsed] = useState(false); // Trạng thái thu nhỏ toolbar
 
     // Lưu trạng thái vào localStorage
     useEffect(() => {
@@ -63,18 +60,6 @@ const Home: React.FC = () => {
             setSelectedComponent(null);
         }
     };
-
-    const leftMenuItems = [
-        { label: 'Trang Chủ', icon: FiHome, href: '#' },
-        { label: 'Giới Thiệu', icon: FiInfo, href: '#' },
-        { label: 'Liên Hệ', icon: FiPhone, href: '#' },
-    ];
-
-    const secondaryMenuItems = [
-        { label: 'Cài đặt', icon: FiSettings, href: '#' },
-        { label: 'Thành phần', icon: FiLayers, href: '#' },
-        // Thêm các mục menu bên phải nếu cần
-    ];
 
     const [isPageListCollapsed, setIsPageListCollapsed] = useState(true);
     const [isListComponentCollapsed, setIsListComponentCollapsed] = useState(true);
