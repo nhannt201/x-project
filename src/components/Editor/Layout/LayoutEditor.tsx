@@ -7,7 +7,7 @@ import { ComponentType } from '@/types/layout';
 import { isLayoutEqual } from '@/utils/layoutUtils';
 import LayoutToolbar from './LayoutToolbar';
 
-const DEFAULT_WIDTH = 1440;
+const DEFAULT_WIDTH = 1280;
 const DEFAULT_HEIGHT = 1024;
 
 const MIN_ZOOM = 0.5; // Zoom tối thiểu (50%)
@@ -62,12 +62,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const handleReset = () => {
         setZoom(1)
     }
-
-
-    useEffect(() => {
-        handleFit();
-    }, [gridRef?.current?.clientWidth])
-
 
     // Thiết lập layout dựa trên components
     const layout: Layout[] = components.map((comp) => ({
@@ -129,7 +123,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     };
 
     return (
-        <div className="flex flex-col flex-1 overflow-hidden" ref={gridRef}>
+        <div className="flex flex-col flex-1 overflow-hidden" ref={gridRef} >
             <LayoutToolbar
                 zoomLevel={zoom}
                 onZoomIn={handleZoomIn}
@@ -168,13 +162,14 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         containerPadding={[0, 0]} // Loại bỏ containerPadding
                         allowOverlap={true}
                         autoSize={components.length > 0}
+                        resizeHandles={['sw', 'nw', 'se', 'ne']}
                     >
                         {components.map((comp) => (
                             <div
                                 key={comp.id}
-                                id={`grid-item-${comp.id}`}
-                                className={`cursor-pointer bg-white ${comp.id === selectedComponent
-                                    ? 'border-2 border-blue-500'
+                                id={`cursor-pointer grid-item-${comp.id}`}
+                                className={`bg-white ${comp.id === selectedComponent
+                                    ? 'border border-gray-800'
                                     : 'border border-gray-300'
                                     }`}
                                 onClick={() => {
@@ -187,11 +182,13 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                     transformOrigin: 'top left',
                                     width: `${comp.w * 10 * zoom}px`,
                                     height: `${comp.h * 10 * zoom}px`,
+
                                 }}
                             >
                                 <ComponentRenderer
                                     component={comp}
                                     editComponent={(newProps) => editComponent(comp.id, newProps)}
+                                    isEditMode
                                 />
                             </div>
                         ))}

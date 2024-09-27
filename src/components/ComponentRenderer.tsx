@@ -12,14 +12,15 @@ type ComponentType = {
 
 type ComponentRendererProps = {
     component: ComponentType
-    editComponent: (id: number, newProps: Partial<ComponentType>) => void
+    editComponent?: (id: number, newProps: Partial<ComponentType>) => void
+    isEditMode?: boolean
 }
 
-const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, editComponent }) => {
+const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, editComponent, isEditMode = false }) => {
     const { id, type, content, fontSize, backgroundColor, textColor } = component
 
     return (
-        <div>
+        <div className={`w-full h-full overflow-hidden ${isEditMode ? 'pointer-events-none' : ''}`}>
             {type === 'text' && (
                 <p
                     style={{
@@ -37,7 +38,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, editCo
                         backgroundColor: backgroundColor || '#00ff00',
                         color: textColor || '#ffffff',
                     }}
-                    className="p-2 rounded w-full"
+                    className="p-2 rounded w-full h-full"
                 >
                     {content}
                 </button>

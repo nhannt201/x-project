@@ -1,11 +1,11 @@
 import { ComponentType } from "@/types/layout"
-import { PencilSquareIcon } from "@heroicons/react/24/solid" // Import biểu tượng phù hợp từ Heroicons
 
 type ComponentEditorProps = {
     component?: ComponentType
     editComponent: (newProps: Partial<ComponentType>) => void
     removeComponent: () => void
 }
+// Sau bổ sung cho phép hiển thị nội dung overflow ra khỏi grid item không.
 
 const ComponentEditor: React.FC<ComponentEditorProps> = ({ component, editComponent, removeComponent }) => {
     if (!component) {

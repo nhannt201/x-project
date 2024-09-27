@@ -33,10 +33,6 @@ button {
   transition: background-color 0.3s ease;
 }
 
-/* Đảm bảo rằng các div trong GridLayout không bị tràn */
-.react-grid-layout > div {
-  overflow: hidden;
-}
 
 /* Tùy chỉnh thanh cuộn cho trình duyệt WebKit (Chrome, Safari) */
 ::-webkit-scrollbar {
@@ -61,4 +57,40 @@ button {
 * {
   scrollbar-width: thin;
   scrollbar-color: #888 #f1f1f1;
+}
+
+/* Bỏ qua hiệu ứng màu placholder mặc định */
+.react-grid-item.react-grid-placeholder {
+  background: transparent !important; 
+  opacity: 1; 
+  transition-duration: 100ms;
+  z-index: 2;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -o-user-select: none;
+  user-select: none;
+}
+
+
+
+/* Handle của react-resizable bị ẩn và không tràn ra ngoài */
+.react-grid-item > .react-resizable-handle {
+  position: absolute;
+  opacity: 0;
+  margin: -5px; 
+  z-index: 1;
+  pointer-events: none; 
+  
+}
+
+/* Khi hover vào grid-item, handle sẽ hiển thị và tràn ra ngoài */
+.react-grid-item:hover > .react-resizable-handle {
+  opacity: 1;
+  pointer-events: all; 
+  z-index: 10; 
+}
+
+.react-grid-item.react-draggable-dragging {
+  cursor: move;
 }

@@ -89,7 +89,7 @@ const Home: React.FC = () => {
             </header>
 
             {/* Nội dung chính */}
-            <div className="flex flex-grow overflow-hidden relative">
+            <div className="flex flex-grow overflow-auto relative">
 
                 {!showPreview && (
                     <>

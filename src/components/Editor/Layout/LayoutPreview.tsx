@@ -40,8 +40,8 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
             compactType={null} // Cho phép grid items đè lên nhau
             margin={[0, 0]} // Không có margin giữa các items
             containerPadding={[0, 0]}
-            allowOverlap={true} // Cho phép đè lên nhau
-            autoSize={true} // Container tự động điều chỉnh kích thước
+            allowOverlap={true}
+            autoSize={true}
         >
             {components.map((comp) => (
                 <div key={comp.id}>
@@ -49,6 +49,7 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
                 </div>
             ))}
         </GridLayout>
+
     )
 }
 
