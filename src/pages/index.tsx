@@ -68,7 +68,7 @@ const Home: React.FC = () => {
     return (
         <div className="flex flex-col h-screen">
             {/* Header */}
-            <header className="flex justify-between items-center bg-gray-900 text-white p-4">
+            {!showPreview && <header className="flex justify-between items-center bg-gray-900 text-white p-4">
                 <h1 className="text-xl font-bold">X Builder</h1>
                 {!showPreview ? (
                     <button
@@ -87,9 +87,10 @@ const Home: React.FC = () => {
                 )}
 
             </header>
+            }
 
             {/* Nội dung chính */}
-            <div className="flex flex-grow overflow-auto relative">
+            <div className={`flex flex-grow ${!showPreview ? 'overflow-auto' : ''} relative`}>
 
                 {!showPreview && (
                     <>
