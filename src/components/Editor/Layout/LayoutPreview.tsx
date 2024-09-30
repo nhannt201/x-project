@@ -37,7 +37,7 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
 
     const maxRows = Math.floor(layoutHeight / 3);
     const layoutWidthBySetting = autoWidth ? windowWidth : layoutWidth
-    console.log(layoutColor, 'layoutColorzzz')
+
     return (
         <div
             className="flex justify-center items-center  w-full h-full bg-gray-200" // Căn giữa nội dung bằng Flexbox

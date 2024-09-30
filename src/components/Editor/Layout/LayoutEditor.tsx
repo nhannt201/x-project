@@ -165,24 +165,37 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         );
     };
 
+    const maxRows = (layoutHeight / 3);
+
     const onDrop = (layout: Layout[], layoutItem: Layout, _event: DragEvent) => {
-        const droppedType = _event.dataTransfer?.getData('componentType');
-        const droppedContent = _event.dataTransfer?.getData('componentContent');
-        console.log('drop', _event.dataTransfer)
-        if (droppedType && droppedContent) {
-            const newComponent: ComponentType = {
-                id: Date.now(),
-                type: droppedType,
-                content: droppedContent,
-                x: layoutItem.x,
-                y: layoutItem.y,
-                w: 3, // 0.3 bước nhảy
-                h: 2,
-                minH: 2,
-                minW: 3,
-            };
-            setComponents([...components, newComponent]);
+        const componentData = _event.dataTransfer?.getData('componentData');
+        if (!componentData) return;
+
+        const {
+            droppedType,
+            droppedContent,
+            droppedSize: { height: itemHeight, width: itemWidth }
+        } = JSON.parse(componentData)
+
+        // Kiểm tra nếu item kéo vượt qua height cho phép thì nó nằm dưới cùng.
+        if (layoutItem.y + (itemHeight * 10) > maxRows) {
+            layoutItem.y = maxRows - itemHeight * 10;
         }
+
+        const newComponent: ComponentType = {
+            id: Date.now(),
+            type: droppedType,
+            content: droppedContent,
+            x: layoutItem.x,
+            y: layoutItem.y,
+            w: itemWidth,
+            h: itemHeight,
+            minH: 2,
+            minW: 3,
+        };
+        setComponents([...components, newComponent]);
+        setSelectedComponent(newComponent.id);
+
     };
 
 
@@ -197,7 +210,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             />
             <div className="flex-1 overflow-auto bg-gray-200 relative">
                 <div
-                    className="mx-auto flex-1 m-8 relative shadow-xl"
+                    className="mx-auto flex-1 m-8 relative "
                     style={{
                         width: `${layoutWidth * zoom}px`,
                         height: `${layoutHeight * zoom}px`,
@@ -207,10 +220,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                     <GridLayout
                         className="layout h-[-webkit-fill-available]"
                         layout={layout}
-                        cols={120} // Tăng số cột để có bước nhảy nhỏ hơn
-                        rowHeight={3 * zoom} // Điều chỉnh rowHeight dựa trên zoom
+                        cols={120}
+                        rowHeight={3 * zoom}
                         width={layoutWidth * zoom}
-                        maxRows={Math.floor(layoutHeight / 3)}
+                        maxRows={maxRows}
                         onLayoutChange={onLayoutChange}
                         isDroppable={true}
                         onDrop={onDrop}
@@ -228,6 +241,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         autoSize={false}
                         resizeHandles={['sw', 'nw', 'se', 'ne']}
                         preventCollision={false}
+                        useCSSTransforms={false}
                     >
                         {components.map((comp) => (
                             <div
@@ -242,7 +256,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                         setSelectedComponent(comp.id);
                                     }
                                 }}
-
                             >
                                 <ComponentRenderer
                                     component={comp}
