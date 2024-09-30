@@ -20,6 +20,7 @@ const ListComponent: React.FC<ListComponentProps> = ({ addComponent }) => {
     ];
 
     const handleDragStart = (event: React.DragEvent<HTMLLIElement>, component: ComponentType) => {
+        console.log(component.type, 'component.typezzz')
         event.dataTransfer.setData('componentType', component.type);
         event.dataTransfer.setData('componentContent', component.content);
         event.dataTransfer.effectAllowed = 'move';

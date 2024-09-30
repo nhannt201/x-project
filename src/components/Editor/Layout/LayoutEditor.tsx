@@ -12,6 +12,7 @@ import Alert from '@mui/material/Alert';
 import useGridSettings from '@/hooks/useGridSettings';
 
 const PADDING = 40; // Thêm padding cho chế độ auto-fit
+const DEFAULT_COLS = 120
 
 type LayoutProps = {
     components: ComponentType[];
@@ -40,7 +41,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         showAutoFitMessage,
         setShowAutoFitMessage,
     } = useGridSettings();
-    const { autoWidth, pageWidth, pageHeight, pageColor } = settings;
+    const { autoWidth, layoutWidth, layoutHeight, layoutColor } = settings;
 
     // Adjust zoom based on settings
     const handleFit = () => {
@@ -50,12 +51,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
             if (autoWidth) {
                 // Zoom để vừa với chiều rộng, bao gồm padding
-                const zoomWidth = (containerWidth - PADDING * 2) / pageWidth;
+                const zoomWidth = (containerWidth - PADDING * 2) / layoutWidth;
                 const newZoom = Math.min(zoomWidth, 2);
                 setZoom(newZoom);
             } else {
                 // Zoom để vừa với chiều cao
-                const zoomHeight = containerHeight / pageHeight;
+                const zoomHeight = (containerHeight - PADDING * 2) / layoutHeight;
                 const newZoom = Math.min(zoomHeight, 2);
                 setZoom(newZoom);
             }
@@ -101,14 +102,14 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 resizeObserver.disconnect();
             }
         };
-    }, [autoWidth, pageWidth, pageHeight]);
+    }, [autoWidth, layoutWidth, layoutHeight]);
 
     // Adjust zoom when pageWidth or pageHeight changes and autoWidth is disabled
     useEffect(() => {
         if (!autoWidth) {
             setZoom(1);
         }
-    }, [pageWidth, pageHeight, autoWidth]);
+    }, [layoutWidth, layoutHeight, autoWidth]);
 
     // Close Snackbar
     const handleCloseSnackbar = (
@@ -125,7 +126,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     useEffect(() => {
         setZoom(1);
     }, [setZoom]);
-
 
     const layout: Layout[] = components.map((comp) => ({
         i: comp.id.toString(),
@@ -168,7 +168,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const onDrop = (layout: Layout[], layoutItem: Layout, _event: DragEvent) => {
         const droppedType = _event.dataTransfer?.getData('componentType');
         const droppedContent = _event.dataTransfer?.getData('componentContent');
-
+        console.log('drop', _event.dataTransfer)
         if (droppedType && droppedContent) {
             const newComponent: ComponentType = {
                 id: Date.now(),
@@ -185,7 +185,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         }
     };
 
-    const maxRows = Math.floor(pageHeight / (3 * zoom));
 
     return (
         <div className="flex flex-col flex-1 overflow-hidden" ref={gridRef} >
@@ -198,21 +197,20 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             />
             <div className="flex-1 overflow-auto bg-gray-200 relative">
                 <div
-                    className="mx-auto flex-1 m-8  relative"
+                    className="mx-auto flex-1 m-8 relative shadow-xl"
                     style={{
-                        width: `${pageWidth * zoom}px`,
-                        height: `${pageHeight}px`,
-                        position: 'relative',
-                        backgroundColor: pageColor
+                        width: `${layoutWidth * zoom}px`,
+                        height: `${layoutHeight * zoom}px`,
+                        backgroundColor: layoutColor
                     }}
                 >
                     <GridLayout
-                        className="layout"
+                        className="layout h-[-webkit-fill-available]"
                         layout={layout}
                         cols={120} // Tăng số cột để có bước nhảy nhỏ hơn
-                        rowHeight={3 * zoom}
-                        width={pageWidth * zoom}
-                        maxRows={maxRows}
+                        rowHeight={3 * zoom} // Điều chỉnh rowHeight dựa trên zoom
+                        width={layoutWidth * zoom}
+                        maxRows={Math.floor(layoutHeight / 3)}
                         onLayoutChange={onLayoutChange}
                         isDroppable={true}
                         onDrop={onDrop}
@@ -224,11 +222,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                             onLayoutChange(currentLayout);
                         }}
                         compactType={null}
-                        margin={[0, 0]} // Loại bỏ margin
-                        containerPadding={[0, 0]} // Loại bỏ containerPadding
+                        margin={[0, 0]}
+                        containerPadding={[0, 0]}
                         allowOverlap={true}
-                        autoSize={components.length > 0}
+                        autoSize={false}
                         resizeHandles={['sw', 'nw', 'se', 'ne']}
+                        preventCollision={false}
                     >
                         {components.map((comp) => (
                             <div
@@ -243,13 +242,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                         setSelectedComponent(comp.id);
                                     }
                                 }}
-                                style={{
-                                    transform: `scale(${zoom})`,
-                                    transformOrigin: 'top left',
-                                    width: `${comp.w * 10 * zoom}px`,
-                                    height: `${comp.h * 10 * zoom}px`,
 
-                                }}
                             >
                                 <ComponentRenderer
                                     component={comp}

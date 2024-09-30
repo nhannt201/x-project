@@ -4,9 +4,9 @@ import { FaTimes } from 'react-icons/fa';
 
 interface Settings {
     autoWidth: boolean;
-    pageWidth: number;
-    pageHeight: number;
-    pageColor: string;
+    layoutWidth: number;
+    layoutHeight: number;
+    layoutColor: string;
 }
 
 interface SettingsDialogProps {
@@ -25,26 +25,26 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
     onReset,
 }) => {
     const [autoWidth, setAutoWidth] = useState<boolean>(currentSettings.autoWidth);
-    const [pageWidth, setPageWidth] = useState<number>(currentSettings.pageWidth);
-    const [pageHeight, setPageHeight] = useState<number>(currentSettings.pageHeight);
-    const [pageColor, setPageColor] = useState<string>(currentSettings.pageColor);
+    const [layoutWidth, setLayoutWidth] = useState<number>(currentSettings.layoutWidth);
+    const [layoutHeight, setLayoutHeight] = useState<number>(currentSettings.layoutHeight);
+    const [layoutColor, setLayoutColor] = useState<string>(currentSettings.layoutColor);
 
     // Reset local state when dialog is opened
     useEffect(() => {
         if (open) {
             setAutoWidth(currentSettings.autoWidth);
-            setPageWidth(currentSettings.pageWidth);
-            setPageHeight(currentSettings.pageHeight);
-            setPageColor(currentSettings.pageColor);
+            setLayoutWidth(currentSettings.layoutWidth);
+            setLayoutHeight(currentSettings.layoutHeight);
+            setLayoutColor(currentSettings.layoutColor);
         }
     }, [open, currentSettings]);
 
     const handleSave = () => {
         onSave({
             autoWidth,
-            pageWidth,
-            pageHeight,
-            pageColor,
+            layoutWidth,
+            layoutHeight,
+            layoutColor,
         });
         onClose();
     };
@@ -58,21 +58,13 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
         onClose();
     };
 
-    // Ngăn sự kiện click bên trong dialog không đóng popup
-    const handleDialogClick = (e: React.MouseEvent) => {
-        e.stopPropagation();
-    };
-
     return (
         <>
             {open && (
                 <div
-                    className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50"
-                    onClick={handleCancel} // Đóng khi click bên ngoài dialog
-                >
+                    className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50" >
                     <div
                         className="bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6 relative"
-                        onClick={handleDialogClick}
                     >
                         {/* Nút đóng (X) */}
                         <button
@@ -107,57 +99,58 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                             </div>
 
                             {/* Nếu Auto Width tắt, hiển thị các trường nhập liệu cho kích thước */}
-                            {!autoWidth && (
-                                <>
-                                    <div>
-                                        <label htmlFor="pageWidth" className="block text-gray-700">
-                                            Page Width (px):
-                                        </label>
-                                        <input
-                                            type="number"
-                                            id="pageWidth"
-                                            value={pageWidth}
-                                            onChange={(e) => {
-                                                const value = parseInt(e.target.value, 10);
-                                                if (!isNaN(value) && value > 0) {
-                                                    setPageWidth(value);
-                                                }
-                                            }}
-                                            className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
-                                            min="100"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label htmlFor="pageHeight" className="block text-gray-700">
-                                            Page Height (px):
-                                        </label>
-                                        <input
-                                            type="number"
-                                            id="pageHeight"
-                                            value={pageHeight}
-                                            onChange={(e) => {
-                                                const value = parseInt(e.target.value, 10);
-                                                if (!isNaN(value) && value > 0) {
-                                                    setPageHeight(value);
-                                                }
-                                            }}
-                                            className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
-                                            min="100"
-                                        />
-                                    </div>
-                                </>
+
+
+                            {!autoWidth && (<div>
+                                <label htmlFor="layoutWidth" className="block text-gray-700">
+                                    Layout Width (px):
+                                </label>
+                                <input
+                                    type="number"
+                                    id="layoutWidth"
+                                    value={layoutWidth}
+                                    onChange={(e) => {
+                                        const value = parseInt(e.target.value, 10);
+                                        if (!isNaN(value) && value > 0) {
+                                            setLayoutWidth(value);
+                                        }
+                                    }}
+                                    className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
+                                    min="100"
+                                />
+                            </div>
                             )}
+                            <div>
+                                <label htmlFor="layoutHeight" className="block text-gray-700">
+                                    Layout Height (px):
+                                </label>
+                                <input
+                                    type="number"
+                                    id="layoutHeight"
+                                    value={layoutHeight}
+                                    onChange={(e) => {
+                                        const value = parseInt(e.target.value, 10);
+                                        if (!isNaN(value) && value > 0) {
+                                            setLayoutHeight(value);
+                                        }
+                                    }}
+                                    className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
+                                    min="100"
+                                />
+                            </div>
+
+
 
                             {/* Chỉnh màu sắc trang */}
                             <div>
-                                <label htmlFor="pageColor" className="block text-gray-700">
-                                    Page Color:
+                                <label htmlFor="layoutColor" className="block text-gray-700">
+                                    Layout Color:
                                 </label>
                                 <input
                                     type="color"
-                                    id="pageColor"
-                                    value={pageColor}
-                                    onChange={(e) => setPageColor(e.target.value)}
+                                    id="layoutColor"
+                                    value={layoutColor}
+                                    onChange={(e) => setLayoutColor(e.target.value)}
                                     className="mt-1 w-16 h-10 border-none p-0"
                                 />
                             </div>

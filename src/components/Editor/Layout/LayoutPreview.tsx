@@ -13,7 +13,7 @@ const PADDING = 40; // Thêm padding cho chế độ auto-fit
 
 const Preview: React.FC<PreviewProps> = ({ components }) => {
     const { settings } = useGridSettings();
-    const { autoWidth, pageWidth, pageHeight, pageColor } = settings;
+    const { autoWidth, layoutWidth, layoutHeight, layoutColor } = settings;
 
     const [windowWidth, setWindowWidth] = useState<number>(window.innerWidth)
 
@@ -35,22 +35,22 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
         h: Math.round(comp.h * 10),
     }))
 
-    const maxRows = Math.floor(pageHeight / 3);
-    const layoutWidth = autoWidth ? windowWidth - 2 * PADDING : pageWidth
-
+    const maxRows = Math.floor(layoutHeight / 3);
+    const layoutWidthBySetting = autoWidth ? windowWidth : layoutWidth
+    console.log(layoutColor, 'layoutColorzzz')
     return (
         <div
-            className="flex justify-center items-center  w-full h-full" // Căn giữa nội dung bằng Flexbox
+            className="flex justify-center items-center  w-full h-full bg-gray-200" // Căn giữa nội dung bằng Flexbox
         >
             <div
                 className="relative"
                 style={{
-                    width: `${layoutWidth}px`,
-                    height: `${pageHeight}px`,
-                    backgroundColor: pageColor,
-                    paddingLeft: autoWidth ? `${PADDING}px` : '0',
-                    paddingRight: autoWidth ? `${PADDING}px` : '0',
-                    boxSizing: 'border-box', // Đảm bảo padding không làm thay đổi kích thước tổng thể
+                    width: `${layoutWidthBySetting}px`,
+                    height: `${layoutHeight}px`,
+                    backgroundColor: layoutColor,
+                    // paddingLeft: autoWidth ? `${PADDING}px` : '0',
+                    // paddingRight: autoWidth ? `${PADDING}px` : '0',
+                    // boxSizing: 'border-box', // Đảm bảo padding không làm thay đổi kích thước tổng thể
                 }}
             >
                 <GridLayout
@@ -58,7 +58,7 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
                     layout={layout}
                     cols={120} // Tăng số cột để có bước nhảy nhỏ hơn
                     rowHeight={3} // Giảm chiều cao hàng để có bước nhảy nhỏ hơn
-                    width={layoutWidth}
+                    width={layoutWidthBySetting}
                     maxRows={maxRows}
                     isResizable={false}
                     isDraggable={false}
@@ -67,6 +67,7 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
                     containerPadding={[0, 0]}
                     allowOverlap={true}
                     autoSize={false}
+                    useCSSTransforms={false}
                 >
                     {components.map((comp) => (
                         <div key={comp.id}>
