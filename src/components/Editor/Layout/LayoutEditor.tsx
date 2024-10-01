@@ -64,12 +64,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const handleOpenSettings = () => setOpenSettings(true);
     const handleCloseSettings = () => setOpenSettings(false);
 
-    // useEffect(() => {
-    //     if (!autoFit) {
-    //         setZoom(1);
-    //     }
-    // }, [layoutWidth, layoutHeight, autoFit]);
-
     // Set zoom to 100% when component mounts
     useEffect(() => {
         setZoom(1);

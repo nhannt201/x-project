@@ -60,9 +60,11 @@ const Home: React.FC = () => {
             setSelectedComponent(null);
         }
     };
+    const [activeTab, setActiveTab] = useState<'pageList' | 'components' | null>(null);
 
-    const [isPageListCollapsed, setIsPageListCollapsed] = useState(true);
-    const [isListComponentCollapsed, setIsListComponentCollapsed] = useState(true);
+    const handleToggleTab = (tab: 'pageList' | 'components') => {
+        setActiveTab(prev => (prev === tab ? null : tab));
+    };
 
 
     return (
@@ -94,30 +96,30 @@ const Home: React.FC = () => {
 
                 {!showPreview && (
                     <>
-
                         <FixedIconSidebar
-                            onTogglePageList={() => setIsPageListCollapsed(!isPageListCollapsed)}
-                            onToggleListComponent={() => setIsListComponentCollapsed(!isListComponentCollapsed)}
-                            isPageListCollapsed={isPageListCollapsed}
-                            isListComponentCollapsed={isListComponentCollapsed}
+                            activeTab={activeTab}
+                            onToggleTab={handleToggleTab}
                         />
 
-                        <Collapsed
-                            isCollapsed={isPageListCollapsed}
-                            onToggle={() => setIsPageListCollapsed(!isPageListCollapsed)}
-                            title='Page List'
+
+                        {activeTab === 'pageList' && <Collapsed
+                            title="Page List"
+                            onToggle={() => setActiveTab(null)}
                         >
+                            <PageList />
+                        </Collapsed>}
 
-                            <PageList isCollapsed={isPageListCollapsed} />
 
-                        </Collapsed>
-                        <Collapsed
-                            isCollapsed={isListComponentCollapsed}
-                            onToggle={() => setIsListComponentCollapsed(!isListComponentCollapsed)}
-                            title='Components'
+                        {activeTab === 'components' && <Collapsed
+                            title="Components"
+                            onToggle={() => setActiveTab(null)}
                         >
                             <ListComponent addComponent={addComponent} />
-                        </Collapsed></>
+                        </Collapsed>}
+
+
+
+                    </>
                 )}
 
                 {!showPreview ? (
