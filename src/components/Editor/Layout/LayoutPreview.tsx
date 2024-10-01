@@ -6,10 +6,11 @@ import { ComponentType } from '@/types/layout'
 import useGridSettings from '@/hooks/useGridSettings'
 
 type PreviewProps = {
-    components: ComponentType[]
+    components: ComponentType[];
+    deviceSize: string
 }
 
-const Preview: React.FC<PreviewProps> = ({ components }) => {
+const Preview: React.FC<PreviewProps> = ({ components, deviceSize }) => {
     const { settings, pageSetting } = useGridSettings();
     const { autoWidth, layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
 
@@ -36,6 +37,28 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
     const maxRows = layoutHeight / 3;
     const layoutWidthBySetting = autoWidth ? windowWidth : layoutWidth
 
+    const getdeviceSize = (): { width: number; height: number } => {
+        switch (deviceSize) {
+            case 'mobile':
+                return ({
+                    width: 360,
+                    height: 640
+                })
+            case 'tablet':
+                return ({
+                    width: 728,
+                    height: 1024
+                })
+            case 'desktop':
+            default:
+                return ({
+                    width: layoutWidthBySetting,
+                    height: layoutHeight
+                })
+
+        }
+    };
+
     return (
         <div
             className={`flex w-full h-full ${pageSetting.alignmentClass}`}
@@ -44,9 +67,9 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
             <div
                 className="relative"
                 style={{
-                    width: `${layoutWidthBySetting}px`,
-                    height: `${layoutHeight}px`,
                     backgroundColor: layoutColor,
+                    width: `${getdeviceSize().width}px`,
+                    height: `${getdeviceSize().height}px`
                 }}
             >
                 <GridLayout
@@ -54,7 +77,7 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
                     layout={layout}
                     cols={120} // Tăng số cột để có bước nhảy nhỏ hơn
                     rowHeight={3} // Giảm chiều cao hàng để có bước nhảy nhỏ hơn
-                    width={layoutWidthBySetting}
+                    width={getdeviceSize().width}
                     maxRows={maxRows}
                     isResizable={false}
                     isDraggable={false}

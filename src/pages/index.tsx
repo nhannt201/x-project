@@ -8,11 +8,13 @@ import ComponentEditor from '@/components/Editor/SidebarRight/ComponentEditor';
 import PageList from '@/components/Editor/SidebarLeft/PageList';
 import Collapsed from '@/components/Collapsed'; // Import component Collapsed
 import FixedIconSidebar from '@/components/Editor/SidebarLeft/FixedIconSidebar';
+import Header, { DeviceSize } from '@/components/Header';
 
 const Home: React.FC = () => {
     const [components, setComponents] = useState<ComponentType[]>([]);
     const [showPreview, setShowPreview] = useState(false);
     const [selectedComponent, setSelectedComponent] = useState<number | null>(null);
+    const [deviceSize, setDeviceSize] = useState<DeviceSize>('desktop');
 
     // Lưu trạng thái vào localStorage
     useEffect(() => {
@@ -66,29 +68,16 @@ const Home: React.FC = () => {
         setActiveTab(prev => (prev === tab ? null : tab));
     };
 
-
     return (
         <div className="flex flex-col h-screen w-full overflow-y-hidden">
             {/* Header */}
-            <header className="flex justify-between items-center bg-gray-900 text-white p-4">
-                <h1 className="text-xl font-bold">X Builder</h1>
-                {!showPreview ? (
-                    <button
-                        onClick={handlePreview}
-                        className="p-2 bg-gray-600 text-white rounded hover:bg-gray-500 focus:outline-none transition duration-300"
-                    >
-                        Preview
-                    </button>
-                ) : (
-                    <button
-                        onClick={handleEdit}
-                        className="p-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 focus:outline-none transition duration-300"
-                    >
-                        Edit
-                    </button>
-                )}
-
-            </header>
+            <Header
+                showPreview={showPreview}
+                handlePreview={handlePreview}
+                handleEdit={handleEdit}
+                setDeviceSize={setDeviceSize}
+                selectedSize={deviceSize}
+            />
 
 
             {/* Nội dung chính */}
@@ -130,7 +119,7 @@ const Home: React.FC = () => {
                         selectedComponent={selectedComponent}
                     />
                 ) : (
-                    <LayoutPreview components={components} />
+                    <LayoutPreview components={components} deviceSize={deviceSize} />
                 )}
 
                 {!showPreview && (
