@@ -7,8 +7,6 @@ import { ComponentType } from '@/types/layout';
 import { isLayoutEqual } from '@/utils/layoutUtils';
 import LayoutToolbar from './LayoutToolbar';
 import SettingsDialog from '@/components/SettingsDialog';
-import Snackbar from '@mui/material/Snackbar';
-import Alert from '@mui/material/Alert';
 import useGridSettings from '@/hooks/useGridSettings';
 
 const PADDING = 40; // Thêm padding cho chế độ auto-fit
@@ -38,38 +36,22 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         zoomIn,
         zoomOut,
         resetZoom,
-        showAutoFitMessage,
-        setShowAutoFitMessage,
     } = useGridSettings();
-    const { autoWidth, layoutWidth, layoutHeight, layoutColor } = settings;
+    const { layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
 
     // Adjust zoom based on settings
     const handleFit = () => {
         if (gridRef.current) {
             const containerWidth = gridRef.current.clientWidth;
-            const containerHeight = gridRef.current.clientHeight;
 
-            if (autoWidth) {
-                // Zoom để vừa với chiều rộng, bao gồm padding
-                const zoomWidth = (containerWidth - PADDING * 2) / layoutWidth;
-                const newZoom = Math.min(zoomWidth, 2);
-                setZoom(newZoom);
-            } else {
-                // Zoom để vừa với chiều cao
-                const zoomHeight = (containerHeight - PADDING * 2) / layoutHeight;
-                const newZoom = Math.min(zoomHeight, 2);
-                setZoom(newZoom);
-            }
+            const zoomWidth = (containerWidth - PADDING * 2) / layoutWidth;
+            const newZoom = Math.min(zoomWidth, 2);
+            setZoom(newZoom)
         }
     };
 
     const handleSaveSettings = (newSettings: typeof settings) => {
         setSettings(newSettings);
-        if (newSettings.autoWidth) {
-            handleFit();
-            setShowAutoFitMessage(true); // Hiển thị thông báo khi auto-fit được bật
-        }
-        // Nếu Auto Width không được bật, không gọi handleFit để giữ zoom hiện tại
     };
 
     // Handle resetting settings to default
@@ -82,45 +64,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const handleOpenSettings = () => setOpenSettings(true);
     const handleCloseSettings = () => setOpenSettings(false);
 
-    // Handle ResizeObserver when autoWidth is enabled
-    useEffect(() => {
-        let resizeObserver: ResizeObserver | null = null;
-
-        if (autoWidth && gridRef.current) {
-            resizeObserver = new ResizeObserver(() => {
-                handleFit();
-            });
-            resizeObserver.observe(gridRef.current);
-            handleFit(); // Adjust zoom initially
-        } else {
-            // Khi autoWidth tắt, đặt zoom về 100%
-            setZoom(1);
-        }
-
-        return () => {
-            if (resizeObserver && gridRef.current) {
-                resizeObserver.disconnect();
-            }
-        };
-    }, [autoWidth, layoutWidth, layoutHeight]);
-
-    // Adjust zoom when pageWidth or pageHeight changes and autoWidth is disabled
-    useEffect(() => {
-        if (!autoWidth) {
-            setZoom(1);
-        }
-    }, [layoutWidth, layoutHeight, autoWidth]);
-
-    // Close Snackbar
-    const handleCloseSnackbar = (
-        event?: React.SyntheticEvent | Event,
-        reason?: string
-    ) => {
-        if (reason === 'clickaway') {
-            return;
-        }
-        setShowAutoFitMessage(false);
-    };
+    // useEffect(() => {
+    //     if (!autoFit) {
+    //         setZoom(1);
+    //     }
+    // }, [layoutWidth, layoutHeight, autoFit]);
 
     // Set zoom to 100% when component mounts
     useEffect(() => {
@@ -205,22 +153,26 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 zoomLevel={zoom}
                 onZoomIn={zoomIn}
                 onZoomOut={zoomOut}
-                onReset={resetZoom} // Reset chỉ zoom
+                onFit={handleFit}
+                onReset={resetZoom}
                 onOpenSettings={handleOpenSettings}
             />
-            <div className="flex-1 overflow-auto bg-gray-200 relative">
+            <div
+                className={'flex-1 overflow-auto relative'}
+                style={{ backgroundColor: pageBackgroundColor }}
+            >
                 <div
-                    className="mx-auto flex-1 m-8 relative "
+                    className={'mx-auto flex-1 m-8 relative'}
                     style={{
                         width: `${layoutWidth * zoom}px`,
                         height: `${layoutHeight * zoom}px`,
-                        backgroundColor: layoutColor
+                        backgroundColor: layoutColor,
                     }}
                 >
                     <GridLayout
                         className="layout h-[-webkit-fill-available]"
                         layout={layout}
-                        cols={120}
+                        cols={DEFAULT_COLS}
                         rowHeight={3 * zoom}
                         width={layoutWidth * zoom}
                         maxRows={maxRows}
@@ -275,7 +227,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                     onReset={handleResetSettings}
                 />
                 {/* Thông báo khi auto-fit được bật sử dụng MUI Snackbar */}
-                <Snackbar
+                {/* <Snackbar
                     open={showAutoFitMessage}
                     autoHideDuration={4000}
                     onClose={handleCloseSnackbar}
@@ -284,7 +236,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                     <Alert onClose={handleCloseSnackbar} severity="info" sx={{ width: '100%' }}>
                         Auto-Fit đã được bật! Trang sẽ tự động scale theo kích thước vùng chứa.
                     </Alert>
-                </Snackbar>
+                </Snackbar> */}
             </div>
         </div>
     );

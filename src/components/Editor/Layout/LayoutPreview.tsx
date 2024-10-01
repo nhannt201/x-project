@@ -9,11 +9,9 @@ type PreviewProps = {
     components: ComponentType[]
 }
 
-const PADDING = 40; // Thêm padding cho chế độ auto-fit
-
 const Preview: React.FC<PreviewProps> = ({ components }) => {
-    const { settings } = useGridSettings();
-    const { autoWidth, layoutWidth, layoutHeight, layoutColor } = settings;
+    const { settings, pageSetting } = useGridSettings();
+    const { autoWidth, layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
 
     const [windowWidth, setWindowWidth] = useState<number>(window.innerWidth)
 
@@ -35,12 +33,13 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
         h: Math.round(comp.h * 10),
     }))
 
-    const maxRows = Math.floor(layoutHeight / 3);
+    const maxRows = layoutHeight / 3;
     const layoutWidthBySetting = autoWidth ? windowWidth : layoutWidth
 
     return (
         <div
-            className="flex justify-center items-center  w-full h-full bg-gray-200" // Căn giữa nội dung bằng Flexbox
+            className={`flex w-full h-full ${pageSetting.alignmentClass}`}
+            style={{ backgroundColor: pageBackgroundColor }}
         >
             <div
                 className="relative"
@@ -48,9 +47,6 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
                     width: `${layoutWidthBySetting}px`,
                     height: `${layoutHeight}px`,
                     backgroundColor: layoutColor,
-                    // paddingLeft: autoWidth ? `${PADDING}px` : '0',
-                    // paddingRight: autoWidth ? `${PADDING}px` : '0',
-                    // boxSizing: 'border-box', // Đảm bảo padding không làm thay đổi kích thước tổng thể
                 }}
             >
                 <GridLayout

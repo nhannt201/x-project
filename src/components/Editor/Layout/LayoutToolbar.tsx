@@ -7,6 +7,7 @@ interface LayoutToolbarProps {
     onZoomIn: () => void;
     onZoomOut: () => void;
     onReset: () => void;
+    onFit: () => void;
     onOpenSettings: () => void;
 }
 
@@ -14,6 +15,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
     zoomLevel,
     onZoomIn,
     onZoomOut,
+    onFit,
     onReset,
     onOpenSettings,
 }) => {
@@ -33,6 +35,13 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                     aria-label="Phóng to"
                 >
                     +
+                </button>
+                <button
+                    onClick={onFit}
+                    className="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200"
+                    aria-label="Vừa trang"
+                >
+                    Fit
                 </button>
                 <button
                     onClick={onReset}

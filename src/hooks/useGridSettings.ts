@@ -1,24 +1,23 @@
 // src/hooks/useGridSettings.ts
+import { AlignmentOptions, Settings } from '@/types/settings';
 import { useState, useEffect, useCallback } from 'react';
-
-interface Settings {
-    autoWidth: boolean;
-    layoutWidth: number;
-    layoutHeight: number;
-    layoutColor: string;
-}
 
 const DEFAULT_SETTINGS: Settings = {
     autoWidth: false,
-    layoutWidth: 1280,    // Cập nhật giá trị mặc định
-    layoutHeight: 1024,   // Cập nhật giá trị mặc định
+    layoutWidth: 1280,    
+    layoutHeight: 1024,   
     layoutColor: '#ffffff',
+
+    pageCustomUrl: '/',
+    pageAlignment: 'top-center',
+    pageTitle: 'Default Page name',
+    pageDescription: "",
+    pageBackgroundColor: '#e5e7eb'
 };
 
 const useGridSettings = () => {
     const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
     const [zoom, setZoom] = useState<number>(1);
-    const [showAutoFitMessage, setShowAutoFitMessage] = useState<boolean>(false);
 
     // Load settings from localStorage
     const loadSettings = useCallback(() => {
@@ -67,30 +66,28 @@ const useGridSettings = () => {
         loadSettings();
     }, [loadSettings]);
 
-    // Auto-close Auto-Fit message after 4 seconds
-    useEffect(() => {
-        let timer: NodeJS.Timeout;
-        if (showAutoFitMessage) {
-            timer = setTimeout(() => {
-                setShowAutoFitMessage(false);
-            }, 4000);
-        }
-        return () => {
-            if (timer) clearTimeout(timer);
-        };
-    }, [showAutoFitMessage]);
 
+    const alignmentClassMap: Record<AlignmentOptions, string> = {
+        'top-left': 'items-start justify-start',
+        'top-center': 'top-0 justify-center',
+        'top-right': 'top-0 justify-end',
+        'center': 'inset-0 flex items-center justify-center',
+    };
+
+    const pageSetting = {
+        alignmentClass: alignmentClassMap[settings.pageAlignment]
+    }
+    
     return {
         settings,
         setSettings: saveSettings,
         resetSettings,
+        pageSetting,
         zoom,
         setZoom,
         zoomIn,
         zoomOut,
         resetZoom,
-        showAutoFitMessage,
-        setShowAutoFitMessage,
     };
 };
 
