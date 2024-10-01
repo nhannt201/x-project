@@ -68,7 +68,7 @@ const Home: React.FC = () => {
 
 
     return (
-        <div className="flex flex-col h-screen">
+        <div className="flex flex-col h-screen w-full overflow-y-hidden">
             {/* Header */}
             <header className="flex justify-between items-center bg-gray-900 text-white p-4">
                 <h1 className="text-xl font-bold">X Builder</h1>
