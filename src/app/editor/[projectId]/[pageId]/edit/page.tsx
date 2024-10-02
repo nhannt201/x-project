@@ -8,7 +8,7 @@ import FixedIconSidebar from '@/ui/Editor/SidebarLeft/FixedIconSidebar';
 import ListComponent from '@/ui/Editor/SidebarLeft/ListComponent';
 import PageList from '@/ui/Editor/SidebarLeft/PageList';
 import ComponentEditor from '@/ui/Editor/SidebarRight/ComponentEditor';
-import Header, { DeviceSize } from '@/ui/Editor/Header';
+import Header from '@/ui/Editor/Header';
 
 import { useState, useEffect } from 'react';
 
@@ -17,7 +17,6 @@ const Home: React.FC = () => {
     const [components, setComponents] = useState<ComponentType[]>([]);
     const [showPreview, setShowPreview] = useState(false);
     const [selectedComponent, setSelectedComponent] = useState<number | null>(null);
-    const [deviceSize, setDeviceSize] = useState<DeviceSize>('desktop');
     const [activeTab, setActiveTab] = useState<'pageList' | 'components' | null>(null);
 
     // Trạng thái để theo dõi quá trình khởi tạo từ localStorage
@@ -94,14 +93,15 @@ const Home: React.FC = () => {
     };
 
     return (
-        <div className="flex flex-col h-screen w-full overflow-y-hidden">
+        <div className="flex flex-col h-screen w-full">
             {/* Header */}
             <Header
                 showPreview={showPreview}
                 handlePreview={handlePreview}
                 handleEdit={handleEdit}
-                setDeviceSize={setDeviceSize}
-                selectedSize={deviceSize}
+                handleSave={handleEdit}
+                handlePublish={handleEdit}
+                projectName="Dự án Web bán hàng 5Canh"
             />
 
             {/* Nội dung chính */}
@@ -141,7 +141,7 @@ const Home: React.FC = () => {
                         selectedComponent={selectedComponent}
                     />
                 ) : (
-                    <LayoutPreview components={components} deviceSize={deviceSize} />
+                    <LayoutPreview components={components} />
                 )}
 
                 {!showPreview && (

@@ -1,87 +1,112 @@
 // components/Header.tsx
 
-import React, { FC } from 'react';
-
-export type DeviceSize = 'mobile' | 'tablet' | 'desktop';
+import React, { FC, useState } from 'react';
+import { FiSave, FiEye, FiSettings, FiEdit, FiUpload } from 'react-icons/fi';
+import ProjectSettingsModal from './ProjectSettingsModal'; // Component cho popup cài đặt dự án
 
 interface HeaderProps {
     showPreview: boolean;
     handlePreview: () => void;
     handleEdit: () => void;
-    setDeviceSize: (size: DeviceSize) => void;
-    selectedSize: DeviceSize;
+    handleSave: () => void;
+    handlePublish: () => void;
+    projectName: string;
 }
 
 const Header: FC<HeaderProps> = ({
     showPreview,
     handlePreview,
     handleEdit,
-    setDeviceSize,
-    selectedSize,
+    handleSave,
+    handlePublish,
+    projectName,
 }) => {
-    const handleSizeChange = (size: DeviceSize) => {
-        setDeviceSize(size);
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+    const toggleSettings = () => {
+        setIsSettingsOpen(!isSettingsOpen);
     };
 
     return (
-        <header className="flex justify-between items-center bg-gray-900 text-white p-4">
-            {/* Tiêu đề nằm ở bên trái */}
-            <a href="/"> <h1 className="text-xl font-bold">X Builder</h1></a>
+        <>
+            <header className="flex justify-between items-center bg-gray-900 text-white p-4 shadow-md">
+                {/* Logo ở bên trái */}
+                <a href="/" className="flex items-center space-x-2">
+                    <h1 className="text-xl font-bold">X Builder</h1>
+                </a>
 
-            {/* Các nút nằm ở bên phải */}
-            <div className="flex items-center space-x-2">
-                {!showPreview ? (
-                    <button
-                        onClick={handlePreview}
-                        className="p-2 bg-gray-600 text-white rounded hover:bg-gray-500 focus:outline-none transition duration-300"
+                {/* Tên dự án ở giữa với giới hạn width và truncate */}
+                <div className="flex-1 text-center px-4  truncate max-w-[50%]">
+                    <span
+                        className="text-lg font-medium"
+                        title={projectName}
                     >
-                        Preview
-                    </button>
-                ) : (
-                    <>
+                        {projectName}
+                    </span>
+                </div>
 
-                        {/* Các nút lựa chọn kích thước thiết bị */}
-                        <button
-                            onClick={() => handleSizeChange('mobile')}
-                            className={`p-2 rounded ${selectedSize === 'mobile'
-                                ? 'bg-blue-500 text-white'
-                                : 'bg-gray-600 text-white hover:bg-gray-500'
-                                } transition duration-300`}
-                        >
-                            Mobile
-                        </button>
-                        <button
-                            onClick={() => handleSizeChange('tablet')}
-                            className={`p-2 rounded ${selectedSize === 'tablet'
-                                ? 'bg-blue-500 text-white'
-                                : 'bg-gray-600 text-white hover:bg-gray-500'
-                                } transition duration-300`}
-                        >
-                            Tablet
-                        </button>
-                        <button
-                            onClick={() => handleSizeChange('desktop')}
-                            className={`p-2 rounded ${selectedSize === 'desktop'
-                                ? 'bg-blue-500 text-white'
-                                : 'bg-gray-600 text-white hover:bg-gray-500'
-                                } transition duration-300`}
-                        >
-                            Desktop
-                        </button>
-
-                        {/* Edit*/}
-
+                {/* Các nút nằm bên phải */}
+                <div className="flex items-center space-x-3">
+                    {!showPreview ? (
+                        <>
+                            <button
+                                onClick={handleSave}
+                                className="flex items-center p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
+                                title="Save"
+                            >
+                                <FiSave className="mr-1" />
+                                <span className="hidden sm:inline">Save</span>
+                            </button>
+                            <button
+                                onClick={handlePublish}
+                                className="flex items-center p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
+                                title="Publish"
+                            >
+                                <FiUpload className="mr-1" />
+                                <span className="hidden sm:inline">Publish</span>
+                            </button>
+                            <button
+                                onClick={handlePreview}
+                                className="flex items-center p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
+                                title="Preview"
+                            >
+                                <FiEye className="mr-1" />
+                                <span className="hidden sm:inline">Preview</span>
+                            </button>
+                            <button
+                                onClick={toggleSettings}
+                                className="flex items-center p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
+                                title="Project Settings"
+                            >
+                                <FiSettings className="mr-1" />
+                                <span className="hidden sm:inline">Settings</span>
+                            </button>
+                        </>
+                    ) : (
                         <button
                             onClick={handleEdit}
-                            className="p-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 focus:outline-none transition duration-300"
+                            className="flex items-center p-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 focus:outline-none transition duration-300"
+                            title="Edit"
                         >
-                            Edit
+                            <FiEdit className="mr-1" />
+                            <span className="hidden sm:inline">Edit</span>
                         </button>
+                    )}
+                </div>
+            </header>
 
-                    </>
-                )}
-            </div>
-        </header>
+            {/* Popup cài đặt dự án */}
+            {isSettingsOpen && (
+                <ProjectSettingsModal
+                    onClose={toggleSettings}
+                    initialSettings={{
+                        projectName: projectName,
+                        customSubdomain: '',
+                        customDomain: '',
+                    }}
+                />
+            )}
+        </>
     );
 };
 

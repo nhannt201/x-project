@@ -7,10 +7,9 @@ import ComponentRenderer from '../ComponentRenderer';
 
 type PreviewProps = {
     components: ComponentType[];
-    deviceSize: string
 }
 
-const Preview: React.FC<PreviewProps> = ({ components, deviceSize }) => {
+const Preview: React.FC<PreviewProps> = ({ components }) => {
     const { settings, pageSetting } = useGridSettings();
     const { autoWidth, layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
 
@@ -37,27 +36,27 @@ const Preview: React.FC<PreviewProps> = ({ components, deviceSize }) => {
     const maxRows = layoutHeight / 3;
     const layoutWidthBySetting = autoWidth ? windowWidth : layoutWidth
 
-    const getdeviceSize = (): { width: number; height: number } => {
-        switch (deviceSize) {
-            case 'mobile':
-                return ({
-                    width: 360,
-                    height: 640
-                })
-            case 'tablet':
-                return ({
-                    width: 728,
-                    height: 1024
-                })
-            case 'desktop':
-            default:
-                return ({
-                    width: layoutWidthBySetting,
-                    height: layoutHeight
-                })
+    // const getdeviceSize = (): { width: number; height: number } => {
+    //     switch (deviceSize) {
+    //         case 'mobile':
+    //             return ({
+    //                 width: 360,
+    //                 height: 640
+    //             })
+    //         case 'tablet':
+    //             return ({
+    //                 width: 728,
+    //                 height: 1024
+    //             })
+    //         case 'desktop':
+    //         default:
+    //             return ({
+    //                 width: layoutWidthBySetting,
+    //                 height: layoutHeight
+    //             })
 
-        }
-    };
+    //     }
+    // };
 
     return (
         <div
@@ -68,8 +67,8 @@ const Preview: React.FC<PreviewProps> = ({ components, deviceSize }) => {
                 className="relative"
                 style={{
                     backgroundColor: layoutColor,
-                    width: `${getdeviceSize().width}px`,
-                    height: `${getdeviceSize().height}px`
+                    width: `${layoutWidthBySetting}px`,
+                    height: `${layoutHeight}px`
                 }}
             >
                 <GridLayout
@@ -77,7 +76,7 @@ const Preview: React.FC<PreviewProps> = ({ components, deviceSize }) => {
                     layout={layout}
                     cols={120} // Tăng số cột để có bước nhảy nhỏ hơn
                     rowHeight={3} // Giảm chiều cao hàng để có bước nhảy nhỏ hơn
-                    width={getdeviceSize().width}
+                    width={layoutWidthBySetting}
                     maxRows={maxRows}
                     isResizable={false}
                     isDraggable={false}

@@ -38,7 +38,7 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({ component, editCompon
             </div>
 
             <div
-                className="absolute z-50 bg-white border rounded shadow-lg p-4 m-4"
+                className=" z-50 bg-white border rounded shadow-lg p-4 m-4"
             >
                 <h4 className="text-md font-semibold mb-2">Edit Component</h4>
                 {component.type === 'text' && (

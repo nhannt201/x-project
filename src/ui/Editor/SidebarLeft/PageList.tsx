@@ -16,27 +16,7 @@ const mockPages: Page[] = [
     { id: 5, title: 'Trang 5' },
     { id: 6, title: 'Trang 6' },
     { id: 7, title: 'Trang số 7 với cái tên dài lắm nha, bạn muốn làm chi hả' },
-    { id: 1, title: 'Trang 1' },
-    { id: 2, title: 'Trang 2' },
-    { id: 3, title: 'Trang 3' },
-    { id: 4, title: 'Trang 4' },
-    { id: 5, title: 'Trang 5' },
-    { id: 6, title: 'Trang 6' },
-    { id: 7, title: 'Trang số 7 với cái tên dài lắm nha, bạn muốn làm chi hả' },
-    { id: 1, title: 'Trang 1' },
-    { id: 2, title: 'Trang 2' },
-    { id: 3, title: 'Trang 3' },
-    { id: 4, title: 'Trang 4' },
-    { id: 5, title: 'Trang 5' },
-    { id: 6, title: 'Trang 6' },
-    { id: 7, title: 'Trang số 7 với cái tên dài lắm nha, bạn muốn làm chi hả' },
-    { id: 1, title: 'Trang 1' },
-    { id: 2, title: 'Trang 2' },
-    { id: 3, title: 'Trang 3' },
-    { id: 4, title: 'Trang 4' },
-    { id: 5, title: 'Trang 5' },
-    { id: 6, title: 'Trang 6' },
-    { id: 7, title: 'Trang số 7 với cái tên dài lắm nha, bạn muốn làm chi hả' },
+
 ];
 
 const PageList: React.FC = () => {

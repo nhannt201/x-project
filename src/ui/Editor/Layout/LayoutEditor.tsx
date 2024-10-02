@@ -152,6 +152,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 onFit={handleFit}
                 onReset={resetZoom}
                 onOpenSettings={handleOpenSettings}
+                pageName='Trang chủ giới thiệu'
             />
             <div
                 className={'flex-1 overflow-auto relative'}
