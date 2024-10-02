@@ -1,5 +1,5 @@
 // src/components/SettingsDialog.tsx
-import { AlignmentOptions, LayoutSetting, PageSetting, Settings } from '@/types/settings';
+import { AlignmentOptions, LayoutSetting, PageSetting, Settings } from '@/app/types/settings';
 import React, { useState, useEffect } from 'react';
 import { FaTimes } from 'react-icons/fa';
 

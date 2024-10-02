@@ -2,12 +2,14 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import GridLayout, { Layout } from 'react-grid-layout';
-import ComponentRenderer from '../../ComponentRenderer';
 import { ComponentType } from '@/types/layout';
 import { isLayoutEqual } from '@/utils/layoutUtils';
 import LayoutToolbar from './LayoutToolbar';
-import SettingsDialog from '@/components/SettingsDialog';
+import SettingsDialog from '../SettingsDialog';
 import useGridSettings from '@/hooks/useGridSettings';
+import ComponentRenderer from '../ComponentRenderer';
+import 'react-grid-layout/css/styles.css';
+import 'react-resizable/css/styles.css';
 
 const PADDING = 40; // Thêm padding cho chế độ auto-fit
 const DEFAULT_COLS = 120
@@ -192,8 +194,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         {components.map((comp) => (
                             <div
                                 key={comp.id}
-                                id={`cursor-pointer grid-item-${comp.id}`}
-                                className={`bg-transparent ${comp.id === selectedComponent
+                                id={`grid-item-${comp.id}`} // Chỉ gán id cho grid item
+                                className={`cursor-pointer bg-transparent ${comp.id === selectedComponent
                                     ? 'border border-gray-800'
                                     : 'border border-gray-300'
                                     }`}
@@ -201,6 +203,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                     if (!isDragging) {
                                         setSelectedComponent(comp.id);
                                     }
+                                    console.log('onClick');
                                 }}
                             >
                                 <ComponentRenderer
@@ -210,6 +213,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                 />
                             </div>
                         ))}
+
                     </GridLayout>
 
                 </div>

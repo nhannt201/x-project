@@ -1,4 +1,3 @@
-// src/components/ComponentRenderer.tsx
 import React from 'react'
 
 type ComponentType = {

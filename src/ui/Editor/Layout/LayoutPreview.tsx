@@ -1,9 +1,9 @@
 // src/components/Preview.tsx
 import React, { useEffect, useState } from 'react'
 import GridLayout, { Layout } from 'react-grid-layout'
-import ComponentRenderer from '../../ComponentRenderer'
 import { ComponentType } from '@/types/layout'
-import useGridSettings from '@/hooks/useGridSettings'
+import useGridSettings from '@/hooks/useGridSettings';
+import ComponentRenderer from '../ComponentRenderer';
 
 type PreviewProps = {
     components: ComponentType[];

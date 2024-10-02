@@ -26,7 +26,7 @@ const Header: FC<HeaderProps> = ({
     return (
         <header className="flex justify-between items-center bg-gray-900 text-white p-4">
             {/* Tiêu đề nằm ở bên trái */}
-            <h1 className="text-xl font-bold">X Builder</h1>
+            <a href="/"> <h1 className="text-xl font-bold">X Builder</h1></a>
 
             {/* Các nút nằm ở bên phải */}
             <div className="flex items-center space-x-2">
