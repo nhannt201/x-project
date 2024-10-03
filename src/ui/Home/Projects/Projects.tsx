@@ -71,7 +71,7 @@ export default function ProjectsPage() {
     };
 
     return (
-        <div>
+        <div className="p-4">
             {/* Thanh công cụ trên */}
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-2xl font-bold">Projects</h2>

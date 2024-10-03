@@ -9,6 +9,7 @@ interface ProjectSettingsModalProps {
         projectName: string;
         customSubdomain: string;
         customDomain: string;
+        defaultPage?: string; // Thêm trường defaultPage
     };
 }
 
@@ -19,6 +20,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose, initialS
     const [projectName, setProjectName] = useState(initialSettings?.projectName || '');
     const [customSubdomain, setCustomSubdomain] = useState(initialSettings?.customSubdomain || '');
     const [customDomain, setCustomDomain] = useState(initialSettings?.customDomain || '');
+    const [defaultPage, setDefaultPage] = useState(initialSettings?.defaultPage || 'home'); // Thêm state cho defaultPage
     const [errors, setErrors] = useState<{ subdomain: string; domain: string }>({ subdomain: '', domain: '' });
     const firstInputRef = useRef<HTMLInputElement>(null);
 
@@ -82,7 +84,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose, initialS
         if (valid) {
             // Xử lý lưu thay đổi (gọi API hoặc cập nhật state cha)
             // Ví dụ:
-            // saveProjectSettings({ projectName, customSubdomain, customDomain });
+            // saveProjectSettings({ projectName, customSubdomain, customDomain, defaultPage });
             onClose();
         }
     };
@@ -111,8 +113,8 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose, initialS
                         <button
                             onClick={() => setActiveTab('general')}
                             className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'general'
-                                    ? 'border-blue-600 text-blue-600'
-                                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                ? 'border-blue-600 text-blue-600'
+                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                                 }`}
                         >
                             General
@@ -120,8 +122,8 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose, initialS
                         <button
                             onClick={() => setActiveTab('advanced')}
                             className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'advanced'
-                                    ? 'border-blue-600 text-blue-600'
-                                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                ? 'border-blue-600 text-blue-600'
+                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                                 }`}
                         >
                             Advanced
@@ -182,6 +184,25 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose, initialS
                                         </p>
                                     )
                                 )}
+                            </div>
+
+                            {/* Default Page */}
+                            <div>
+                                <label htmlFor="defaultPage" className="block text-sm font-medium mb-1">
+                                    Default Page
+                                </label>
+                                <select
+                                    id="defaultPage"
+                                    className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    value={defaultPage}
+                                    onChange={(e) => setDefaultPage(e.target.value)}
+                                >
+                                    <option value="home">Home</option>
+                                    <option value="about">About</option>
+                                    <option value="contact">Contact</option>
+                                    <option value="dashboard">Dashboard</option>
+                                    {/* Thêm các lựa chọn khác nếu cần */}
+                                </select>
                             </div>
                         </div>
                     )}

@@ -8,7 +8,7 @@ const DEFAULT_SETTINGS: Settings = {
     layoutHeight: 1024,   
     layoutColor: '#ffffff',
 
-    pageCustomUrl: '/',
+    pageCustomPath: '/',
     pageAlignment: 'top-center',
     pageTitle: 'Default Page name',
     pageDescription: "",
