@@ -1,9 +1,15 @@
 'use client';
 
-import Projects from "@/ui/Home/Projects/Projects";
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+const Home = () => {
+    const router = useRouter();
 
+    useEffect(() => {
+        router.push('/projects');
+    }, [router]);
 
-export default function Home() {
+    return null;
+};
 
-    return <Projects />
-}
+export default Home;

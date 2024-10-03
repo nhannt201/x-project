@@ -4,44 +4,28 @@ import { useState, useEffect } from 'react';
 import { FaThList, FaTh, FaPlus, FaSearch } from 'react-icons/fa';
 import ActionMenu from './ActionMenu';
 import NewProjectModal from './NewProjectModal';
+import { Project } from '@/types/project';
 
-interface Project {
-    id: number;
-    name: string;
-    status: 'Published' | 'Draft';
-    thumbnail: string;
-    createdAt: string;
-    updatedAt: string;
+// interface Project {
+//     id: number;
+//     name: string;
+//     status: 'Published' | 'Draft';
+//     thumbnail: string;
+//     createdAt: string;
+//     updatedAt: string;
+// }
+
+interface ProjectsProps {
+    data: Project[]
 }
 
-export default function ProjectsPage() {
+
+export default function ProjectsPage({ data }: ProjectsProps) {
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
     const [searchQuery, setSearchQuery] = useState('');
-    const [projects, setProjects] = useState<Project[]>([]);
+    const [projects, setProjects] = useState<Project[]>(data || []);
     const [sortBy, setSortBy] = useState<'name' | 'createdAt' | 'updatedAt'>('name');
     const [isModalOpen, setIsModalOpen] = useState(false);
-
-    // Sử dụng ảnh mặc định cho thumbnail
-    useEffect(() => {
-        const sampleProjects = [
-            { id: 1, name: 'Project One', status: 'Published' },
-            { id: 2, name: 'Project Two', status: 'Draft' },
-            { id: 3, name: 'Project Three', status: 'Published' },
-            // Thêm các project khác nếu cần
-        ];
-
-        const defaultThumbnail =
-            'https://images.pexels.com/photos/18111570/pexels-photo-18111570/free-photo-of-dem-d-ng-ph-t-i-d-cu.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2';
-
-        const projectsWithThumbnails = sampleProjects.map((project) => ({
-            ...project,
-            thumbnail: defaultThumbnail,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-        }));
-
-        setProjects(projectsWithThumbnails);
-    }, []);
 
     // Lọc và sắp xếp projects
     const filteredProjects = projects
@@ -56,18 +40,16 @@ export default function ProjectsPage() {
         });
 
     const handleCreateProject = (name: string, slug: string) => {
-        const defaultThumbnail =
-            'https://images.pexels.com/photos/18111570/pexels-photo-18111570/free-photo-of-dem-d-ng-ph-t-i-d-cu.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2';
+        // const defaultThumbnail =
+        //     'https://images.pexels.com/photos/18111570/pexels-photo-18111570/free-photo-of-dem-d-ng-ph-t-i-d-cu.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2';
 
-        const newProject: Project = {
-            id: projects.length + 1,
-            name,
-            status: 'Draft',
-            thumbnail: defaultThumbnail,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-        };
-        setProjects([...projects, newProject]);
+        // const newProject: Project = {
+        //     id: projects.length + 1,
+        //     name,
+        //     createdAt: new Date().toISOString(),
+        //     updatedAt: new Date().toISOString(),
+        // };
+        // setProjects([...projects, newProject]);
     };
 
     return (
@@ -135,17 +117,17 @@ export default function ProjectsPage() {
                         >
                             <a href={`/editor/${project.id}/${project.id}/edit`} className="block">
                                 <img
-                                    src={project.thumbnail}
+                                    src="https://via.placeholder.com/150"
                                     alt={project.name}
                                     className="w-full h-32 object-cover"
                                 />
                                 <div className="p-4">
                                     <h3 className="text-lg font-semibold">{project.name}</h3>
-                                    <p className="text-sm text-gray-600">{project.status}</p>
-                                    <p className="text-sm text-gray-500">
+                                    {/* <p className="text-sm text-gray-600">{project.status}</p> */}
+                                    <p className="text-sm text-gray-500" suppressHydrationWarning >
                                         Ngày tạo: {new Date(project.createdAt).toLocaleDateString()}
                                     </p>
-                                    <p className="text-sm text-gray-500">
+                                    <p className="text-sm text-gray-500" suppressHydrationWarning >
                                         Cập nhật: {new Date(project.updatedAt).toLocaleDateString()}
                                     </p>
                                 </div>
@@ -167,13 +149,13 @@ export default function ProjectsPage() {
                         >
                             <a href={`/projects/${project.id}/edit`} className="flex items-center flex-1">
                                 <img
-                                    src={project.thumbnail}
+                                    src="https://via.placeholder.com/150"
                                     alt={project.name}
                                     className="w-24 h-24 object-cover rounded-l-md"
                                 />
                                 <div className="p-4">
                                     <h3 className="text-lg font-semibold">{project.name}</h3>
-                                    <p className="text-sm text-gray-600">{project.status}</p>
+                                    {/* <p className="text-sm text-gray-600">{project.status}</p> */}
                                     <p className="text-sm text-gray-500">
                                         Ngày tạo: {new Date(project.createdAt).toLocaleDateString()}
                                     </p>
