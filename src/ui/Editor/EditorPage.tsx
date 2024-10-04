@@ -1,19 +1,22 @@
 'use client';
 
-import { ComponentType } from '@/types/layout';
-import Collapsed from '@/ui/Editor/Collapsed';
-import LayoutEditor from '@/ui/Editor/Layout/LayoutEditor';
-import LayoutPreview from '@/ui/Editor/Layout/LayoutPreview';
-import FixedIconSidebar from '@/ui/Editor/SidebarLeft/FixedIconSidebar';
-import ListComponent from '@/ui/Editor/SidebarLeft/ListComponent';
-import PageList from '@/ui/Editor/SidebarLeft/PageList';
-import ComponentEditor from '@/ui/Editor/SidebarRight/ComponentEditor';
-import Header from '@/ui/Editor/Header';
+import { ComponentType } from "@/types/layout";
+import { useEffect, useState } from "react";
+import Header from "./Header";
+import FixedIconSidebar from "./SidebarLeft/FixedIconSidebar";
+import Collapsed from "./Collapsed";
+import PageList from "./SidebarLeft/PageList";
+import ListComponent from "./SidebarLeft/ListComponent";
+import LayoutEditor from "./Layout/LayoutEditor";
+import LayoutPreview from "./Layout/LayoutPreview";
+import ComponentEditor from "./SidebarRight/ComponentEditor";
+import { Project } from "@/types/project";
+import { useParams } from "next/navigation";
 
-import { useState, useEffect } from 'react';
 
-const Home: React.FC = () => {
-    // Khởi tạo trạng thái mà không truy cập localStorage
+
+function EditorPage({ projectData }: { projectData: Project }) {
+    const { pageId } = useParams();
     const [components, setComponents] = useState<ComponentType[]>([]);
     const [showPreview, setShowPreview] = useState(false);
     const [selectedComponent, setSelectedComponent] = useState<number | null>(null);
@@ -22,7 +25,6 @@ const Home: React.FC = () => {
     // Trạng thái để theo dõi quá trình khởi tạo từ localStorage
     const [isInitialized, setIsInitialized] = useState(false);
 
-    // Truy xuất components từ localStorage khi component mount
     useEffect(() => {
         if (typeof window !== 'undefined') {
             const savedComponents = localStorage.getItem('components');
@@ -92,6 +94,8 @@ const Home: React.FC = () => {
         setActiveTab((prev) => (prev === tab ? null : tab));
     };
 
+    const currentPage = projectData.page_layouts.find(p => p.documentId === pageId)
+
     return (
         <div className="flex flex-col h-screen w-full">
             {/* Header */}
@@ -101,7 +105,7 @@ const Home: React.FC = () => {
                 handleEdit={handleEdit}
                 handleSave={handleEdit}
                 handlePublish={handleEdit}
-                projectName="Dự án Web bán hàng 5Canh"
+                projectName={projectData.name}
             />
 
             {/* Nội dung chính */}
@@ -118,7 +122,7 @@ const Home: React.FC = () => {
                                 title="Page List"
                                 onToggle={() => setActiveTab(null)}
                             >
-                                <PageList />
+                                <PageList data={projectData.page_layouts || []} />
                             </Collapsed>
                         )}
 
@@ -139,6 +143,7 @@ const Home: React.FC = () => {
                         setComponents={setComponents}
                         setSelectedComponent={setSelectedComponent}
                         selectedComponent={selectedComponent}
+                        pageData={currentPage}
                     />
                 ) : (
                     <LayoutPreview components={components} />
@@ -162,4 +167,4 @@ const Home: React.FC = () => {
     );
 };
 
-export default Home;
+export default EditorPage;

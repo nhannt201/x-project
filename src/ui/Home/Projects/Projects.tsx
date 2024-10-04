@@ -1,33 +1,22 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { FaThList, FaTh, FaPlus, FaSearch } from 'react-icons/fa';
 import ActionMenu from './ActionMenu';
 import NewProjectModal from './NewProjectModal';
 import { Project } from '@/types/project';
-
-// interface Project {
-//     id: number;
-//     name: string;
-//     status: 'Published' | 'Draft';
-//     thumbnail: string;
-//     createdAt: string;
-//     updatedAt: string;
-// }
 
 interface ProjectsProps {
     data: Project[]
 }
 
 
-export default function ProjectsPage({ data }: ProjectsProps) {
+export default function ProjectsPage({ data: projects }: ProjectsProps) {
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
     const [searchQuery, setSearchQuery] = useState('');
-    const [projects, setProjects] = useState<Project[]>(data || []);
     const [sortBy, setSortBy] = useState<'name' | 'createdAt' | 'updatedAt'>('name');
     const [isModalOpen, setIsModalOpen] = useState(false);
 
-    // Lọc và sắp xếp projects
     const filteredProjects = projects
         .filter((project) =>
             project.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -38,19 +27,6 @@ export default function ProjectsPage({ data }: ProjectsProps) {
             }
             return new Date(b[sortBy]).getTime() - new Date(a[sortBy]).getTime();
         });
-
-    const handleCreateProject = (name: string, slug: string) => {
-        // const defaultThumbnail =
-        //     'https://images.pexels.com/photos/18111570/pexels-photo-18111570/free-photo-of-dem-d-ng-ph-t-i-d-cu.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2';
-
-        // const newProject: Project = {
-        //     id: projects.length + 1,
-        //     name,
-        //     createdAt: new Date().toISOString(),
-        //     updatedAt: new Date().toISOString(),
-        // };
-        // setProjects([...projects, newProject]);
-    };
 
     return (
         <div className="p-4">
@@ -115,7 +91,7 @@ export default function ProjectsPage({ data }: ProjectsProps) {
                             key={project.id}
                             className="bg-white rounded-md overflow-hidden shadow-md relative hover:shadow-lg transition-shadow duration-300"
                         >
-                            <a href={`/editor/${project.id}/${project.id}/edit`} className="block">
+                            <a href={`/editor/${project.documentId}/${project.default_page?.documentId}`} className="block">
                                 <img
                                     src="https://via.placeholder.com/150"
                                     alt={project.name}
@@ -147,7 +123,7 @@ export default function ProjectsPage({ data }: ProjectsProps) {
                             key={project.id}
                             className="flex items-center bg-white rounded-md shadow-md mb-4 hover:shadow-lg transition-shadow duration-300"
                         >
-                            <a href={`/projects/${project.id}/edit`} className="flex items-center flex-1">
+                            <a href={`/editor/${project.documentId}/${project.default_page?.documentId}`} className="flex items-center flex-1">
                                 <img
                                     src="https://via.placeholder.com/150"
                                     alt={project.name}
@@ -177,7 +153,6 @@ export default function ProjectsPage({ data }: ProjectsProps) {
             <NewProjectModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
-                onCreate={handleCreateProject}
             />
         </div>
     );

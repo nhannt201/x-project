@@ -1,3 +1,5 @@
+import { Page } from "./page";
+
 export interface Project {
   id: number;
   documentId: string;
@@ -7,6 +9,8 @@ export interface Project {
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
+  page_layouts: Page[];
+  default_page: Page | null;
   locale: null | string;
 }
 
@@ -20,6 +24,7 @@ export interface ProjectParams {
       $eq: string;
     };
   };
+  populate?: object | object[] | string | string[];
   sort?: string;
   pagination?: {
     page?: number;

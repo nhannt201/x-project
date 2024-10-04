@@ -1,44 +1,35 @@
-// src/components/PageList.tsx
-import React, { useState, useEffect, ChangeEvent } from 'react';
-import { FiFile, FiTrash2 } from 'react-icons/fi'; // Dùng biểu tượng file và trash từ react-icons
-import Tooltip from '@mui/material/Tooltip'; // Tooltip từ Material-UI
+// 'use client';
 
-interface Page {
-    id: number;
-    title: string;
-}
+import React, { useState, ChangeEvent } from 'react';
+import { FiFile, FiTrash2 } from 'react-icons/fi';
+import Tooltip from '@mui/material/Tooltip';
+import { Page } from '@/types/page';
+import filter from 'lodash/filter'
+import { useParams, useRouter } from 'next/navigation';
 
-const mockPages: Page[] = [
-    { id: 1, title: 'Trang 1' },
-    { id: 2, title: 'Trang 2' },
-    { id: 3, title: 'Trang 3' },
-    { id: 4, title: 'Trang 4' },
-    { id: 5, title: 'Trang 5' },
-    { id: 6, title: 'Trang 6' },
-    { id: 7, title: 'Trang số 7 với cái tên dài lắm nha, bạn muốn làm chi hả' },
+function PageList({ data = [] }: { data: Page[] }) {
+    const { projectId } = useParams();
+    const router = useRouter();
 
-];
-
-const PageList: React.FC = () => {
-    const [pages, setPages] = useState<Page[]>([]);
+    const [pages, setPages] = useState<Page[]>(data || []);
     const [searchTerm, setSearchTerm] = useState<string>(''); // Trạng thái cho thanh tìm kiếm
     const [openDialog, setOpenDialog] = useState<boolean>(false); // Trạng thái mở/đóng Dialog
     const [pageToDelete, setPageToDelete] = useState<Page | null>(null); // Trang cần xóa
 
     // Sắp xếp mockPages theo thứ tự giảm dần khi component khởi tạo
-    useEffect(() => {
-        const sortedPages = [...mockPages].sort((a, b) => b.id - a.id);
-        setPages(sortedPages);
-    }, []);
+    // useEffect(() => {
+    //     const sortedPages = [...mockPages].sort((a, b) => b.id - a.id);
+    //     setPages(sortedPages);
+    // }, []);
 
     // Thêm trang mới vào đầu danh sách và sắp xếp giảm dần
     const addPage = () => {
-        const newPage: Page = {
-            id: Date.now(),
-            title: `Trang ${pages.length + 1}`,
-        };
-        // Đưa trang mới vào đầu danh sách và sắp xếp giảm dần
-        setPages([newPage, ...pages]);
+        // const newPage: Page = {
+        //     id: Date.now(),
+        //     title: `Trang ${pages.length + 1}`,
+        // };
+        // // Đưa trang mới vào đầu danh sách và sắp xếp giảm dần
+        // setPages([newPage, ...pages]);
     };
 
     // Xử lý thay đổi trong thanh tìm kiếm
@@ -55,7 +46,7 @@ const PageList: React.FC = () => {
     // Xác nhận xóa trang
     const handleConfirmDelete = () => {
         if (pageToDelete) {
-            setPages(pages.filter((p) => p.id !== pageToDelete.id));
+            setPages(filter(pages, (p) => p.id !== pageToDelete.id));
             setPageToDelete(null);
             setOpenDialog(false);
         }
@@ -68,7 +59,7 @@ const PageList: React.FC = () => {
     };
 
     // Lọc các trang dựa trên từ khóa tìm kiếm
-    const filteredPages = pages.filter((page) =>
+    const filteredPages = filter(pages, (page) =>
         page.title.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
@@ -90,10 +81,13 @@ const PageList: React.FC = () => {
                 <ul>
                     <div className="flex-1 overflow-hidden relative">
                         {filteredPages.map((page) => (
-                            <Tooltip title={page.title} disableInteractive arrow key={page.id} leaveDelay={0} enterDelay={0} >
+                            <Tooltip title={page.title} disableInteractive arrow key={page.documentId} leaveDelay={0} enterDelay={0} >
                                 <li
                                     key={page.id}
                                     className="group flex items-center justify-between space-x-3 p-2 hover:bg-gray-300 rounded cursor-pointer"
+                                    onClick={() => {
+                                        router.push(`/editor/${projectId}/${page.documentId}`)
+                                    }}
                                 >
                                     <div className="flex items-center space-x-3">
                                         <FiFile className="w-6 h-6 flex-shrink-0 text-gray-600 group-hover:text-gray-700" />

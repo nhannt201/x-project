@@ -8,10 +8,11 @@ import { Project } from "@/types/project";
 const fetchProjects = async () => {
     "use server";
 
-    const projects = await getProjects();
+    const projects = await getProjects({
+        populate: 'default_page'
+    });
     return projects.data;
 };
-
 
 const ProjectPage = async () => {
     const data: Project[] = await fetchProjects();

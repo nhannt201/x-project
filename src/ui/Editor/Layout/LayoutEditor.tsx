@@ -10,6 +10,7 @@ import useGridSettings from '@/hooks/useGridSettings';
 import ComponentRenderer from '../ComponentRenderer';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
+import { Page } from '@/types/page';
 
 const PADDING = 40; // Thêm padding cho chế độ auto-fit
 const DEFAULT_COLS = 120
@@ -19,6 +20,7 @@ type LayoutProps = {
     setComponents: React.Dispatch<React.SetStateAction<ComponentType[]>>;
     setSelectedComponent: (id: number | null) => void;
     selectedComponent: number | null;
+    pageData?: Page
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -26,6 +28,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setComponents,
     setSelectedComponent,
     selectedComponent,
+    pageData
 }) => {
     const [isDragging, setIsDragging] = useState(false);
     const gridRef = useRef<HTMLDivElement>(null);
@@ -152,7 +155,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 onFit={handleFit}
                 onReset={resetZoom}
                 onOpenSettings={handleOpenSettings}
-                pageName='Trang chủ giới thiệu'
+                pageName={pageData?.title || ''}
             />
             <div
                 className={'flex-1 overflow-auto relative'}
