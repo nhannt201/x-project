@@ -4,13 +4,15 @@ import GridLayout, { Layout } from 'react-grid-layout'
 import { ComponentType } from '@/types/layout'
 import useGridSettings from '@/hooks/useGridSettings';
 import ComponentRenderer from '../ComponentRenderer';
+import { Page } from '@/types/page';
 
 type PreviewProps = {
     components: ComponentType[];
+    pageData: Page
 }
 
-const Preview: React.FC<PreviewProps> = ({ components }) => {
-    const { settings, pageSetting } = useGridSettings();
+const Preview: React.FC<PreviewProps> = ({ components, pageData }) => {
+    const { settings, pageSetting } = useGridSettings(pageData);
     const { autoWidth, layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
 
     const [windowWidth, setWindowWidth] = useState<number>(window.innerWidth)
@@ -35,28 +37,6 @@ const Preview: React.FC<PreviewProps> = ({ components }) => {
 
     const maxRows = layoutHeight / 3;
     const layoutWidthBySetting = autoWidth ? windowWidth : layoutWidth
-
-    // const getdeviceSize = (): { width: number; height: number } => {
-    //     switch (deviceSize) {
-    //         case 'mobile':
-    //             return ({
-    //                 width: 360,
-    //                 height: 640
-    //             })
-    //         case 'tablet':
-    //             return ({
-    //                 width: 728,
-    //                 height: 1024
-    //             })
-    //         case 'desktop':
-    //         default:
-    //             return ({
-    //                 width: layoutWidthBySetting,
-    //                 height: layoutHeight
-    //             })
-
-    //     }
-    // };
 
     return (
         <div

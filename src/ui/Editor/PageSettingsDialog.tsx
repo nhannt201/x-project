@@ -1,88 +1,85 @@
-// src/components/SettingsDialog.tsx
-import { AlignmentOptions, LayoutSetting, PageSetting, Settings, Category } from '@/types/settings';
-import React, { useState, useEffect } from 'react';
+import { checkCustomPathAction, savePageConfigAction } from '@/app/actions/pageActions';
+import { AlignmentOptions, LayoutSetting, PageSetting, Settings, Category, PageSEOConfig } from '@/types/settings';
+import { isValidCustomPath } from '@/utils/layoutUtils';
+import debounce from 'lodash/debounce';
+import omit from 'lodash/omit';
+import { useParams } from 'next/navigation';
+import React, { useState, useEffect, useCallback } from 'react';
 import { FaTimes, FaPlus } from 'react-icons/fa';
 
-interface SettingsDialogProps {
+interface PageSettingsDialogProps {
     open: boolean;
     onClose: () => void;
     currentSettings: Settings;
-    onSave: (settings: Settings) => void;
-    onReset: () => void;
 }
 
-const SettingsDialog: React.FC<SettingsDialogProps> = ({
+const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     open,
     onClose,
-    currentSettings,
-    onSave,
-    onReset,
+    currentSettings
 }) => {
-    // Định nghĩa các tùy chọn template
+
+    const { projectId, pageId } = useParams<{ projectId: string; pageId: string }>();
+
     const templateOptions = [
         { id: 'none', name: 'None' },
         { id: 'template1', name: 'Template 1' },
         { id: 'template2', name: 'Template 2' },
-        // Thêm các template khác tại đây
     ];
 
-    // Gộp các state Layout vào một đối tượng
     const [layoutSettings, setLayoutSettings] = useState<LayoutSetting>({
         autoWidth: currentSettings.autoWidth,
         layoutWidth: currentSettings.layoutWidth,
         layoutHeight: currentSettings.layoutHeight,
         layoutColor: currentSettings.layoutColor,
-        template: currentSettings.template || 'none', // Mặc định là 'none'
+        template: currentSettings.template || 'none',
     });
 
-    // Gộp các state Page vào một đối tượng
     const [pageSettings, setPageSettings] = useState<PageSetting>({
-        pageCustomPath: currentSettings.pageCustomPath || '',
         pageAlignment: currentSettings.pageAlignment,
-        pageTitle: currentSettings.pageTitle,
-        pageDescription: currentSettings.pageDescription,
         pageBackgroundColor: currentSettings.pageBackgroundColor,
-        category: currentSettings.category || { id: '', name: '', color: '#000000' }, // Thêm category
+        category: currentSettings.category || { id: '', name: '', color: '#000000' },
     });
 
-    // Danh sách categories (giả định có thể được lấy từ props hoặc API)
+    const [pageSEOConfig, setPageSEOConfig] = useState<PageSEOConfig>({
+        title: currentSettings.title,
+        description: currentSettings.description,
+        path: currentSettings.path
+    });
+
     const [categories, setCategories] = useState<Category[]>([]);
 
-    // Quản lý việc tạo mới category
     const [isCreatingCategory, setIsCreatingCategory] = useState<boolean>(false);
     const [newCategoryName, setNewCategoryName] = useState<string>('');
     const [newCategoryColor, setNewCategoryColor] = useState<string>('#000000');
 
-    // Active Tab State
-    const [activeTab, setActiveTab] = useState<'Layout' | 'Page'>('Page'); // Đặt mặc định là 'Page'
+    const [activeTab, setActiveTab] = useState<'Layout' | 'Page'>('Page');
 
-    // Reset local state khi dialog được mở
+    // Thêm các state cho việc kiểm tra đường dẫn tùy chỉnh
+    const [customPathValid, setCustomPathValid] = useState<boolean>(true);
+    const [customPathError, setCustomPathError] = useState<string>('');
+    const [isCheckingPath, setIsCheckingPath] = useState<boolean>(false);
+
+    const [isSaving, setIsSaving] = useState<boolean>(false);
+
     useEffect(() => {
+
         if (open) {
-            setLayoutSettings({
-                autoWidth: currentSettings.autoWidth,
-                layoutWidth: currentSettings.layoutWidth,
-                layoutHeight: currentSettings.layoutHeight,
-                layoutColor: currentSettings.layoutColor,
-                template: currentSettings.template || 'none',
-            });
-            setPageSettings({
-                pageCustomPath: currentSettings.pageCustomPath || '',
-                pageAlignment: currentSettings.pageAlignment,
-                pageTitle: currentSettings.pageTitle,
-                pageDescription: currentSettings.pageDescription,
-                pageBackgroundColor: currentSettings.pageBackgroundColor,
-                category: currentSettings.category || { id: '', name: '', color: '#000000' },
-            });
-            // setCategories(currentSettings.categories || []);
-            setActiveTab('Page'); // Đặt tab Page làm mặc định khi mở dialog
+            setLayoutSettings(layoutSettings);
+            setPageSettings(pageSettings);
+            setActiveTab('Page');
             setIsCreatingCategory(false);
             setNewCategoryName('');
             setNewCategoryColor('#000000');
+
+            // Reset validation states
+            setCustomPathValid(true);
+            setCustomPathError('');
+            setIsCheckingPath(false);
+            setIsSaving(false);
         }
     }, [open, currentSettings]);
 
-    // Alignment Options
     const alignmentOptions: { label: string; value: AlignmentOptions }[] = [
         { label: 'Top Left', value: 'top-left' },
         { label: 'Top Center', value: 'top-center' },
@@ -90,38 +87,91 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
         { label: 'Center', value: 'center' },
     ];
 
-    // Custom Path validation function
-    const isValidCustomPath = (input: string) => {
-        // Đảm bảo input không bắt đầu hoặc kết thúc bằng dấu gạch chéo
-        if (input.startsWith('/')) input = input.slice(1);
-        if (input.endsWith('/')) input = input.slice(0, -1);
+    // Sử dụng useCallback và debounce từ lodash
+    const validateCustomPath = useCallback(
+        debounce(async (path: string) => {
+            if (path === '') {
+                setCustomPathValid(true);
+                setCustomPathError('');
+                setIsCheckingPath(false);
+                return;
+            }
 
-        // Kiểm tra chỉ chứa chữ cái, số, dấu gạch ngang và dấu gạch dưới
-        const regex = /^[A-Za-z0-9-_]+$/;
-        return regex.test(input);
-    };
+            if (!isValidCustomPath(path)) {
+                setCustomPathValid(false);
+                setCustomPathError('Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Chỉ sử dụng chữ cái, số, dấu gạch ngang (-), và dấu gạch dưới (_).');
+                setIsCheckingPath(false);
+                return;
+            }
 
-    const handleSave = () => {
-        if (!isValidCustomPath(pageSettings.pageCustomPath)) {
-            alert('Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Chỉ sử dụng chữ cái, số, dấu gạch ngang (-) và dấu gạch dưới (_). Không bắt đầu hoặc kết thúc bằng dấu gạch chéo (/).');
+            setIsCheckingPath(true);
+            try {
+                const response = await checkCustomPathAction(projectId, path);
+                if (response.exists && currentSettings.path !== response.customPath) {
+                    setCustomPathValid(false);
+                    setCustomPathError('Path đã tồn tại, vui lòng nhập một path khác.');
+                } else {
+                    setCustomPathValid(true);
+                    setCustomPathError('');
+                }
+            } catch (error: any) {
+                setCustomPathValid(false);
+                setCustomPathError('Lỗi kiểm tra path. Vui lòng thử lại sau.');
+            } finally {
+                setIsCheckingPath(false);
+            }
+        }, 500),
+        [projectId]
+    );
+
+    // Gọi hàm validateCustomPath khi pageCustomPath thay đổi
+    useEffect(() => {
+        if (!open) return () => {
+            validateCustomPath.cancel();
+        };
+
+        validateCustomPath(pageSEOConfig.path.trim());
+        // Hủy debounce khi component unmount
+        return () => {
+            validateCustomPath.cancel();
+        };
+    }, [pageSEOConfig.path, validateCustomPath, open]);
+
+    const handleSave = async () => {
+        if (isCheckingPath) {
+            alert('Vui lòng đợi kết quả kiểm tra đường dẫn.');
             return;
         }
-        onSave({
-            ...layoutSettings,
-            ...pageSettings,
-            // categories, // Lưu danh sách categories
-        });
-        onClose();
+
+        if (!customPathValid) {
+            alert('Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ.');
+            return;
+        }
+
+        setIsSaving(true);
+
+        try {
+            await savePageConfigAction(pageId, {
+                title: pageSEOConfig.title,
+                description: pageSEOConfig.description,
+                path: pageSEOConfig.path,
+                config: {
+                    layoutSettings,
+                    pageSettings
+                },
+            });
+            onClose();
+        } catch (error: any) {
+            alert('Lưu không thành công, vui lòng thử lại sau.');
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     const handleCancel = () => {
         onClose();
     };
 
-    const handleReset = () => {
-        onReset();
-        onClose();
-    };
 
     const handleAddCategory = () => {
         if (newCategoryName.trim() === '') {
@@ -148,7 +198,6 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
             {open && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
                     <div className="bg-white rounded-lg shadow-lg w-11/12 max-w-3xl p-6 relative flex flex-col h-[80vh]">
-                        {/* Close Button */}
                         <button
                             onClick={handleCancel}
                             className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
@@ -157,20 +206,10 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                             <FaTimes className="h-5 w-5" />
                         </button>
 
-                        <h2 className="text-2xl font-semibold mb-4">Cài đặt trang</h2>
+                        <h2 className="text-2xl font-semibold mb-4">Page Settings</h2>
 
-                        {/* Tabs Navigation */}
                         <div className="border-b border-gray-200 mb-4">
                             <nav className="-mb-px flex space-x-8">
-                                <button
-                                    onClick={() => setActiveTab('Layout')}
-                                    className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'Layout'
-                                        ? 'border-blue-500 text-blue-600'
-                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                                        }`}
-                                >
-                                    Layout
-                                </button>
                                 <button
                                     onClick={() => setActiveTab('Page')}
                                     className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'Page'
@@ -180,14 +219,21 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                                 >
                                     Page
                                 </button>
+                                <button
+                                    onClick={() => setActiveTab('Layout')}
+                                    className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'Layout'
+                                        ? 'border-blue-500 text-blue-600'
+                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                        }`}
+                                >
+                                    Layout
+                                </button>
                             </nav>
                         </div>
 
-                        {/* Tab Content with Scroll */}
                         <div className="flex-1 overflow-y-auto space-y-6">
                             {activeTab === 'Layout' && (
                                 <>
-                                    {/* Auto Width */}
                                     <div className="space-y-2">
                                         <div className="flex items-center">
                                             <input
@@ -213,7 +259,6 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                                         </p>
                                     </div>
 
-                                    {/* Layout Width */}
                                     {!layoutSettings.autoWidth && (
                                         <div>
                                             <label htmlFor="layoutWidth" className="block text-gray-700">
@@ -238,7 +283,6 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                                         </div>
                                     )}
 
-                                    {/* Layout Height */}
                                     <div>
                                         <label htmlFor="layoutHeight" className="block text-gray-700">
                                             Layout Height (px):
@@ -261,7 +305,6 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                                         />
                                     </div>
 
-                                    {/* Layout Color */}
                                     <div>
                                         <label htmlFor="layoutColor" className="block text-gray-700">
                                             Layout Color:
@@ -280,7 +323,6 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                                         />
                                     </div>
 
-                                    {/* Template Selection */}
                                     <div>
                                         <label htmlFor="template" className="block text-gray-700">
                                             Template:
@@ -308,7 +350,6 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
 
                             {activeTab === 'Page' && (
                                 <>
-                                    {/* Page Title */}
                                     <div>
                                         <label htmlFor="pageTitle" className="block text-gray-700">
                                             Page Title:
@@ -316,11 +357,11 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                                         <input
                                             type="text"
                                             id="pageTitle"
-                                            value={pageSettings.pageTitle}
+                                            value={pageSEOConfig.title}
                                             onChange={(e) =>
-                                                setPageSettings((prev) => ({
+                                                setPageSEOConfig((prev) => ({
                                                     ...prev,
-                                                    pageTitle: e.target.value,
+                                                    title: e.target.value,
                                                 }))
                                             }
                                             className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
@@ -328,18 +369,17 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                                         />
                                     </div>
 
-                                    {/* Page Description */}
                                     <div>
                                         <label htmlFor="pageDescription" className="block text-gray-700">
                                             Page Description:
                                         </label>
                                         <textarea
                                             id="pageDescription"
-                                            value={pageSettings.pageDescription}
+                                            value={pageSEOConfig.description}
                                             onChange={(e) =>
-                                                setPageSettings((prev) => ({
+                                                setPageSEOConfig((prev) => ({
                                                     ...prev,
-                                                    pageDescription: e.target.value,
+                                                    description: e.target.value,
                                                 }))
                                             }
                                             className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
@@ -348,31 +388,38 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                                         ></textarea>
                                     </div>
 
-                                    {/* Custom Path */}
                                     <div>
                                         <label htmlFor="customPath" className="block text-gray-700">
                                             Custom Path:
                                         </label>
-                                        <input
-                                            type="text"
-                                            id="customPath"
-                                            value={pageSettings.pageCustomPath}
-                                            onChange={(e) =>
-                                                setPageSettings((prev) => ({
-                                                    ...prev,
-                                                    customPath: e.target.value.trim(),
-                                                }))
-                                            }
-                                            className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
-                                            placeholder="Path sau dấu / của domain, ví dụ: about-us"
-                                            required
-                                        />
-                                        <p className="text-sm text-gray-500 mt-1">
-                                            Nhập phần sau dấu "/" của domain. Ví dụ: nếu domain là <strong>example.com</strong>, thì nhập "about-us" để tạo đường dẫn <strong>example.com/about-us</strong>. Chỉ sử dụng chữ cái, số, dấu gạch ngang (-) và dấu gạch dưới (_). Không bắt đầu hoặc kết thúc bằng dấu gạch chéo (/).
-                                        </p>
+                                        <div className="flex items-center">
+                                            <input
+                                                type="text"
+                                                id="customPath"
+                                                value={pageSEOConfig.path}
+                                                onChange={(e) =>
+                                                    setPageSEOConfig((prev) => ({
+                                                        ...prev,
+                                                        path: e.target.value,
+                                                    }))
+                                                }
+                                                className={`mt-1 w-full px-3 py-2 border ${customPathValid ? 'border-gray-300' : 'border-red-500'
+                                                    } rounded-md focus:outline-none focus:ring focus:ring-blue-200`}
+                                                placeholder="Nhập đường dẫn tùy chỉnh, ví dụ: about-us"
+                                            />
+                                        </div>
+
+                                        {isCheckingPath && (
+                                            <p className="text-sm text-gray-500 mt-1">Đang kiểm tra đường dẫn...</p>
+                                        )}
+                                        {!isCheckingPath && customPathError && (
+                                            <p className="text-sm text-red-500 mt-1">{customPathError}</p>
+                                        )}
+                                        {!isCheckingPath && customPathValid && pageSEOConfig.path && (
+                                            <p className="text-sm text-gray-500 mt-1">Đường dẫn sẽ có dạng: <strong>yourdomain.com/{pageSEOConfig.path}</strong></p>
+                                        )}
                                     </div>
 
-                                    {/* Page Alignment */}
                                     <div>
                                         <label htmlFor="pageAlignment" className="block text-gray-700 mb-2">
                                             Page Alignment:
@@ -400,7 +447,6 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                                         </p>
                                     </div>
 
-                                    {/* Category Selection */}
                                     <div>
                                         <label htmlFor="category" className="block text-gray-700 mb-2">
                                             Category:
@@ -497,7 +543,6 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                                         )}
                                     </div>
 
-                                    {/* Page Background Color */}
                                     <div>
                                         <label htmlFor="pageBackgroundColor" className="block text-gray-700">
                                             Page Background Color:
@@ -519,25 +564,21 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
                             )}
                         </div>
 
-                        {/* Action Buttons */}
                         <div className="mt-6 flex justify-end space-x-2">
-                            <button
-                                onClick={handleReset}
-                                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors duration-200"
-                            >
-                                Reset Settings
-                            </button>
+
                             <button
                                 onClick={handleCancel}
-                                className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition-colors duration-200"
+                                disabled={isSaving}
+                                className={`px-4 py-2 rounded transition-colors duration-200 ${isSaving ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-gray-300 text-gray-700 hover:bg-gray-400'}`}
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleSave}
-                                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors duration-200"
+                                disabled={isSaving}
+                                className={`px-4 py-2 rounded transition-colors duration-200 ${isSaving ? 'bg-blue-300 text-white cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
                             >
-                                Save
+                                {isSaving ? 'Đang lưu...' : 'Save'}
                             </button>
                         </div>
                     </div>
@@ -547,4 +588,4 @@ const SettingsDialog: React.FC<SettingsDialogProps> = ({
     );
 };
 
-export default SettingsDialog;
+export default PageSettingsDialog;

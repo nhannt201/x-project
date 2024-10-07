@@ -1,4 +1,6 @@
+import { ComponentType } from "./layout";
 import { Project } from "./project";
+import { LayoutSetting, PageSetting } from "./settings";
 
 export interface Page {
   id: number;
@@ -7,8 +9,11 @@ export interface Page {
   path: string | null;
   alignment: string;
   description: string;
-  pageConfig: object;
-  layoutConfig: object;
+  config: {
+    pageSettings: PageSetting;
+    layoutSettings: LayoutSetting;
+  };
+  data: ComponentType[];
   project: Project | null;
   category: object | null;
   createdAt: string;
@@ -17,19 +22,22 @@ export interface Page {
   locale: null | string;
 }
 
-// export interface PageParams {
-//   filters?: {
-//     title?: {
-//       $contains?: string;
-//     };
-//     category?: string[];
-//     subdomain?: {
-//       $eq: string;
-//     };
-//   };
-//   sort?: string;
-//   pagination?: {
-//     page?: number;
-//     pageSize?: number;
-//   };
-// }
+export interface PageParams {
+  filters?: {
+    title?: {
+      $contains?: string;
+    };
+    path?: {
+      $eq: string;
+    };
+    project?: {
+      documentId: string;
+    };
+    populate?: object | object[] | string | string[];
+  };
+  sort?: string;
+  pagination?: {
+    page?: number;
+    pageSize?: number;
+  };
+}

@@ -38,7 +38,13 @@ export const createProject = async (post: {
 
 export const updateProject = async (
   id: string,
-  post: { page_layouts: string[]; default_page: string }
+  post: {
+    name?: string;
+    subdomain?: string;
+    domain?: string;
+    page_layouts?: string[];
+    default_page?: string;
+  }
 ) => {
   const response = await axios.put(`/projects/${id}`, { data: post });
   return response.data;

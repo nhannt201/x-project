@@ -1,5 +1,6 @@
-// components/ProjectSettingsModal.tsx
 
+import { updateProjectAction } from '@/app/actions/projectActions';
+import { useParams } from 'next/navigation';
 import React, { FC, useState, useEffect, useRef } from 'react';
 import { FiCheckCircle, FiAlertCircle } from 'react-icons/fi';
 
@@ -9,18 +10,20 @@ interface ProjectSettingsModalProps {
         projectName: string;
         customSubdomain: string;
         customDomain: string;
-        defaultPage?: string; // Thêm trường defaultPage
+        defaultPage: { name: string, value: string };
+        pageListOptions: { name: string, value: string }[]
     };
 }
 
-const disallowedDomains = ['.invalid', '.test', '.example']; // Danh sách đuôi domain không được phép
+const disallowedDomains = ['.invalid', '.test', '.example'];
 
 const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose, initialSettings }) => {
+    const { projectId } = useParams<{ projectId: string }>()
     const [activeTab, setActiveTab] = useState<'general' | 'advanced'>('general');
     const [projectName, setProjectName] = useState(initialSettings?.projectName || '');
     const [customSubdomain, setCustomSubdomain] = useState(initialSettings?.customSubdomain || '');
     const [customDomain, setCustomDomain] = useState(initialSettings?.customDomain || '');
-    const [defaultPage, setDefaultPage] = useState(initialSettings?.defaultPage || 'home'); // Thêm state cho defaultPage
+    const [defaultPage, setDefaultPage] = useState(initialSettings?.defaultPage || { name: 'None', value: '' }); // Thêm state cho defaultPage
     const [errors, setErrors] = useState<{ subdomain: string; domain: string }>({ subdomain: '', domain: '' });
     const firstInputRef = useRef<HTMLInputElement>(null);
 
@@ -63,7 +66,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose, initialS
         }
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         let valid = true;
@@ -82,9 +85,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose, initialS
         setErrors(newErrors);
 
         if (valid) {
-            // Xử lý lưu thay đổi (gọi API hoặc cập nhật state cha)
-            // Ví dụ:
-            // saveProjectSettings({ projectName, customSubdomain, customDomain, defaultPage });
+            await updateProjectAction(projectId, { name: projectName, subdomain: customSubdomain, domain: customDomain, default_page: defaultPage })
             onClose();
         }
     };
@@ -194,14 +195,13 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose, initialS
                                 <select
                                     id="defaultPage"
                                     className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    value={defaultPage}
+                                    value={defaultPage.value}
                                     onChange={(e) => setDefaultPage(e.target.value)}
                                 >
-                                    <option value="home">Home</option>
-                                    <option value="about">About</option>
-                                    <option value="contact">Contact</option>
-                                    <option value="dashboard">Dashboard</option>
-                                    {/* Thêm các lựa chọn khác nếu cần */}
+                                    {initialSettings?.pageListOptions.map((o: { name: string, value: string }) => {
+                                        return <option value={o.value} key={o.value} >{o.name}</option>
+                                    })}
+
                                 </select>
                             </div>
                         </div>
@@ -263,6 +263,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose, initialS
                             Cancel
                         </button>
                         <button
+
                             type="submit"
                             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         >

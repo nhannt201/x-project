@@ -1,7 +1,7 @@
 'use client';
 
 import { ComponentType } from "@/types/layout";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Header from "./Header";
 import FixedIconSidebar from "./SidebarLeft/FixedIconSidebar";
 import Collapsed from "./Collapsed";
@@ -12,44 +12,22 @@ import LayoutPreview from "./Layout/LayoutPreview";
 import ComponentEditor from "./SidebarRight/ComponentEditor";
 import { Project } from "@/types/project";
 import { useParams } from "next/navigation";
-
-
+import { Page } from "@/types/page";
+import { saveComponentsAction } from "@/app/actions/pageActions";
+import { Alert, Snackbar } from "@mui/material";
 
 function EditorPage({ projectData }: { projectData: Project }) {
-    const { pageId } = useParams();
-    const [components, setComponents] = useState<ComponentType[]>([]);
+    const { pageId } = useParams<{ pageId: string }>();
+
+    const currentPage = projectData.page_layouts.find(p => p.documentId === pageId) || {} as Page
+
+
+    const [components, setComponents] = useState<ComponentType[]>(currentPage.data || []);
     const [showPreview, setShowPreview] = useState(false);
     const [selectedComponent, setSelectedComponent] = useState<number | null>(null);
-    const [activeTab, setActiveTab] = useState<'pageList' | 'components' | null>(null);
+    const [activeTab, setActiveTab] = useState<'pageList' | 'components' | null>('pageList');
 
-    // Trạng thái để theo dõi quá trình khởi tạo từ localStorage
-    const [isInitialized, setIsInitialized] = useState(false);
-
-    useEffect(() => {
-        if (typeof window !== 'undefined') {
-            const savedComponents = localStorage.getItem('components');
-            if (savedComponents) {
-                try {
-                    const parsedComponents: ComponentType[] = JSON.parse(savedComponents);
-                    setComponents(parsedComponents);
-                } catch (error) {
-                    console.error('Failed to parse components from localStorage:', error);
-                }
-            }
-            setIsInitialized(true); // Đánh dấu đã khởi tạo xong
-        }
-    }, []);
-
-    // Lưu components vào localStorage khi chúng thay đổi và đã được khởi tạo
-    useEffect(() => {
-        if (isInitialized) {
-            try {
-                localStorage.setItem('components', JSON.stringify(components));
-            } catch (error) {
-                console.error('Failed to save components to localStorage:', error);
-            }
-        }
-    }, [components, isInitialized]);
+    const [showMessage, setShowMessage] = useState<{ shown: boolean; message: string }>({ shown: false, message: '' });
 
     // Hàm thêm component mới
     const addComponent = (component: { type: string; content: string }) => {
@@ -67,21 +45,17 @@ function EditorPage({ projectData }: { projectData: Project }) {
         setComponents((prevComponents) => [...prevComponents, newComponent]);
     };
 
-    // Hàm xử lý chuyển sang chế độ xem trước
     const handlePreview = () => {
         setShowPreview(true);
         setSelectedComponent(null);
     };
 
-    // Hàm xử lý chuyển sang chế độ chỉnh sửa
     const handleEdit = () => {
         setShowPreview(false);
     };
 
-    // Tìm component được chọn
     const selectedComp = components.find((comp) => comp.id === selectedComponent);
 
-    // Hàm xóa component
     const handleRemoveComponent = () => {
         if (selectedComponent !== null) {
             setComponents((prevComponents) => prevComponents.filter((comp) => comp.id !== selectedComponent));
@@ -89,12 +63,16 @@ function EditorPage({ projectData }: { projectData: Project }) {
         }
     };
 
-    // Hàm chuyển đổi tab hoạt động
     const handleToggleTab = (tab: 'pageList' | 'components') => {
         setActiveTab((prev) => (prev === tab ? null : tab));
     };
 
-    const currentPage = projectData.page_layouts.find(p => p.documentId === pageId)
+    const handleSave = async () => {
+        await saveComponentsAction(pageId, { data: components })
+        setShowMessage({ shown: true, message: 'Đã lưu thành công!' })
+    }
+
+    const handleCloseMessage = () => { setShowMessage((pre: { shown: boolean, message: string }) => ({ ...pre, shown: false })) }
 
     return (
         <div className="flex flex-col h-screen w-full">
@@ -103,9 +81,10 @@ function EditorPage({ projectData }: { projectData: Project }) {
                 showPreview={showPreview}
                 handlePreview={handlePreview}
                 handleEdit={handleEdit}
-                handleSave={handleEdit}
+                handleSave={handleSave}
                 handlePublish={handleEdit}
-                projectName={projectData.name}
+                pageName={currentPage.title}
+                projectData={projectData}
             />
 
             {/* Nội dung chính */}
@@ -146,7 +125,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
                         pageData={currentPage}
                     />
                 ) : (
-                    <LayoutPreview components={components} />
+                    <LayoutPreview components={components} pageData={currentPage} />
                 )}
 
                 {!showPreview && (
@@ -163,6 +142,16 @@ function EditorPage({ projectData }: { projectData: Project }) {
                     />
                 )}
             </div>
+            <Snackbar
+                open={showMessage.shown}
+                autoHideDuration={2500}
+                onClose={handleCloseMessage}
+                anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+            >
+                <Alert onClose={handleCloseMessage} severity="info" sx={{ width: '100%' }}>
+                    {showMessage.message}
+                </Alert>
+            </Snackbar>
         </div>
     );
 };

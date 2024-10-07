@@ -10,9 +10,6 @@ import { createPage } from "@/services/pageServices";
 import { isValidSubdomain } from "@/utils/projectUltils";
 import isEmpty from "lodash/isEmpty";
 
-const DEFAULT_PAGE_NAME = "Homepage";
-const DEFAULT_SLUG_HOME = "/";
-
 export async function createProjectAction({
   name,
   subdomain,
@@ -32,11 +29,11 @@ export async function createProjectAction({
   const { documentId: projectId } = project.data;
 
   const page = await createPage({
-    title: DEFAULT_PAGE_NAME,
-    path: DEFAULT_SLUG_HOME,
+    title: "Homepage",
+    path: "",
     project: projectId,
-    pageConfig: {},
-    layoutConfig: {},
+    config: {},
+    data: [],
   });
   const { documentId: pageId } = page.data;
 
@@ -52,6 +49,31 @@ export async function createProjectAction({
       projectId,
       pageId,
     },
+  };
+}
+
+export async function updateProjectAction(
+  projectId: string,
+  data: {
+    name: string;
+    subdomain: string;
+    domain: string;
+    default_page: string;
+  }
+) {
+  if (!isValidSubdomain(data.subdomain)) {
+    return {
+      status: false,
+      message: `${data.subdomain} không hợp lệ!`,
+      data: {},
+    };
+  }
+
+  await updateProject(projectId, data);
+
+  return {
+    status: true,
+    message: "Đã cập nhật project thành công!",
   };
 }
 

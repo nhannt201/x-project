@@ -3,7 +3,6 @@ import React from 'react';
 import { FaCog } from 'react-icons/fa';
 
 interface LayoutToolbarProps {
-    pageName: string; // New prop for the page name
     zoomLevel: number;
     onZoomIn: () => void;
     onZoomOut: () => void;
@@ -13,7 +12,6 @@ interface LayoutToolbarProps {
 }
 
 const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
-    pageName,
     zoomLevel,
     onZoomIn,
     onZoomOut,
@@ -22,14 +20,9 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
     onOpenSettings,
 }) => {
     return (
-        <div className="flex justify-between items-center bg-gray-800 p-2 w-full h-12">
-            {/* Page Name Section */}
-            <div className="text-white truncate max-w-[40%]">
-                {pageName}
-            </div>
-
+        <div className="flex items-center bg-gray-800 p-2 w-full h-12">
             {/* Toolbar Buttons Section */}
-            <div className="flex space-x-2 items-center">
+            <div className="flex space-x-2 items-center ml-auto">
                 <button
                     onClick={onZoomOut}
                     className="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200"
@@ -69,7 +62,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                     title="Settings"
                 >
                     <FaCog className="h-5 w-5 mr-1" />
-                    Settings
+                    Page Settings
                 </button>
             </div>
         </div>

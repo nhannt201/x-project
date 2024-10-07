@@ -5,7 +5,7 @@ import GridLayout, { Layout } from 'react-grid-layout';
 import { ComponentType } from '@/types/layout';
 import { isLayoutEqual } from '@/utils/layoutUtils';
 import LayoutToolbar from './LayoutToolbar';
-import SettingsDialog from '../SettingsDialog';
+import PageSettingsDialog from '../PageSettingsDialog';
 import useGridSettings from '@/hooks/useGridSettings';
 import ComponentRenderer from '../ComponentRenderer';
 import 'react-grid-layout/css/styles.css';
@@ -20,7 +20,7 @@ type LayoutProps = {
     setComponents: React.Dispatch<React.SetStateAction<ComponentType[]>>;
     setSelectedComponent: (id: number | null) => void;
     selectedComponent: number | null;
-    pageData?: Page
+    pageData: Page
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -34,14 +34,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const gridRef = useRef<HTMLDivElement>(null);
     const {
         settings,
-        setSettings,
-        resetSettings,
         zoom,
         setZoom,
         zoomIn,
         zoomOut,
         resetZoom,
-    } = useGridSettings();
+    } = useGridSettings(pageData);
     const { layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
 
     // Adjust zoom based on settings
@@ -53,15 +51,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             const newZoom = Math.min(zoomWidth, 2);
             setZoom(newZoom)
         }
-    };
-
-    const handleSaveSettings = (newSettings: typeof settings) => {
-        setSettings(newSettings);
-    };
-
-    // Handle resetting settings to default
-    const handleResetSettings = () => {
-        resetSettings();
     };
 
     // Open SettingsDialog
@@ -155,7 +144,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 onFit={handleFit}
                 onReset={resetZoom}
                 onOpenSettings={handleOpenSettings}
-                pageName={pageData?.title || ''}
             />
             <div
                 className={'flex-1 overflow-auto relative'}
@@ -221,24 +209,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                     </GridLayout>
 
                 </div>
-                <SettingsDialog
+                <PageSettingsDialog
                     open={openSettings}
                     onClose={handleCloseSettings}
                     currentSettings={settings}
-                    onSave={handleSaveSettings}
-                    onReset={handleResetSettings}
                 />
-                {/* Thông báo khi auto-fit được bật sử dụng MUI Snackbar */}
-                {/* <Snackbar
-                    open={showAutoFitMessage}
-                    autoHideDuration={4000}
-                    onClose={handleCloseSnackbar}
-                    anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-                >
-                    <Alert onClose={handleCloseSnackbar} severity="info" sx={{ width: '100%' }}>
-                        Auto-Fit đã được bật! Trang sẽ tự động scale theo kích thước vùng chứa.
-                    </Alert>
-                </Snackbar> */}
             </div>
         </div>
     );
