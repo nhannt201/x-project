@@ -7,12 +7,19 @@ export const getPages = async (params?: PageParams) => {
   return response.data;
 };
 
+export const getPage = async (pageId: string) => {
+  const response = await axios.get(`/page-layouts/${pageId}`);
+  return response.data;
+};
+
 export const createPage = async (post: {
   title: string;
   path: string;
+  description: string;
+  category: object;
   project: string;
   config: object;
-  data: unknown[];
+  data: ComponentType[];
 }) => {
   const response = await axios.post("/page-layouts", { data: post });
   return response.data;
@@ -25,13 +32,16 @@ export const updatePage = async (
     description?: string;
     config?: object;
     data?: ComponentType[];
+    is_deleted?: boolean;
   }
 ) => {
-  const response = await axios.put(`/page-layouts/${id}`, { data: post });
+  const response = await axios.put(`/page-layouts/${id}`, {
+    data: post,
+  });
   return response.data;
 };
 
-export const deletePage = async (id: string) => {
-  const response = await axios.delete(`/page-layouts/${id}`);
+export const deletePage = async (pageId: string) => {
+  const response = await axios.delete(`/page-layouts/${pageId}`);
   return response.data;
 };

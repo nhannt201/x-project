@@ -20,7 +20,6 @@ export const isLayoutEqual = (
 };
 
 export const isValidCustomPath = (input: string) => {
-  if (input === "") return true; // Cho phép giá trị trống
   const regex = /^[A-Za-z0-9-_]+$/;
   return regex.test(input);
 };

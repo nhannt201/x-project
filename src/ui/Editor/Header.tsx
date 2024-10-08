@@ -1,8 +1,9 @@
 // components/Header.tsx
 
-import React, { FC, useState } from 'react';
-import { FiSave, FiEye, FiSettings, FiEdit, FiUpload } from 'react-icons/fi';
-import ProjectSettingsModal from './ProjectSettingsModal'; // Component cho popup cài đặt dự án
+import React, { FC, useEffect, useState } from 'react';
+import { FiSave, FiEye, FiSettings, FiEdit, FiUpload, FiArrowLeft } from 'react-icons/fi';
+import ProjectSettingsModal from './ProjectSettingsModal';
+import { Tooltip } from '@mui/material';
 import { Project } from '@/types/project';
 
 interface HeaderProps {
@@ -30,22 +31,54 @@ const Header: FC<HeaderProps> = ({
         setIsSettingsOpen(!isSettingsOpen);
     };
 
-    const pageListOptions = projectData.page_layouts.map(page => ({ value: page.documentId, name: page.title }))
+    const pageListOptions = projectData.page_layouts.map(page => ({ value: page.documentId, name: page.title }));
+    const defaultPage = { name: projectData.default_page?.title ?? '', value: projectData.default_page?.documentId ?? '' };
 
-    const defaultPage = { name: projectData.default_page?.title ?? '', value: projectData.default_page?.documentId ?? '' }
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.ctrlKey || event.metaKey) {
+                switch (event.key) {
+                    case 's':
+                        handleSave();
+                        event.preventDefault();
+                        break;
+                    case 'p':
+                        handlePreview();
+                        event.preventDefault();
+                        break;
+                    case 'e':
+                        handleEdit();
+                        event.preventDefault();
+                        break;
+                    default:
+                        break;
+                }
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown, { passive: false });
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [handleSave]);
+
 
     return (
         <>
             <header className="flex justify-between items-center bg-gray-900 text-white p-4 shadow-md">
-                <a href="/" className="flex items-center space-x-2">
+                {/* Nút quay về trang chủ và tiêu đề */}
+                <div className="flex items-center space-x-2">
+                    <a href="/" className="flex items-center space-x-2">
+                        <Tooltip title="Quay về trang chủ">
+                            <FiArrowLeft className="text-xl" />
+                        </Tooltip>
+                    </a>
                     <h1 className="text-xl font-bold">X Builder</h1>
-                </a>
+                </div>
 
-                <div className="flex-1 text-center px-4  truncate max-w-[50%]">
-                    <span
-                        className="text-lg font-medium"
-                        title={pageName}
-                    >
+                {/* Tên trang hiện tại */}
+                <div className="flex-1 text-center px-4 truncate max-w-[50%]">
+                    <span className="text-lg font-medium" title={pageName}>
                         {pageName}
                     </span>
                 </div>
@@ -54,50 +87,48 @@ const Header: FC<HeaderProps> = ({
                 <div className="flex items-center space-x-3">
                     {!showPreview ? (
                         <>
-                            <button
-                                onClick={toggleSettings}
-                                className="flex items-center p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
-                                title="Project Settings"
-                            >
-                                <FiSettings className="mr-1" />
-                                <span className="hidden sm:inline">Project Settings</span>
-                            </button>
-                            <button
-                                onClick={handlePublish}
-                                className="flex items-center p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
-                                title="Publish"
-                            >
-                                <FiUpload className="mr-1" />
-                                <span className="hidden sm:inline">Publish</span>
-                            </button>
-                            <button
-                                onClick={handleSave}
-                                className="flex items-center p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
-                                title="Save"
-                            >
-                                <FiSave className="mr-1" />
-                                <span className="hidden sm:inline">Save</span>
-                            </button>
-
-                            <button
-                                onClick={handlePreview}
-                                className="flex items-center p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
-                                title="Preview"
-                            >
-                                <FiEye className="mr-1" />
-                                <span className="hidden sm:inline">Preview</span>
-                            </button>
-
+                            <Tooltip title="Cài đặt dự án">
+                                <button
+                                    onClick={toggleSettings}
+                                    className="p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
+                                >
+                                    <FiSettings />
+                                </button>
+                            </Tooltip>
+                            <Tooltip title="Xuất bản">
+                                <button
+                                    onClick={handlePublish}
+                                    className="p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
+                                >
+                                    <FiUpload />
+                                </button>
+                            </Tooltip>
+                            <Tooltip title="Lưu (Ctrl/Cmd + S)">
+                                <button
+                                    onClick={handleSave}
+                                    className="p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
+                                >
+                                    <FiSave />
+                                </button>
+                            </Tooltip>
+                            <Tooltip title="Xem trước (Ctrl/Cmd + P)">
+                                <button
+                                    onClick={handlePreview}
+                                    className="p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
+                                >
+                                    <FiEye />
+                                </button>
+                            </Tooltip>
                         </>
                     ) : (
-                        <button
-                            onClick={handleEdit}
-                            className="flex items-center p-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 focus:outline-none transition duration-300"
-                            title="Edit"
-                        >
-                            <FiEdit className="mr-1" />
-                            <span className="hidden sm:inline">Edit</span>
-                        </button>
+                        <Tooltip title="Chỉnh sửa (Ctrl/Cmd + E)">
+                            <button
+                                onClick={handleEdit}
+                                className="p-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 focus:outline-none transition duration-300"
+                            >
+                                <FiEdit />
+                            </button>
+                        </Tooltip>
                     )}
                 </div>
             </header>

@@ -9,6 +9,7 @@ import { createPage } from "@/services/pageServices";
 
 import { isValidSubdomain } from "@/utils/projectUltils";
 import isEmpty from "lodash/isEmpty";
+import { DEFAULT_CONFIG } from "@/utils/constant";
 
 export async function createProjectAction({
   name,
@@ -30,10 +31,12 @@ export async function createProjectAction({
 
   const page = await createPage({
     title: "Homepage",
-    path: "",
+    path: "/homepage",
     project: projectId,
-    config: {},
+    config: DEFAULT_CONFIG,
     data: [],
+    description: "",
+    category: {},
   });
   const { documentId: pageId } = page.data;
 

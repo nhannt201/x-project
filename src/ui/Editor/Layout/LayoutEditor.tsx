@@ -12,7 +12,7 @@ import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import { Page } from '@/types/page';
 
-const PADDING = 40; // Thêm padding cho chế độ auto-fit
+const PADDING = 20; // Thêm padding cho chế độ auto-fit
 const DEFAULT_COLS = 120
 
 type LayoutProps = {
@@ -47,7 +47,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         if (gridRef.current) {
             const containerWidth = gridRef.current.clientWidth;
 
-            const zoomWidth = (containerWidth - PADDING * 2) / layoutWidth;
+            const zoomWidth = (containerWidth - PADDING * 4) / layoutWidth;
             const newZoom = Math.min(zoomWidth, 2);
             setZoom(newZoom)
         }
@@ -135,22 +135,18 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     };
 
 
+    const handleBackgroundClick = (e: React.MouseEvent) => {
+        if ((e.target as HTMLElement).classList.contains('react-grid-layout')) {
+            setSelectedComponent(null)
+        }
+    };
+
     return (
-        <div className="flex flex-col flex-1 overflow-hidden" ref={gridRef} >
-            <LayoutToolbar
-                zoomLevel={zoom}
-                onZoomIn={zoomIn}
-                onZoomOut={zoomOut}
-                onFit={handleFit}
-                onReset={resetZoom}
-                onOpenSettings={handleOpenSettings}
-            />
-            <div
-                className={'flex-1 overflow-auto relative'}
-                style={{ backgroundColor: pageBackgroundColor }}
+        <div className="flex flex-col flex-1  overflow-hidden" >
+            <div className="flex-1 overflow-auto relative mr-12" style={{ backgroundColor: pageBackgroundColor }} onClick={handleBackgroundClick} ref={gridRef}
             >
                 <div
-                    className={'mx-auto flex-1 m-8 relative'}
+                    className="mx-auto flex-1 m-8 relative"
                     style={{
                         width: `${layoutWidth * zoom}px`,
                         height: `${layoutHeight * zoom}px`,
@@ -215,6 +211,15 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                     currentSettings={settings}
                 />
             </div>
+
+            <LayoutToolbar
+                zoomLevel={zoom}
+                onZoomIn={zoomIn}
+                onZoomOut={zoomOut}
+                onFit={handleFit}
+                onReset={resetZoom}
+                onOpenSettings={handleOpenSettings}
+            />
         </div>
     );
 };

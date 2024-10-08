@@ -1,26 +1,31 @@
-import React, { useState, useEffect, useRef, ChangeEvent } from 'react';
+import React, { useState, useEffect, useRef, ChangeEvent, useTransition } from 'react';
 import { FiFile, FiMoreVertical } from 'react-icons/fi';
 import { Page } from '@/types/page';
 import filter from 'lodash/filter';
 import { useParams, useRouter } from 'next/navigation';
+import { createPageAction, deletePageAction, duplicatePageAction } from '@/app/actions/pageActions';
+import { deleteAndGetNextItem } from '@/utils/commonUltils';
 
-function PageList({ data = [] }: { data: Page[] }) {
-    const { projectId, pageId } = useParams<{ projectId: string, pageId: string }>();
+function PageList({ data = [], pageDefault }: { data: Page[], pageDefault: Page }) {
     const router = useRouter();
-
+    const { projectId, pageId } = useParams<{ projectId: string, pageId: string }>();
+    const [isPending, startTransition] = useTransition();
     const [pages, setPages] = useState<Page[]>(data || []);
-    const [searchTerm, setSearchTerm] = useState<string>(''); // Trạng thái cho thanh tìm kiếm
-    const [openDialog, setOpenDialog] = useState<boolean>(false); // Trạng thái mở/đóng Dialog
-    const [pageToDelete, setPageToDelete] = useState<Page | null>(null); // Trang cần xóa
-    const [openActionMenuPageId, setOpenActionMenuPageId] = useState<number | null>(null); // Trang đang mở Action Menu
-    const [actionMenuPosition, setActionMenuPosition] = useState<{ top: number; left: number }>({ top: 0, left: 0 }); // Vị trí của Action Menu
-    const [openNewPageDialog, setOpenNewPageDialog] = useState<boolean>(false); // Trạng thái mở/đóng Dialog tạo trang mới
-    const [newPageName, setNewPageName] = useState<string>(''); // Tên trang mới
-    const [pageToDuplicate, setPageToDuplicate] = useState<Page | null>(null); // Trang cần nhân bản
+    const [searchTerm, setSearchTerm] = useState<string>('');
+    const [openDialog, setOpenDialog] = useState<boolean>(false);
+    const [pageToDelete, setPageToDelete] = useState<Page | null>(null);
+    const [openActionMenuPageId, setOpenActionMenuPageId] = useState<string | null>(null);
+    const [actionMenuPosition, setActionMenuPosition] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+    const [openNewPageDialog, setOpenNewPageDialog] = useState<boolean>(false);
+    const [newPageName, setNewPageName] = useState<string>('');
+    const [pageToDuplicate, setPageToDuplicate] = useState<Page | null>(null);
+
+    useEffect(() => {
+        setPages(data)
+    }, [data]);
 
     const actionMenuRef = useRef<HTMLDivElement | null>(null);
 
-    // Thêm sự kiện để đóng Action Menu khi click ra ngoài
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (
@@ -36,39 +41,39 @@ function PageList({ data = [] }: { data: Page[] }) {
         };
     }, []);
 
-    // Thêm trang mới
     const addPage = () => {
-        setNewPageName('');
+        setNewPageName('New Page');
         setOpenNewPageDialog(true);
     };
 
-    // Xử lý thay đổi trong thanh tìm kiếm
     const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
         setSearchTerm(e.target.value);
     };
 
-    // Mở Dialog xác nhận xóa
     const handleDeleteClick = (page: Page) => {
         setPageToDelete(page);
         setOpenDialog(true);
     };
 
-    // Xác nhận xóa trang
-    const handleConfirmDelete = () => {
+
+    const handleConfirmDelete = async () => {
         if (pageToDelete) {
-            setPages(filter(pages, (p) => p.id !== pageToDelete.id));
+            await deletePageAction({ projectId, pageId: pageToDelete.documentId })
+            const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId)
+            router.push(`/editor/${projectId}/${nextId}`)
             setPageToDelete(null);
             setOpenDialog(false);
+            startTransition(() => {
+                router.refresh()
+            })
         }
     };
 
-    // Hủy bỏ việc xóa trang
     const handleCancelDelete = () => {
         setPageToDelete(null);
         setOpenDialog(false);
     };
 
-    // Xử lý nhân bản trang
     const handleDuplicatePage = (page: Page) => {
         setPageToDuplicate(page);
         setNewPageName(page.title + ' Copy');
@@ -76,37 +81,25 @@ function PageList({ data = [] }: { data: Page[] }) {
     };
 
     // Xác nhận tạo trang mới hoặc nhân bản trang
-    const handleConfirmNewPage = () => {
+    const handleConfirmNewPage = async () => {
         if (newPageName.trim() === '') {
             alert('Vui lòng nhập tên trang.');
             return;
         }
         if (pageToDuplicate) {
-            // Nhân bản trang
-            const newPage: Page = {
-                ...pageToDuplicate,
-                id: Date.now(),
-                title: newPageName,
-                documentId: generateNewDocumentId(),
-            };
-            setPages([newPage, ...pages]);
+            const newPage = await duplicatePageAction({ title: newPageName, projectId, pageId: pageToDuplicate.documentId })
+            setPages([newPage.data, ...pages]);
             setPageToDuplicate(null);
         } else {
-            // Tạo trang mới
-            const newPage: Page = {
-                id: Date.now(),
-                title: newPageName,
-                documentId: generateNewDocumentId(),
-            };
-            setPages([newPage, ...pages]);
+            const newPage = await createPageAction({ projectId, title: newPageName });
+            setPages([newPage.data, ...pages]);
+
         }
         setNewPageName('');
         setOpenNewPageDialog(false);
-    };
-
-    // Tạo documentId mới
-    const generateNewDocumentId = () => {
-        return Date.now().toString();
+        startTransition(() => {
+            router.refresh();
+        });
     };
 
     // Lọc các trang dựa trên từ khóa tìm kiếm
@@ -114,9 +107,10 @@ function PageList({ data = [] }: { data: Page[] }) {
         page.title.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    const isPageDefaultToDelete = openActionMenuPageId === pageDefault?.documentId
+
     return (
         <div className="flex flex-col h-full w-full transition-opacity duration-500 opacity-100">
-            {/* Thanh tìm kiếm */}
             <div className="mb-4">
                 <input
                     type="text"
@@ -152,10 +146,10 @@ function PageList({ data = [] }: { data: Page[] }) {
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        if (openActionMenuPageId === page.id) {
+                                        if (openActionMenuPageId === page.documentId) {
                                             setOpenActionMenuPageId(null);
                                         } else {
-                                            setOpenActionMenuPageId(page.id);
+                                            setOpenActionMenuPageId(page.documentId);
 
                                             // Lấy vị trí của nút
                                             const buttonRect = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -182,7 +176,8 @@ function PageList({ data = [] }: { data: Page[] }) {
 
             <button
                 onClick={addPage}
-                className="mt-4 p-2 bg-gray-600 text-white rounded hover:bg-gray-700"
+                disabled={isPending}
+                className="mt-4 p-2 text-white rounded bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
             >
                 + Tạo trang mới
             </button>
@@ -199,7 +194,7 @@ function PageList({ data = [] }: { data: Page[] }) {
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    const page = pages.find((p) => p.id === openActionMenuPageId);
+                                    const page = pages.find((p) => p.documentId === openActionMenuPageId);
                                     if (page) {
                                         handleDuplicatePage(page);
                                     }
@@ -214,14 +209,18 @@ function PageList({ data = [] }: { data: Page[] }) {
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    const page = pages.find((p) => p.id === openActionMenuPageId);
+                                    const page = pages.find((p) => p.documentId === openActionMenuPageId);
                                     if (page) {
                                         handleDeleteClick(page);
                                     }
                                     setOpenActionMenuPageId(null);
                                 }}
-                                className="block px-4 py-2 text-sm text-red-700 hover:bg-gray-100 w-full text-left"
-                            >
+                                disabled={isPageDefaultToDelete}
+                                title={isPageDefaultToDelete ? "You cannot delete page default!" : ""}
+                                className={`block px-4 py-2 text-sm text-red-700 w-full text-left
+                                    hover:bg-gray-100
+                                    disabled:opacity-50 disabled:cursor-not-allowed
+                                    disabled:hover:bg-transparent`}                            >
                                 Xóa
                             </button>
                         </li>

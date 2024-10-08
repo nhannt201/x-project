@@ -9,17 +9,18 @@ import PageList from "./SidebarLeft/PageList";
 import ListComponent from "./SidebarLeft/ListComponent";
 import LayoutEditor from "./Layout/LayoutEditor";
 import LayoutPreview from "./Layout/LayoutPreview";
-import ComponentEditor from "./SidebarRight/ComponentEditor";
+import ComponentEditor from "./SidebarLeft/ComponentEditor";
 import { Project } from "@/types/project";
 import { useParams } from "next/navigation";
-import { Page } from "@/types/page";
 import { saveComponentsAction } from "@/app/actions/pageActions";
 import { Alert, Snackbar } from "@mui/material";
 
 function EditorPage({ projectData }: { projectData: Project }) {
     const { pageId } = useParams<{ pageId: string }>();
 
-    const currentPage = projectData.page_layouts.find(p => p.documentId === pageId) || {} as Page
+    const { default_page, page_layouts } = projectData
+
+    const currentPage = page_layouts.find(p => p.documentId === pageId) ?? default_page
 
 
     const [components, setComponents] = useState<ComponentType[]>(currentPage.data || []);
@@ -65,6 +66,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
 
     const handleToggleTab = (tab: 'pageList' | 'components') => {
         setActiveTab((prev) => (prev === tab ? null : tab));
+        setSelectedComponent(null)
     };
 
     const handleSave = async () => {
@@ -73,6 +75,12 @@ function EditorPage({ projectData }: { projectData: Project }) {
     }
 
     const handleCloseMessage = () => { setShowMessage((pre: { shown: boolean, message: string }) => ({ ...pre, shown: false })) }
+
+
+    const handleSelectedComponent = (id: number | null) => {
+        setActiveTab(null)
+        setSelectedComponent(id)
+    }
 
     return (
         <div className="flex flex-col h-screen w-full">
@@ -96,21 +104,37 @@ function EditorPage({ projectData }: { projectData: Project }) {
                             onToggleTab={handleToggleTab}
                         />
 
-                        {activeTab === 'pageList' && (
+                        {activeTab === 'pageList' && !selectedComp && (
                             <Collapsed
-                                title="Page List"
                                 onToggle={() => setActiveTab(null)}
                             >
-                                <PageList data={projectData.page_layouts || []} />
+                                <PageList data={page_layouts || []} pageDefault={default_page} />
                             </Collapsed>
                         )}
 
-                        {activeTab === 'components' && (
+                        {activeTab === 'components' && !selectedComp && (
                             <Collapsed
-                                title="Components"
                                 onToggle={() => setActiveTab(null)}
                             >
                                 <ListComponent addComponent={addComponent} />
+                            </Collapsed>
+                        )}
+
+                        {!showPreview && selectedComponent && (
+                            <Collapsed
+                                onToggle={() => setSelectedComponent(null)}
+                            >
+                                <ComponentEditor
+                                    component={selectedComp}
+                                    editComponent={(newProps) => {
+                                        setComponents((prevComponents) =>
+                                            prevComponents.map((comp) =>
+                                                comp.id === selectedComponent ? { ...comp, ...newProps } : comp
+                                            )
+                                        );
+                                    }}
+                                    removeComponent={handleRemoveComponent}
+                                />
                             </Collapsed>
                         )}
                     </>
@@ -120,7 +144,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
                     <LayoutEditor
                         components={components}
                         setComponents={setComponents}
-                        setSelectedComponent={setSelectedComponent}
+                        setSelectedComponent={handleSelectedComponent}
                         selectedComponent={selectedComponent}
                         pageData={currentPage}
                     />
@@ -128,19 +152,6 @@ function EditorPage({ projectData }: { projectData: Project }) {
                     <LayoutPreview components={components} pageData={currentPage} />
                 )}
 
-                {!showPreview && (
-                    <ComponentEditor
-                        component={selectedComp}
-                        editComponent={(newProps) => {
-                            setComponents((prevComponents) =>
-                                prevComponents.map((comp) =>
-                                    comp.id === selectedComponent ? { ...comp, ...newProps } : comp
-                                )
-                            );
-                        }}
-                        removeComponent={handleRemoveComponent}
-                    />
-                )}
             </div>
             <Snackbar
                 open={showMessage.shown}

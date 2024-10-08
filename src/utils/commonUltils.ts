@@ -1,0 +1,24 @@
+import { Page } from "@/types/page";
+import findIndex from "lodash/findIndex";
+import get from "lodash/get";
+import remove from "lodash/remove";
+
+export const deleteAndGetNextItem = (items: Page[], idToDelete: string) => {
+  // Tìm chỉ số của phần tử cần xóa
+  const index = findIndex(items, { documentId: idToDelete });
+
+  if (index === -1) {
+    // Nếu không tìm thấy phần tử, trả về mảng gốc và null
+    return { newItems: items, nextId: null };
+  }
+
+  // Tạo mảng mới sau khi xóa phần tử
+  const newItems = [...items];
+  remove(newItems, (item: Page) => item.documentId === idToDelete);
+
+  // Lấy phần tử tiếp theo hoặc phần tử đầu tiên
+  const nextItem = get(newItems, index, newItems[0]);
+  const nextId = nextItem ? nextItem.documentId : null;
+
+  return { newItems, nextId };
+};

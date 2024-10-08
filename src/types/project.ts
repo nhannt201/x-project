@@ -10,7 +10,7 @@ export interface Project {
   updatedAt: string;
   publishedAt: string;
   page_layouts: Page[];
-  default_page: Page | null;
+  default_page: Page;
   locale: null | string;
 }
 

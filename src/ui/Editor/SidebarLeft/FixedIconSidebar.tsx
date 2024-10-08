@@ -2,6 +2,7 @@
 import React from 'react';
 import { FiList } from 'react-icons/fi';
 import { LuComponent } from "react-icons/lu";
+import Tooltip from '@mui/material/Tooltip';
 
 interface FixedIconSidebarProps {
     onToggleTab: (tab: 'pageList' | 'components') => void;
@@ -13,29 +14,35 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
     activeTab,
 }) => {
     return (
-        <div className="w-16 bg-gray-800 flex flex-col items-center py-4 space-y-4">
-            <button
-                onClick={() => onToggleTab('pageList')}
-                className={`p-2 rounded ${activeTab === 'pageList'
+        <div className="w-12 bg-gray-800 flex flex-col items-center py-4 space-y-3 overflow-visible">
+            {/* Page List Button */}
+            <Tooltip title="Page List" placement="right">
+                <button
+                    onClick={() => onToggleTab('pageList')}
+                    className={`p-1.5 rounded ${activeTab === 'pageList'
                         ? 'bg-blue-500 text-white'
                         : 'bg-gray-700 text-white hover:bg-gray-600'
-                    }`}
-                aria-label={activeTab === 'pageList' ? 'Thu nhỏ Page List' : 'Mở rộng Page List'}
-                title={activeTab === 'pageList' ? 'Thu nhỏ Page List' : 'Mở rộng Page List'}
-            >
-                <FiList size={24} />
-            </button>
-            <button
-                onClick={() => onToggleTab('components')}
-                className={`p-2 rounded ${activeTab === 'components'
+                        }`}
+                    aria-label="Page List"
+                >
+                    <FiList size={20} />
+                </button>
+            </Tooltip>
+
+            {/* Components Button */}
+            <Tooltip title="Components" placement="right">
+                <button
+                    onClick={() => onToggleTab('components')}
+                    className={`p-1.5 rounded ${activeTab === 'components'
                         ? 'bg-blue-500 text-white'
                         : 'bg-gray-700 text-white hover:bg-gray-600'
-                    }`}
-                aria-label={activeTab === 'components' ? 'Thu nhỏ Components' : 'Mở rộng Components'}
-                title={activeTab === 'components' ? 'Thu nhỏ Components' : 'Mở rộng Components'}
-            >
-                <LuComponent size={24} />
-            </button>
+                        }`}
+                    aria-label="Components"
+                >
+                    <LuComponent size={20} />
+                </button>
+            </Tooltip>
+
             {/* Thêm các icon khác nếu cần */}
         </div>
     );

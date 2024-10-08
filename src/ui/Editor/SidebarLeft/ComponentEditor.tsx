@@ -8,39 +8,13 @@ type ComponentEditorProps = {
 // Sau bổ sung cho phép hiển thị nội dung overflow ra khỏi grid item không.
 
 const ComponentEditor: React.FC<ComponentEditorProps> = ({ component, editComponent, removeComponent }) => {
-    if (!component) {
-        return (
-            <div className="w-64 bg-gray-100 border-l border-gray-500">
-                <div className="flex items-center justify-between p-2 bg-gray-800 h-12">
-
-                    {/* Tiêu đề phía trái */}
-                    <span className={`text-white text-lg font-semibold`}>
-                        Editor
-                    </span>
-
-
-                </div>
-            </div>
-        )
-    }
     return (
-        <div className="w-64 bg-gray-100 border-l border-gray-500">
-            {/* Nội dung sidebar bên phải */}
-
-            <div className="flex items-center justify-between p-2 bg-gray-800 h-12">
-
-                {/* Tiêu đề phía trái */}
-                <span className={`text-white text-lg font-semibold`}>
-                    Editor
-                </span>
-
-
-            </div>
+        <div className="flex flex-col h-full w-full">
+            <h4 className="text-md font-semibold mb-2">Edit Component</h4>
 
             <div
-                className=" z-50 bg-white border rounded shadow-lg p-4 m-4"
+                className="bg-white border rounded shadow-lg p-4 "
             >
-                <h4 className="text-md font-semibold mb-2">Edit Component</h4>
                 {component.type === 'text' && (
                     <div>
                         {/* Edit Content */}

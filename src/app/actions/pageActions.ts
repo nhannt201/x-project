@@ -1,50 +1,91 @@
 "use server";
 
-import { createPage, getPages, updatePage } from "@/services/pageServices";
+import {
+  createPage,
+  deletePage,
+  getPage,
+  getPages,
+  updatePage,
+} from "@/services/pageServices";
 
 import isEmpty from "lodash/isEmpty";
 import { isValidCustomPath } from "@/utils/layoutUtils";
 import { ComponentType } from "@/types/layout";
-import { updateProject } from "@/services/projectService";
+import { updateProject, getProject } from "@/services/projectService";
+import { Page } from "@/types/page";
+import { generateRandomString, toSlug } from "@/utils/projectUltils";
+import { DEFAULT_CONFIG } from "@/utils/constant";
 
-// export const DEFAULT_SETTINGS: Settings = {
-//   template: "none",
-//   autoWidth: false,
-//   layoutColor: "#ffffff",
-//   layoutWidth: 1280,
-//   layoutHeight: 1024,
-
-//   category: {
-//     id: "",
-//     name: "",
-//     color: "#000000",
-//   },
-//   pageCustomPath: "",
-//   pageDescription: "",
-//   pageBackgroundColor: "#e5e7eb",
-// };
-
-export async function createPageAction(
-  projectId: string,
-  title: string,
-  path: string,
-  project: string
-) {
+export async function duplicatePageAction({
+  projectId,
+  title,
+  pageId,
+}: {
+  projectId: string;
+  title: string;
+  pageId: string;
+}) {
+  const currentPage = await getPage(pageId);
+  const { description, category, data, config } = currentPage.data;
   const page = await createPage({
     title,
-    path,
-    project,
-    config: {},
-    data: [],
+    description,
+    path: toSlug(title) + "-" + generateRandomString(),
+    project: projectId,
+    category,
+    config,
+    data,
   });
-  const { documentId: pageId } = page.data;
+
+  const projectData = await getProject(projectId, { populate: "page_layouts" });
+  const listPageId = projectData.data.page_layouts.map(
+    (p: Page) => p.documentId
+  );
+  const { documentId: newPageId } = page.data;
 
   await updateProject(projectId, {
-    page_layouts: [pageId],
-    default_page: pageId,
+    page_layouts: [newPageId, ...listPageId],
   });
 
-  return { status: true, message: "Đã tạo trang mới thành công!" };
+  return {
+    status: true,
+    message: "Đã tạo trang mới thành công!",
+    data: page.data,
+  };
+}
+
+export async function createPageAction({
+  projectId,
+  title,
+}: {
+  projectId: string;
+  title: string;
+}) {
+  const page = await createPage({
+    title,
+    path: toSlug(title) + "-" + generateRandomString(),
+    project: projectId,
+    config: DEFAULT_CONFIG,
+    data: [],
+    description: "",
+    category: {},
+  });
+
+  const projectData = await getProject(projectId, { populate: "page_layouts" });
+  const listPageId = projectData.data.page_layouts.map(
+    (p: Page) => p.documentId
+  );
+  const { documentId: newPageId } = page.data;
+
+  await updateProject(projectId, {
+    page_layouts: [newPageId, ...listPageId],
+  });
+
+  return {
+    status: true,
+    message: "Đã tạo trang mới thành công!",
+    data: page.data,
+  };
 }
 
 export async function savePageConfigAction(
@@ -53,6 +94,27 @@ export async function savePageConfigAction(
 ) {
   await updatePage(pageId, data);
   return { status: true, message: "Cập nhật cấu hình trang hoàn tất!" };
+}
+
+export async function deletePageAction({
+  projectId,
+  pageId,
+}: {
+  pageId: string;
+  projectId: string;
+}) {
+  await deletePage(pageId);
+
+  const projectData = await getProject(projectId, { populate: "page_layouts" });
+  const listPageId = projectData.data.page_layouts.map(
+    (p: Page) => p.documentId
+  );
+
+  await updateProject(projectId, {
+    page_layouts: listPageId.filter((p: string) => p !== pageId),
+  });
+
+  return { status: true, message: "Đã xóa trang hoàn tất!" };
 }
 
 export async function saveComponentsAction(

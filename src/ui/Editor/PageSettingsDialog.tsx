@@ -3,7 +3,7 @@ import { AlignmentOptions, LayoutSetting, PageSetting, Settings, Category, PageS
 import { isValidCustomPath } from '@/utils/layoutUtils';
 import debounce from 'lodash/debounce';
 import omit from 'lodash/omit';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import React, { useState, useEffect, useCallback } from 'react';
 import { FaTimes, FaPlus } from 'react-icons/fa';
 
@@ -18,6 +18,8 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     onClose,
     currentSettings
 }) => {
+
+    const router = useRouter()
 
     const { projectId, pageId } = useParams<{ projectId: string; pageId: string }>();
 
@@ -90,13 +92,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     // Sử dụng useCallback và debounce từ lodash
     const validateCustomPath = useCallback(
         debounce(async (path: string) => {
-            if (path === '') {
-                setCustomPathValid(true);
-                setCustomPathError('');
-                setIsCheckingPath(false);
-                return;
-            }
-
             if (!isValidCustomPath(path)) {
                 setCustomPathValid(false);
                 setCustomPathError('Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Chỉ sử dụng chữ cái, số, dấu gạch ngang (-), và dấu gạch dưới (_).');
@@ -160,6 +155,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                     pageSettings
                 },
             });
+            router.refresh()
             onClose();
         } catch (error: any) {
             alert('Lưu không thành công, vui lòng thử lại sau.');
