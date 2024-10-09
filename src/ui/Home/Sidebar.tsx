@@ -1,36 +1,46 @@
 'use client';
 
+import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FaProjectDiagram, FaCog, FaFlask } from 'react-icons/fa';
+import { FaProjectDiagram, FaCog, FaFlask, FaHistory, FaBoxOpen, FaShoppingCart, FaChartLine } from 'react-icons/fa';
+import Tooltip from '@mui/material/Tooltip';
 
-export default function Sidebar() {
+const Sidebar: React.FC = () => {
     const pathname = usePathname();
 
     const navItems = [
-        { name: 'Projects', icon: <FaProjectDiagram />, href: '/projects' },
-        { name: 'Studio', icon: <FaFlask />, href: '/studio' },
-        { name: 'Settings', icon: <FaCog />, href: '/settings' },
+        { name: 'Projects', icon: <FaProjectDiagram />, href: '/projects', comingSoon: false },
+        { name: 'Studio', icon: <FaFlask />, href: '/studio', comingSoon: false },
+        { name: 'E-commerce Solutions', icon: <FaShoppingCart />, href: '/ecommerce-solutions', comingSoon: true },
+        { name: 'Service Packages', icon: <FaBoxOpen />, href: '/services', comingSoon: false },
+        { name: 'Analytics', icon: <FaChartLine />, href: '/analytics', comingSoon: true },
+        { name: 'History Order', icon: <FaHistory />, href: '/history-order', comingSoon: false },
+        { name: 'Settings', icon: <FaCog />, href: '/settings', comingSoon: false },
     ];
 
     return (
-        <aside className="w-64 bg-gray-800 text-white">
-            <div className="p-4">
-                <h2 className="text-2xl font-bold">Menu</h2>
-            </div>
-            <nav className="mt-8">
-                {navItems.map((item) => (
-                    <Link
-                        key={item.name}
-                        href={item.href}
-                        className={`flex items-center px-4 py-2 hover:bg-gray-700 ${pathname === item.href ? 'bg-gray-700' : ''
-                            }`}
-                    >
-                        <span className="mr-3">{item.icon}</span>
-                        {item.name}
-                    </Link>
-                ))}
-            </nav>
-        </aside>
+        <div className="w-12 bg-gray-800 flex flex-col items-center py-4 space-y-3 overflow-visible">
+            {navItems.map((item) => (
+                <Tooltip key={item.href} title={item.comingSoon ? `${item.name} (Coming Soon)` : item.name} placement="right">
+                    <div className="relative">
+                        <Link
+                            href={item.comingSoon ? "#" : item.href}
+                            className={`p-1.5 rounded flex items-center justify-center ${pathname === item.href
+                                ? 'bg-blue-500 text-white'
+                                : item.comingSoon
+                                    ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                                    : 'bg-gray-700 text-white hover:bg-gray-600'
+                                }`}
+                            aria-label={item.name}
+                        >
+                            {item.icon}
+                        </Link>
+                    </div>
+                </Tooltip>
+            ))}
+        </div>
     );
-}
+};
+
+export default Sidebar;

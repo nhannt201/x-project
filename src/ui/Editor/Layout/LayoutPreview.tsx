@@ -13,9 +13,13 @@ type PreviewProps = {
 
 const Preview: React.FC<PreviewProps> = ({ components, pageData }) => {
     const { settings, pageSetting } = useGridSettings(pageData);
-    const { autoWidth, layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
+    const { autoWidth: configAutoWidth, layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
 
     const [windowWidth, setWindowWidth] = useState<number>(window.innerWidth)
+
+    const autoWidth = windowWidth < layoutWidth || configAutoWidth
+
+    console.log(autoWidth, 'autoWidthOn')
 
     // Cập nhật kích thước cửa sổ khi thay đổi
     useEffect(() => {
