@@ -1,6 +1,6 @@
 // src/components/Layout.tsx
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import GridLayout, { Layout } from 'react-grid-layout';
 import { ComponentType } from '@/types/layout';
 import { isLayoutEqual } from '@/utils/layoutUtils';
@@ -11,16 +11,22 @@ import { Page } from '@/types/page';
 import PageSettingsDialog from '../Modal/PageSettingsDialog';
 import LayoutToolbar from './LayoutToolbar';
 import ComponentRenderer from '../Components/ComponentRenderer';
+import ComponentEditor from '../Components/ComponentEditor';
+import useContextMenu from '@/hooks/useContextMenu';
+import usePopoverPosition from '@/hooks/usePopoverPosition';
+import useUndoRedo from '@/hooks/useUndoRedo';
+import ContextMenu from './ContextMenu';
 
-const PADDING = 20; // Thêm padding cho chế độ auto-fit
-const DEFAULT_COLS = 120
+
+const PADDING = 20; // Padding for auto-fit mode
+const DEFAULT_COLS = 120;
 
 type LayoutProps = {
     components: ComponentType[];
     setComponents: React.Dispatch<React.SetStateAction<ComponentType[]>>;
     setSelectedComponent: (id: number | null) => void;
     selectedComponent: number | null;
-    pageData: Page
+    pageData: Page;
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -28,10 +34,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setComponents,
     setSelectedComponent,
     selectedComponent,
-    pageData
+    pageData,
 }) => {
     const [isDragging, setIsDragging] = useState(false);
     const gridRef = useRef<HTMLDivElement>(null);
+
     const {
         settings,
         zoom,
@@ -42,6 +49,28 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     } = useGridSettings(pageData);
     const { layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
 
+    // Custom hooks for context menu and popover position
+    const {
+        contextMenu,
+        backgroundContextMenu,
+        handleContextMenu,
+        handleCloseContextMenu,
+    } = useContextMenu();
+
+    const { popoverPosition, calculatePopoverPosition } = usePopoverPosition();
+
+    // Undo/Redo custom hook
+    const {
+        actionHistory,
+        redoHistory,
+        updateComponents,
+        handleUndo,
+        handleRedo,
+    } = useUndoRedo(components, setComponents);
+
+    const [copiedComponent, setCopiedComponent] = useState<ComponentType | null>(null);
+    const [pasteCount, setPasteCount] = useState(0);
+
     // Adjust zoom based on settings
     const handleFit = () => {
         if (gridRef.current) {
@@ -49,12 +78,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
             const zoomWidth = (containerWidth - PADDING * 4) / layoutWidth;
             const newZoom = Math.min(zoomWidth, 2);
-            setZoom(newZoom)
+            setZoom(newZoom);
         }
     };
 
     // Open SettingsDialog
-    const [openSettings, setOpenSettings] = React.useState<boolean>(false);
+    const [openSettings, setOpenSettings] = useState<boolean>(false);
     const handleOpenSettings = () => setOpenSettings(true);
     const handleCloseSettings = () => setOpenSettings(false);
 
@@ -67,10 +96,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         i: comp.id.toString(),
         x: comp.x,
         y: comp.y,
-        w: Math.round(comp.w * 10), // Nhân với 10 để mô phỏng bước nhảy 0.1
-        h: Math.round(comp.h * 10), // Nhân với 10 để mô phỏng bước nhảy 0.1
+        w: Math.round(comp.w * 10), // Multiply by 10 to simulate 0.1 step
+        h: Math.round(comp.h * 10), // Multiply by 10 to simulate 0.1 step
         minW: 3,
         minH: 2,
+        z: comp.zIndex || 0,
     }));
 
     const onLayoutChange = (newLayout: Layout[]) => {
@@ -86,22 +116,22 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                     ...comp,
                     x: layoutItem.x,
                     y: layoutItem.y,
-                    w: layoutItem.w / 10, // Chia lại để khôi phục kích thước ban đầu
-                    h: layoutItem.h / 10, // Chia lại để khôi phục kích thước ban đầu
+                    w: layoutItem.w / 10, // Divide back to restore original size
+                    h: layoutItem.h / 10, // Divide back to restore original size
                 };
             }
             return comp;
         });
-        setComponents(updatedComponents);
+        updateComponents(updatedComponents);
     };
 
     const editComponent = (id: number, newProps: Partial<ComponentType>) => {
-        setComponents(
+        updateComponents(
             components.map((comp) => (comp.id === id ? { ...comp, ...newProps } : comp))
         );
     };
 
-    const maxRows = (layoutHeight / 3);
+    const maxRows = layoutHeight / 3;
 
     const onDrop = (layout: Layout[], layoutItem: Layout, _event: DragEvent) => {
         const componentData = _event.dataTransfer?.getData('componentData');
@@ -110,11 +140,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         const {
             droppedType,
             droppedContent,
-            droppedSize: { height: itemHeight, width: itemWidth }
-        } = JSON.parse(componentData)
+            droppedSize: { height: itemHeight, width: itemWidth },
+        } = JSON.parse(componentData);
 
-        // Kiểm tra nếu item kéo vượt qua height cho phép thì nó nằm dưới cùng.
-        if (layoutItem.y + (itemHeight * 10) > maxRows) {
+        // Ensure item doesn't exceed max height
+        if (layoutItem.y + itemHeight * 10 > maxRows) {
             layoutItem.y = maxRows - itemHeight * 10;
         }
 
@@ -128,22 +158,174 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             h: itemHeight,
             minH: 2,
             minW: 3,
+            zIndex: components.length,
         };
-        setComponents([...components, newComponent]);
-        setSelectedComponent(newComponent.id);
-
+        updateComponents([...components, newComponent]);
     };
-
 
     const handleBackgroundClick = (e: React.MouseEvent) => {
         if ((e.target as HTMLElement).classList.contains('react-grid-layout')) {
-            setSelectedComponent(null)
+            setSelectedComponent(null);
+        }
+        // Close context menus
+        handleCloseContextMenu();
+    };
+
+    const handleCopy = () => {
+        if (contextMenu?.componentId != null) {
+            const component = components.find((comp) => comp.id === contextMenu.componentId);
+            if (component) {
+                setCopiedComponent({ ...component });
+                setPasteCount(0); // Reset paste count when copying a new component
+            }
+        }
+        handleCloseContextMenu();
+    };
+
+    const handlePaste = () => {
+        if (copiedComponent) {
+            const newId = Date.now();
+            const componentWidth = Math.round(copiedComponent.w * 10);
+            const componentHeight = Math.round(copiedComponent.h * 10);
+
+            const offsetIncrement = 5; // Grid units per paste
+            const totalOffset = offsetIncrement * (pasteCount + 1);
+
+            let newX = copiedComponent.x + totalOffset;
+            let newY = copiedComponent.y + totalOffset;
+
+            // Ensure newX doesn't exceed max x
+            const maxX = DEFAULT_COLS - componentWidth;
+            if (newX + componentWidth > DEFAULT_COLS) {
+                newX = 0; // Reset to start
+            }
+
+            // Ensure newY doesn't exceed max y
+            const maxY = maxRows - componentHeight;
+            if (newY + componentHeight > maxRows) {
+                newY = 0; // Reset to start
+            }
+
+            const newComponent: ComponentType = {
+                ...copiedComponent,
+                id: newId,
+                x: newX,
+                y: newY,
+                zIndex: components.length,
+            };
+            updateComponents([...components, newComponent]);
+            setSelectedComponent(newId);
+            setPasteCount(pasteCount + 1);
+        }
+        handleCloseContextMenu();
+    };
+
+    const handleDelete = () => {
+        if (contextMenu?.componentId != null) {
+            const updatedComponents = components.filter(
+                (comp) => comp.id !== contextMenu.componentId
+            );
+            updateComponents(updatedComponents);
+            if (selectedComponent === contextMenu.componentId) {
+                setSelectedComponent(null);
+            }
+        }
+        handleCloseContextMenu();
+    };
+
+    const bringToFront = () => {
+        if (contextMenu?.componentId != null) {
+            const index = components.findIndex((comp) => comp.id === contextMenu.componentId);
+            if (index !== -1) {
+                const updatedComponents = [...components];
+                const [movedComponent] = updatedComponents.splice(index, 1);
+                updatedComponents.push(movedComponent); // Add to the end to bring to front
+                updateComponents(updatedComponents);
+            }
+        }
+        handleCloseContextMenu();
+    };
+
+    const sendBackward = () => {
+        if (contextMenu?.componentId != null) {
+            const index = components.findIndex((comp) => comp.id === contextMenu.componentId);
+            if (index !== -1) {
+                const updatedComponents = [...components];
+                const [movedComponent] = updatedComponents.splice(index, 1);
+                updatedComponents.unshift(movedComponent); // Add to the start to send backward
+                updateComponents(updatedComponents);
+            }
+        }
+        handleCloseContextMenu();
+    };
+
+    const handleKeyDown = useCallback(
+        (event: KeyboardEvent) => {
+            if (event.ctrlKey && event.key === 'c' && selectedComponent != null) {
+                // Ctrl + C
+                const component = components.find((comp) => comp.id === selectedComponent);
+                if (component) {
+                    setCopiedComponent({ ...component });
+                    setPasteCount(0); // Reset paste count when copying a new component
+                }
+            } else if (event.ctrlKey && event.key === 'v') {
+                // Ctrl + V
+                event.preventDefault();
+                handlePaste();
+            } else if (event.key === 'Delete' && selectedComponent != null) {
+                // Delete
+                const updatedComponents = components.filter(
+                    (comp) => comp.id !== selectedComponent
+                );
+                updateComponents(updatedComponents);
+                setSelectedComponent(null);
+            } else if (event.ctrlKey && event.key === 'z') {
+                // Ctrl + Z
+                event.preventDefault();
+                handleUndo();
+            } else if (
+                (event.ctrlKey && event.key === 'y') ||
+                (event.ctrlKey && event.shiftKey && event.key === 'Z')
+            ) {
+                // Ctrl + Y or Ctrl + Shift + Z
+                event.preventDefault();
+                handleRedo();
+            }
+        },
+        [components, copiedComponent, selectedComponent, handleUndo, handleRedo, handlePaste]
+    );
+
+    useEffect(() => {
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [handleKeyDown]);
+
+    // Handle clicking on a component to open the editing popover
+    const handleComponentClick = (e: React.MouseEvent, comp: ComponentType) => {
+        e.stopPropagation();
+        if (!isDragging) {
+            setSelectedComponent(comp.id);
+            handleCloseContextMenu();
+            // Calculate popover position
+            calculatePopoverPosition(`grid-item-${comp.id}`);
         }
     };
 
+    const selectedComp = components.find((comp) => comp.id === selectedComponent);
+
     return (
-        <div className="flex flex-col flex-1  overflow-hidden" >
-            <div className="flex-1 overflow-auto relative mr-12" style={{ backgroundColor: pageBackgroundColor }} onClick={handleBackgroundClick} ref={gridRef}
+        <div className="flex flex-col flex-1 overflow-hidden">
+            <div
+                className="flex-1 overflow-auto relative mr-12"
+                style={{ backgroundColor: pageBackgroundColor }}
+                onClick={handleBackgroundClick}
+                onContextMenu={(e) => {
+                    handleContextMenu(e, null);
+                    setSelectedComponent(null);
+                }}
+                ref={gridRef}
             >
                 <div
                     className="mx-auto flex-1 m-8 relative"
@@ -179,37 +361,148 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         preventCollision={false}
                         useCSSTransforms={false}
                     >
-                        {components.map((comp) => (
-                            <div
-                                key={comp.id}
-                                id={`grid-item-${comp.id}`} // Chỉ gán id cho grid item
-                                className={`cursor-pointer bg-transparent ${comp.id === selectedComponent
-                                    ? 'border border-gray-800'
-                                    : 'border border-gray-300'
-                                    }`}
-                                onClick={() => {
-                                    if (!isDragging) {
-                                        setSelectedComponent(comp.id);
-                                    }
-                                    console.log('onClick');
-                                }}
-                            >
-                                <ComponentRenderer
-                                    component={comp}
-                                    editComponent={(newProps) => editComponent(comp.id, newProps)}
-                                    isEditMode
-                                />
-                            </div>
-                        ))}
-
+                        {components
+                            .slice()
+                            .sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0))
+                            .map((comp) => (
+                                <div
+                                    key={comp.id}
+                                    id={`grid-item-${comp.id}`}
+                                    className={`cursor-pointer bg-transparent ${comp.id === selectedComponent
+                                        ? 'border border-gray-800'
+                                        : 'border border-gray-300'
+                                        }`}
+                                    onClick={(e) => handleComponentClick(e, comp)}
+                                    onContextMenu={(e) => {
+                                        e.stopPropagation();
+                                        handleContextMenu(e, comp.id);
+                                        setSelectedComponent(null);
+                                    }}
+                                    style={{ zIndex: comp.zIndex }}
+                                >
+                                    <ComponentRenderer
+                                        component={comp}
+                                        editComponent={(newProps) => editComponent(comp.id, newProps)}
+                                        isEditMode
+                                    />
+                                </div>
+                            ))}
                     </GridLayout>
-
                 </div>
                 <PageSettingsDialog
                     open={openSettings}
                     onClose={handleCloseSettings}
                     currentSettings={settings}
                 />
+
+                {/* Component Context Menu */}
+                {contextMenu && (
+                    <ContextMenu
+                        mouseX={contextMenu.mouseX}
+                        mouseY={contextMenu.mouseY}
+                        onClose={handleCloseContextMenu}
+                    >
+                        <ul className="bg-white shadow-md rounded-md overflow-hidden">
+                            <li
+                                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                                onClick={handleCopy}
+                            >
+                                Copy (Ctrl+C)
+                            </li>
+                            <li
+                                className={`px-4 py-2 ${!copiedComponent
+                                    ? 'text-gray-400 cursor-not-allowed'
+                                    : 'hover:bg-gray-100 cursor-pointer'
+                                    }`}
+                                onClick={copiedComponent ? handlePaste : undefined}
+                            >
+                                Paste (Ctrl+V)
+                            </li>
+                            <li
+                                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                                onClick={handleDelete}
+                            >
+                                Delete (Del)
+                            </li>
+                            <li
+                                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                                onClick={bringToFront}
+                            >
+                                Bring to Front
+                            </li>
+                            <li
+                                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                                onClick={sendBackward}
+                            >
+                                Send Backward
+                            </li>
+                        </ul>
+                    </ContextMenu>
+                )}
+
+                {/* Background Context Menu */}
+                {backgroundContextMenu && (
+                    <ContextMenu
+                        mouseX={backgroundContextMenu.mouseX}
+                        mouseY={backgroundContextMenu.mouseY}
+                        onClose={handleCloseContextMenu}
+                    >
+                        <ul className="bg-white shadow-md rounded-md overflow-hidden">
+                            <li
+                                className={`px-4 py-2 ${actionHistory.length === 0
+                                    ? 'text-gray-400 cursor-not-allowed'
+                                    : 'hover:bg-gray-100 cursor-pointer'
+                                    }`}
+                                onClick={actionHistory.length > 0 ? handleUndo : undefined}
+                            >
+                                Undo (Ctrl+Z)
+                            </li>
+                            <li
+                                className={`px-4 py-2 ${redoHistory.length === 0
+                                    ? 'text-gray-400 cursor-not-allowed'
+                                    : 'hover:bg-gray-100 cursor-pointer'
+                                    }`}
+                                onClick={redoHistory.length > 0 ? handleRedo : undefined}
+                            >
+                                Redo (Ctrl+Y)
+                            </li>
+                            <li
+                                className={`px-4 py-2 ${!copiedComponent
+                                    ? 'text-gray-400 cursor-not-allowed'
+                                    : 'hover:bg-gray-100 cursor-pointer'
+                                    }`}
+                                onClick={copiedComponent ? handlePaste : undefined}
+                            >
+                                Paste (Ctrl+V)
+                            </li>
+                        </ul>
+                    </ContextMenu>
+                )}
+
+                {/* Editing Popover */}
+                {selectedComponent != null && (
+                    <div
+                        id="editing-popover"
+                        className="fixed z-50 p-4 overflow-hidden"
+                        style={{
+                            top: popoverPosition.top,
+                            left: popoverPosition.left,
+                            maxHeight: '80vh',
+                            maxWidth: '90vw',
+                        }}
+                    >
+                        <ComponentEditor
+                            component={selectedComp}
+                            editComponent={(newProps) => {
+                                setComponents((prevComponents) =>
+                                    prevComponents.map((comp) =>
+                                        comp.id === selectedComponent ? { ...comp, ...newProps } : comp
+                                    )
+                                );
+                            }}
+                        />
+                    </div>
+                )}
             </div>
 
             <LayoutToolbar

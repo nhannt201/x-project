@@ -3,7 +3,7 @@ import {
     FiFileText, FiSquare, FiImage, FiVideo, FiMusic, FiCheckSquare, FiRadio, FiList, FiMap, FiBarChart2, FiCode, FiMessageSquare, FiMinus, FiShare2, FiType, FiLayout
 } from 'react-icons/fi';
 import { LuShapes } from "react-icons/lu";
-import { FaParagraph, FaHeading, FaTable } from 'react-icons/fa';
+import { FaTable } from 'react-icons/fa';
 import { MdLineWeight } from 'react-icons/md';
 
 type ComponentType = {
@@ -31,14 +31,12 @@ const ListComponent: React.FC<ListComponentProps> = ({ addComponent }) => {
         // { type: 'audio', content: 'Insert Audio', icon: <FiMusic />, width: 4, height: 2 },
         // { type: 'checkbox', content: 'Checkbox', icon: <FiCheckSquare />, width: 1, height: 1 },
         // { type: 'radio', content: 'Radio Button', icon: <FiRadio />, width: 1, height: 1 },
-        { type: 'dropdown', content: 'Dropdown', icon: <FiList />, width: 3, height: 2 },
         { type: 'text', content: 'Text', icon: <FiFileText />, width: 4, height: 2, },
         // { type: 'heading', subtype: 'h2', content: 'Heading 2', icon: <FaHeading />, width: 4, height: 2 },
         // { type: 'heading', subtype: 'h3', content: 'Heading 3', icon: <FaHeading />, width: 4, height: 2 },
         // { type: 'list', subtype: 'unordered', content: 'Unordered List', icon: <FiList />, width: 3, height: 2 },
         // { type: 'list', subtype: 'ordered', content: 'Ordered List', icon: <FiList />, width: 3, height: 2 },
         { type: 'table', content: 'Table', icon: <FaTable />, width: 5, height: 3 },
-        { type: 'form', content: 'Form', icon: <FiLayout />, width: 5, height: 4 },
         // { type: 'map', content: 'Map', icon: <FiMap />, width: 5, height: 3 },
         // { type: 'chart', content: 'Chart', icon: <FiBarChart2 />, width: 5, height: 3 },
         { type: 'line', content: 'Line', icon: <MdLineWeight />, width: 3, height: 1 },
@@ -46,7 +44,7 @@ const ListComponent: React.FC<ListComponentProps> = ({ addComponent }) => {
         // { type: 'blockquote', content: 'Blockquote', icon: <FiMessageSquare />, width: 4, height: 2 },
         // { type: 'horizontal-rule', content: 'Horizontal Rule', icon: <FiMinus />, width: 5, height: 1 },
         // { type: 'spacer', content: 'Spacer', icon: <FiMinus />, width: 5, height: 1 },
-        { type: 'social-media', content: 'Social Media Icons', icon: <FiShare2 />, width: 4, height: 2 },
+        // { type: 'social-media', content: 'Social Media Icons', icon: <FiShare2 />, width: 4, height: 2 },
         // { type: 'embed', content: 'Embed', icon: <FiCode />, width: 5, height: 3 },
         // { type: 'icon', content: 'Icon', icon: <FiType />, width: 1, height: 1 },
         // Thêm nhiều component khác nếu cần

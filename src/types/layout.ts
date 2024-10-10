@@ -10,34 +10,14 @@ export type ComponentType = {
   width?: number;
   height?: number;
   isLocked?: boolean;
-  src?: string; // Dành cho hình ảnh
   borderRadius?: number; // Dành cho hình tròn hoặc góc bo
   customWidth?: number;
   customHeight?: number;
   objectFit?: string;
-  lineThickness?: number;
 
   // Cho component list
   listType?: "unordered" | "ordered";
   listItems?: string[];
-
-  // Cho component table
-  tableName?: string;
-  headers?: string[];
-  tableData?: string[][];
-
-  // For Form component
-  formTitle?: string;
-  apiUrl?: string;
-  apiKey?: string;
-  formFields?: {
-    label: string;
-    name: string;
-    type: string;
-    options?: string[];
-    defaultValue?: string;
-    placeholder?: string;
-  }[];
 
   // Cho component social-media
   socialLinks?: { platform: string; url: string; icon?: string }[];
@@ -45,6 +25,31 @@ export type ComponentType = {
   // Cho component dropdown
   dropdownOptions?: string[];
   selectedOption?: string;
+} & Layout &
+  TableType &
+  ImageType &
+  LineType;
 
-  [key: string]: unknown; // Cho phép thêm các thuộc tính tùy chỉnh
-} & Layout;
+export type CellData = {
+  content: string;
+  formatting?: {
+    bold?: boolean;
+    italic?: boolean;
+    underline?: boolean;
+    backgroundColor?: string;
+    textColor?: string;
+    fontSize?: number;
+  };
+};
+type TableType = {
+  tableName?: string;
+  tableData?: CellData[][];
+};
+
+type ImageType = {
+  src?: string;
+};
+
+type LineType = {
+  lineThickness?: number;
+};

@@ -7,9 +7,6 @@ import ImageRenderer from './Renders/ImageRenderer';
 import LineRenderer from './Renders/LineRenderer';
 import ListRenderer from './Renders/ListRenderer';
 import TableRenderer from './Renders/TableRenderer';
-import FormRenderer from './Renders/FormRenderer';
-import SocialMediaRenderer from './Renders/SocialMediaRenderer';
-import DropdownRenderer from './Renders/DropdownRenderer';
 
 
 
@@ -40,12 +37,6 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, editCo
                 return <ListRenderer component={component} />;
             case 'table':
                 return <TableRenderer component={component} />;
-            case 'form':
-                return <FormRenderer component={component} />;
-            case 'social-media':
-                return <SocialMediaRenderer component={component} />;
-            case 'dropdown':
-                return <DropdownRenderer component={component} />;
             // Thêm các case khác cho các component khác
             default:
                 return <div>Cannot render this component</div>;

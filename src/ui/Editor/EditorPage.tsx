@@ -13,7 +13,6 @@ import { Project } from "@/types/project";
 import { useParams } from "next/navigation";
 import { saveComponentsAction } from "@/app/actions/pageActions";
 import { Alert, Snackbar } from "@mui/material";
-import ComponentEditor from "./Components/ComponentEditor";
 
 function EditorPage({ projectData }: { projectData: Project }) {
     const { pageId } = useParams<{ pageId: string }>();
@@ -56,13 +55,6 @@ function EditorPage({ projectData }: { projectData: Project }) {
     };
 
     const selectedComp = components.find((comp) => comp.id === selectedComponent);
-
-    const handleRemoveComponent = () => {
-        if (selectedComponent !== null) {
-            setComponents((prevComponents) => prevComponents.filter((comp) => comp.id !== selectedComponent));
-            setSelectedComponent(null);
-        }
-    };
 
     const handleToggleTab = (tab: 'pageList' | 'components') => {
         setActiveTab((prev) => (prev === tab ? null : tab));
@@ -117,24 +109,6 @@ function EditorPage({ projectData }: { projectData: Project }) {
                                 onToggle={() => setActiveTab(null)}
                             >
                                 <ListComponent addComponent={addComponent} />
-                            </Collapsed>
-                        )}
-
-                        {!showPreview && selectedComponent && (
-                            <Collapsed
-                                onToggle={() => setSelectedComponent(null)}
-                            >
-                                <ComponentEditor
-                                    component={selectedComp}
-                                    editComponent={(newProps) => {
-                                        setComponents((prevComponents) =>
-                                            prevComponents.map((comp) =>
-                                                comp.id === selectedComponent ? { ...comp, ...newProps } : comp
-                                            )
-                                        );
-                                    }}
-                                    removeComponent={handleRemoveComponent}
-                                />
                             </Collapsed>
                         )}
                     </>
