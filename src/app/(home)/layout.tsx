@@ -1,7 +1,8 @@
 // app/layout.tsx
 
 import Header from '@/ui/Home/Header';
-import Sidebar from '@/ui/Home/Sidebar';
+import SidebarLeft from '@/ui/Home/SidebarLeft';
+import SidebarRight from '@/ui/Home/SidebarRight';
 import { Metadata } from 'next';
 
 
@@ -25,8 +26,10 @@ export default function Layout({
     <div className="flex flex-col h-screen">
       <Header />
       <div className="flex flex-1">
-        <Sidebar />
+        <SidebarLeft />
         <main className="flex-1 p-4 overflow-auto">{children}</main>
+        <SidebarRight />
+
       </div>
     </div>
   );

@@ -60,7 +60,7 @@ function PageList({ data = [], pageDefault }: { data: Page[], pageDefault: Page 
         if (pageToDelete) {
             await deletePageAction({ projectId, pageId: pageToDelete.documentId })
             const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId)
-            router.push(`/editor/${projectId}/${nextId}`)
+            router.push(`/projects/${projectId}/${nextId}/edit`)
             setPageToDelete(null);
             setOpenDialog(false);
             startTransition(() => {
@@ -132,7 +132,7 @@ function PageList({ data = [], pageDefault }: { data: Page[], pageDefault: Page 
                                 key={page.id}
                                 className={`group flex items-center justify-between space-x-3 p-2 hover:bg-gray-300 rounded cursor-pointer relative ${page.documentId === pageId ? 'bg-gray-200' : ''}`}
                                 onClick={() => {
-                                    router.push(`/editor/${projectId}/${page.documentId}`);
+                                    router.push(`/projects/${projectId}/${page.documentId}/edit`);
                                 }}
                             >
                                 <div className="flex items-center space-x-3">

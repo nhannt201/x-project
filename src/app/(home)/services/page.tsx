@@ -3,7 +3,6 @@
 import { FC, useState } from 'react';
 import { Box, Container, Grid, Card, CardContent, Typography } from '@mui/material';
 import { FaCheck } from 'react-icons/fa';
-import { useRouter } from 'next/navigation';
 
 interface ServicePackage {
     name: string;
@@ -102,7 +101,6 @@ const ServicesPage: FC = () => {
     const [accountBalance, setAccountBalance] = useState(1000000); // Example balance
     const [selectedMonths, setSelectedMonths] = useState(1);
     const currentPackage = 'Tiết kiệm'; // Example for current package
-    const router = useRouter();
 
     const handleUpgradeClick = (pkg: ServicePackage) => {
         setSelectedPackage(pkg);

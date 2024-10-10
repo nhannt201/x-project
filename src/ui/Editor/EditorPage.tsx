@@ -9,11 +9,11 @@ import PageList from "./SidebarLeft/PageList";
 import ListComponent from "./SidebarLeft/ListComponent";
 import LayoutEditor from "./Layout/LayoutEditor";
 import LayoutPreview from "./Layout/LayoutPreview";
-import ComponentEditor from "./SidebarLeft/ComponentEditor";
 import { Project } from "@/types/project";
 import { useParams } from "next/navigation";
 import { saveComponentsAction } from "@/app/actions/pageActions";
 import { Alert, Snackbar } from "@mui/material";
+import ComponentEditor from "./Components/ComponentEditor";
 
 function EditorPage({ projectData }: { projectData: Project }) {
     const { pageId } = useParams<{ pageId: string }>();

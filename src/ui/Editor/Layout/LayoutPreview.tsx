@@ -3,8 +3,8 @@ import React, { useEffect, useState } from 'react'
 import GridLayout, { Layout } from 'react-grid-layout'
 import { ComponentType } from '@/types/layout'
 import useGridSettings from '@/hooks/useGridSettings';
-import ComponentRenderer from '../ComponentRenderer';
 import { Page } from '@/types/page';
+import ComponentRenderer from '../Components/ComponentRenderer';
 
 type PreviewProps = {
     components: ComponentType[];
@@ -18,8 +18,6 @@ const Preview: React.FC<PreviewProps> = ({ components, pageData }) => {
     const [windowWidth, setWindowWidth] = useState<number>(window.innerWidth)
 
     const autoWidth = windowWidth < layoutWidth || configAutoWidth
-
-    console.log(autoWidth, 'autoWidthOn')
 
     // Cập nhật kích thước cửa sổ khi thay đổi
     useEffect(() => {

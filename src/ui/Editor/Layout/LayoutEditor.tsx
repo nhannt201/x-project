@@ -4,13 +4,13 @@ import React, { useState, useRef, useEffect } from 'react';
 import GridLayout, { Layout } from 'react-grid-layout';
 import { ComponentType } from '@/types/layout';
 import { isLayoutEqual } from '@/utils/layoutUtils';
-import LayoutToolbar from './LayoutToolbar';
-import PageSettingsDialog from '../PageSettingsDialog';
 import useGridSettings from '@/hooks/useGridSettings';
-import ComponentRenderer from '../ComponentRenderer';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import { Page } from '@/types/page';
+import PageSettingsDialog from '../Modal/PageSettingsDialog';
+import LayoutToolbar from './LayoutToolbar';
+import ComponentRenderer from '../Components/ComponentRenderer';
 
 const PADDING = 20; // Thêm padding cho chế độ auto-fit
 const DEFAULT_COLS = 120

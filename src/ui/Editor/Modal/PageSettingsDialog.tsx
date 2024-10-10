@@ -2,7 +2,6 @@ import { checkCustomPathAction, savePageConfigAction } from '@/app/actions/pageA
 import { AlignmentOptions, LayoutSetting, PageSetting, Settings, Category, PageSEOConfig } from '@/types/settings';
 import { isValidCustomPath } from '@/utils/layoutUtils';
 import debounce from 'lodash/debounce';
-import omit from 'lodash/omit';
 import { useParams, useRouter } from 'next/navigation';
 import React, { useState, useEffect, useCallback } from 'react';
 import { FaTimes, FaPlus } from 'react-icons/fa';

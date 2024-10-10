@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { FaThList, FaTh, FaPlus, FaSearch } from 'react-icons/fa';
 import ActionMenu from './ActionMenu';
 import NewProjectModal from './NewProjectModal';
@@ -10,12 +10,50 @@ interface ProjectsProps {
     data: Project[]
 }
 
-
 export default function ProjectsPage({ data: projects }: ProjectsProps) {
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
     const [searchQuery, setSearchQuery] = useState('');
     const [sortBy, setSortBy] = useState<'name' | 'createdAt' | 'updatedAt'>('name');
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [openActionMenuId, setOpenActionMenuId] = useState<string | null>(null);
+    const [isDuplicateModalOpen, setIsDuplicateModalOpen] = useState<{ isOpen: boolean, projectId: string | null }>({ isOpen: false, projectId: null });
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<{ isOpen: boolean, projectId: string | null }>({ isOpen: false, projectId: null });
+    const actionMenuRef = useRef<HTMLDivElement | null>(null);
+    const [newProjectName, setNewProjectName] = useState('');
+
+    const handleClickOutside = (event: MouseEvent) => {
+        if (actionMenuRef.current && !actionMenuRef.current.contains(event.target as Node)) {
+            setOpenActionMenuId(null);
+        }
+    };
+
+    useEffect(() => {
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
+    const handleDelete = (projectId: string) => {
+        setIsDeleteModalOpen({ isOpen: true, projectId });
+    };
+
+    const confirmDelete = () => {
+        console.log('Deleted project with id:', isDeleteModalOpen.projectId);
+        setIsDeleteModalOpen({ isOpen: false, projectId: null });
+    };
+
+    const handleDuplicate = (projectId: string) => {
+        setIsDuplicateModalOpen({ isOpen: true, projectId });
+    };
+
+    const confirmDuplicate = () => {
+        if (newProjectName.trim()) {
+            console.log('Duplicated project with id:', isDuplicateModalOpen.projectId, 'as new project:', newProjectName);
+            setIsDuplicateModalOpen({ isOpen: false, projectId: null });
+            setNewProjectName('');
+        }
+    };
 
     const filteredProjects = projects
         .filter((project) =>
@@ -68,15 +106,13 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                     {/* Chuyển đổi chế độ xem */}
                     <button
                         onClick={() => setViewMode('list')}
-                        className={`p-2 rounded-md ${viewMode === 'list' ? 'bg-gray-300' : ''
-                            }`}
+                        className={`p-2 rounded-md ${viewMode === 'list' ? 'bg-gray-300' : ''}`}
                     >
                         <FaThList />
                     </button>
                     <button
                         onClick={() => setViewMode('grid')}
-                        className={`p-2 rounded-md ${viewMode === 'grid' ? 'bg-gray-300' : ''
-                            }`}
+                        className={`p-2 rounded-md ${viewMode === 'grid' ? 'bg-gray-300' : ''}`}
                     >
                         <FaTh />
                     </button>
@@ -85,32 +121,33 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
 
             {/* Danh sách Projects */}
             {viewMode === 'grid' ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                     {filteredProjects.map((project) => (
                         <div
-                            key={project.id}
+                            key={project.documentId}
                             className="bg-white rounded-md overflow-hidden shadow-md relative hover:shadow-lg transition-shadow duration-300"
                         >
-                            <a href={`/editor/${project.documentId}/${project.default_page?.documentId}`} className="block">
-                                <img
-                                    src="https://via.placeholder.com/150"
-                                    alt={project.name}
-                                    className="w-full h-32 object-cover"
-                                />
+                            <a href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`} className="block">
+                                <img src="https://via.placeholder.com/150" alt="Project image" className="w-full h-32 object-cover" />
                                 <div className="p-4">
                                     <h3 className="text-lg font-semibold">{project.name}</h3>
-                                    {/* <p className="text-sm text-gray-600">{project.status}</p> */}
-                                    <p className="text-sm text-gray-500" suppressHydrationWarning >
+                                    <p className="text-sm text-gray-500" suppressHydrationWarning>
                                         Ngày tạo: {new Date(project.createdAt).toLocaleDateString()}
                                     </p>
-                                    <p className="text-sm text-gray-500" suppressHydrationWarning >
+                                    <p className="text-sm text-gray-500" suppressHydrationWarning>
                                         Cập nhật: {new Date(project.updatedAt).toLocaleDateString()}
                                     </p>
                                 </div>
                             </a>
                             {/* Nút hành động */}
-                            <div className="absolute top-2 right-2">
-                                <ActionMenu projectId={project.id} />
+                            <div className="absolute top-2 right-2" ref={actionMenuRef}>
+                                <ActionMenu
+                                    onOpen={() => setOpenActionMenuId(project.documentId)}
+                                    onClose={() => setOpenActionMenuId(null)}
+                                    onDelete={() => handleDelete(project.documentId)}
+                                    onDuplicate={() => handleDuplicate(project.documentId)}
+                                    isOpen={openActionMenuId === project.documentId}
+                                />
                             </div>
                         </div>
                     ))}
@@ -120,18 +157,14 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                 <div>
                     {filteredProjects.map((project) => (
                         <div
-                            key={project.id}
+                            key={project.documentId}
                             className="flex items-center bg-white rounded-md shadow-md mb-4 hover:shadow-lg transition-shadow duration-300"
                         >
-                            <a href={`/editor/${project.documentId}/${project.default_page?.documentId}`} className="flex items-center flex-1">
-                                <img
-                                    src="https://via.placeholder.com/150"
-                                    alt={project.name}
-                                    className="w-24 h-24 object-cover rounded-l-md"
-                                />
+                            <a href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`} className="flex items-center flex-1">
+                                {/* Hình ảnh đã được loại bỏ trong chế độ list */}
+                                {/* <img src="https://via.placeholder.com/150" alt="Project image" className="w-full h-32 object-cover" /> */}
                                 <div className="p-4">
                                     <h3 className="text-lg font-semibold">{project.name}</h3>
-                                    {/* <p className="text-sm text-gray-600">{project.status}</p> */}
                                     <p className="text-sm text-gray-500">
                                         Ngày tạo: {new Date(project.createdAt).toLocaleDateString()}
                                     </p>
@@ -141,8 +174,14 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                                 </div>
                             </a>
                             {/* Nút hành động */}
-                            <div className="relative mr-4">
-                                <ActionMenu projectId={project.id} />
+                            <div className="relative mr-4" ref={actionMenuRef}>
+                                <ActionMenu
+                                    onOpen={() => setOpenActionMenuId(project.documentId)}
+                                    onClose={() => setOpenActionMenuId(null)}
+                                    onDelete={() => handleDelete(project.documentId)}
+                                    onDuplicate={() => handleDuplicate(project.documentId)}
+                                    isOpen={openActionMenuId === project.documentId}
+                                />
                             </div>
                         </div>
                     ))}
@@ -154,6 +193,60 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
             />
+
+            {/* Popup nhân bản Project */}
+            {isDuplicateModalOpen.isOpen && (
+                <div className="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-20">
+                    <div className="bg-white p-6 rounded-md shadow-lg w-96 relative">
+                        <h2 className="text-xl font-semibold mb-4">Nhân bản Dự án</h2>
+                        <input
+                            type="text"
+                            value={newProjectName}
+                            onChange={(e) => setNewProjectName(e.target.value)}
+                            placeholder="Nhập tên cho dự án mới"
+                            className="w-full px-4 py-2 mb-4 border rounded-md"
+                        />
+                        <div className="flex justify-end space-x-2">
+                            <button
+                                className="px-4 py-2 bg-gray-300 rounded-md hover:bg-gray-400"
+                                onClick={() => setIsDuplicateModalOpen({ isOpen: false, projectId: null })}
+                            >
+                                Hủy
+                            </button>
+                            <button
+                                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                                onClick={confirmDuplicate}
+                            >
+                                Nhân bản
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Popup xóa Project */}
+            {isDeleteModalOpen.isOpen && (
+                <div className="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-20">
+                    <div className="bg-white p-6 rounded-md shadow-lg w-96 relative">
+                        <h2 className="text-xl font-semibold mb-4">Xóa Dự án</h2>
+                        <p className="mb-4">Bạn có chắc chắn muốn xóa dự án này không?</p>
+                        <div className="flex justify-end space-x-2">
+                            <button
+                                className="px-4 py-2 bg-gray-300 rounded-md hover:bg-gray-400"
+                                onClick={() => setIsDeleteModalOpen({ isOpen: false, projectId: null })}
+                            >
+                                Hủy
+                            </button>
+                            <button
+                                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700"
+                                onClick={confirmDelete}
+                            >
+                                Xóa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { FaProjectDiagram, FaCog, FaFlask, FaHistory, FaBoxOpen, FaShoppingCart, FaChartLine } from 'react-icons/fa';
 import Tooltip from '@mui/material/Tooltip';
 
-const Sidebar: React.FC = () => {
+const SidebarLeft: React.FC = () => {
     const pathname = usePathname();
 
     const navItems = [
@@ -43,4 +43,4 @@ const Sidebar: React.FC = () => {
     );
 };
 
-export default Sidebar;
+export default SidebarLeft;

@@ -2,6 +2,8 @@
 import Projects from "@/ui/Home/Projects/Projects";
 import { getProjects } from '../../../services/projectService';
 import { Project } from "@/types/project";
+import { Suspense } from "react";
+import ProjectsPageSkeleton from "@/ui/Home/Projects/ProjectsPageSkeleton";
 
 
 
@@ -18,7 +20,9 @@ const ProjectPage = async () => {
     const data: Project[] = await fetchProjects();
 
 
-    return <Projects data={data} />
+    return <Suspense fallback={<ProjectsPageSkeleton />}>
+        <Projects data={data} />
+    </Suspense >
 }
 
 

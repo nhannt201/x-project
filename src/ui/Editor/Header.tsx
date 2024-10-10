@@ -2,9 +2,9 @@
 
 import React, { FC, useEffect, useState } from 'react';
 import { FiSave, FiEye, FiSettings, FiEdit, FiUpload, FiArrowLeft } from 'react-icons/fi';
-import ProjectSettingsModal from './ProjectSettingsModal';
 import { Tooltip } from '@mui/material';
 import { Project } from '@/types/project';
+import ProjectSettingsModal from './Modal/ProjectSettingsModal';
 
 interface HeaderProps {
     showPreview: boolean;
