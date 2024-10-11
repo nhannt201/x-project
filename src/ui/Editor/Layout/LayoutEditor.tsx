@@ -47,6 +47,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const [isDragging, setIsDragging] = useState(false);
     const gridRef = useRef<HTMLDivElement>(null);
 
+    // handle clicked comp to shortcut key
+    const [clickComp, setClickComp] = useState<number | null>(null);
     const {
         settings,
         zoom,
@@ -66,7 +68,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     } = useContextMenu();
 
     const { popoverPosition, calculatePopoverPosition } = usePopoverPosition();
-    // const [clickPosition, setClickPosition] = useState<{ x: number; y: number } | null>(null);
     const popoverRef = useRef<HTMLDivElement>(null);
 
     const handleComponentDbClick = (e: React.MouseEvent, comp: ComponentType) => {
@@ -100,13 +101,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             }
         }
     };
-
-
-    // useEffect(() => {
-    //     if (selectedComponent && clickPosition && popoverRef.current && gridRef.current) {
-    //         calculatePopoverPosition(clickPosition, popoverRef, gridRef);
-    //     }
-    // }, [selectedComponent, clickPosition, calculatePopoverPosition]);
 
 
     // Undo/Redo custom hook
@@ -256,7 +250,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 y: newY,
             };
             updateComponents([...components, newComponent]);
-            setSelectedComponent(newId);
+            setClickComp(newId);
             setPasteCount(pasteCount + 1);
         }
         handleCloseContextMenu();
@@ -270,6 +264,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             updateComponents(updatedComponents);
             if (selectedComponent === contextMenu.componentId) {
                 setSelectedComponent(null);
+                setClickComp(null);
             }
         }
         handleCloseContextMenu();
@@ -303,9 +298,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
     const handleKeyDown = useCallback(
         (event: KeyboardEvent) => {
-            if (event.ctrlKey && event.key === 'c' && selectedComponent != null) {
+            if (event.ctrlKey && event.key === 'c' && clickComp != null) {
                 // Ctrl + C
-                const component = components.find((comp) => comp.id === selectedComponent);
+                const component = components.find((comp) => comp.id === clickComp);
                 if (component) {
                     setCopiedComponent({ ...component });
                     setPasteCount(0); // Reset paste count when copying a new component
@@ -313,17 +308,20 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             } else if (event.ctrlKey && event.key === 'v') {
                 // Ctrl + V
                 event.preventDefault();
+                setSelectedComponent(null);
                 handlePaste();
-            } else if (event.key === 'Delete' && selectedComponent != null) {
+            } else if (event.key === 'Delete' && clickComp != null) {
                 // Delete
                 const updatedComponents = components.filter(
-                    (comp) => comp.id !== selectedComponent
+                    (comp) => comp.id !== clickComp
                 );
                 updateComponents(updatedComponents);
+                setClickComp(null);
                 setSelectedComponent(null);
             } else if (event.ctrlKey && event.key === 'z') {
                 // Ctrl + Z
                 event.preventDefault();
+                setSelectedComponent(null);
                 handleUndo();
             } else if (
                 (event.ctrlKey && event.key === 'y') ||
@@ -331,10 +329,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             ) {
                 // Ctrl + Y or Ctrl + Shift + Z
                 event.preventDefault();
+                setSelectedComponent(null);
                 handleRedo();
             }
         },
-        [components, copiedComponent, selectedComponent, handleUndo, handleRedo, handlePaste]
+        [components, copiedComponent, selectedComponent, clickComp, handleUndo, handleRedo, handlePaste]
     );
 
     useEffect(() => {
@@ -398,25 +397,18 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                 <div
                                     key={comp.id}
                                     id={`grid-item-${comp.id}`}
-                                    className={`grid-item 
-                                        cursor-pointer 
-                                        bg-transparent 
-                                        hover:bg-gray-100 
-                                        transition 
-                                        duration-300 
-                                        ease-in-out 
-                                        ${comp.id === selectedComponent || selectedComponent === null
-                                            ? 'border-gray-800 opacity-100 font-semibold'
-                                            : 'border-gray-300 opacity-10 font-normal'
+                                    className={`grid-item border-b hover:bg-gray-100 cursor-pointer bg-transparent ${comp.id === clickComp
+                                        ? 'border border-gray-800'
+                                        : 'border border-gray-300'
+                                        } transition-opacity  duration-300 transform ${comp.id === selectedComponent || comp.id === clickComp || selectedComponent === null ? 'opacity-100 scale-100 translate-y-0' : 'opacity-10 scale-95 translate-y-0'
                                         }`}
-
                                     onDoubleClick={(e) => handleComponentDbClick(e, comp)}
                                     onContextMenu={(e) => {
                                         e.stopPropagation();
                                         handleContextMenu(e, comp.id);
                                         setSelectedComponent(null);
                                     }}
-                                    onClick={() => { handleCloseContextMenu(); setSelectedComponent(null) }}
+                                    onClick={() => { handleCloseContextMenu(); setSelectedComponent(null); setClickComp(comp.id) }}
                                 >
                                     <ComponentRenderer
                                         component={comp}
