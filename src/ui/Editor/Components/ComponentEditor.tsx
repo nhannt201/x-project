@@ -45,9 +45,7 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({ component, editCompon
 
     return (
         <div className="flex flex-col h-full w-full">
-            <div className="bg-white border rounded shadow-lg p-4 overflow-auto">
-                {renderEditor()}
-            </div>
+            {renderEditor()}
         </div>
     );
 };

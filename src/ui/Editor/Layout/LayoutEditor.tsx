@@ -16,10 +16,18 @@ import useContextMenu from '@/hooks/useContextMenu';
 import usePopoverPosition from '@/hooks/usePopoverPosition';
 import useUndoRedo from '@/hooks/useUndoRedo';
 import ContextMenu from './ContextMenu';
+import Fade from '@mui/material/Fade';
 
 
 const PADDING = 20; // Padding for auto-fit mode
 const DEFAULT_COLS = 120;
+
+interface ComponentRect {
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+}
 
 type LayoutProps = {
     components: ComponentType[];
@@ -58,6 +66,48 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     } = useContextMenu();
 
     const { popoverPosition, calculatePopoverPosition } = usePopoverPosition();
+    // const [clickPosition, setClickPosition] = useState<{ x: number; y: number } | null>(null);
+    const popoverRef = useRef<HTMLDivElement>(null);
+
+    const handleComponentDbClick = (e: React.MouseEvent, comp: ComponentType) => {
+        e.stopPropagation();
+        if (!isDragging) {
+            setSelectedComponent(comp.id);
+            handleCloseContextMenu();
+            if (gridRef.current) {
+                // Lấy DOM node của component được click
+                const componentId = `grid-item-${comp.id}`;
+                const componentElement = document.getElementById(componentId);
+                if (componentElement) {
+                    const editorRect = gridRef.current.getBoundingClientRect();
+                    const componentRect = componentElement.getBoundingClientRect();
+
+                    // Tính vị trí relative của component trong editor
+                    const x = componentRect.left - editorRect.left + gridRef.current.scrollLeft;
+                    const y = componentRect.top - editorRect.top + gridRef.current.scrollTop;
+
+                    // Chuẩn bị dữ liệu componentRect
+                    const componentData: ComponentRect = {
+                        top: y,
+                        left: x,
+                        width: componentRect.width,
+                        height: componentRect.height,
+                    };
+
+                    // Truyền dữ liệu vào hook để tính toán vị trí popover
+                    calculatePopoverPosition(componentData, popoverRef, gridRef);
+                }
+            }
+        }
+    };
+
+
+    // useEffect(() => {
+    //     if (selectedComponent && clickPosition && popoverRef.current && gridRef.current) {
+    //         calculatePopoverPosition(clickPosition, popoverRef, gridRef);
+    //     }
+    // }, [selectedComponent, clickPosition, calculatePopoverPosition]);
+
 
     // Undo/Redo custom hook
     const {
@@ -165,7 +215,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         if ((e.target as HTMLElement).classList.contains('react-grid-layout')) {
             setSelectedComponent(null);
         }
-        // Close context menus
         handleCloseContextMenu();
     };
 
@@ -295,18 +344,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         };
     }, [handleKeyDown]);
 
-    // Handle clicking on a component to open the editing popover
-    const handleComponentClick = (e: React.MouseEvent, comp: ComponentType) => {
-        e.stopPropagation();
-        if (!isDragging) {
-            setSelectedComponent(comp.id);
-            handleCloseContextMenu();
-            // Calculate popover position
-            calculatePopoverPosition(`grid-item-${comp.id}`);
-        }
-    };
-
     const selectedComp = components.find((comp) => comp.id === selectedComponent);
+
 
     return (
         <div className="flex flex-col flex-1 overflow-hidden">
@@ -340,9 +379,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         onDrop={onDrop}
                         dropTargetType="COMPONENT"
                         isResizable={true}
-                        onDragStart={() => setIsDragging(true)}
+                        onDragStart={() => { handleCloseContextMenu(); setSelectedComponent(null); setIsDragging(true) }}
                         onDragStop={(currentLayout: Layout[]) => {
-                            setIsDragging(false);
+                            setIsDragging(false)
                             onLayoutChange(currentLayout);
                         }}
                         compactType={null}
@@ -359,16 +398,25 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                 <div
                                     key={comp.id}
                                     id={`grid-item-${comp.id}`}
-                                    className={`cursor-pointer bg-transparent ${comp.id === selectedComponent
-                                        ? 'border border-gray-800'
-                                        : 'border border-gray-300'
+                                    className={`grid-item 
+                                        cursor-pointer 
+                                        bg-transparent 
+                                        hover:bg-gray-100 
+                                        transition 
+                                        duration-300 
+                                        ease-in-out 
+                                        ${comp.id === selectedComponent || selectedComponent === null
+                                            ? 'border-gray-800 opacity-100 font-semibold'
+                                            : 'border-gray-300 opacity-10 font-normal'
                                         }`}
-                                    onClick={(e) => handleComponentClick(e, comp)}
+
+                                    onDoubleClick={(e) => handleComponentDbClick(e, comp)}
                                     onContextMenu={(e) => {
                                         e.stopPropagation();
                                         handleContextMenu(e, comp.id);
                                         setSelectedComponent(null);
                                     }}
+                                    onClick={() => { handleCloseContextMenu(); setSelectedComponent(null) }}
                                 >
                                     <ComponentRenderer
                                         component={comp}
@@ -471,27 +519,33 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
                 {/* Editing Popover */}
                 {selectedComponent != null && (
-                    <div
-                        id="editing-popover"
-                        className="fixed z-50 p-4 overflow-hidden"
-                        style={{
-                            top: popoverPosition.top,
-                            left: popoverPosition.left,
-                            maxHeight: '80vh',
-                            maxWidth: '90vw',
-                        }}
-                    >
-                        <ComponentEditor
-                            component={selectedComp}
-                            editComponent={(newProps) => {
-                                setComponents((prevComponents) =>
-                                    prevComponents.map((comp) =>
-                                        comp.id === selectedComponent ? { ...comp, ...newProps } : comp
-                                    )
-                                );
+                    <Fade in={selectedComponent != null} timeout={{ enter: 300, exit: 200 }}>
+
+                        <div
+                            ref={popoverRef}
+                            id="popover"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="popover-title"
+                            className="absolute z-50 bg-white border border-gray-800 rounded shadow-lg p-4 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg max-h-60 overflow-y-auto"
+                            style={{
+                                top: popoverPosition.top,
+                                left: popoverPosition.left,
                             }}
-                        />
-                    </div>
+                        >
+                            <ComponentEditor
+                                component={selectedComp}
+                                editComponent={(newProps) => {
+                                    setComponents((prevComponents) =>
+                                        prevComponents.map((comp) =>
+                                            comp.id === selectedComponent ? { ...comp, ...newProps } : comp
+                                        )
+                                    );
+                                }}
+                            />
+                        </div>
+                    </Fade>
+
                 )}
             </div>
 
@@ -503,7 +557,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 onReset={resetZoom}
                 onOpenSettings={handleOpenSettings}
             />
-        </div>
+        </div >
     );
 };
 
