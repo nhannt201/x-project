@@ -100,7 +100,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         h: Math.round(comp.h * 10), // Multiply by 10 to simulate 0.1 step
         minW: 3,
         minH: 2,
-        z: comp.zIndex || 0,
     }));
 
     const onLayoutChange = (newLayout: Layout[]) => {
@@ -158,7 +157,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             h: itemHeight,
             minH: 2,
             minW: 3,
-            zIndex: components.length,
         };
         updateComponents([...components, newComponent]);
     };
@@ -194,14 +192,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             let newX = copiedComponent.x + totalOffset;
             let newY = copiedComponent.y + totalOffset;
 
-            // Ensure newX doesn't exceed max x
-            const maxX = DEFAULT_COLS - componentWidth;
             if (newX + componentWidth > DEFAULT_COLS) {
                 newX = 0; // Reset to start
             }
 
-            // Ensure newY doesn't exceed max y
-            const maxY = maxRows - componentHeight;
             if (newY + componentHeight > maxRows) {
                 newY = 0; // Reset to start
             }
@@ -211,7 +205,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 id: newId,
                 x: newX,
                 y: newY,
-                zIndex: components.length,
             };
             updateComponents([...components, newComponent]);
             setSelectedComponent(newId);
@@ -362,8 +355,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         useCSSTransforms={false}
                     >
                         {components
-                            .slice()
-                            .sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0))
                             .map((comp) => (
                                 <div
                                     key={comp.id}
@@ -378,7 +369,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                         handleContextMenu(e, comp.id);
                                         setSelectedComponent(null);
                                     }}
-                                    style={{ zIndex: comp.zIndex }}
                                 >
                                     <ComponentRenderer
                                         component={comp}
