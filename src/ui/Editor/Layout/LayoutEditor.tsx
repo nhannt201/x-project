@@ -519,7 +519,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                             role="dialog"
                             aria-modal="true"
                             aria-labelledby="popover-title"
-                            className="absolute z-50 bg-white border border-gray-800 rounded shadow-lg p-4 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg max-h-60 overflow-y-auto"
+                            className="absolute z-50 bg-white border border-gray-800 shadow-lg p-4 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg max-h-60 overflow-y-auto"
                             style={{
                                 top: popoverPosition.top,
                                 left: popoverPosition.left,
