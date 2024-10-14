@@ -1,9 +1,9 @@
-import axios from 'axios';
+import axios from "axios";
 
 const strapiApi = axios.create({
-  baseURL: `${process.env.STRAPI_BASE_URL}/api`, 
+  baseURL: `${process.env.STRAPI_API_URL}/api`,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
     Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}`,
   },
 });
