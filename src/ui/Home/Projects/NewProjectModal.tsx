@@ -208,7 +208,7 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({ isOpen, onClose }) =>
                 isLoading: false,
             });
             onClose();
-            router.push(`/editor/${projectId}/${pageId}`);
+            router.push(`/projects/${projectId}/${pageId}/edit`);
         } catch {
             setField('isLoading', false);
         }

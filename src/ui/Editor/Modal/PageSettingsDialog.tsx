@@ -264,8 +264,16 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                                 id="layoutWidth"
                                                 value={layoutSettings.layoutWidth}
                                                 onChange={(e) => {
-                                                    const value = parseInt(e.target.value, 10);
-                                                    if (!isNaN(value) && value > 0) {
+                                                    let value = parseInt(e.target.value, 10);
+                                                    if (!isNaN(value)) {
+                                                        if (value > 2000) {
+                                                            value = 2000;
+                                                        }
+
+                                                        if (value < 0) {
+                                                            value = 0;
+                                                        }
+
                                                         setLayoutSettings((prev) => ({
                                                             ...prev,
                                                             layoutWidth: value,
@@ -273,7 +281,8 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                                     }
                                                 }}
                                                 className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
-                                                min="100"
+                                                min="0"
+                                                max="2000"
                                             />
                                         </div>
                                     )}
@@ -287,8 +296,16 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                             id="layoutHeight"
                                             value={layoutSettings.layoutHeight}
                                             onChange={(e) => {
-                                                const value = parseInt(e.target.value, 10);
-                                                if (!isNaN(value) && value > 0) {
+                                                let value = parseInt(e.target.value, 10);
+                                                if (!isNaN(value)) {
+                                                    if (value > 5000) {
+                                                        value = 5000;
+                                                    }
+
+                                                    if (value < 0) {
+                                                        value = 0;
+                                                    }
+
                                                     setLayoutSettings((prev) => ({
                                                         ...prev,
                                                         layoutHeight: value,
@@ -296,9 +313,12 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                                 }
                                             }}
                                             className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
-                                            min="100"
+                                            min="0"
+                                            max="5000"
                                         />
                                     </div>
+
+
 
                                     <div>
                                         <label htmlFor="layoutColor" className="block text-gray-700">

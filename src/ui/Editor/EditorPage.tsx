@@ -1,7 +1,7 @@
 'use client';
 
 import { ComponentType } from "@/types/layout";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Header from "./Header";
 import FixedIconSidebar from "./SidebarLeft/FixedIconSidebar";
 import Collapsed from "./Collapsed";
@@ -13,9 +13,11 @@ import { Project } from "@/types/project";
 import { useParams } from "next/navigation";
 import { saveComponentsAction } from "@/app/actions/pageActions";
 import { Alert, Snackbar } from "@mui/material";
+import html2canvas from 'html2canvas-pro';
+import { updateCoverAction } from "@/app/actions/projectActions";
 
 function EditorPage({ projectData }: { projectData: Project }) {
-    const { pageId } = useParams<{ pageId: string }>();
+    const { pageId, projectId } = useParams<{ pageId: string; projectId: string }>();
 
     const { default_page, page_layouts } = projectData
 
@@ -28,6 +30,29 @@ function EditorPage({ projectData }: { projectData: Project }) {
     const [activeTab, setActiveTab] = useState<'pageList' | 'components' | null>('pageList');
 
     const [showMessage, setShowMessage] = useState<{ shown: boolean; message: string }>({ shown: false, message: '' });
+
+    const layoutRef = useRef<HTMLDivElement>(null);
+
+    const getThumbnail = async () => {
+        if (layoutRef.current) {
+            const canvas = await html2canvas(layoutRef.current, { useCORS: true });
+            const thumbnailCanvas = document.createElement('canvas');
+            const thumbnailCtx = thumbnailCanvas.getContext('2d');
+
+            const thumbnailWidth = 300;
+            const scaleFactor = thumbnailWidth / canvas.width;
+            thumbnailCanvas.width = thumbnailWidth;
+            thumbnailCanvas.height = canvas.height * scaleFactor;
+
+            if (thumbnailCtx) {
+                thumbnailCtx.drawImage(canvas, 0, 0, thumbnailCanvas.width, thumbnailCanvas.height);
+            }
+
+            const imgData = thumbnailCanvas.toDataURL('image/jpeg', 1);
+            await updateCoverAction(projectId, { cover: imgData })
+
+        }
+    };
 
     // Hàm thêm component mới
     const addComponent = (component: { type: string; content: string }) => {
@@ -62,6 +87,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
     };
 
     const handleSave = async () => {
+        await getThumbnail()
         await saveComponentsAction(pageId, { data: components })
         setShowMessage({ shown: true, message: 'Đã lưu thành công!' })
     }
@@ -121,6 +147,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
                         setSelectedComponent={handleSelectedComponent}
                         selectedComponent={selectedComponent}
                         pageData={currentPage}
+                        layoutRef={layoutRef}
                     />
                 ) : (
                     <LayoutPreview components={components} pageData={currentPage} />

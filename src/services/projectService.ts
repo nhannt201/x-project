@@ -44,6 +44,7 @@ export const updateProject = async (
     domain?: string;
     page_layouts?: string[];
     default_page?: string;
+    cover?: string | null;
   }
 ) => {
   const response = await axios.put(`/projects/${id}`, { data: post });

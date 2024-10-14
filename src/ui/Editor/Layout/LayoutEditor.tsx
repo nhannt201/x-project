@@ -35,6 +35,7 @@ type LayoutProps = {
     setSelectedComponent: (id: number | null) => void;
     selectedComponent: number | null;
     pageData: Page;
+    layoutRef: React.RefObject<HTMLDivElement>
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -43,6 +44,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setSelectedComponent,
     selectedComponent,
     pageData,
+    layoutRef
 }) => {
     const [isDragging, setIsDragging] = useState(false);
     const gridRef = useRef<HTMLDivElement>(null);
@@ -298,6 +300,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
     const handleKeyDown = useCallback(
         (event: KeyboardEvent) => {
+            if (selectedComponent !== null) return;
+
             if (event.ctrlKey && event.key === 'c' && clickComp != null) {
                 // Ctrl + C
                 const component = components.find((comp) => comp.id === clickComp);
@@ -365,6 +369,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         height: `${layoutHeight * zoom}px`,
                         backgroundColor: layoutColor,
                     }}
+                    ref={layoutRef}
                 >
                     <GridLayout
                         className="layout h-[-webkit-fill-available]"

@@ -5,6 +5,7 @@ import { FaThList, FaTh, FaPlus, FaSearch } from 'react-icons/fa';
 import ActionMenu from './ActionMenu';
 import NewProjectModal from './NewProjectModal';
 import { Project } from '@/types/project';
+import Image from 'next/image'
 
 interface ProjectsProps {
     data: Project[]
@@ -128,7 +129,13 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                             className="bg-white rounded-md overflow-hidden shadow-md relative hover:shadow-lg transition-shadow duration-300"
                         >
                             <a href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`} className="block">
-                                <img src="https://via.placeholder.com/150" alt="Project image" className="w-full h-32 object-cover" />
+                                <Image
+                                    src={project.cover ?? 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII='}
+                                    alt="Landscape picture"
+                                    className="w-full h-32 object-cover"
+                                    width={300}
+                                    height={300}
+                                />
                                 <div className="p-4">
                                     <h3 className="text-lg font-semibold">{project.name}</h3>
                                     <p className="text-sm text-gray-500" suppressHydrationWarning>
@@ -161,8 +168,6 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                             className="flex items-center bg-white rounded-md shadow-md mb-4 hover:shadow-lg transition-shadow duration-300"
                         >
                             <a href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`} className="flex items-center flex-1">
-                                {/* Hình ảnh đã được loại bỏ trong chế độ list */}
-                                {/* <img src="https://via.placeholder.com/150" alt="Project image" className="w-full h-32 object-cover" /> */}
                                 <div className="p-4">
                                     <h3 className="text-lg font-semibold">{project.name}</h3>
                                     <p className="text-sm text-gray-500">

@@ -1,6 +1,7 @@
 'use client';
 
 
+import { logoutUser } from "@/app/actions/logoutActions";
 import AccountSettings from "@/ui/Home/Setting/AccountSettings"
 import { useState } from "react";
 
@@ -9,9 +10,8 @@ function Setting() {
     const [userName, setUserName] = useState<string>('Nguyễn Văn A'); // Giả định tên người dùng
     const [userEmail, setUserEmail] = useState<string>('nguyenvana@example.com'); // Giả định email người dùng
 
-    const handleLogout = () => {
-        // Logic logout (ví dụ như xóa token, chuyển hướng)
-        // router.push('/login'); // Giả định sau khi logout, sẽ chuyển hướng về trang đăng nhập
+    const handleLogout = async () => {
+        await logoutUser()
     };
 
     const handleDeleteAccount = () => {

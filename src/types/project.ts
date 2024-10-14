@@ -12,6 +12,7 @@ export interface Project {
   page_layouts: Page[];
   default_page: Page;
   locale: null | string;
+  cover: string | null;
 }
 
 export interface ProjectParams {

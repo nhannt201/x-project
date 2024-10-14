@@ -55,6 +55,20 @@ export async function createProjectAction({
   };
 }
 
+export async function updateCoverAction(
+  projectId: string,
+  data: {
+    cover: string | null;
+  }
+) {
+  await updateProject(projectId, data);
+
+  return {
+    status: true,
+    message: "Đã cập nhật project thành công!",
+  };
+}
+
 export async function updateProjectAction(
   projectId: string,
   data: {
