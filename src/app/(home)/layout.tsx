@@ -8,10 +8,10 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: {
-    template: '%s | X Builder',
+    template: '%s | UYU',
     default: 'Home',
   },
-  description: "X Builder Project",
+  description: "UYU Design Website",
 };
 
 
@@ -23,11 +23,11 @@ export default function Layout({
 }) {
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-screen overflow-hidden">
       <Header />
       <div className="flex flex-1">
         <SidebarLeft />
-        <main className="flex-1 p-4 overflow-auto">{children}</main>
+        <main className="flex-1 p-4 h-screen overflow-y-auto bg-gray-100">{children}</main>
         <SidebarRight />
 
       </div>

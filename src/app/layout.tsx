@@ -7,10 +7,10 @@ import QueryProvider from "./providers/QueryProvider";
 
 export const metadata: Metadata = {
     title: {
-        template: '%s | X Builder',
-        default: 'X Builder',
+        template: '%s | UYU',
+        default: 'UYU',
     },
-    description: "X Builder Project",
+    description: "UYU Design Website",
 };
 // className={inter.className}
 export default function RootLayout({ children }: { children: React.ReactNode }) {

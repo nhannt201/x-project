@@ -1,11 +1,10 @@
 // src/app/dashboard/page.tsx
 
-import Dashboard from './Dashboard';
+import DashboardContent from "@/ui/Home/Dashboard/DashboardContent";
+
 
 export default function DashboardPage() {
     return (
-        <div className="flex items-center justify-center bg-primary-light">
-            <Dashboard />
-        </div>
+        <DashboardContent />
     );
 }

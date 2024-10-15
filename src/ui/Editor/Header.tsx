@@ -60,63 +60,62 @@ const Header: FC<HeaderProps> = ({
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
         };
-    }, [handleSave]);
-
+    }, [handleSave, handlePreview, handleEdit]);
 
     return (
         <>
-            <header className="flex justify-between items-center bg-gray-900 text-white p-4 shadow-md">
+            <header className="flex justify-between items-center bg-gray-900 text-white px-4 py-2">
                 {/* Nút quay về trang chủ và tiêu đề */}
                 <div className="flex items-center space-x-2">
                     <a href="/" className="flex items-center space-x-2">
                         <Tooltip title="Quay về trang chủ">
-                            <FiArrowLeft className="text-xl" />
+                            <FiArrowLeft className="text-lg" />
                         </Tooltip>
                     </a>
-                    <h1 className="text-xl font-bold">X Builder</h1>
+                    <h1 className="text-lg font-bold">UYU</h1>
                 </div>
 
                 {/* Tên trang hiện tại */}
                 <div className="flex-1 text-center px-4 truncate max-w-[50%]">
-                    <span className="text-lg font-medium" title={pageName}>
+                    <span className="text-md font-medium" title={pageName}>
                         {pageName}
                     </span>
                 </div>
 
                 {/* Các nút nằm bên phải */}
-                <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-2">
                     {!showPreview ? (
                         <>
                             <Tooltip title="Cài đặt dự án">
                                 <button
                                     onClick={toggleSettings}
-                                    className="p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
+                                    className="p-1 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
                                 >
-                                    <FiSettings />
+                                    <FiSettings className="text-lg" />
                                 </button>
                             </Tooltip>
                             <Tooltip title="Xuất bản">
                                 <button
                                     onClick={handlePublish}
-                                    className="p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
+                                    className="p-1 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
                                 >
-                                    <FiUpload />
+                                    <FiUpload className="text-lg" />
                                 </button>
                             </Tooltip>
                             <Tooltip title="Lưu (Ctrl/Cmd + S)">
                                 <button
                                     onClick={handleSave}
-                                    className="p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
+                                    className="p-1 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
                                 >
-                                    <FiSave />
+                                    <FiSave className="text-lg" />
                                 </button>
                             </Tooltip>
                             <Tooltip title="Xem trước (Ctrl/Cmd + P)">
                                 <button
                                     onClick={handlePreview}
-                                    className="p-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
+                                    className="p-1 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
                                 >
-                                    <FiEye />
+                                    <FiEye className="text-lg" />
                                 </button>
                             </Tooltip>
                         </>
@@ -124,9 +123,9 @@ const Header: FC<HeaderProps> = ({
                         <Tooltip title="Chỉnh sửa (Ctrl/Cmd + E)">
                             <button
                                 onClick={handleEdit}
-                                className="p-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 focus:outline-none transition duration-300"
+                                className="p-1 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 focus:outline-none transition duration-300"
                             >
-                                <FiEdit />
+                                <FiEdit className="text-lg" />
                             </button>
                         </Tooltip>
                     )}

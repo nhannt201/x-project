@@ -1,11 +1,13 @@
-// src/app/reset-password/page.tsx
 
-import ResetPasswordForm from './ResetPasswordForm';
+import { withAuth } from '@/app/hoc/withAuth';
+import ResetPasswordForm from '@/ui/Secured/ResetPasswordForm';
 
-export default function ResetPasswordPage() {
+function ResetPasswordPage() {
     return (
         <div className="min-h-screen flex items-center justify-center bg-primary-light">
             <ResetPasswordForm />
         </div>
     );
 }
+
+export default withAuth(ResetPasswordPage)

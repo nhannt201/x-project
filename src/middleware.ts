@@ -18,7 +18,7 @@ export async function middleware(request: NextRequest) {
 
   if (!token) {
     console.log("No token found in cookies.");
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(new URL("/sign-in", request.url));
   }
 
   try {
@@ -29,7 +29,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   } catch (error: any) {
     console.error("Authentication error:", error.message);
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(new URL("/sign-in", request.url));
   }
 }
 

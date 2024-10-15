@@ -4,12 +4,15 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FaProjectDiagram, FaCog, FaFlask, FaHistory, FaBoxOpen, FaShoppingCart, FaChartLine } from 'react-icons/fa';
+import { MdDashboard } from "react-icons/md";
+
 import Tooltip from '@mui/material/Tooltip';
 
 const SidebarLeft: React.FC = () => {
     const pathname = usePathname();
 
     const navItems = [
+        { name: 'Dashboard', icon: <MdDashboard />, href: '/dashboard', comingSoon: false },
         { name: 'Projects', icon: <FaProjectDiagram />, href: '/projects', comingSoon: false },
         { name: 'Studio', icon: <FaFlask />, href: '/studio', comingSoon: false },
         { name: 'E-commerce Solutions', icon: <FaShoppingCart />, href: '/ecommerce-solutions', comingSoon: true },

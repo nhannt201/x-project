@@ -9,6 +9,11 @@ interface User {
   username?: string;
 }
 
+/**
+ * Lấy thông tin người dùng hiện tại từ cookie JWT.
+ *
+ * @returns Thông tin người dùng hoặc null nếu chưa đăng nhập/invalid token
+ */
 export async function getCurrentUser(): Promise<User | null> {
   const cookieStore = cookies();
   const token = cookieStore.get("token")?.value;

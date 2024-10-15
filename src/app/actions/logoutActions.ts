@@ -18,5 +18,5 @@ export const logoutUser = async () => {
   });
 
   // Chuyển hướng đến trang đăng nhập
-  redirect("/login");
+  redirect("/sign-in");
 };
