@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FaProjectDiagram, FaCog, FaFlask, FaHistory, FaBoxOpen, FaShoppingCart, FaChartLine } from 'react-icons/fa';
-import { MdDashboard } from "react-icons/md";
+import { MdDashboard, MdPayments } from "react-icons/md";
 
 import Tooltip from '@mui/material/Tooltip';
 
@@ -12,14 +12,15 @@ const SidebarLeft: React.FC = () => {
     const pathname = usePathname();
 
     const navItems = [
-        { name: 'Dashboard', icon: <MdDashboard />, href: '/dashboard', comingSoon: false },
-        { name: 'Projects', icon: <FaProjectDiagram />, href: '/projects', comingSoon: false },
-        { name: 'Studio', icon: <FaFlask />, href: '/studio', comingSoon: false },
+        { name: 'Trang tổng quan', icon: <MdDashboard />, href: '/dashboard', comingSoon: false },
+        { name: 'Dự án web', icon: <FaProjectDiagram />, href: '/projects', comingSoon: false },
+        { name: 'Studio', icon: <FaFlask />, href: '/studio', comingSoon: true },
         { name: 'E-commerce Solutions', icon: <FaShoppingCart />, href: '/ecommerce-solutions', comingSoon: true },
-        { name: 'Service Packages', icon: <FaBoxOpen />, href: '/services', comingSoon: false },
-        { name: 'Analytics', icon: <FaChartLine />, href: '/analytics', comingSoon: true },
-        { name: 'History Order', icon: <FaHistory />, href: '/history-order', comingSoon: false },
-        { name: 'Settings', icon: <FaCog />, href: '/settings', comingSoon: false },
+        { name: 'Gói dịch vụ', icon: <FaBoxOpen />, href: '/services', comingSoon: false },
+        { name: 'Phân tích', icon: <FaChartLine />, href: '/analytics', comingSoon: true },
+        { name: 'Lịch sử đặt hàng/nạp tiền', icon: <FaHistory />, href: '/history', comingSoon: false },
+        { name: 'Nạp tiền', icon: <MdPayments />, href: '/payment', comingSoon: false },
+        { name: 'Cài đặt', icon: <FaCog />, href: '/settings', comingSoon: false },
     ];
 
     return (
