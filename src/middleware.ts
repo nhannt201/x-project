@@ -41,6 +41,5 @@ export const config = {
     "/history-order",
     "/services",
     "/studio",
-    "/api/auth/payment",
   ],
 };

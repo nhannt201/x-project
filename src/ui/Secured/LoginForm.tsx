@@ -4,7 +4,7 @@
 
 import { useState, ChangeEvent, FormEvent } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { loginUser } from '@/app/actions/loginActions';
 import { FaUser, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
 import Footer from './Footer';
@@ -17,7 +17,6 @@ export default function LoginForm() {
     const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
     const [showPassword, setShowPassword] = useState<boolean>(false);
-    const router = useRouter();
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -31,7 +30,7 @@ export default function LoginForm() {
         try {
             await loginUser(form);
             setMessage({ text: 'Login successful! Redirecting...', type: 'success' });
-            router.push('/dashboard');
+            redirect('/')
         } catch (error: any) {
             setMessage({ text: error.message || 'Login failed.', type: 'error' });
         } finally {

@@ -4,7 +4,7 @@ import { Metadata } from 'next';
 
 
 export const metadata: Metadata = {
-  title: 'Settings'
+  title: 'Thiết lập tài khoản'
 };
 
 

@@ -2,21 +2,47 @@ import axios from "axios";
 import strapiAxios from "../utils/strapiApi";
 import _includes from "lodash/includes";
 import _isEmpty from "lodash/isEmpty";
+import { PaymentInvoice } from "@/types/payment";
+import { getInvoice, paidInvoice } from "@/app/actions/paymentActions";
 
 const GMAIL_THREADS_URL =
   "https://gmail.googleapis.com/gmail/v1/users/me/threads";
 
+export const setMailAsMarkRead = async (
+  accessToken: string,
+  mailId: string
+) => {
+  const url = `https://gmail.googleapis.com/gmail/v1/users/me/messages/${mailId}/modify`;
+
+  const data = {
+    removeLabelIds: ["UNREAD", "Label_8063547903459605016"], // Remove UYU_TOKEN
+    addLabelIds: ["Label_1068529149602481684"], // Move to TOKEN_HANDLED
+  };
+
+  try {
+    await axios.post(url, data, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+  } catch (error) {
+    console.error("Error modifying message:", error);
+  }
+};
+
 export async function getConfirmPayment(
   accessToken: string,
-  paymentId: string,
-  amount: string | number | null
+  paymentId: string
 ) {
-  const label = `MBBank_Received`;
+  const { documentId, amount, hasPaid } = await getInvoice(paymentId);
+  if (hasPaid) return true; // Check neu da thanh toan roi thi true lun!
+
+  const label = `uyu_token`;
   const params = new URLSearchParams({
-    q: `label:"${label}" "${paymentId}" "${amount}.00"`,
+    q: `label:"${label}" "${paymentId}" "${amount}"`,
     maxResults: `1`,
   });
-
   const response = await axios.get(GMAIL_THREADS_URL, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -27,7 +53,13 @@ export async function getConfirmPayment(
   const { threads = [] } = response.data || {};
   if (_isEmpty(threads)) return false;
 
-  const validate = _includes(threads[0].snippet, paymentId);
+  const { snippet, id: mailId } = threads[0];
+  const validate = _includes(snippet, paymentId);
+  if (validate) {
+    await paidInvoice(documentId);
+  }
+
+  await setMailAsMarkRead(accessToken, mailId);
 
   return validate;
 }
@@ -56,9 +88,9 @@ export const getPaymentConfig = async () => {
 export const createPaymentOrder = async (posts: {
   paymentId?: string;
   amount?: string | number;
-  users_permissions_user?: string;
-}) => {
-  const response = await strapiAxios.post(`/history-payment`, {
+  users_permissions_user?: string | number;
+}): Promise<PaymentInvoice> => {
+  const response = await strapiAxios.post(`/history-payments`, {
     data: posts,
   });
   return response.data;
@@ -71,8 +103,24 @@ export const updatePaymentOrder = async (
     isCancelled?: boolean;
   }
 ) => {
-  const response = await strapiAxios.put(`/history-payment/${documentId}`, {
+  const response = await strapiAxios.put(`/history-payments/${documentId}`, {
     data: posts,
+  });
+  return response.data;
+};
+
+export const getPaymentOrder = async (documentId: string) => {
+  const response = await strapiAxios.get(`/history-payments/${documentId}`);
+  return response.data;
+};
+
+export const findPaymentOrder = async (paymentId: string) => {
+  const response = await strapiAxios.get(`/history-payments`, {
+    params: {
+      filters: {
+        paymentId,
+      },
+    },
   });
   return response.data;
 };

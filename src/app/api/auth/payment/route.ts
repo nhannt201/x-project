@@ -10,7 +10,6 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const code = searchParams.get("code");
-  const amount = searchParams.get("amount");
   const key = searchParams.get("key");
 
   if (key !== process.env.SERVER_INWORK_KEY) {
@@ -35,8 +34,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
+  // Tim amout thi code
+
   try {
-    const isValid = await getConfirmPayment(accessToken, code, amount);
+    const isValid = await getConfirmPayment(accessToken, code);
     return NextResponse.json({ status: isValid });
   } catch (error: any) {
     if (error.response && error.response.status === 401) {
@@ -54,7 +55,7 @@ export async function GET(req: NextRequest) {
           refresh_token: newTokens.refresh_token,
         });
 
-        const isValid = await getConfirmPayment(newAccessToken, code, amount);
+        const isValid = await getConfirmPayment(newAccessToken, code);
         return NextResponse.json({ status: isValid });
       } catch (refreshError: any) {
         console.error(

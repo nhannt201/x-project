@@ -1,18 +1,21 @@
 'use client'
 
+import { logoutUser } from '@/app/actions/logoutActions';
+import { HeaderHomeProps } from '@/types/header';
+import { useRouter } from 'next/navigation';
 import React, { useState, useRef, useEffect } from 'react';
 import { FaCoins, FaBell, FaSignOutAlt, FaCog, FaArrowUp } from 'react-icons/fa';
+import Tooltip from '@mui/material/Tooltip'; // Import Tooltip từ MUI
 
-const Header: React.FC = () => {
+function Header({ userProfile }: { userProfile: HeaderHomeProps }) {
     const [isAvatarPopoverOpen, setIsAvatarPopoverOpen] = useState(false);
     const [isNotificationPopoverOpen, setIsNotificationPopoverOpen] = useState(false);
+    const route = useRouter()
 
-    const balance = 1000000;
-    const email = 'user@example.com';
-    const name = 'Nguyen Van A';
+    const { balance, email = 'G', name = 'Khách hàng mới' } = userProfile || {}
     const subscriptionPlan = 'Gói Tiêu Chuẩn';
-    const avatarUrl = ''; // Đường dẫn đến ảnh avatar nếu có
-    const avatarLetter = email.charAt(0).toUpperCase();
+    const avatarUrl = '';
+    const avatarLetter = (name || email).charAt(0).toUpperCase();
 
     const avatarRef = useRef<HTMLButtonElement>(null);
     const avatarPopoverRef = useRef<HTMLDivElement>(null);
@@ -50,10 +53,20 @@ const Header: React.FC = () => {
 
     // Dữ liệu thông báo mẫu
     const notifications = [
-        { id: 1, message: 'Thông báo 1: Bạn có tin nhắn mới.' },
-        { id: 2, message: 'Thông báo 2: Tài khoản của bạn đã được cập nhật.' },
-        { id: 3, message: 'Thông báo 3: Gói dịch vụ của bạn sắp hết hạn.' },
+        // { id: 1, message: 'Thông báo 1: Bạn có tin nhắn mới.' },
+        // { id: 2, message: 'Thông báo 2: Tài khoản của bạn đã được cập nhật.' },
+        // { id: 3, message: 'Thông báo 3: Gói dịch vụ của bạn sắp hết hạn.' },
     ];
+
+    const handleLogout = async () => {
+        await logoutUser()
+    };
+
+    // Hàm rút ngắn văn bản
+    const truncateText = (text: string, maxLength: number) => {
+        if (text.length <= maxLength) return text;
+        return text.slice(0, maxLength) + '...';
+    };
 
     return (
         <header className="relative flex justify-between items-center bg-gray-900 text-white px-4 py-2">
@@ -67,9 +80,14 @@ const Header: React.FC = () => {
                     <FaCoins className="text-yellow-400" />
                     <p className="text-sm">Số dư:</p>
                     <p className="text-sm font-semibold text-green-500" suppressHydrationWarning>
-                        {balance.toLocaleString()} VND
+                        {balance.toLocaleString('vi-VN', {
+                            style: 'currency',
+                            currency: 'VND'
+                        })}
                     </p>
-                    <button className="ml-2 px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600">
+                    <button className="ml-2 px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600" onClick={() => {
+                        route.push('/payment')
+                    }}>
                         Nạp thêm
                     </button>
                 </div>
@@ -78,7 +96,7 @@ const Header: React.FC = () => {
             {/* Nút cài đặt, thông báo và avatar */}
             <div className="flex items-center space-x-3">
                 {/* Nút cài đặt */}
-                <a href="/account/settings" className="focus:outline-none">
+                <a href="/account" className="focus:outline-none">
                     <FaCog className="text-xl hover:text-gray-400" />
                 </a>
 
@@ -141,21 +159,29 @@ const Header: React.FC = () => {
                     {isAvatarPopoverOpen && (
                         <div
                             ref={avatarPopoverRef}
-                            className="absolute right-0 mt-2 w-64 bg-white text-black rounded shadow-lg z-50"
+                            className="absolute right-0 mt-2 w-64 bg-white text-black rounded shadow-lg z-50 p-4"
                         >
-                            <div className="p-4 border-b flex items-center">
+                            {/* Sắp xếp lại layout: Avatar trên, tên và email dưới */}
+                            <div className="flex flex-col items-center border-b pb-4">
                                 {/* Avatar lớn hơn */}
-                                <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mr-3">
+                                <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mb-3">
                                     {avatarUrl ? (
                                         <img src={avatarUrl} alt="Avatar" className="w-full h-full rounded-full" />
                                     ) : (
-                                        <span className="text-white font-bold text-xl">{avatarLetter}</span>
+                                        <span className="text-white font-bold text-2xl">{avatarLetter}</span>
                                     )}
                                 </div>
-                                <div>
-                                    <p className="font-semibold">{name}</p>
-                                    <p className="text-sm text-gray-500">{email}</p>
-                                </div>
+                                {/* Sử dụng Tooltip để hiển thị đầy đủ tên và email khi quá dài */}
+                                <Tooltip title={name} arrow disableInteractive>
+                                    <p className="font-semibold text-center w-full">
+                                        {truncateText(name, 25)}
+                                    </p>
+                                </Tooltip>
+                                <Tooltip title={email} arrow disableInteractive>
+                                    <p className="text-sm text-gray-500 text-center w-full">
+                                        {truncateText(email, 25)}
+                                    </p>
+                                </Tooltip>
                             </div>
                             <div className="p-4 border-b">
                                 <p className="text-sm">Gói đăng ký:</p>
@@ -164,7 +190,7 @@ const Header: React.FC = () => {
                             <div className="p-1">
                                 <button
                                     onClick={() => {
-                                        /* Xử lý nâng cấp */
+                                        route.push('/upgrades');
                                     }}
                                     className="flex items-center w-full px-3 py-2 text-sm hover:bg-gray-100 rounded"
                                 >
@@ -172,9 +198,7 @@ const Header: React.FC = () => {
                                     <span>Nâng cấp</span>
                                 </button>
                                 <button
-                                    onClick={() => {
-                                        /* Xử lý đăng xuất */
-                                    }}
+                                    onClick={handleLogout}
                                     className="flex items-center w-full px-3 py-2 text-sm text-red-500 hover:bg-gray-100 rounded"
                                 >
                                     <FaSignOutAlt className="mr-2" />

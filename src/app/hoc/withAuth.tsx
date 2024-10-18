@@ -15,7 +15,7 @@ export function withAuth<P extends object>(Component: React.ComponentType<P>) {
     const AuthenticatedComponent = async (props: P) => {
         const user = await getCurrentUser();
 
-        if (user) {
+        if (user.id !== -1) {
             // Nếu đã đăng nhập, chuyển hướng đến dashboard
             redirect('/dashboard');
         }

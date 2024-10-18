@@ -3,23 +3,12 @@
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 
-interface User {
-  id: string;
-  email: string;
-  username?: string;
-}
-
-/**
- * Lấy thông tin người dùng hiện tại từ cookie JWT.
- *
- * @returns Thông tin người dùng hoặc null nếu chưa đăng nhập/invalid token
- */
-export async function getCurrentUser(): Promise<User | null> {
+export async function getCurrentUser(): Promise<{ id: number }> {
   const cookieStore = cookies();
   const token = cookieStore.get("token")?.value;
 
   if (!token) {
-    return null;
+    return { id: -1 };
   }
 
   try {
@@ -35,15 +24,9 @@ export async function getCurrentUser(): Promise<User | null> {
       algorithms: ["HS256"], // Đảm bảo thuật toán này phù hợp với cấu hình JWT của Strapi
     });
 
-    const user: User = {
-      id: payload.sub as string,
-      email: payload.email as string,
-      username: payload.username as string | undefined,
-    };
-
-    return user;
+    return payload as { id: number };
   } catch (error) {
     console.error("Error verifying JWT:", error);
-    return null;
+    return { id: -1 };
   }
 }

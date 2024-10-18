@@ -12,3 +12,23 @@ export interface PaymentConfig {
   amounts: { value: number; label: string }[];
   countdown_seconds: number;
 }
+
+export interface PaymentInvoice {
+  id: number;
+  documentId: string;
+  paymentId: string;
+  amount: number;
+  hasPaid: boolean;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt: string;
+  locale: null | string;
+  isCancelled: boolean;
+  types: "in" | "out";
+  isSpent: boolean;
+}
+
+export interface PaymentInvoiceResponse {
+  data: PaymentInvoice;
+  meta: object;
+}

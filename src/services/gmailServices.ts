@@ -14,6 +14,7 @@ export function getAuthorizationUrl(): string {
     scope: [
       "https://www.googleapis.com/auth/gmail.readonly",
       "https://www.googleapis.com/auth/gmail.labels",
+      "https://www.googleapis.com/auth/gmail.modify",
     ],
     include_granted_scopes: true,
     prompt: "consent", // Đảm bảo luôn nhận được refresh_token

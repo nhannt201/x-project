@@ -16,11 +16,11 @@ const SidebarLeft: React.FC = () => {
         { name: 'Dự án web', icon: <FaProjectDiagram />, href: '/projects', comingSoon: false },
         { name: 'Studio', icon: <FaFlask />, href: '/studio', comingSoon: true },
         { name: 'E-commerce Solutions', icon: <FaShoppingCart />, href: '/ecommerce-solutions', comingSoon: true },
-        { name: 'Gói dịch vụ', icon: <FaBoxOpen />, href: '/services', comingSoon: false },
+        { name: 'Nâng cấp dịch vụ', icon: <FaBoxOpen />, href: '/upgrades', comingSoon: false },
         { name: 'Phân tích', icon: <FaChartLine />, href: '/analytics', comingSoon: true },
-        { name: 'Lịch sử đặt hàng/nạp tiền', icon: <FaHistory />, href: '/history', comingSoon: false },
+        { name: 'Lịch sử mua hàng/nạp tiền', icon: <FaHistory />, href: '/history', comingSoon: false },
         { name: 'Nạp tiền', icon: <MdPayments />, href: '/payment', comingSoon: false },
-        { name: 'Cài đặt', icon: <FaCog />, href: '/settings', comingSoon: false },
+        { name: 'Thiết lập tài khoản', icon: <FaCog />, href: '/account', comingSoon: false },
     ];
 
     return (
