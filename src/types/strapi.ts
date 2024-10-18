@@ -22,9 +22,11 @@ export interface StrapiParams {
     page?: number;
     pageSize?: number;
   };
-  populate?: {
-    [key: string]: Populate | string; // `populate` cho phép các trường đơn giản hoặc populate sâu hơn
-  };
+  populate?:
+    | string
+    | {
+        [key: string]: Populate | string; // `populate` cho phép các trường đơn giản hoặc populate sâu hơn
+      };
 }
 
 export interface StrapiResponse<T> {

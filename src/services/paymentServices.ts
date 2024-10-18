@@ -4,6 +4,7 @@ import _includes from "lodash/includes";
 import _isEmpty from "lodash/isEmpty";
 import { PaymentInvoice } from "@/types/payment";
 import { getInvoice, paidInvoice } from "@/app/actions/paymentActions";
+import { notFound } from "next/navigation";
 
 const GMAIL_THREADS_URL =
   "https://gmail.googleapis.com/gmail/v1/users/me/threads";
@@ -35,7 +36,7 @@ export async function getConfirmPayment(
   accessToken: string,
   paymentId: string
 ) {
-  const { documentId, amount, hasPaid } = await getInvoice(paymentId);
+  const { documentId = "", amount, hasPaid } = await getInvoice(paymentId);
   if (hasPaid) return true; // Check neu da thanh toan roi thi true lun!
 
   const label = `uyu_token`;
@@ -110,8 +111,19 @@ export const updatePaymentOrder = async (
 };
 
 export const getPaymentOrder = async (documentId: string) => {
-  const response = await strapiAxios.get(`/history-payments/${documentId}`);
-  return response.data;
+  try {
+    // Gửi yêu cầu GET tới API
+    const response = await strapiAxios.get(`/history-payments/${documentId}`);
+    return response.data;
+  } catch (error) {
+    // Kiểm tra nếu lỗi là 404
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
+      // Chuyển hướng đến trang 404
+      notFound();
+    }
+    // Nếu không phải lỗi 404, ném lại lỗi để xử lý ở nơi gọi hàm
+    throw error;
+  }
 };
 
 export const findPaymentOrder = async (paymentId: string) => {

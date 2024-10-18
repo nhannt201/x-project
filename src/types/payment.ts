@@ -15,17 +15,18 @@ export interface PaymentConfig {
 
 export interface PaymentInvoice {
   id: number;
-  documentId: string;
+  documentId?: string;
   paymentId: string;
   amount: number;
   hasPaid: boolean;
   createdAt: string;
-  updatedAt: string;
-  publishedAt: string;
-  locale: null | string;
+  updatedAt?: string;
+  publishedAt?: string;
+  locale?: null | string;
   isCancelled: boolean;
   types: "in" | "out";
-  isSpent: boolean;
+  isSpent?: boolean;
+  note?: string;
 }
 
 export interface PaymentInvoiceResponse {
