@@ -116,6 +116,9 @@ const PaymentHistoryPage = ({ history: payments }: { history: PaymentInvoice[] }
                                 Số Tiền
                             </th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                VAT
+                            </th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                                 Trạng Thái
                             </th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
@@ -130,8 +133,12 @@ const PaymentHistoryPage = ({ history: payments }: { history: PaymentInvoice[] }
                                 style: 'currency',
                                 currency: 'VND',
                             });
+                            const VATFormatted = (payment.types === 'in' ? (payment.amount * 10 / 100) : 0).toLocaleString('vi-VN', {
+                                style: 'currency',
+                                currency: 'VND',
+                            });
                             const createdAtFormatted = createdAt.toLocaleString('vi-VN');
-                            const transactionName = payment.types === 'in' ? 'Nạp tiền vào hệ thống UYU' : 'Thanh toán dịch vụ';
+                            const transactionName = payment.types === 'in' ? `Gói dịch vụ trả trước ${amountFormatted}` : 'Thanh toán dịch vụ';
 
                             let statusDisplay;
                             if (payment.isCancelled) {
@@ -165,6 +172,7 @@ const PaymentHistoryPage = ({ history: payments }: { history: PaymentInvoice[] }
                                         {transactionName}
                                     </td>
                                     <td className="px-6 py-4 text-sm text-gray-900">{amountFormatted}</td>
+                                    <td className="px-6 py-4 text-sm text-gray-900">{VATFormatted}</td>
                                     <td className="px-6 py-4 text-sm">{statusDisplay}</td>
                                     <td className="px-6 py-4 text-sm text-gray-900">{createdAtFormatted}</td>
                                 </tr>

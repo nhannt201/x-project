@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from "axios";
 import strapiAxios from "../utils/strapiApi";
 import _includes from "lodash/includes";
@@ -27,8 +28,8 @@ export const setMailAsMarkRead = async (
         Authorization: `Bearer ${accessToken}`,
       },
     });
-  } catch (error) {
-    console.error("Error modifying message:", error);
+  } catch (error: any) {
+    console.error("Có lỗi khi đánh dấu payment đã đọc:", error.message);
   }
 };
 
@@ -41,7 +42,7 @@ export async function getConfirmPayment(
 
   const label = `uyu_token`;
   const params = new URLSearchParams({
-    q: `label:"${label}" "${paymentId}" "${amount}"`,
+    q: `label:"${label}" "${paymentId}" "${amount + (amount * 10) / 100}"`,
     maxResults: `1`,
   });
   const response = await axios.get(GMAIL_THREADS_URL, {
@@ -51,18 +52,23 @@ export async function getConfirmPayment(
     params,
   });
 
-  const { threads = [] } = response.data || {};
-  if (_isEmpty(threads)) return false;
+  try {
+    const { threads = [] } = response.data || {};
+    if (_isEmpty(threads)) return false;
 
-  const { snippet, id: mailId } = threads[0];
-  const validate = _includes(snippet, paymentId);
-  if (validate) {
-    await paidInvoice(documentId);
+    const { snippet, id: mailId } = threads[0];
+    const validate = _includes(snippet, paymentId);
+    if (validate) {
+      await paidInvoice(documentId, paymentId);
+    }
+
+    await setMailAsMarkRead(accessToken, mailId);
+
+    return validate;
+  } catch (error: any) {
+    console.error("Có lỗi xảy ra khi kiểm tra payment: ", error.message);
+    return false;
   }
-
-  await setMailAsMarkRead(accessToken, mailId);
-
-  return validate;
 }
 
 export const updatePaymentTokens = async (posts: {
@@ -102,6 +108,9 @@ export const updatePaymentOrder = async (
   posts: {
     hasPaid?: boolean;
     isCancelled?: boolean;
+    invoiceGUID?: string;
+    note?: string;
+    isSpent?: boolean;
   }
 ) => {
   const response = await strapiAxios.put(`/history-payments/${documentId}`, {
@@ -132,6 +141,7 @@ export const findPaymentOrder = async (paymentId: string) => {
       filters: {
         paymentId,
       },
+      populate: ["users_permissions_user"],
     },
   });
   return response.data;

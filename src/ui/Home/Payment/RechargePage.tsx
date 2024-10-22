@@ -20,6 +20,7 @@ function RechargePage({ config }: { config: PaymentConfig }) {
 
     const router = useRouter();
 
+    const payNeedAmount = selectedAmount ? selectedAmount + (selectedAmount * 10 / 100) : null
 
     const handleTopUp = async () => {
         if (!selectedAmount) return;
@@ -33,7 +34,7 @@ function RechargePage({ config }: { config: PaymentConfig }) {
                 return;
             }
             setTransactionCode(code);
-            const url = `https://img.vietqr.io/image/MB-${accountNumber}-compact.png?amount=${selectedAmount}&addInfo=${code}`;
+            const url = `https://img.vietqr.io/image/MB-${accountNumber}-compact.png?amount=${payNeedAmount}&addInfo=${code}`;
             setQrCodeUrl(url);
             setImageLoaded(false); // Reset trạng thái ảnh chưa tải
             startCountdown();
@@ -46,9 +47,9 @@ function RechargePage({ config }: { config: PaymentConfig }) {
         }
     };
 
-    const startCountdown = () => {
+    const startCountdown = async () => {
         if (intervalId) clearInterval(intervalId);
-        const id = setInterval(() => {
+        const id = setInterval(async () => {
             setCountdown(prev => {
                 if (prev <= 1) {
                     clearInterval(id);
@@ -127,14 +128,14 @@ function RechargePage({ config }: { config: PaymentConfig }) {
         if (qrCodeUrl && !transactionCompleted) {
             const id = setInterval(() => {
                 checkTransactionStatus();
-            }, 10000); // Check every 30 seconds
+            }, 15000);
             return () => clearInterval(id); // Cleanup interval on unmount or when transactionCode changes
         }
     }, [qrCodeUrl]);
 
     return (
         <div className="flex flex-col items-center justify-center bg-gray-100 min-h-screen text-black">
-            <div className="w-full max-w-4xl p-8 bg-white shadow-lg rounded-lg">
+            <div className="w-full max-w-5xl p-8 bg-white shadow-lg rounded-lg">
                 {qrCodeUrl === '' && transactionCompleted === false ? (
                     <div>
                         <h1 className="text-2xl font-bold mb-4">Nạp tiền vào tài khoản</h1>
@@ -173,7 +174,7 @@ function RechargePage({ config }: { config: PaymentConfig }) {
                                 Nạp thêm
                             </button>
                             <button
-                                onClick={() => window.location.href = '/history-order'}
+                                onClick={() => window.location.href = '/history'}
                                 className="px-4 py-2 bg-gray-300 text-black rounded"
                             >
                                 Xem lịch sử giao dịch
@@ -199,24 +200,34 @@ function RechargePage({ config }: { config: PaymentConfig }) {
                             <p><strong>Chủ tài khoản:</strong> {accountHolder}</p>
                             <p><strong>Số tài khoản:</strong> {accountNumber}</p>
                             <p><strong>Nội dung CK:</strong> {transactionCode}</p>
-                            <p><strong>Số tiền:</strong> {selectedAmount?.toLocaleString()} VND</p>
+                            <p><strong>Số tiền cần chuyển:</strong> {payNeedAmount?.toLocaleString('vi-VN', {
+                                style: 'currency',
+                                currency: 'VND',
+                            })} </p>
+                            <p><strong>VAT:</strong> Đã bao gồm thuế VAT 10%</p>
                             <div className="mt-4">
-                                <div className="relative w-full h-4 bg-gray-300 rounded">
+                                {countdown <= 1 ? <p>Đã hết thời gian giao dịch, nếu bạn đã chuyển khoản vui lòng liên hệ bộ phận hỗ trợ.</p> : (<><div className="relative w-full h-4 bg-gray-300 rounded">
                                     <div
                                         className="absolute top-0 left-0 h-4 bg-black rounded"
                                         style={{ width: `${((countdown_seconds - countdown) / countdown_seconds) * 100}%` }}
                                     ></div>
                                 </div>
-                                <p className="mt-2">Vui lòng hoàn thành giao dịch trong {Math.floor(countdown / 60)} phút {countdown % 60} giây</p>
+                                    <p className="mt-2">Vui lòng hoàn thành giao dịch trong {Math.floor(countdown / 60)} phút {countdown % 60} giây</p></>)}
                             </div>
                             <div className="mt-4 flex space-x-4">
-                                <button
+                                {countdown <= 1 ? <button
+                                    onClick={resetTransaction}
+                                    className="px-4 py-2 bg-black text-white rounded"
+                                >
+                                    Nạp lại
+                                </button> : <button
                                     onClick={confirmCancelTransaction}
                                     className="px-4 py-2 bg-red-500 text-white rounded"
                                     disabled={isLoading}
                                 >
                                     Hủy giao dịch
-                                </button>
+                                </button>}
+
                                 <button
                                     onClick={handleSupport}
                                     className="px-4 py-2 bg-blue-500 text-white rounded flex items-center space-x-2"
@@ -255,7 +266,7 @@ function RechargePage({ config }: { config: PaymentConfig }) {
                     </div>
                 )}
             </div>
-        </div>
+        </div >
     );
 }
 

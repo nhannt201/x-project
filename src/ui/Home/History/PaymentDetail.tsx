@@ -5,8 +5,11 @@ import { FaCheckCircle, FaTimesCircle, FaHourglassHalf } from 'react-icons/fa';
 import Link from 'next/link';
 import _isEmpty from 'lodash/isEmpty';
 import { PaymentInvoice } from '@/types/payment';
+import { useRouter } from 'next/navigation';
+import { cancelInvoice, checkPaymentId } from '@/app/actions/paymentActions';
 
 const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
+    const route = useRouter()
     if (_isEmpty(payment)) {
         return <div className="min-h-screen flex items-center justify-center">Không tìm thấy giao dịch.</div>;
     }
@@ -16,7 +19,18 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
         currency: 'VND',
     });
     const createdAtFormatted = new Date(payment.createdAt).toLocaleString('vi-VN');
-    const transactionName = payment.types === 'in' ? 'Nạp tiền vào hệ thống UYU' : 'Thanh toán dịch vụ';
+    const transactionName = payment.types === 'in' ? `Gói dịch vụ trả trước ${amountFormatted}` : 'Thanh toán dịch vụ';
+
+    const VAT = payment.amount * 0.1; // Tính VAT 10%
+    const totalWithVAT = payment.types === 'in' ? payment.amount + VAT : payment.amount; // Tổng cộng sau khi thêm VAT
+    const VATFormatted = VAT.toLocaleString('vi-VN', {
+        style: 'currency',
+        currency: 'VND',
+    });
+    const totalWithVATFormatted = totalWithVAT.toLocaleString('vi-VN', {
+        style: 'currency',
+        currency: 'VND',
+    });
 
     const status = payment.isCancelled
         ? 'Đã Hủy'
@@ -45,6 +59,11 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
         );
     }
 
+    const handleReCheck = async () => {
+        await checkPaymentId(payment.paymentId);
+        route.refresh()
+    }
+
     return (
         <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
             <div className="bg-white shadow-lg rounded-lg w-full max-w-4xl">
@@ -54,7 +73,7 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                         {/* Logo Công Ty */}
                         <img
                             src="https://i.imgur.com/a41hGMM.jpeg"
-                            alt="Logo Công Ty"
+                            alt="5Canh Softtech"
                             className="h-16 w-16 object-contain"
                         />
                         <div className="text-sm">
@@ -104,7 +123,12 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                                     <td className="py-2 px-4 border">{_isEmpty(payment.note) ? transactionName : payment.note}</td>
                                     <td className="py-2 px-4 border text-right">{amountFormatted}</td>
                                 </tr>
-                                {/* Bạn có thể thêm các hàng khác nếu cần */}
+                                {/* Hàng VAT */}
+                                {payment.types === "in" && <tr>
+                                    <td className="py-2 px-4 border text-center">2</td>
+                                    <td className="py-2 px-4 border">VAT (10%)</td>
+                                    <td className="py-2 px-4 border text-right">{VATFormatted}</td>
+                                </tr>}
                             </tbody>
                         </table>
                     </div>
@@ -114,7 +138,7 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                         <div className="w-1/3">
                             <div className="flex justify-between py-2 border-t">
                                 <span className="font-semibold">Tổng Cộng:</span>
-                                <span className="font-semibold">{amountFormatted}</span>
+                                <span className="font-semibold">{totalWithVATFormatted}</span>
                             </div>
                             <div className="flex justify-between py-2 border-t">
                                 <span className="font-semibold">Trạng Thái:</span>
@@ -129,16 +153,35 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                             Quay lại
                         </Link>
                         {(!payment.hasPaid && !payment.isCancelled) ? (
-                            <button
-                                onClick={() => alert('Thanh toán lại')}
-                                className="px-4 py-2 bg-yellow-500 text-white rounded-md hover:bg-yellow-400 transition duration-200 text-sm"
-                            >
-                                Thanh Toán Lại
-                            </button>
+                            <>
+                                <button
+                                    onClick={handleReCheck}
+                                    className="px-4 py-2 bg-yellow-500 text-white rounded-md hover:bg-yellow-400 transition duration-200 text-sm"
+                                >
+                                    Kiểm tra lại giao dịch
+                                </button>
+                                <button
+                                    onClick={async () => {
+                                        await cancelInvoice(payment.paymentId)
+                                        route.refresh()
+                                    }}
+                                    className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-400 transition duration-200 text-sm"
+                                >
+                                    Hủy đơn
+                                </button></>
+
                         ) : (
-                            <Link href="/payment" className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition duration-200 text-sm">
-                                Nạp thêm
-                            </Link>
+                            <>
+                                <Link href="/payment" className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition duration-200 text-sm">
+                                    Nạp thêm
+                                </Link>
+                                {payment.hasPaid && payment.types === "in" && (
+                                    <Link href={`/einvoice/${payment.paymentId}/view`} target="_blank" className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition duration-200 text-sm"
+                                    >
+                                        Xem và tải xuống hóa đơn
+                                    </Link>
+                                )}
+                            </>
                         )}
                     </div>
                 </div>

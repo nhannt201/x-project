@@ -11,7 +11,11 @@ import axios from "axios";
 import _head from "lodash/head";
 import { getUser, getUserParams } from "@/services/userServices";
 import { StrapiParams } from "@/types/strapi";
-import { UserResponseData } from "@/types/user";
+import { UserInfo, UserResponseData } from "@/types/user";
+import { execCommand } from "ehoadon-bkav";
+import { CommandDataCreateUpdate } from "ehoadon-bkav/dist/types";
+import ehoadonConfig from "@/utils/ehoadonConfig";
+import _isEmpty from "lodash/isEmpty";
 
 export async function checkPaymentId(paymentId: string) {
   try {
@@ -25,14 +29,95 @@ export async function checkPaymentId(paymentId: string) {
   }
 }
 
-export async function getInvoice(invoiceId: string) {
+export async function getInvoice(paymentId: string) {
   try {
-    const { data } = await findPaymentOrder(invoiceId);
+    const { data } = await findPaymentOrder(paymentId);
     return _head(data) as PaymentInvoice;
   } catch (error) {
     console.error("Error checking paymentId code:", error);
     return {} as PaymentInvoice;
   }
+}
+
+export async function createHoaDonBkav(paymentId: string) {
+  const {
+    updatedAt: invoiceDate = "",
+    note = "",
+    amount,
+    documentId,
+    users_permissions_user: user,
+  } = await getInvoice(paymentId);
+  console.log(user, "user");
+
+  const { user_info, email } = (user as UserResponseData) || {};
+  if (user_info === null) return;
+
+  const {
+    defaultInvoiceInfo = "personal",
+    fullName,
+    phoneNumber,
+    personalAddress,
+    companyName = "",
+    taxCode = "",
+    companyAddress = "",
+    companyEmail = "",
+  } = (user_info as UserInfo) || {};
+  const isPersonal = defaultInvoiceInfo === "personal";
+
+  const itemName = `Gói dịch vụ trả trước ${amount.toLocaleString("vi-VN", {
+    style: "currency",
+    currency: "VND",
+  })}`;
+
+  const commandData: CommandDataCreateUpdate = {
+    CmdType: 100,
+    CommandObject: [
+      {
+        Invoice: {
+          InvoiceTypeID: 1,
+          InvoiceDate: invoiceDate,
+          BuyerName: fullName,
+          BuyerTaxCode: isPersonal ? "" : taxCode,
+          BuyerUnitName: isPersonal ? "" : companyName,
+          BuyerAddress: isPersonal ? personalAddress : companyAddress,
+          BuyerBankAccount: "",
+          PayMethodID: 2, // CK
+          ReceiveTypeID: 1, // Email
+          ReceiverEmail: isPersonal ? email : companyEmail,
+          ReceiverMobile: phoneNumber,
+          ReceiverAddress: isPersonal ? personalAddress : companyAddress,
+          ReceiverName: fullName,
+          Note: _isEmpty(note) ? itemName : note,
+          BillCode: paymentId,
+          CurrencyID: "VND",
+          ExchangeRate: 1.0,
+          InvoiceStatusID: 1,
+        },
+        ListInvoiceDetailsWS: [
+          {
+            ItemName: itemName,
+            UnitName: "Gói",
+            Qty: 1,
+            Price: amount,
+            Amount: amount,
+            TaxRateID: 3,
+            TaxAmount: (amount * 10) / 100,
+            IsDiscount: false,
+            IsIncrease: null,
+            TaxRate: 0,
+            ItemTypeID: 0,
+          },
+        ],
+        ListInvoiceAttachFileWS: [],
+        PartnerInvoiceStringID: paymentId,
+      },
+    ],
+  };
+
+  const eHoadonResponse = await execCommand(ehoadonConfig, commandData);
+  const eHoadonData = JSON.parse(eHoadonResponse.data.Object)[0];
+  const { InvoiceGUID: invoiceGUID } = eHoadonData;
+  if (documentId) await updatePaymentOrder(documentId, { invoiceGUID });
 }
 
 export async function createInvoice(amount: number | string) {
@@ -50,11 +135,13 @@ export async function createInvoice(amount: number | string) {
 }
 
 export async function cancelInvoice(paymentId: string) {
-  const { documentId = "" } = await getInvoice(paymentId);
+  const { documentId = "", hasPaid } = await getInvoice(paymentId);
+  if (hasPaid) return;
   await updatePaymentOrder(documentId, { isCancelled: true });
 }
 
-export async function paidInvoice(documentId: string) {
+export async function paidInvoice(documentId: string, paymentId: string) {
+  await createHoaDonBkav(paymentId);
   await updatePaymentOrder(documentId, { hasPaid: true });
 }
 
@@ -68,4 +155,24 @@ export async function getPaymentHistory() {
   const response = await getUserParams(user.id, params);
   const { history_payments = [] } = response as UserResponseData;
   return history_payments as PaymentInvoice[];
+}
+
+export async function checkAccessPayment(paymentId: string) {
+  const user = await getUser();
+  if (!user) return [];
+
+  const params: StrapiParams = {
+    populate: {
+      history_payments: {
+        filters: {
+          paymentId: {
+            $eq: paymentId,
+          },
+        },
+      },
+    },
+  };
+  const response = await getUserParams(user.id, params);
+  const { history_payments = [] } = response as UserResponseData;
+  return history_payments.length > 0;
 }

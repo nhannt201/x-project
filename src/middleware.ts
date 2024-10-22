@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // src/middleware.ts
 
 import { NextResponse } from "next/server";
@@ -38,8 +39,9 @@ export const config = {
     "/dashboard/:path*",
     "/projects/:path*",
     "/settings",
-    "/history-order",
+    "/history/:path*",
     "/services",
     "/studio",
+    "/einvoice/:path*",
   ],
 };

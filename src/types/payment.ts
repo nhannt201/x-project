@@ -1,3 +1,6 @@
+import { UserInfo } from "os";
+import { UserResponseData } from "./user";
+
 export interface TokenResponse {
   access_token: string;
   expires_in: number;
@@ -27,6 +30,8 @@ export interface PaymentInvoice {
   types: "in" | "out";
   isSpent?: boolean;
   note?: string;
+  invoiceGUID?: string;
+  users_permissions_user?: UserResponseData;
 }
 
 export interface PaymentInvoiceResponse {

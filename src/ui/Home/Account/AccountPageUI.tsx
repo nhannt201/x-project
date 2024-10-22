@@ -139,6 +139,19 @@ function AccountPageUI({ accountConfig }: { accountConfig: AccountParams }) {
                 )}
 
                 <form onSubmit={handleSubmit}>
+                    <div className="mb-4">
+                        <label className="block text-gray-700 mb-2">Loại hóa đơn mặc định</label>
+                        <select
+                            name="defaultInvoiceInfo"
+                            value={formData.defaultInvoiceInfo}
+                            onChange={handleChange}
+                            className="w-full p-2 border rounded"
+                        >
+                            <option value="personal">Cá nhân</option>
+                            <option value="company">Công ty</option>
+                        </select>
+                    </div>
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
                         {/* Thông tin cá nhân */}
                         <div className="bg-gray-50 p-4 rounded-lg border">
