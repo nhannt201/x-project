@@ -1,5 +1,3 @@
-// src/app/login/LoginForm.tsx
-
 'use client';
 
 import { useState, ChangeEvent, FormEvent } from 'react';
@@ -29,10 +27,14 @@ export default function LoginForm() {
 
         try {
             await loginUser(form);
-            setMessage({ text: 'Login successful! Redirecting...', type: 'success' });
-            redirect('/')
-        } catch (error: any) {
-            setMessage({ text: error.message || 'Login failed.', type: 'error' });
+            setMessage({ text: 'Đăng nhập thành công! Đang chuyển hướng...', type: 'success' });
+            redirect('/dashboard')
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                setMessage({ text: error.message || 'Đăng nhập thất bại.', type: 'error' });
+            } else {
+                setMessage({ text: 'Đã xảy ra lỗi. Vui lòng thử lại sau.', type: 'error' });
+            }
         } finally {
             setLoading(false);
         }
@@ -40,9 +42,11 @@ export default function LoginForm() {
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen w-full bg-gray-900">
-            <h1 className="text-6xl font-extrabold mb-8 text-white">UYU</h1>
+            <Link href="/" className="text-6xl font-extrabold mb-8 text-white">
+                UYU
+            </Link>
             <div className="bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-md">
-                <h2 className="text-3xl font-semibold mb-6 text-white text-center">Sign in</h2>
+                <h2 className="text-3xl font-semibold mb-6 text-white text-center">Đăng nhập</h2>
                 {message && (
                     <div
                         className={`mb-4 px-4 py-2 rounded ${message.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
@@ -73,7 +77,7 @@ export default function LoginForm() {
                             onChange={handleChange}
                             required
                             className="bg-transparent w-full text-white placeholder-gray-500 focus:outline-none"
-                            placeholder="Password"
+                            placeholder="Mật khẩu"
                         />
                         <button
                             type="button"
@@ -93,19 +97,19 @@ export default function LoginForm() {
                         className={`w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-200 ${loading ? 'opacity-50 cursor-not-allowed' : ''
                             }`}
                     >
-                        {loading ? 'Processing...' : 'Login'}
+                        {loading ? 'Đang xử lý...' : 'Đăng nhập'}
                     </button>
                     <div className="mt-4 text-center text-gray-400">
                         <p>
-                            Don't have an account?{' '}
+                            Chưa có tài khoản?{' '}
                             <Link href="/sign-up" className="text-white hover:underline">
-                                Sign up here
+                                Đăng ký tại đây
                             </Link>
                         </p>
                         <p className="mt-2">
-                            Forgot your password?{' '}
+                            Quên mật khẩu?{' '}
                             <Link href="/forgot-password" className="text-white hover:underline">
-                                Reset it here
+                                Đặt lại tại đây
                             </Link>
                         </p>
                     </div>

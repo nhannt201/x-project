@@ -1,5 +1,3 @@
-// src/components/Layout.tsx
-
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import GridLayout, { Layout } from 'react-grid-layout';
 import { ComponentType } from '@/types/layout';
@@ -36,6 +34,8 @@ type LayoutProps = {
     selectedComponent: number | null;
     pageData: Page;
     layoutRef: React.RefObject<HTMLDivElement>
+    isOpenProjectSetting: boolean,
+    isOpenTab: boolean
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -44,7 +44,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setSelectedComponent,
     selectedComponent,
     pageData,
-    layoutRef
+    layoutRef,
+    isOpenProjectSetting,
+    isOpenTab
 }) => {
     const [isDragging, setIsDragging] = useState(false);
     const gridRef = useRef<HTMLDivElement>(null);
@@ -69,7 +71,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         handleCloseContextMenu,
     } = useContextMenu();
 
-    const { popoverPosition, calculatePopoverPosition } = usePopoverPosition();
+    const { popoverPosition, calculatePopoverPosition } = usePopoverPosition({
+        editorWidth: layoutWidth,
+        editorHeight: layoutHeight,
+    });
     const popoverRef = useRef<HTMLDivElement>(null);
 
     const handleComponentDbClick = (e: React.MouseEvent, comp: ComponentType) => {
@@ -98,7 +103,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                     };
 
                     // Truyền dữ liệu vào hook để tính toán vị trí popover
-                    calculatePopoverPosition(componentData, popoverRef, gridRef);
+                    calculatePopoverPosition(componentData, popoverRef);
                 }
             }
         }
@@ -214,6 +219,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         handleCloseContextMenu();
     };
 
+    useEffect(() => {
+        if (isOpenProjectSetting || openSettings) { setSelectedComponent(null); handleCloseContextMenu() }
+    }, [handleCloseContextMenu, isOpenProjectSetting, setSelectedComponent, openSettings])
+
     const handleCopy = () => {
         if (contextMenu?.componentId != null) {
             const component = components.find((comp) => comp.id === contextMenu.componentId);
@@ -300,7 +309,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
     const handleKeyDown = useCallback(
         (event: KeyboardEvent) => {
-            if (selectedComponent !== null) return;
+            if (selectedComponent !== null || openSettings || isOpenProjectSetting) return;
 
             if (event.ctrlKey && event.key === 'c' && clickComp != null) {
                 // Ctrl + C
@@ -383,7 +392,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         onDrop={onDrop}
                         dropTargetType="COMPONENT"
                         isResizable={true}
-                        onDragStart={() => { handleCloseContextMenu(); setSelectedComponent(null); setIsDragging(true) }}
+                        onDragStart={() => { handleCloseContextMenu(); setIsDragging(true) }}
                         onDragStop={(currentLayout: Layout[]) => {
                             setIsDragging(false)
                             onLayoutChange(currentLayout);
@@ -413,7 +422,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                         handleContextMenu(e, comp.id);
                                         setSelectedComponent(null);
                                     }}
-                                    onClick={() => { handleCloseContextMenu(); setSelectedComponent(null); setClickComp(comp.id) }}
+                                    onClick={() => {
+                                        handleCloseContextMenu();
+                                        setClickComp(comp.id);
+                                        if (isOpenTab) setSelectedComponent(null);
+                                    }}
                                 >
                                     <ComponentRenderer
                                         component={comp}

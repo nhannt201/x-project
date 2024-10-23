@@ -1,16 +1,20 @@
-interface Filter {
-  [field: string]: {
-    [operator: string]: string | number | boolean;
-  };
+// Interface để định nghĩa các bộ lọc
+export interface Filter {
+  [key: string]: unknown;
 }
 
-interface Populate {
-  fields?: string[];
+// Interface cho các tùy chọn populate
+export interface PopulateOptions {
+  populate?: string | PopulateOptions | Array<string | PopulateOptions>;
   filters?: Filter;
-  populate?: {
-    [key: string]: Populate | string; // Cho phép populate sâu hơn với kiểu `Populate` hoặc lấy tất cả '*'
-  };
 }
+
+// Kiểu hợp nhất cho Populate
+export type Populate =
+  | string
+  | {
+      [key: string]: PopulateOptions;
+    };
 
 export interface StrapiParams {
   fields?: string[];
@@ -22,11 +26,7 @@ export interface StrapiParams {
     page?: number;
     pageSize?: number;
   };
-  populate?:
-    | string
-    | {
-        [key: string]: Populate | string; // `populate` cho phép các trường đơn giản hoặc populate sâu hơn
-      };
+  populate?: Populate;
 }
 
 export interface StrapiResponse<T> {

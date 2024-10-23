@@ -1,4 +1,5 @@
 import { PaymentInvoice } from "./payment";
+import { Project } from "./project";
 
 export interface UserResponseData {
   id: number;
@@ -14,6 +15,7 @@ export interface UserResponseData {
   locale: string | null;
   user_info: null | UserInfo;
   history_payments: PaymentInvoice[];
+  projects?: Project[];
 }
 
 export interface UserInfo {

@@ -3,18 +3,8 @@
 import Header from '@/ui/Home/Header';
 import SidebarLeft from '@/ui/Home/SidebarLeft';
 import SidebarRight from '@/ui/Home/SidebarRight';
-import { Metadata } from 'next';
-import { getUserBalance, getUserInfo } from '../actions/usersActions';
+import { getUserBalance, getUserInfo } from '@/app/actions/usersActions';
 import { HeaderHomeProps } from '@/types/header';
-
-
-export const metadata: Metadata = {
-  title: {
-    template: '%s | UYU',
-    default: 'Home',
-  },
-  description: "UYU Web Design",
-};
 
 const fetchUserProfile = async () => {
   'use server'

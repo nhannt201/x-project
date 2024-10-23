@@ -44,7 +44,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, editCo
     };
 
     return (
-        <div className={`w-full h-full overflow-hidden ${isEditMode ? 'pointer-events-none' : ''}`}>
+        <div className={`w-full h-full overflow-hidden ${isEditMode ? 'pointer-events-none select-none' : ''}`}>
             {renderComponent()}
         </div>
     );

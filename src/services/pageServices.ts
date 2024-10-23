@@ -16,7 +16,6 @@ export const createPage = async (post: {
   title: string;
   path: string;
   description: string;
-  category: object;
   project: string;
   config: object;
   data: ComponentType[];

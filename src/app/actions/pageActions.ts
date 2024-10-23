@@ -26,13 +26,12 @@ export async function duplicatePageAction({
   pageId: string;
 }) {
   const currentPage = await getPage(pageId);
-  const { description, category, data, config } = currentPage.data;
+  const { description, data, config } = currentPage.data;
   const page = await createPage({
     title,
     description,
     path: toSlug(title) + "-" + generateRandomString(),
     project: projectId,
-    category,
     config,
     data,
   });
@@ -68,7 +67,6 @@ export async function createPageAction({
     config: DEFAULT_CONFIG,
     data: [],
     description: "",
-    category: {},
   });
 
   const projectData = await getProject(projectId, { populate: "page_layouts" });

@@ -17,13 +17,7 @@ export interface Project {
 
 export interface ProjectParams {
   filters?: {
-    title?: {
-      $contains?: string;
-    };
-    category?: string[];
-    subdomain?: {
-      $eq: string;
-    };
+    [key: string]: string | object | unknown;
   };
   populate?: object | object[] | string | string[];
   sort?: string;

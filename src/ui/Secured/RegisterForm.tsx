@@ -1,5 +1,3 @@
-// src/app/register/RegisterForm.tsx
-
 'use client';
 
 import { useState, ChangeEvent, FormEvent } from 'react';
@@ -7,6 +5,11 @@ import Link from 'next/link';
 import { registerUser } from '@/app/actions/registerActions';
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
 import Footer from './Footer';
+
+interface Message {
+    text: string;
+    type: 'success' | 'error';
+}
 
 export default function RegisterForm() {
     const [form, setForm] = useState<{
@@ -18,7 +21,7 @@ export default function RegisterForm() {
         password: '',
         confirmPassword: '',
     });
-    const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+    const [message, setMessage] = useState<Message | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
     const [showPassword, setShowPassword] = useState<boolean>(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
@@ -33,7 +36,7 @@ export default function RegisterForm() {
         setMessage(null);
 
         if (form.password !== form.confirmPassword) {
-            setMessage({ text: 'Passwords do not match.', type: 'error' });
+            setMessage({ text: 'Mật khẩu không khớp.', type: 'error' });
             setLoading(false);
             return;
         }
@@ -41,7 +44,7 @@ export default function RegisterForm() {
         try {
             await registerUser({ email: form.email, password: form.password });
             setMessage({
-                text: 'Registration successful! Please check your email to confirm.',
+                text: 'Đăng ký thành công! Vui lòng kiểm tra email của bạn để xác nhận.',
                 type: 'success',
             });
             setForm({
@@ -49,8 +52,13 @@ export default function RegisterForm() {
                 password: '',
                 confirmPassword: '',
             });
-        } catch (error: any) {
-            setMessage({ text: error.message || 'Registration failed.', type: 'error' });
+
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                setMessage({ text: error.message || 'Đăng ký thất bại.', type: 'error' });
+            } else {
+                setMessage({ text: 'Đăng ký thất bại.', type: 'error' });
+            }
         } finally {
             setLoading(false);
         }
@@ -58,9 +66,11 @@ export default function RegisterForm() {
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen w-full bg-gray-900">
-            <h1 className="text-6xl font-extrabold mb-8 text-white">UYU</h1>
+            <Link href="/" className="text-6xl font-extrabold mb-8 text-white">
+                UYU
+            </Link>
             <div className="bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-md">
-                <h2 className="text-3xl font-semibold mb-6 text-white text-center">Sign up</h2>
+                <h2 className="text-3xl font-semibold mb-6 text-white text-center">Đăng ký</h2>
                 {message && (
                     <div
                         className={`mb-4 px-4 py-2 rounded ${message.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
@@ -91,7 +101,7 @@ export default function RegisterForm() {
                             onChange={handleChange}
                             required
                             className="bg-transparent w-full text-white placeholder-gray-500 focus:outline-none"
-                            placeholder="Password"
+                            placeholder="Mật khẩu"
                         />
                         <button
                             type="button"
@@ -114,7 +124,7 @@ export default function RegisterForm() {
                             onChange={handleChange}
                             required
                             className="bg-transparent w-full text-white placeholder-gray-500 focus:outline-none"
-                            placeholder="Confirm Password"
+                            placeholder="Xác nhận mật khẩu"
                         />
                         <button
                             type="button"
@@ -134,13 +144,13 @@ export default function RegisterForm() {
                         className={`w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-200 ${loading ? 'opacity-50 cursor-not-allowed' : ''
                             }`}
                     >
-                        {loading ? 'Processing...' : 'Register'}
+                        {loading ? 'Đang xử lý...' : 'Đăng ký'}
                     </button>
                     <div className="mt-4 text-center text-gray-400">
                         <p>
-                            Already have an account?{' '}
+                            Đã có tài khoản?{' '}
                             <Link href="/sign-in" className="text-white hover:underline">
-                                Sign in here
+                                Đăng nhập tại đây
                             </Link>
                         </p>
                     </div>

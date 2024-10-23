@@ -28,6 +28,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
     const [showPreview, setShowPreview] = useState(false);
     const [selectedComponent, setSelectedComponent] = useState<number | null>(null);
     const [activeTab, setActiveTab] = useState<'pageList' | 'components' | null>('pageList');
+    const [isProjectSettingsOpen, setIsProjectSettingsOpen] = useState(false);
 
     const [showMessage, setShowMessage] = useState<{ shown: boolean; message: string }>({ shown: false, message: '' });
 
@@ -39,7 +40,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
             const thumbnailCanvas = document.createElement('canvas');
             const thumbnailCtx = thumbnailCanvas.getContext('2d');
 
-            const thumbnailWidth = 300;
+            const thumbnailWidth = 500;
             const scaleFactor = thumbnailWidth / canvas.width;
             thumbnailCanvas.width = thumbnailWidth;
             thumbnailCanvas.height = canvas.height * scaleFactor;
@@ -48,7 +49,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
                 thumbnailCtx.drawImage(canvas, 0, 0, thumbnailCanvas.width, thumbnailCanvas.height);
             }
 
-            const imgData = thumbnailCanvas.toDataURL('image/jpeg', 1);
+            const imgData = thumbnailCanvas.toDataURL('image/png', 1.0);
             await updateCoverAction(projectId, { cover: imgData })
 
         }
@@ -111,6 +112,8 @@ function EditorPage({ projectData }: { projectData: Project }) {
                 handlePublish={handleEdit}
                 pageName={currentPage.title}
                 projectData={projectData}
+                isSettingsOpen={isProjectSettingsOpen}
+                setIsSettingsOpen={setIsProjectSettingsOpen}
             />
 
             {/* Nội dung chính */}
@@ -148,6 +151,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
                         selectedComponent={selectedComponent}
                         pageData={currentPage}
                         layoutRef={layoutRef}
+                        isOpenProjectSetting={isProjectSettingsOpen}
                     />
                 ) : (
                     <LayoutPreview components={components} pageData={currentPage} />

@@ -6,6 +6,8 @@ import ActionMenu from './ActionMenu';
 import NewProjectModal from './NewProjectModal';
 import { Project } from '@/types/project';
 import Image from 'next/image'
+import { deleteProjectAction } from '@/app/actions/projectActions';
+import { useRouter } from 'next/navigation';
 
 interface ProjectsProps {
     data: Project[]
@@ -17,10 +19,11 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
     const [sortBy, setSortBy] = useState<'name' | 'createdAt' | 'updatedAt'>('name');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [openActionMenuId, setOpenActionMenuId] = useState<string | null>(null);
-    const [isDuplicateModalOpen, setIsDuplicateModalOpen] = useState<{ isOpen: boolean, projectId: string | null }>({ isOpen: false, projectId: null });
+    // const [isDuplicateModalOpen, setIsDuplicateModalOpen] = useState<{ isOpen: boolean, projectId: string | null }>({ isOpen: false, projectId: null });
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<{ isOpen: boolean, projectId: string | null }>({ isOpen: false, projectId: null });
     const actionMenuRef = useRef<HTMLDivElement | null>(null);
-    const [newProjectName, setNewProjectName] = useState('');
+    // const [newProjectName, setNewProjectName] = useState('');
+    const route = useRouter()
 
     const handleClickOutside = (event: MouseEvent) => {
         if (actionMenuRef.current && !actionMenuRef.current.contains(event.target as Node)) {
@@ -39,22 +42,23 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
         setIsDeleteModalOpen({ isOpen: true, projectId });
     };
 
-    const confirmDelete = () => {
-        console.log('Deleted project with id:', isDeleteModalOpen.projectId);
+    const confirmDelete = async () => {
+        await deleteProjectAction(isDeleteModalOpen.projectId!, { is_deleted: true })
         setIsDeleteModalOpen({ isOpen: false, projectId: null });
+        route.refresh()
     };
 
-    const handleDuplicate = (projectId: string) => {
-        setIsDuplicateModalOpen({ isOpen: true, projectId });
-    };
+    // const handleDuplicate = (projectId: string) => {
+    //     setIsDuplicateModalOpen({ isOpen: true, projectId });
+    // };
 
-    const confirmDuplicate = () => {
-        if (newProjectName.trim()) {
-            console.log('Duplicated project with id:', isDuplicateModalOpen.projectId, 'as new project:', newProjectName);
-            setIsDuplicateModalOpen({ isOpen: false, projectId: null });
-            setNewProjectName('');
-        }
-    };
+    // const confirmDuplicate = () => {
+    //     if (newProjectName.trim()) {
+    //         console.log('Duplicated project with id:', isDuplicateModalOpen.projectId, 'as new project:', newProjectName);
+    //         setIsDuplicateModalOpen({ isOpen: false, projectId: null });
+    //         setNewProjectName('');
+    //     }
+    // };
 
     const filteredProjects = projects
         .filter((project) =>
@@ -152,7 +156,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                                     onOpen={() => setOpenActionMenuId(project.documentId)}
                                     onClose={() => setOpenActionMenuId(null)}
                                     onDelete={() => handleDelete(project.documentId)}
-                                    onDuplicate={() => handleDuplicate(project.documentId)}
+                                    // onDuplicate={() => handleDuplicate(project.documentId)}
                                     isOpen={openActionMenuId === project.documentId}
                                 />
                             </div>
@@ -184,7 +188,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                                     onOpen={() => setOpenActionMenuId(project.documentId)}
                                     onClose={() => setOpenActionMenuId(null)}
                                     onDelete={() => handleDelete(project.documentId)}
-                                    onDuplicate={() => handleDuplicate(project.documentId)}
+                                    // onDuplicate={() => handleDuplicate(project.documentId)}
                                     isOpen={openActionMenuId === project.documentId}
                                 />
                             </div>
@@ -200,7 +204,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
             />
 
             {/* Popup nhân bản Project */}
-            {isDuplicateModalOpen.isOpen && (
+            {/* {isDuplicateModalOpen.isOpen && (
                 <div className="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-20">
                     <div className="bg-white p-6 rounded-md shadow-lg w-96 relative">
                         <h2 className="text-xl font-semibold mb-4">Nhân bản Dự án</h2>
@@ -227,7 +231,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                         </div>
                     </div>
                 </div>
-            )}
+            )} */}
 
             {/* Popup xóa Project */}
             {isDeleteModalOpen.isOpen && (

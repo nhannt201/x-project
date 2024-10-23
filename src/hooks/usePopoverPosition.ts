@@ -18,12 +18,19 @@ interface UsePopoverPositionReturn {
   popoverPosition: PopoverPosition;
   calculatePopoverPosition: (
     componentRect: ComponentRect,
-    popoverRef: React.RefObject<HTMLDivElement>,
-    editorRef: React.RefObject<HTMLDivElement>
+    popoverRef: React.RefObject<HTMLDivElement>
   ) => void;
 }
 
-export default function usePopoverPosition(): UsePopoverPositionReturn {
+interface UsePopoverPositionProps {
+  editorWidth: number;
+  editorHeight: number;
+}
+
+export default function usePopoverPosition({
+  editorWidth,
+  editorHeight,
+}: UsePopoverPositionProps): UsePopoverPositionReturn {
   const [popoverPosition, setPopoverPosition] = useState<PopoverPosition>({
     top: 0,
     left: 0,
@@ -33,29 +40,22 @@ export default function usePopoverPosition(): UsePopoverPositionReturn {
     useState<ComponentRect | null>(null);
   const [currentPopoverRef, setCurrentPopoverRef] =
     useState<React.RefObject<HTMLDivElement> | null>(null);
-  const [currentEditorRef, setCurrentEditorRef] =
-    useState<React.RefObject<HTMLDivElement> | null>(null);
 
   const calculatePopoverPosition = (
     componentRect: ComponentRect,
-    popoverRef: React.RefObject<HTMLDivElement>,
-    editorRef: React.RefObject<HTMLDivElement>
+    popoverRef: React.RefObject<HTMLDivElement>
   ) => {
     setCurrentComponentRect(componentRect);
     setCurrentPopoverRef(popoverRef);
-    setCurrentEditorRef(editorRef);
   };
 
   useLayoutEffect(() => {
     if (
       currentComponentRect &&
       currentPopoverRef &&
-      currentPopoverRef.current &&
-      currentEditorRef &&
-      currentEditorRef.current
+      currentPopoverRef.current
     ) {
       const popover = currentPopoverRef.current;
-      const editor = currentEditorRef.current;
 
       const margin = 8; // Khoảng cách giữa component và popover
 
@@ -64,16 +64,11 @@ export default function usePopoverPosition(): UsePopoverPositionReturn {
       const popoverWidth = popoverRect.width;
       const popoverHeight = popoverRect.height;
 
-      // Kích thước của editor
-      const editorWidth = editor.clientWidth;
-      const editorHeight = editor.clientHeight;
-
       // Vị trí của component trong editor
       const {
         top: compTop,
         left: compLeft,
         width: compWidth,
-        height: compHeight,
       } = currentComponentRect;
 
       // Tính vị trí popover cố định bên phải và phía dưới component
@@ -104,7 +99,7 @@ export default function usePopoverPosition(): UsePopoverPositionReturn {
 
       setPopoverPosition({ top, left });
     }
-  }, [currentComponentRect, currentPopoverRef, currentEditorRef]);
+  }, [currentComponentRect, currentPopoverRef, editorWidth, editorHeight]);
 
   return {
     popoverPosition,

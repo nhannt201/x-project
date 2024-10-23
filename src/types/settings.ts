@@ -6,19 +6,11 @@ export interface LayoutSetting {
   layoutWidth: number;
   layoutHeight: number;
   layoutColor: string;
-  template: string;
-}
-
-export interface Category {
-  id: string;
-  name: string;
-  color: string;
 }
 
 export interface PageSetting {
   pageAlignment: AlignmentOptions;
   pageBackgroundColor: string;
-  category: Category;
 }
 
 export interface PageSEOConfig {

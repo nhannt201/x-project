@@ -10,6 +10,30 @@ import { createPage } from "@/services/pageServices";
 import { isValidSubdomain } from "@/utils/projectUltils";
 import isEmpty from "lodash/isEmpty";
 import { DEFAULT_CONFIG } from "@/utils/constant";
+import { getUser, getUserParams } from "@/services/userServices";
+
+export async function getProjectsByUser() {
+  const user = await getUser();
+  if (!user) return [];
+
+  // Lay danh sach publish project by user.
+  const params = {
+    populate: {
+      projects: {
+        populate: "default_page",
+        filters: {
+          publishedAt: {
+            $notNull: true,
+          },
+        },
+      },
+    },
+  };
+  const userParamData = await getUserParams(user.id, params);
+  if (!userParamData) return [];
+
+  return userParamData.projects;
+}
 
 export async function createProjectAction({
   name,
@@ -26,7 +50,13 @@ export async function createProjectAction({
     };
   }
 
-  const project = await createProject({ name, subdomain });
+  const user = await getUser();
+
+  const project = await createProject({
+    name,
+    subdomain,
+    users_permissions_user: user?.id || null,
+  });
   const { documentId: projectId } = project.data;
 
   const page = await createPage({
@@ -36,7 +66,6 @@ export async function createProjectAction({
     config: DEFAULT_CONFIG,
     data: [],
     description: "",
-    category: {},
   });
   const { documentId: pageId } = page.data;
 
@@ -59,6 +88,19 @@ export async function updateCoverAction(
   projectId: string,
   data: {
     cover: string | null;
+  }
+) {
+  await updateProject(projectId, data);
+
+  return {
+    status: true,
+    message: "Đã cập nhật project thành công!",
+  };
+}
+export async function deleteProjectAction(
+  projectId: string,
+  data: {
+    is_deleted?: boolean;
   }
 ) {
   await updateProject(projectId, data);
@@ -109,4 +151,17 @@ export async function checkSubdomainAction(subdomain: string) {
 
   const exists = !isEmpty(projects.data);
   return { exists, subdomain };
+}
+
+export async function checkDomainAction(domain: string) {
+  const projects = await getProjects({
+    filters: {
+      domain: {
+        $eq: domain,
+      },
+    },
+  });
+
+  const exists = !isEmpty(projects.data);
+  return { exists, domain };
 }

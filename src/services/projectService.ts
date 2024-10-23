@@ -31,6 +31,7 @@ export const getProject = async (
 export const createProject = async (post: {
   name: string;
   subdomain: string;
+  users_permissions_user: string | null | number;
 }) => {
   const response = await axios.post("/projects", { data: post });
   return response.data;
@@ -45,6 +46,7 @@ export const updateProject = async (
     page_layouts?: string[];
     default_page?: string;
     cover?: string | null;
+    is_deleted?: boolean;
   }
 ) => {
   const response = await axios.put(`/projects/${id}`, { data: post });

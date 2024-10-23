@@ -5,6 +5,7 @@ import { FiSave, FiEye, FiSettings, FiEdit, FiUpload, FiArrowLeft } from 'react-
 import { Tooltip } from '@mui/material';
 import { Project } from '@/types/project';
 import ProjectSettingsModal from './Modal/ProjectSettingsModal';
+import Link from 'next/link';
 
 interface HeaderProps {
     showPreview: boolean;
@@ -14,6 +15,8 @@ interface HeaderProps {
     handlePublish: () => void;
     pageName: string;
     projectData: Project;
+    setIsSettingsOpen: (bool: boolean) => void;
+    isSettingsOpen: boolean
 }
 
 const Header: FC<HeaderProps> = ({
@@ -23,9 +26,11 @@ const Header: FC<HeaderProps> = ({
     handleSave,
     handlePublish,
     pageName,
-    projectData
+    projectData,
+    setIsSettingsOpen,
+    isSettingsOpen
+
 }) => {
-    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
     const toggleSettings = () => {
         setIsSettingsOpen(!isSettingsOpen);
@@ -67,11 +72,13 @@ const Header: FC<HeaderProps> = ({
             <header className="flex justify-between items-center bg-gray-900 text-white px-4 py-2">
                 {/* Nút quay về trang chủ và tiêu đề */}
                 <div className="flex items-center space-x-2">
-                    <a href="/" className="flex items-center space-x-2">
-                        <Tooltip title="Quay về trang chủ">
-                            <FiArrowLeft className="text-lg" />
-                        </Tooltip>
-                    </a>
+                    <Link href="/projects" passHref legacyBehavior>
+                        <a className="flex items-center space-x-2">
+                            <Tooltip title="Quay về trang chủ">
+                                <FiArrowLeft className="text-lg" />
+                            </Tooltip>
+                        </a>
+                    </Link>
                     <h1 className="text-lg font-bold">UYU</h1>
                 </div>
 

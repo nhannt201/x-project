@@ -1,4 +1,3 @@
-// src/app/forgot-password/ForgotPasswordForm.tsx
 
 'use client';
 
@@ -8,11 +7,16 @@ import { forgotPassword } from '@/app/actions/forgotPasswordActions';
 import { FaEnvelope } from 'react-icons/fa';
 import Footer from './Footer';
 
+interface Message {
+    text: string;
+    type: 'success' | 'error';
+}
+
 export default function ForgotPasswordForm() {
     const [form, setForm] = useState<{ email: string }>({
         email: '',
     });
-    const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+    const [message, setMessage] = useState<Message | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -27,11 +31,15 @@ export default function ForgotPasswordForm() {
         try {
             await forgotPassword({ email: form.email });
             setMessage({
-                text: 'If this email exists, a password reset link has been sent.',
+                text: 'Nếu email này tồn tại, một liên kết đặt lại mật khẩu đã được gửi.',
                 type: 'success',
             });
-        } catch (error: any) {
-            setMessage({ text: error.message || 'An error occurred. Please try again later.', type: 'error' });
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                setMessage({ text: error.message || 'Đã xảy ra lỗi. Vui lòng thử lại sau.', type: 'error' });
+            } else {
+                setMessage({ text: 'Đã xảy ra lỗi. Vui lòng thử lại sau.', type: 'error' });
+            }
         } finally {
             setLoading(false);
         }
@@ -39,9 +47,11 @@ export default function ForgotPasswordForm() {
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen w-full bg-gray-900">
-            <h1 className="text-6xl font-extrabold mb-8 text-white">UYU</h1>
+            <Link href="/" className="text-6xl font-extrabold mb-8 text-white">
+                UYU
+            </Link>
             <div className="bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-md">
-                <h2 className="text-3xl font-semibold mb-6 text-white text-center">Forgot Password</h2>
+                <h2 className="text-3xl font-semibold mb-6 text-white text-center">Quên Mật Khẩu</h2>
                 {message && (
                     <div
                         className={`mb-4 px-4 py-2 rounded ${message.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
@@ -69,13 +79,13 @@ export default function ForgotPasswordForm() {
                         className={`w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-200 ${loading ? 'opacity-50 cursor-not-allowed' : ''
                             }`}
                     >
-                        {loading ? 'Processing...' : 'Send Reset Link'}
+                        {loading ? 'Đang xử lý...' : 'Gửi Liên kết Đặt lại'}
                     </button>
                     <div className="mt-4 text-center text-gray-400">
                         <p>
-                            Remembered your password?{' '}
+                            Đã nhớ mật khẩu?{' '}
                             <Link href="/sign-in" className="text-white hover:underline">
-                                Sign in here
+                                Đăng nhập tại đây
                             </Link>
                         </p>
                     </div>

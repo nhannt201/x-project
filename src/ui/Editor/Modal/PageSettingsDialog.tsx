@@ -1,10 +1,10 @@
-import { checkCustomPathAction, savePageConfigAction } from '@/app/actions/pageActions';
-import { AlignmentOptions, LayoutSetting, PageSetting, Settings, Category, PageSEOConfig } from '@/types/settings';
-import { isValidCustomPath } from '@/utils/layoutUtils';
-import debounce from 'lodash/debounce';
-import { useParams, useRouter } from 'next/navigation';
 import React, { useState, useEffect, useCallback } from 'react';
-import { FaTimes, FaPlus } from 'react-icons/fa';
+import { useParams, useRouter } from 'next/navigation';
+import debounce from 'lodash/debounce';
+import { FaTimes } from 'react-icons/fa';
+import { checkCustomPathAction, savePageConfigAction } from '@/app/actions/pageActions';
+import { AlignmentOptions, LayoutSetting, PageSetting, Settings, PageSEOConfig } from '@/types/settings';
+import { isValidCustomPath } from '@/utils/layoutUtils';
 
 interface PageSettingsDialogProps {
     open: boolean;
@@ -18,28 +18,19 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     currentSettings
 }) => {
 
-    const router = useRouter()
-
+    const router = useRouter();
     const { projectId, pageId } = useParams<{ projectId: string; pageId: string }>();
-
-    const templateOptions = [
-        { id: 'none', name: 'None' },
-        { id: 'template1', name: 'Template 1' },
-        { id: 'template2', name: 'Template 2' },
-    ];
 
     const [layoutSettings, setLayoutSettings] = useState<LayoutSetting>({
         autoWidth: currentSettings.autoWidth,
         layoutWidth: currentSettings.layoutWidth,
         layoutHeight: currentSettings.layoutHeight,
         layoutColor: currentSettings.layoutColor,
-        template: currentSettings.template || 'none',
     });
 
     const [pageSettings, setPageSettings] = useState<PageSetting>({
         pageAlignment: currentSettings.pageAlignment,
         pageBackgroundColor: currentSettings.pageBackgroundColor,
-        category: currentSettings.category || { id: '', name: '', color: '#000000' },
     });
 
     const [pageSEOConfig, setPageSEOConfig] = useState<PageSEOConfig>({
@@ -48,15 +39,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         path: currentSettings.path
     });
 
-    const [categories, setCategories] = useState<Category[]>([]);
-
-    const [isCreatingCategory, setIsCreatingCategory] = useState<boolean>(false);
-    const [newCategoryName, setNewCategoryName] = useState<string>('');
-    const [newCategoryColor, setNewCategoryColor] = useState<string>('#000000');
-
     const [activeTab, setActiveTab] = useState<'Layout' | 'Page'>('Page');
 
-    // Thêm các state cho việc kiểm tra đường dẫn tùy chỉnh
+    // Các trạng thái liên quan đến đường dẫn tùy chỉnh
     const [customPathValid, setCustomPathValid] = useState<boolean>(true);
     const [customPathError, setCustomPathError] = useState<string>('');
     const [isCheckingPath, setIsCheckingPath] = useState<boolean>(false);
@@ -64,16 +49,20 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     const [isSaving, setIsSaving] = useState<boolean>(false);
 
     useEffect(() => {
-
         if (open) {
-            setLayoutSettings(layoutSettings);
-            setPageSettings(pageSettings);
+            setLayoutSettings({
+                autoWidth: currentSettings.autoWidth,
+                layoutWidth: currentSettings.layoutWidth,
+                layoutHeight: currentSettings.layoutHeight,
+                layoutColor: currentSettings.layoutColor,
+            });
+            setPageSettings({
+                pageAlignment: currentSettings.pageAlignment,
+                pageBackgroundColor: currentSettings.pageBackgroundColor,
+            });
             setActiveTab('Page');
-            setIsCreatingCategory(false);
-            setNewCategoryName('');
-            setNewCategoryColor('#000000');
 
-            // Reset validation states
+            // Reset các trạng thái liên quan đến đường dẫn tùy chỉnh
             setCustomPathValid(true);
             setCustomPathError('');
             setIsCheckingPath(false);
@@ -82,10 +71,10 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     }, [open, currentSettings]);
 
     const alignmentOptions: { label: string; value: AlignmentOptions }[] = [
-        { label: 'Top Left', value: 'top-left' },
-        { label: 'Top Center', value: 'top-center' },
-        { label: 'Top Right', value: 'top-right' },
-        { label: 'Center', value: 'center' },
+        { label: 'Trên Trái', value: 'top-left' },
+        { label: 'Trên Trung', value: 'top-center' },
+        { label: 'Trên Phải', value: 'top-right' },
+        { label: 'Giữa', value: 'center' },
     ];
 
     // Sử dụng useCallback và debounce từ lodash
@@ -93,7 +82,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         debounce(async (path: string) => {
             if (!isValidCustomPath(path)) {
                 setCustomPathValid(false);
-                setCustomPathError('Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Chỉ sử dụng chữ cái, số, dấu gạch ngang (-), và dấu gạch dưới (_).');
+                setCustomPathError('Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Chỉ sử dụng chữ cái, số, dấu gạch ngang (-), dấu gạch dưới (_), dấu chấm (.), và dấu gạch chéo (/).');
                 setIsCheckingPath(false);
                 return;
             }
@@ -103,22 +92,22 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                 const response = await checkCustomPathAction(projectId, path);
                 if (response.exists && currentSettings.path !== response.customPath) {
                     setCustomPathValid(false);
-                    setCustomPathError('Path đã tồn tại, vui lòng nhập một path khác.');
+                    setCustomPathError('Đường dẫn đã tồn tại, vui lòng nhập một đường dẫn khác.');
                 } else {
                     setCustomPathValid(true);
                     setCustomPathError('');
                 }
-            } catch (error: any) {
+            } catch {
                 setCustomPathValid(false);
-                setCustomPathError('Lỗi kiểm tra path. Vui lòng thử lại sau.');
+                setCustomPathError('Lỗi kiểm tra đường dẫn. Vui lòng thử lại sau.');
             } finally {
                 setIsCheckingPath(false);
             }
         }, 500),
-        [projectId]
+        [projectId, currentSettings.path]
     );
 
-    // Gọi hàm validateCustomPath khi pageCustomPath thay đổi
+    // Gọi hàm validateCustomPath khi pageSEOConfig.path thay đổi
     useEffect(() => {
         if (!open) return () => {
             validateCustomPath.cancel();
@@ -138,7 +127,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         }
 
         if (!customPathValid) {
-            alert('Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ.');
+            alert('Vui lòng nhập một đường dẫn hợp lệ.');
             return;
         }
 
@@ -154,9 +143,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                     pageSettings
                 },
             });
-            router.refresh()
+            router.refresh();
             onClose();
-        } catch (error: any) {
+        } catch {
             alert('Lưu không thành công, vui lòng thử lại sau.');
         } finally {
             setIsSaving(false);
@@ -167,27 +156,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         onClose();
     };
 
-
-    const handleAddCategory = () => {
-        if (newCategoryName.trim() === '') {
-            alert('Vui lòng nhập tên category.');
-            return;
-        }
-        const newCategory: Category = {
-            id: Date.now().toString(),
-            name: newCategoryName.trim(),
-            color: newCategoryColor,
-        };
-        setCategories([...categories, newCategory]);
-        setPageSettings((prev) => ({
-            ...prev,
-            category: newCategory,
-        }));
-        setIsCreatingCategory(false);
-        setNewCategoryName('');
-        setNewCategoryColor('#000000');
-    };
-
     return (
         <>
             {open && (
@@ -196,12 +164,12 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                         <button
                             onClick={handleCancel}
                             className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
-                            aria-label="Close"
+                            aria-label="Đóng"
                         >
                             <FaTimes className="h-5 w-5" />
                         </button>
 
-                        <h2 className="text-2xl font-semibold mb-4">Page Settings</h2>
+                        <h2 className="text-2xl font-semibold mb-4">Cài Đặt Trang</h2>
 
                         <div className="border-b border-gray-200 mb-4">
                             <nav className="-mb-px flex space-x-8">
@@ -212,7 +180,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                                         }`}
                                 >
-                                    Page
+                                    Trang
                                 </button>
                                 <button
                                     onClick={() => setActiveTab('Layout')}
@@ -221,7 +189,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                                         }`}
                                 >
-                                    Layout
+                                    Bố Cục
                                 </button>
                             </nav>
                         </div>
@@ -244,20 +212,20 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                                 className="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                                             />
                                             <label htmlFor="autoWidth" className="text-gray-700">
-                                                Auto Width
+                                                Chiều Rộng Tự Động
                                             </label>
                                         </div>
                                         <p className="text-sm text-gray-500 pl-6">
                                             {layoutSettings.autoWidth
-                                                ? 'Khi Auto Width được bật, trang sẽ tự động điều chỉnh kích thước theo màn hình theo thiết bị trong chế độ Xem trước và Xuất bản.'
-                                                : 'Khi Auto Width được tắt, trang sẽ sử dụng kích thước đã chỉ định trong tất cả các chế độ.'}
+                                                ? 'Khi Chiều Rộng Tự Động được bật, trang sẽ tự động điều chỉnh kích thước theo màn hình thiết bị trong chế độ Xem trước và Xuất bản.'
+                                                : 'Khi Chiều Rộng Tự Động được tắt, trang sẽ sử dụng kích thước đã chỉ định trong tất cả các chế độ.'}
                                         </p>
                                     </div>
 
                                     {!layoutSettings.autoWidth && (
                                         <div>
                                             <label htmlFor="layoutWidth" className="block text-gray-700">
-                                                Layout Width (px):
+                                                Chiều Rộng Bố Cục (px):
                                             </label>
                                             <input
                                                 type="number"
@@ -289,7 +257,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
                                     <div>
                                         <label htmlFor="layoutHeight" className="block text-gray-700">
-                                            Layout Height (px):
+                                            Chiều Cao Bố Cục (px):
                                         </label>
                                         <input
                                             type="number"
@@ -318,11 +286,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                         />
                                     </div>
 
-
-
                                     <div>
                                         <label htmlFor="layoutColor" className="block text-gray-700">
-                                            Layout Color:
+                                            Màu Bố Cục:
                                         </label>
                                         <input
                                             type="color"
@@ -337,29 +303,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                             className="mt-1 w-16 h-10 border-none p-0"
                                         />
                                     </div>
-
-                                    <div>
-                                        <label htmlFor="template" className="block text-gray-700">
-                                            Template:
-                                        </label>
-                                        <select
-                                            id="template"
-                                            value={layoutSettings.template}
-                                            onChange={(e) =>
-                                                setLayoutSettings((prev) => ({
-                                                    ...prev,
-                                                    template: e.target.value,
-                                                }))
-                                            }
-                                            className="mt-1 block w-full bg-white border border-gray-300 text-gray-700 py-2 px-3 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                                        >
-                                            {templateOptions.map((option) => (
-                                                <option key={option.id} value={option.id}>
-                                                    {option.name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
                                 </>
                             )}
 
@@ -367,7 +310,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                 <>
                                     <div>
                                         <label htmlFor="pageTitle" className="block text-gray-700">
-                                            Page Title:
+                                            Tiêu Đề Trang:
                                         </label>
                                         <input
                                             type="text"
@@ -380,13 +323,13 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                                 }))
                                             }
                                             className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
-                                            placeholder="Page Title"
+                                            placeholder="Tiêu Đề Trang"
                                         />
                                     </div>
 
                                     <div>
                                         <label htmlFor="pageDescription" className="block text-gray-700">
-                                            Page Description:
+                                            Mô Tả Trang:
                                         </label>
                                         <textarea
                                             id="pageDescription"
@@ -399,13 +342,13 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                             }
                                             className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
                                             rows={3}
-                                            placeholder="Page Description"
+                                            placeholder="Mô Tả Trang"
                                         ></textarea>
                                     </div>
 
                                     <div>
                                         <label htmlFor="customPath" className="block text-gray-700">
-                                            Custom Path:
+                                            Đường Dẫn Tùy Chỉnh:
                                         </label>
                                         <div className="flex items-center">
                                             <input
@@ -420,7 +363,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                                 }
                                                 className={`mt-1 w-full px-3 py-2 border ${customPathValid ? 'border-gray-300' : 'border-red-500'
                                                     } rounded-md focus:outline-none focus:ring focus:ring-blue-200`}
-                                                placeholder="Nhập đường dẫn tùy chỉnh, ví dụ: about-us"
+                                                placeholder="Nhập đường dẫn tùy chỉnh, ví dụ: about-us hoặc products/item-1"
                                             />
                                         </div>
 
@@ -431,13 +374,13 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                             <p className="text-sm text-red-500 mt-1">{customPathError}</p>
                                         )}
                                         {!isCheckingPath && customPathValid && pageSEOConfig.path && (
-                                            <p className="text-sm text-gray-500 mt-1">Đường dẫn sẽ có dạng: <strong>yourdomain.com/{pageSEOConfig.path}</strong></p>
+                                            <p className="text-sm text-gray-500 mt-1">Đường dẫn sẽ có dạng: <strong>/{pageSEOConfig.path}</strong></p>
                                         )}
                                     </div>
 
                                     <div>
                                         <label htmlFor="pageAlignment" className="block text-gray-700 mb-2">
-                                            Page Alignment:
+                                            Căn Lề Trang:
                                         </label>
                                         <select
                                             disabled={layoutSettings.autoWidth}
@@ -458,109 +401,13 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                             ))}
                                         </select>
                                         <p className="text-sm text-gray-500 pl-0">
-                                            {layoutSettings.autoWidth && 'Tùy chỉnh alignment không khả dụng khi bật chế độ Auto Width'}
+                                            {layoutSettings.autoWidth && 'Tùy chỉnh căn lề không khả dụng khi bật chế độ Chiều Rộng Tự Động'}
                                         </p>
                                     </div>
 
                                     <div>
-                                        <label htmlFor="category" className="block text-gray-700 mb-2">
-                                            Category:
-                                        </label>
-                                        <div className="flex items-center space-x-4">
-                                            <div className="relative w-full">
-                                                <select
-                                                    id="category"
-                                                    value={pageSettings.category.id}
-                                                    onChange={(e) => {
-                                                        const selectedCategory = categories.find(cat => cat.id === e.target.value);
-                                                        if (selectedCategory) {
-                                                            setPageSettings((prev) => ({
-                                                                ...prev,
-                                                                category: selectedCategory,
-                                                            }));
-                                                        }
-                                                    }}
-                                                    className="mt-1 block w-full bg-white border border-gray-300 text-gray-700 py-2 pl-3 pr-10 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                                                >
-                                                    <option value="">-- Chọn Category --</option>
-                                                    {categories.map((category) => (
-                                                        <option key={category.id} value={category.id}>
-                                                            {category.name}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                                {pageSettings.category.id && (
-                                                    <span
-                                                        className="absolute inset-y-0 right-0 flex items-center pr-3"
-                                                        style={{ top: '50%', transform: 'translateY(-50%)' }}
-                                                    >
-                                                        <span
-                                                            className="h-3 w-3 rounded-full"
-                                                            style={{ backgroundColor: pageSettings.category.color }}
-                                                        ></span>
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => setIsCreatingCategory(true)}
-                                                className="p-2 bg-green-500 text-white rounded hover:bg-green-600 transition-colors duration-200 flex items-center justify-center"
-                                                aria-label="Tạo mới Category"
-                                            >
-                                                <FaPlus className="h-4 w-4" />
-                                            </button>
-                                        </div>
-                                        {isCreatingCategory && (
-                                            <div className="mt-4 p-4 border border-gray-300 rounded-md">
-                                                <h4 className="text-lg font-medium mb-2">Tạo mới Category</h4>
-                                                <div className="mb-2">
-                                                    <label htmlFor="newCategoryName" className="block text-gray-700">
-                                                        Tên Category:
-                                                    </label>
-                                                    <input
-                                                        type="text"
-                                                        id="newCategoryName"
-                                                        value={newCategoryName}
-                                                        onChange={(e) => setNewCategoryName(e.target.value)}
-                                                        className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
-                                                        placeholder="Tên Category"
-                                                    />
-                                                </div>
-                                                <div className="mb-2">
-                                                    <label htmlFor="newCategoryColor" className="block text-gray-700">
-                                                        Màu Category:
-                                                    </label>
-                                                    <input
-                                                        type="color"
-                                                        id="newCategoryColor"
-                                                        value={newCategoryColor}
-                                                        onChange={(e) => setNewCategoryColor(e.target.value)}
-                                                        className="mt-1 w-16 h-10 border-none p-0"
-                                                    />
-                                                </div>
-                                                <div className="flex justify-end space-x-2">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsCreatingCategory(false)}
-                                                        className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition-colors duration-200"
-                                                    >
-                                                        Hủy
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={handleAddCategory}
-                                                        className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors duration-200"
-                                                    >
-                                                        Thêm
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div>
                                         <label htmlFor="pageBackgroundColor" className="block text-gray-700">
-                                            Page Background Color:
+                                            Màu Nền Trang:
                                         </label>
                                         <input
                                             type="color"
@@ -580,20 +427,19 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                         </div>
 
                         <div className="mt-6 flex justify-end space-x-2">
-
                             <button
                                 onClick={handleCancel}
                                 disabled={isSaving}
                                 className={`px-4 py-2 rounded transition-colors duration-200 ${isSaving ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-gray-300 text-gray-700 hover:bg-gray-400'}`}
                             >
-                                Cancel
+                                Hủy
                             </button>
                             <button
                                 onClick={handleSave}
                                 disabled={isSaving}
                                 className={`px-4 py-2 rounded transition-colors duration-200 ${isSaving ? 'bg-blue-300 text-white cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
                             >
-                                {isSaving ? 'Đang lưu...' : 'Save'}
+                                {isSaving ? 'Đang lưu...' : 'Lưu'}
                             </button>
                         </div>
                     </div>

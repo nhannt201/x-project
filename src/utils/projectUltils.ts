@@ -1,4 +1,4 @@
-export const MAIN_DOMAIN = "olazone.com";
+export const MAIN_DOMAIN = "uyu.vn";
 
 export const MAX_SUBDOMAIN_LENGTH = 63; // Theo tiêu chuẩn DNS, subdomain tối đa 63 ký tự
 

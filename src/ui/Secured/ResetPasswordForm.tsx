@@ -9,6 +9,11 @@ import { resetPassword } from '@/app/actions/resetPasswordActions';
 import { FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
 import Footer from './Footer';
 
+interface Message {
+    text: string;
+    type: 'success' | 'error';
+}
+
 export default function ResetPasswordForm() {
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -16,7 +21,7 @@ export default function ResetPasswordForm() {
         password: '',
         confirmPassword: '',
     });
-    const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+    const [message, setMessage] = useState<Message | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
     const [showPassword, setShowPassword] = useState<boolean>(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
@@ -32,13 +37,13 @@ export default function ResetPasswordForm() {
 
         const code = searchParams.get('code');
         if (!code) {
-            setMessage({ text: 'Invalid password reset link.', type: 'error' });
+            setMessage({ text: 'Liên kết đặt lại mật khẩu không hợp lệ.', type: 'error' });
             setLoading(false);
             return;
         }
 
         if (form.password !== form.confirmPassword) {
-            setMessage({ text: 'Passwords do not match.', type: 'error' });
+            setMessage({ text: 'Mật khẩu không khớp.', type: 'error' });
             setLoading(false);
             return;
         }
@@ -46,14 +51,18 @@ export default function ResetPasswordForm() {
         try {
             await resetPassword({ code, password: form.password });
             setMessage({
-                text: 'Password has been reset successfully. Redirecting to dashboard...',
+                text: 'Mật khẩu đã được đặt lại thành công. Đang chuyển hướng đến trang đăng nhập...',
                 type: 'success',
             });
             setTimeout(() => {
-                router.push('/dashboard');
+                router.push('/sign-in');
             }, 2000);
-        } catch (error: any) {
-            setMessage({ text: error.message || 'Password reset failed.', type: 'error' });
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                setMessage({ text: error.message || 'Đặt lại mật khẩu thất bại.', type: 'error' });
+            } else {
+                setMessage({ text: 'Đặt lại mật khẩu thất bại.', type: 'error' });
+            }
         } finally {
             setLoading(false);
         }
@@ -61,9 +70,11 @@ export default function ResetPasswordForm() {
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen w-full bg-gray-900">
-            <h1 className="text-6xl font-extrabold mb-8 text-white">UYU</h1>
+            <Link href="/" className="text-6xl font-extrabold mb-8 text-white">
+                UYU
+            </Link>
             <div className="bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-md">
-                <h2 className="text-3xl font-semibold mb-6 text-white text-center">Reset Password</h2>
+                <h2 className="text-3xl font-semibold mb-6 text-white text-center">Đặt lại Mật khẩu</h2>
                 {message && (
                     <div
                         className={`mb-4 px-4 py-2 rounded ${message.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
@@ -82,12 +93,13 @@ export default function ResetPasswordForm() {
                             onChange={handleChange}
                             required
                             className="bg-transparent w-full text-white placeholder-gray-500 focus:outline-none"
-                            placeholder="New Password"
+                            placeholder="Mật khẩu mới"
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
                             className="ml-2 focus:outline-none"
+                            aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu'}
                         >
                             {showPassword ? (
                                 <FaEyeSlash className="text-gray-400" />
@@ -105,12 +117,13 @@ export default function ResetPasswordForm() {
                             onChange={handleChange}
                             required
                             className="bg-transparent w-full text-white placeholder-gray-500 focus:outline-none"
-                            placeholder="Confirm New Password"
+                            placeholder="Xác nhận mật khẩu mới"
                         />
                         <button
                             type="button"
                             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                             className="ml-2 focus:outline-none"
+                            aria-label={showConfirmPassword ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu'}
                         >
                             {showConfirmPassword ? (
                                 <FaEyeSlash className="text-gray-400" />
@@ -125,13 +138,13 @@ export default function ResetPasswordForm() {
                         className={`w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-200 ${loading ? 'opacity-50 cursor-not-allowed' : ''
                             }`}
                     >
-                        {loading ? 'Processing...' : 'Reset Password'}
+                        {loading ? 'Đang xử lý...' : 'Đặt lại mật khẩu'}
                     </button>
                     <div className="mt-4 text-center text-gray-400">
                         <p>
-                            Remembered your password?{' '}
+                            Đã nhớ mật khẩu?{' '}
                             <Link href="/sign-in" className="text-white hover:underline">
-                                Sign in here
+                                Đăng nhập tại đây
                             </Link>
                         </p>
                     </div>
