@@ -1,6 +1,6 @@
 import { PageParams } from "@/types/page";
 import axios from "../utils/strapiApi";
-import { ComponentType } from "react";
+import { LayoutResponsive } from "@/types/layout";
 
 export const getPages = async (params?: PageParams) => {
   const response = await axios.get("/page-layouts", { params });
@@ -18,7 +18,7 @@ export const createPage = async (post: {
   description: string;
   project: string;
   config: object;
-  data: ComponentType[];
+  data: LayoutResponsive;
 }) => {
   const response = await axios.post("/page-layouts", { data: post });
   return response.data;
@@ -30,7 +30,7 @@ export const updatePage = async (
     title?: string;
     description?: string;
     config?: object;
-    data?: ComponentType[];
+    data?: LayoutResponsive;
     is_deleted?: boolean;
   }
 ) => {

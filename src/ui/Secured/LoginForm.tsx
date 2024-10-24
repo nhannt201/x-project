@@ -2,12 +2,13 @@
 
 import { useState, ChangeEvent, FormEvent } from 'react';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { loginUser } from '@/app/actions/loginActions';
 import { FaUser, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
 import Footer from './Footer';
 
 export default function LoginForm() {
+    const route = useRouter()
     const [form, setForm] = useState<{ email: string; password: string }>({
         email: '',
         password: '',
@@ -28,7 +29,7 @@ export default function LoginForm() {
         try {
             await loginUser(form);
             setMessage({ text: 'Đăng nhập thành công! Đang chuyển hướng...', type: 'success' });
-            redirect('/dashboard')
+            route.push('/dashboard')
         } catch (error: unknown) {
             if (error instanceof Error) {
                 setMessage({ text: error.message || 'Đăng nhập thất bại.', type: 'error' });

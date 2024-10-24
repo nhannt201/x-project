@@ -24,11 +24,16 @@ function EditorPage({ projectData }: { projectData: Project }) {
     const currentPage = page_layouts.find(p => p.documentId === pageId) ?? default_page
 
 
-    const [components, setComponents] = useState<ComponentType[]>(currentPage.data || []);
+    const [desktopComponent, setDesktopComponent] = useState(currentPage.data.lg)
+    const [tabletComponent, setTabletComponent] = useState(currentPage.data.sm.length > 0 ? currentPage.data.sm : currentPage.data.lg)
+    const [mobileComponent, setMobileComponent] = useState(currentPage.data.xs.length > 0 ? currentPage.data.xs : currentPage.data.lg)
+
+
     const [showPreview, setShowPreview] = useState(false);
     const [selectedComponent, setSelectedComponent] = useState<number | null>(null);
     const [activeTab, setActiveTab] = useState<'pageList' | 'components' | null>('pageList');
     const [isProjectSettingsOpen, setIsProjectSettingsOpen] = useState(false);
+    const [activeView, setActiveView] = useState<'desktop' | 'mobile' | 'tablet'>('desktop');
 
     const [showMessage, setShowMessage] = useState<{ shown: boolean; message: string }>({ shown: false, message: '' });
 
@@ -68,7 +73,13 @@ function EditorPage({ projectData }: { projectData: Project }) {
             minH: 3,
             minW: 2,
         };
-        setComponents((prevComponents) => [...prevComponents, newComponent]);
+        if (activeView === 'desktop') {
+            setDesktopComponent((prevComponents) => [...prevComponents, newComponent]);
+        } else if (activeView === 'tablet') {
+            setTabletComponent((prevComponents) => [...prevComponents, newComponent]);
+        } else {
+            setMobileComponent((prevComponents) => [...prevComponents, newComponent]);
+        }
     };
 
     const handlePreview = () => {
@@ -80,7 +91,11 @@ function EditorPage({ projectData }: { projectData: Project }) {
         setShowPreview(false);
     };
 
-    const selectedComp = components.find((comp) => comp.id === selectedComponent);
+    const selectedComp = activeView === "desktop" ?
+        desktopComponent.find((comp) => comp.id === selectedComponent) :
+        activeView === "tablet" ?
+            tabletComponent.find((comp) => comp.id === selectedComponent)
+            : mobileComponent.find((comp) => comp.id === selectedComponent);
 
     const handleToggleTab = (tab: 'pageList' | 'components') => {
         setActiveTab((prev) => (prev === tab ? null : tab));
@@ -89,7 +104,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
 
     const handleSave = async () => {
         await getThumbnail()
-        await saveComponentsAction(pageId, { data: components })
+        await saveComponentsAction(pageId, { data: { lg: desktopComponent, sm: mobileComponent, xs: mobileComponent } })
         setShowMessage({ shown: true, message: 'Đã lưu thành công!' })
     }
 
@@ -101,6 +116,9 @@ function EditorPage({ projectData }: { projectData: Project }) {
         setSelectedComponent(id)
     }
 
+    const handleSyncClick = () => {
+        setMobileComponent(desktopComponent)
+    }
     return (
         <div className="flex flex-col h-screen w-full">
             {/* Header */}
@@ -145,16 +163,20 @@ function EditorPage({ projectData }: { projectData: Project }) {
 
                 {!showPreview ? (
                     <LayoutEditor
-                        components={components}
-                        setComponents={setComponents}
+                        components={activeView === 'desktop' ? desktopComponent : activeView === 'tablet' ? tabletComponent : mobileComponent}
+                        setComponents={activeView === 'desktop' ? setDesktopComponent : activeView === 'tablet' ? setTabletComponent : setMobileComponent}
                         setSelectedComponent={handleSelectedComponent}
                         selectedComponent={selectedComponent}
                         pageData={currentPage}
                         layoutRef={layoutRef}
                         isOpenProjectSetting={isProjectSettingsOpen}
+                        isOpenTab={activeTab !== null}
+                        activeView={activeView}
+                        setActiveView={setActiveView}
+                        onSyncClick={handleSyncClick}
                     />
                 ) : (
-                    <LayoutPreview components={components} pageData={currentPage} />
+                    <LayoutPreview components={{ lg: desktopComponent, sm: tabletComponent, xs: mobileComponent }} pageData={currentPage} />
                 )}
 
             </div>

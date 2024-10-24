@@ -1,5 +1,4 @@
 
-import { withAuth } from '@/app/hoc/withAuth';
 import ConfirmEmail from '@/ui/Secured/ConfirmEmail';
 
 function ConfirmEmailPage() {
@@ -10,4 +9,4 @@ function ConfirmEmailPage() {
     );
 }
 
-export default withAuth(ConfirmEmailPage)
+export default ConfirmEmailPage

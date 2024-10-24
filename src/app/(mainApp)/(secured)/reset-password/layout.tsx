@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 
 
 export const metadata: Metadata = {
-  title: 'Reset password'
+  title: 'Đặt lại mật khẩu'
 };
 
 

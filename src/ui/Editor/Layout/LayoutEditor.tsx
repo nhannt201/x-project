@@ -19,6 +19,10 @@ import Fade from '@mui/material/Fade';
 
 const PADDING = 20; // Padding for auto-fit mode
 const DEFAULT_COLS = 120;
+const DEFAULT_SM_WIDTH = 770;
+const DEFAULT_XS_WIDTH = 430;
+
+
 
 interface ComponentRect {
     top: number;
@@ -35,7 +39,10 @@ type LayoutProps = {
     pageData: Page;
     layoutRef: React.RefObject<HTMLDivElement>
     isOpenProjectSetting: boolean,
-    isOpenTab: boolean
+    isOpenTab: boolean;
+    activeView: 'desktop' | 'mobile' | 'tablet';
+    setActiveView: (v: 'desktop' | 'mobile' | 'tablet') => void;
+    onSyncClick: () => void
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -46,12 +53,21 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     pageData,
     layoutRef,
     isOpenProjectSetting,
-    isOpenTab
+    isOpenTab,
+    activeView,
+    setActiveView,
+    onSyncClick
 }) => {
     const [isDragging, setIsDragging] = useState(false);
     const gridRef = useRef<HTMLDivElement>(null);
 
-    // handle clicked comp to shortcut key
+    const handleDesktopClick = () => setActiveView('desktop');
+    const handleMobileClick = () => setActiveView('mobile');
+    const handleTabletClick = () => setActiveView('tablet');
+
+
+
+    // kiểm tra đã click vào component để thực hiện được event key.
     const [clickComp, setClickComp] = useState<number | null>(null);
     const {
         settings,
@@ -61,7 +77,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         zoomOut,
         resetZoom,
     } = useGridSettings(pageData);
-    const { layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
+    const { layoutWidth: widthConfigPage, layoutHeight, layoutColor, pageBackgroundColor } = settings;
+
+    const layoutWidth = activeView === 'desktop' ? widthConfigPage : activeView === "tablet" ? DEFAULT_SM_WIDTH : DEFAULT_XS_WIDTH
 
     // Custom hooks for context menu and popover position
     const {
@@ -566,6 +584,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 onFit={handleFit}
                 onReset={resetZoom}
                 onOpenSettings={handleOpenSettings}
+                onDesktopClick={handleDesktopClick}
+                onTabletClick={handleTabletClick}
+                onMobileClick={handleMobileClick}
+                onSyncClick={onSyncClick}
+                activeView={activeView}
             />
         </div >
     );

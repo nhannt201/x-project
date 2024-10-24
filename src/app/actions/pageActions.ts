@@ -10,7 +10,7 @@ import {
 
 import isEmpty from "lodash/isEmpty";
 import { isValidCustomPath } from "@/utils/layoutUtils";
-import { ComponentType } from "@/types/layout";
+import { ComponentType, LayoutResponsive } from "@/types/layout";
 import { updateProject, getProject } from "@/services/projectService";
 import { Page } from "@/types/page";
 import { generateRandomString, toSlug } from "@/utils/projectUltils";
@@ -117,7 +117,7 @@ export async function deletePageAction({
 
 export async function saveComponentsAction(
   pageId: string,
-  data: { data: ComponentType[] }
+  data: { data: LayoutResponsive }
 ) {
   await updatePage(pageId, data);
   return { status: true, message: "Đã lưu các components!" };

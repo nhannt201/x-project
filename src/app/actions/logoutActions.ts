@@ -7,7 +7,8 @@ import { redirect } from "next/navigation";
 
 export const logoutUser = async () => {
   // Xóa cookie 'token'
-  cookies().set({
+  const cookieStore = await cookies();
+  cookieStore.set({
     name: "token",
     value: "",
     httpOnly: true,

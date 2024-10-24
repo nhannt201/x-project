@@ -5,11 +5,19 @@ import { StrapiParams } from "@/types/strapi";
 import strapiApi from "../utils/strapiApi";
 
 import { UserInfo, UserResponseData } from "@/types/user";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+
+interface ErrorResponse {
+  status: number;
+  name: string;
+  message: string;
+  details: Record<string, any>;
+}
 
 export const getUser = async (): Promise<UserResponseData | null> => {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
 
   if (!token) {
@@ -29,11 +37,23 @@ export const getUser = async (): Promise<UserResponseData | null> => {
     const user: UserResponseData = userResponse.data;
 
     return user;
-  } catch (error: any) {
-    console.error(
-      "Error fetching user:",
-      error.response?.data || error.message
-    );
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+
+      console.error(
+        "Error fetching user:",
+        axiosError.response?.data || axiosError.message
+      );
+
+      if (axiosError.response?.status === 401) {
+        // Chuyển hướng đến trang block nếu lỗi 401
+        redirect("/block");
+      }
+    } else {
+      // Xử lý các lỗi không phải của Axios
+      console.error("Unexpected error:", error);
+    }
     return null;
   }
 };
@@ -48,11 +68,23 @@ export const getUserParams = async (
     const user: UserResponseData = userResponse.data;
 
     return user;
-  } catch (error: any) {
-    console.error(
-      "Error fetching user:",
-      error.response?.data || error.message
-    );
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+
+      console.error(
+        "Error fetching user:",
+        axiosError.response?.data || axiosError.message
+      );
+
+      if (axiosError.response?.status === 401) {
+        // Chuyển hướng đến trang block nếu lỗi 401
+        redirect("/block");
+      }
+    } else {
+      // Xử lý các lỗi không phải của Axios
+      console.error("Unexpected error:", error);
+    }
     return null;
   }
 };
@@ -63,8 +95,23 @@ export const updateUser = async (userId: number, userInfo: UserInfo) => {
       user_info: userInfo,
     });
     return response.data;
-  } catch (error: any) {
-    console.error("Error updaing user:", error.response?.data || error.message);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+
+      console.error(
+        "Error fetching user:",
+        axiosError.response?.data || axiosError.message
+      );
+
+      if (axiosError.response?.status === 401) {
+        // Chuyển hướng đến trang block nếu lỗi 401
+        redirect("/block");
+      }
+    } else {
+      // Xử lý các lỗi không phải của Axios
+      console.error("Unexpected error:", error);
+    }
     return null;
   }
 };

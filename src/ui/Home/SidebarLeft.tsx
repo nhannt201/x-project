@@ -37,6 +37,7 @@ const SidebarLeft: React.FC = () => {
                                     : 'bg-gray-700 text-white hover:bg-gray-600'
                                 }`}
                             aria-label={item.name}
+                            prefetch
                         >
                             {item.icon}
                         </Link>

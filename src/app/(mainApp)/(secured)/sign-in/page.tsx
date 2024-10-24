@@ -1,7 +1,7 @@
-// src/app/login/page.tsx
-
-import { withAuth } from '@/app/hoc/withAuth';
 import LoginForm from '@/ui/Secured/LoginForm';
+
+export const experimental_ppr = true
+
 
 function LoginPage() {
     return (
@@ -12,4 +12,4 @@ function LoginPage() {
 }
 
 
-export default withAuth(LoginPage)
+export default LoginPage

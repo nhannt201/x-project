@@ -1,3 +1,5 @@
+// src/app/page.tsx
+
 'use client';
 
 import React, { useState, useRef, useEffect, DragEvent } from 'react';
@@ -14,7 +16,7 @@ import {
 } from 'react-icons/fa';
 import { RxMove } from "react-icons/rx";
 
-import Draggable from 'react-draggable';
+import { Rnd } from 'react-rnd';
 import Link from 'next/link';
 import Image from 'next/image'
 import banhUot from '@/public/images/banh-uot.jpg'
@@ -124,10 +126,10 @@ export default function LandingPageUI() {
 
         // Định nghĩa vị trí cho từng thành phần để tránh chồng lấn
         const positions = [
-            { xOffset: 100, yOffset: 20 },   // Vị trí cho 'heading'
-            { xOffset: 150, yOffset: 100 },  // Vị trí cho 'image'
-            { xOffset: 0, yOffset: 320 },  // Vị trí cho 'paragraph'
-            { xOffset: 50, yOffset: 380 },  // Vị trí cho 'button'
+            { xOffset: 110, yOffset: 30 },   // Vị trí cho 'heading'
+            { xOffset: 160, yOffset: 110 },  // Vị trí cho 'image'
+            { xOffset: 10, yOffset: 330 },  // Vị trí cho 'paragraph'
+            { xOffset: 60, yOffset: 390 },  // Vị trí cho 'button'
         ];
 
         componentsToDragIn.forEach((component, index) => {
@@ -203,14 +205,14 @@ export default function LandingPageUI() {
                                 offsetX = -150;
                                 offsetY = -50;
                                 content = (
-                                    <Image src={banhUot} width="300" height="200" alt="Bánh ướt" />
+                                    <Image src={banhUot} width="300" height="200" alt="Bánh ướt" className='pointer-events-none' />
                                 );
                                 break;
                             case 'paragraph':
                                 offsetX = 0;
                                 offsetY = -50;
                                 content = (
-                                    <p className="text-gray-700 max-w-25">
+                                    <p className="text-gray-700">
                                         Bánh ướt là món ăn truyền thống của Việt Nam, thường được dùng vào bữa sáng. Món ăn này được làm từ bột gạo, ăn kèm với chả, thịt nướng và nước mắm pha chua ngọt.
                                     </p>
                                 );
@@ -219,7 +221,7 @@ export default function LandingPageUI() {
                                 offsetX = -50;
                                 offsetY = -15;
                                 content = (
-                                    <button className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm">
+                                    <button className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm pointer-events-none">
                                         Tìm hiểu thêm
                                     </button>
                                 );
@@ -283,12 +285,12 @@ export default function LandingPageUI() {
                         </a>
                     </div>
                     <div className="hidden md:flex space-x-4">
-                        <Link href="/sign-in">
+                        <Link href="/sign-in" prefetch>
                             <button className="px-4 py-2 border border-white text-white rounded hover:bg-white hover:text-black transition">
                                 Đăng nhập
                             </button>
                         </Link>
-                        <Link href="/sign-up">
+                        <Link href="/sign-up" prefetch>
                             <button className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition">
                                 Đăng ký miễn phí
                             </button>
@@ -338,7 +340,7 @@ export default function LandingPageUI() {
             {/* Intro Section */}
             <section
                 id="intro"
-                className="bg-white scroll-mt-20 min-h-screen flex items-center justify-center"
+                className="bg-white scroll-mt-20 min-h-screen flex items-center justify-center pt-20"
             >
                 <div className="container mx-auto px-8 flex flex-col md:flex-row items-center">
                     {/* Left Content */}
@@ -399,7 +401,7 @@ export default function LandingPageUI() {
                             <div
                                 id="layout"
                                 ref={layoutRef}
-                                className="w-3/4 bg-white border border-dashed border-gray-400 p-4 rounded-r-lg min-h-[500px] overflow-y-auto relative"
+                                className="w-3/4 bg-white border border-dashed border-gray-400 p-4 rounded-r-lg min-h-[500px] overflow-hidden relative"
                                 onDrop={handleDrop}
                                 onDragOver={allowDrop}
                             >
@@ -407,43 +409,51 @@ export default function LandingPageUI() {
                                     <p className="text-gray-500 text-base">Kéo thả thành phần vào đây</p>
                                 )}
                                 {droppedItems.map((item) => (
-                                    <Draggable
+                                    <Rnd
                                         key={item.id}
-                                        defaultPosition={item.defaultPosition}
+                                        position={{
+                                            x: item.defaultPosition.x,
+                                            y: item.defaultPosition.y,
+                                        }}
                                         bounds="parent"
-                                        handle=".draggable-handle"
+                                        onDragStop={(e, data) => {
+                                            const updatedItems = droppedItems.map((currentItem) => {
+                                                if (currentItem.id === item.id) {
+                                                    return {
+                                                        ...currentItem,
+                                                        defaultPosition: { x: data.x, y: data.y },
+                                                    };
+                                                }
+                                                return currentItem;
+                                            });
+                                            setDroppedItems(updatedItems);
+                                        }}
                                     >
-                                        <div className="absolute cursor-grab">
-                                            <div className="draggable-handle">
-                                                {item.content ? (
-                                                    item.content
-                                                ) : (
-                                                    // Default content for user-dragged components
-                                                    <>
-                                                        {item.component === 'heading' && (
-                                                            <h2 className="text-xl font-bold text-black">Tiêu đề mới</h2>
-                                                        )}
-                                                        {item.component === 'image' && (
-                                                            <img
-                                                                src="https://picsum.photos/200"
-                                                                alt="Image"
-                                                                className="w-32 h-32 object-cover rounded"
-                                                            />
-                                                        )}
-                                                        {item.component === 'paragraph' && (
-                                                            <p className="text-gray-700 max-w-sm">Nội dung mới</p>
-                                                        )}
-                                                        {item.component === 'button' && (
-                                                            <button className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm">
-                                                                Nút mới
-                                                            </button>
-                                                        )}
-                                                    </>
-                                                )}
-                                            </div>
+                                        <div className="cursor-grab">
+                                            {item.content ? (
+                                                item.content
+                                            ) : (
+                                                <>
+                                                    {item.component === 'heading' && (
+                                                        <h2 className="text-xl font-bold text-black">Tiêu đề mới</h2>
+                                                    )}
+                                                    {item.component === 'image' && (
+                                                        <Image src={banhUot} width="300" height="200" alt="Bánh ướt" />
+                                                    )}
+                                                    {item.component === 'paragraph' && (
+                                                        <p className="text-gray-700 max-w-sm">Nội dung mới</p>
+                                                    )}
+                                                    {item.component === 'button' && (
+                                                        <button className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm">
+                                                            Nút mới
+                                                        </button>
+                                                    )}
+                                                </>
+                                            )}
                                         </div>
-                                    </Draggable>
+                                    </Rnd>
                                 ))}
+
 
                                 {/* Mouse Cursor Icon and Component Being Dragged */}
                                 {isDragging && mousePosition && (
@@ -676,29 +686,14 @@ export default function LandingPageUI() {
             <footer className="bg-gray-900 shadow py-6">
                 <div className="container mx-auto px-6 text-center">
                     <p className="text-gray-400">&copy; 2024 UYU. Bảo lưu mọi quyền.</p>
+                    <div className="mt-2">
+                        <Link href="/terms" className="mx-2 text-gray-400 hover:text-white hover:underline">Điều khoản Dịch vụ</Link>
+                        <span className="text-gray-400">|</span>
+                        <Link href="/privacy" className="mx-2 text-gray-400 hover:text-white hover:underline">Chính sách Bảo mật</Link>
+                    </div>
                 </div>
             </footer>
 
-            {/* Custom CSS for draggable items */}
-            <style jsx>{`
-                    .draggable-item-container {
-                        cursor: grab;
-                    }
-    
-                    .draggable-item-container:active {
-                        cursor: grabbing;
-                    }
-    
-                    .draggable-item {
-                        user-select: none;
-                    }
-    
-                    .draggable-handle {
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                    }
-                `}</style>
         </div>
     );
 }

@@ -87,7 +87,37 @@ export async function middleware(request: NextRequest) {
       return NextResponse.rewrite(new URL("/error", request.url));
     }
   } else {
-    // Nếu là domain chính, và đường dẫn cần bảo vệ, thực hiện xác thực JWT
+    // Nếu là domain chính, xử lý các logic sau:
+
+    // Chuyển hướng các trang đã login.
+    const authRoutes = [
+      "/sign-in",
+      "/sign-up",
+      "/confirm-email",
+      "/reset-password",
+      "/forgot-password",
+    ];
+    if (authRoutes.includes(pathname)) {
+      const token = request.cookies.get("token")?.value;
+
+      if (token) {
+        try {
+          // Xác thực JWT bằng 'jose'
+          await jwtVerify(token, secret, {
+            algorithms: ["HS256"], // Đảm bảo thuật toán này phù hợp với cấu hình JWT của Strapi
+          });
+          // Nếu token hợp lệ, chuyển hướng đến /dashboard
+          return NextResponse.redirect(new URL("/dashboard", request.url));
+        } catch (error: any) {
+          console.error("Authentication error for auth routes:", error.message);
+          // Nếu token không hợp lệ, cho phép truy cập vào /sign-in hoặc /sign-up
+          // Không cần chuyển hướng, tiếp tục xử lý yêu cầu
+        }
+      }
+      // Nếu không có token, cho phép truy cập vào /sign-in hoặc /sign-up
+    }
+
+    // **Tiếp Tục Xử Lý Các Routes Đã Bảo Vệ**
     const protectedRoutes = [
       "/dashboard",
       "/projects",

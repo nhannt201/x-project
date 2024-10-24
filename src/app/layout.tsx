@@ -7,7 +7,7 @@ import "./globals.css";
 // className={inter.className}
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="vi">
+        <html lang="vi" className="!scroll-smooth">
             <body suppressHydrationWarning>
                 {children}
             </body>

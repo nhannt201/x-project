@@ -1,4 +1,11 @@
 import { Layout } from "react-grid-layout";
+
+export interface LayoutResponsive {
+  lg: ComponentType[];
+  sm: ComponentType[];
+  xs: ComponentType[];
+}
+
 export type ComponentType = {
   id: number;
   type: string;

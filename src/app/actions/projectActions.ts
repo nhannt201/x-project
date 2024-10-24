@@ -64,7 +64,7 @@ export async function createProjectAction({
     path: "/homepage",
     project: projectId,
     config: DEFAULT_CONFIG,
-    data: [],
+    data: { lg: [], sm: [] },
     description: "",
   });
   const { documentId: pageId } = page.data;

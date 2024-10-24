@@ -1,4 +1,4 @@
-import { ComponentType } from "./layout";
+import { LayoutResponsive } from "./layout";
 import { Project } from "./project";
 import { LayoutSetting, PageSetting } from "./settings";
 
@@ -13,7 +13,7 @@ export interface Page {
     pageSettings: PageSetting;
     layoutSettings: LayoutSetting;
   };
-  data: ComponentType[];
+  data: LayoutResponsive;
   project: Project | null;
   category: object | null;
   createdAt: string;

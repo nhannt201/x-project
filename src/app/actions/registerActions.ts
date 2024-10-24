@@ -48,7 +48,8 @@ export const registerUser = async (form: RegisterForm) => {
     const { user, jwt: strapiToken } = response.data;
 
     // Set HttpOnly cookie with Strapi's JWT
-    cookies().set({
+    const cookieStore = await cookies();
+    cookieStore.set({
       name: "token",
       value: strapiToken,
       httpOnly: true,

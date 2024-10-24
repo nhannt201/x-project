@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useState } from 'react'
-import { Responsive, WidthProvider, Layouts, Layout } from 'react-grid-layout'
-import { ComponentType } from '@/types/layout'
+import GridLayout, { Responsive, WidthProvider, Layout } from 'react-grid-layout'
+import { ComponentType, LayoutResponsive } from '@/types/layout'
 import useGridSettings from '@/hooks/useGridSettings'
 import { Page } from '@/types/page'
 import ComponentRenderer from '../Components/ComponentRenderer'
@@ -9,17 +9,19 @@ import 'react-grid-layout/css/styles.css'
 import 'react-resizable/css/styles.css'
 
 // Sử dụng WidthProvider để tự động cung cấp chiều rộng cho Responsive
-const ResponsiveGridLayout = WidthProvider(Responsive)
+// const ResponsiveGridLayout = WidthProvider(Responsive)
+
+const DEFAULT_SM_WIDTH = 770;
+const DEFAULT_XS_WIDTH = 430;
 
 type PreviewProps = {
-    components: ComponentType[];
+    components: LayoutResponsive;
     pageData: Page
 }
 
 const Preview: React.FC<PreviewProps> = ({ components, pageData }) => {
     const { settings, pageSetting } = useGridSettings(pageData)
     const { autoWidth: configAutoWidth, layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings
-
 
     const [windowWidth, setWindowWidth] = useState<number>(layoutWidth)
 
@@ -29,7 +31,14 @@ const Preview: React.FC<PreviewProps> = ({ components, pageData }) => {
         }
     }, [])
 
-    const autoWidth = windowWidth < layoutWidth || configAutoWidth
+    const isTablet = windowWidth < DEFAULT_SM_WIDTH
+    const isMobile = windowWidth < DEFAULT_XS_WIDTH
+
+
+    const shouldAutoWidth = windowWidth < layoutWidth || isMobile || isTablet
+
+    const autoWidth = shouldAutoWidth || configAutoWidth
+
 
     // Cập nhật kích thước cửa sổ khi thay đổi
     useEffect(() => {
@@ -40,34 +49,27 @@ const Preview: React.FC<PreviewProps> = ({ components, pageData }) => {
         return () => window.removeEventListener('resize', handleResize)
     }, [])
 
-    // Thiết lập layout cho ResponsiveGridLayout
-    const layout: Layout[] = components.map((comp) => ({
-        i: comp.id.toString(),
-        x: comp.x,
-        y: comp.y,
-        w: Math.round(comp.w * 10),
-        h: Math.round(comp.h * 10),
-    }))
+    const generateLayouts = () => {
+        const convertLayout = (componentLayout: ComponentType[]) => (componentLayout.map((comp) => ({
+            i: comp.id.toString(),
+            x: comp.x,
+            y: comp.y,
+            w: Math.round(comp.w * 10),
+            h: Math.round(comp.h * 10),
+        })))
 
-    // Tạo đối tượng layouts cho các breakpoint khác nhau
-    const generateLayouts = (baseLayout: Layout[]): Layouts => {
-        const breakpoints = { lg: 1200, md: 768, xs: 0 }
-        const cols = { lg: 12, md: 8, xs: 4 }
+        const desktopLayout = convertLayout(components.lg)
+        const tabletLayout = convertLayout(components.sm)
+        const mobileLayout = convertLayout(components.xs)
+        return {
+            lg: desktopLayout,
+            sm: tabletLayout,
+            xs: mobileLayout,
 
-        const layouts: Layouts = {}
-
-        Object.keys(breakpoints).forEach((breakpoint) => {
-            layouts[breakpoint] = baseLayout.map((item) => ({
-                ...item,
-                // Bạn có thể điều chỉnh lại kích thước hoặc vị trí cho từng breakpoint nếu cần
-                // Ví dụ: item.w = Math.round(item.w / 2)
-            }))
-        })
-
-        return layouts
+        }
     }
 
-    const layouts = generateLayouts(layout)
+    const layouts = generateLayouts()
 
     const layoutWidthBySetting = autoWidth ? windowWidth : layoutWidth
 
@@ -84,11 +86,10 @@ const Preview: React.FC<PreviewProps> = ({ components, pageData }) => {
                     height: `${layoutHeight}px`
                 }}
             >
-                <ResponsiveGridLayout
+                <GridLayout
                     className="layout"
-                    layouts={layouts}
-                    breakpoints={{ lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 }}
-                    cols={{ lg: 120, md: 100, sm: 80, xs: 60, xxs: 40 }}
+                    layout={isMobile ? layouts.xs : isTablet ? layouts.sm : layouts.lg}
+                    cols={120}
                     rowHeight={3}
                     width={layoutWidthBySetting}
                     isResizable={false}
@@ -100,12 +101,12 @@ const Preview: React.FC<PreviewProps> = ({ components, pageData }) => {
                     autoSize={false}
                     useCSSTransforms={false}
                 >
-                    {components.map((comp) => (
+                    {(isMobile ? components.xs : isTablet ? components.sm : components.lg).map((comp) => (
                         <div key={comp.id}>
                             <ComponentRenderer component={comp} />
                         </div>
                     ))}
-                </ResponsiveGridLayout>
+                </GridLayout>
             </div>
         </div>
     )

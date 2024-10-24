@@ -1,5 +1,4 @@
 
-import { withAuth } from '@/app/hoc/withAuth';
 import ForgotPasswordForm from '@/ui/Secured/ForgotPasswordForm';
 
 function ForgotPasswordPage() {
@@ -11,4 +10,4 @@ function ForgotPasswordPage() {
 }
 
 
-export default withAuth(ForgotPasswordPage)
+export default ForgotPasswordPage

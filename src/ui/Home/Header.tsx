@@ -52,8 +52,8 @@ function Header({ userProfile }: { userProfile: HeaderHomeProps }) {
     });
 
     // Dữ liệu thông báo mẫu
-    const notifications = [
-        // { id: 1, message: 'Thông báo 1: Bạn có tin nhắn mới.' },
+    const notifications: { id: number, message: string }[] | [] = [
+        // { id: 1, message: 'Chào mừng bạn đến với nền tảng thiết kế web UYU!' },
         // { id: 2, message: 'Thông báo 2: Tài khoản của bạn đã được cập nhật.' },
         // { id: 3, message: 'Thông báo 3: Gói dịch vụ của bạn sắp hết hạn.' },
     ];

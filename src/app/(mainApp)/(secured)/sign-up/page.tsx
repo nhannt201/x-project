@@ -1,5 +1,4 @@
 
-import { withAuth } from '@/app/hoc/withAuth';
 import RegisterForm from '@/ui/Secured/RegisterForm';
 
 function RegisterPage() {
@@ -9,4 +8,4 @@ function RegisterPage() {
         </div>
     );
 }
-export default withAuth(RegisterPage)
+export default RegisterPage
