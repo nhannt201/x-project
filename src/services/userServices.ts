@@ -41,10 +41,10 @@ export const getUser = async (): Promise<UserResponseData | null> => {
     if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<ErrorResponse>;
 
-      console.error(
-        "Error fetching user:",
-        axiosError.response?.data || axiosError.message
-      );
+      // console?.error(
+      //   "Error fetching user:",
+      //   axiosError?.response?.data || axiosError?.message
+      // );
 
       if (axiosError.response?.status === 401) {
         // Chuyển hướng đến trang block nếu lỗi 401
@@ -72,10 +72,10 @@ export const getUserParams = async (
     if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<ErrorResponse>;
 
-      console.error(
-        "Error fetching user:",
-        axiosError.response?.data || axiosError.message
-      );
+      // console?.error(
+      //   "Error fetching user:",
+      //   axiosError.response?.data || axiosError?.message
+      // );
 
       if (axiosError.response?.status === 401) {
         // Chuyển hướng đến trang block nếu lỗi 401
@@ -99,10 +99,10 @@ export const updateUser = async (userId: number, userInfo: UserInfo) => {
     if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<ErrorResponse>;
 
-      console.error(
-        "Error fetching user:",
-        axiosError.response?.data || axiosError.message
-      );
+      // console?.error(
+      //   "Error fetching user:",
+      //   axiosError?.response?.data || axiosError?.message
+      // );
 
       if (axiosError.response?.status === 401) {
         // Chuyển hướng đến trang block nếu lỗi 401
@@ -114,9 +114,4 @@ export const updateUser = async (userId: number, userInfo: UserInfo) => {
     }
     return null;
   }
-};
-
-export const getAmountByUser = async () => {
-  const response = await strapiApi.get(`/payment-gmail-token`);
-  return response.data;
 };

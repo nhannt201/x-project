@@ -93,6 +93,9 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
         };
     }, [onZoomIn, onZoomOut, onReset, onFit, onOpenSettings]);
 
+
+    const getDeviceClass = (device: string) => `p-1.5 ${activeView === device ? 'bg-blue-500' : 'bg-gray-600'} text-white rounded ${activeView === device ? 'hover:bg-blue-600' : 'hover:bg-gray-500'} transition-colors duration-200 flex items-center ${activeView === device ? 'bg-blue-500' : ''}`
+
     return (
         <div className="fixed right-0 flex flex-col items-center bg-gray-800 p-2 w-12 h-screen shadow-lg z-10">
             {/* Toolbar Buttons Section */}
@@ -164,7 +167,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                 <Tooltip title="Chế độ Desktop" placement="left">
                     <button
                         onClick={onDesktopClick}
-                        className={`p-1.5 ${activeView === 'desktop' ? 'bg-blue-500' : 'bg-gray-600'} text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center ${activeView === 'desktop' ? 'bg-blue-500' : ''}`}
+                        className={getDeviceClass('desktop')}
                         aria-label="Desktop View"
                     >
                         <FaDesktop size={16} />
@@ -174,7 +177,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                 <Tooltip title="Chế độ Tablet" placement="left">
                     <button
                         onClick={onTabletClick}
-                        className={`p-1.5 ${activeView === 'tablet' ? 'bg-blue-500' : 'bg-gray-600'} text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center ${activeView === 'tablet' ? 'bg-blue-500' : ''}`}
+                        className={getDeviceClass('tablet')}
                         aria-label="Tablet View"
                     >
                         <FaTabletAlt size={16} />
@@ -185,7 +188,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                 <Tooltip title="Chế độ Mobile" placement="left">
                     <button
                         onClick={onMobileClick}
-                        className={`p-1.5 ${activeView === 'mobile' ? 'bg-blue-500' : 'bg-gray-600'} text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center ${activeView === 'mobile' ? 'bg-blue-500' : ''}`}
+                        className={getDeviceClass('mobile')}
                         aria-label="Mobile View"
                     >
                         <FaMobileAlt size={16} />

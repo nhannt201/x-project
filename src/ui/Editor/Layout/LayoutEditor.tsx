@@ -193,12 +193,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         updateComponents(updatedComponents);
     };
 
-    const editComponent = (id: number, newProps: Partial<ComponentType>) => {
-        updateComponents(
-            components.map((comp) => (comp.id === id ? { ...comp, ...newProps } : comp))
-        );
-    };
-
     const maxRows = layoutHeight / 3;
 
     const onDrop = (layout: Layout[], layoutItem: Layout, _event: DragEvent) => {
@@ -448,7 +442,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                 >
                                     <ComponentRenderer
                                         component={comp}
-                                        editComponent={(newProps) => editComponent(comp.id, newProps)}
                                         isEditMode
                                     />
                                 </div>

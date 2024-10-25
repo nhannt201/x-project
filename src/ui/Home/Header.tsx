@@ -80,7 +80,7 @@ function Header({ userProfile }: { userProfile: HeaderHomeProps }) {
                     <FaCoins className="text-yellow-400" />
                     <p className="text-sm">Số dư:</p>
                     <p className="text-sm font-semibold text-green-500" suppressHydrationWarning>
-                        {balance.toLocaleString('vi-VN', {
+                        {(typeof balance === 'number' ? balance : 0).toLocaleString('vi-VN', {
                             style: 'currency',
                             currency: 'VND'
                         })}

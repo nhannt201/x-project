@@ -14,7 +14,7 @@ import {
     FaRocket,
     FaUsers,
 } from 'react-icons/fa';
-import { RxMove } from "react-icons/rx";
+import { FaRegHandRock } from "react-icons/fa";
 
 import { Rnd } from 'react-rnd';
 import Link from 'next/link';
@@ -464,10 +464,11 @@ export default function LandingPageUI() {
                                                 left: mousePosition.x,
                                                 top: mousePosition.y,
                                                 transform: 'translate(-50%, -50%)',
+                                                zIndex: 100
                                             }}
                                         >
                                             {/* Mouse Cursor Icon */}
-                                            <RxMove size={24} />
+                                            <FaRegHandRock size={24} />
                                         </div>
                                         {draggedComponent && (
                                             <div

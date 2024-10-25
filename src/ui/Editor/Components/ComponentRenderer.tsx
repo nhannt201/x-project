@@ -14,11 +14,11 @@ import TableRenderer from './Renders/TableRenderer';
 
 type ComponentRendererProps = {
     component: ComponentType;
-    editComponent?: (id: number, newProps: Partial<ComponentType>) => void;
     isEditMode?: boolean;
+    isHiddenOverflow?: boolean
 };
 
-const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, editComponent, isEditMode = false }) => {
+const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, isEditMode = false, isHiddenOverflow = true }) => {
     const renderComponent = () => {
         switch (component.type) {
             case 'text':
@@ -44,7 +44,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, editCo
     };
 
     return (
-        <div className={`w-full h-full overflow-hidden ${isEditMode ? 'pointer-events-none select-none' : ''}`}>
+        <div className={`w-full h-full ${isHiddenOverflow ? 'overflow-hidden' : ''} ${isEditMode ? 'pointer-events-none select-none' : ''}`}>
             {renderComponent()}
         </div>
     );

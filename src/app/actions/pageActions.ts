@@ -10,7 +10,7 @@ import {
 
 import isEmpty from "lodash/isEmpty";
 import { isValidCustomPath } from "@/utils/layoutUtils";
-import { ComponentType, LayoutResponsive } from "@/types/layout";
+import { LayoutResponsive } from "@/types/layout";
 import { updateProject, getProject } from "@/services/projectService";
 import { Page } from "@/types/page";
 import { generateRandomString, toSlug } from "@/utils/projectUltils";
@@ -65,7 +65,11 @@ export async function createPageAction({
     path: toSlug(title) + "-" + generateRandomString(),
     project: projectId,
     config: DEFAULT_CONFIG,
-    data: [],
+    data: {
+      lg: [],
+      sm: [],
+      xs: [],
+    },
     description: "",
   });
 

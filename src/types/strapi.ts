@@ -7,6 +7,7 @@ export interface Filter {
 export interface PopulateOptions {
   populate?: string | PopulateOptions | Array<string | PopulateOptions>;
   filters?: Filter;
+  fields?: string[];
 }
 
 // Kiểu hợp nhất cho Populate

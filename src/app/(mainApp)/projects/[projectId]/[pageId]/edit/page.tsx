@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation';
 
 async function Editor({ params }: { params: { pageId: string, projectId: string } }) {
 
-    const { pageId, projectId } = params;
+    const { pageId, projectId } = await params;
     const project = await getProject(projectId, { populate: ['page_layouts', 'default_page'] })
 
     const { page_layouts } = project.data
