@@ -379,22 +379,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
     const selectedComp = components.find((comp) => comp.id === selectedComponent);
 
-
-    // useEffect(() => {
-    //     const zoomWidth = layoutWidth * zoom
-    //     if (zoomWidth <= DEFAULT_XS_WIDTH) {
-    //         setActiveView('mobile')
-    //         return;
-    //     }
-    //     if (zoomWidth <= DEFAULT_SM_WIDTH) {
-    //         setActiveView('tablet')
-    //         return;
-    //
-    //     }
-    //     setActiveView('desktop')
-    //
-    // }, [zoom, setZoom])
-
     const transformOriginMap: Record<AlignmentOptions, string> = {
         "top-left": "top left",
         "top-center": "top center",
