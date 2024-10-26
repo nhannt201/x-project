@@ -1,4 +1,4 @@
-import { getUser } from "@/services/userServices";
+import { getUserBasics } from "@/services/userServices";
 import { AccountParams } from "@/types/user";
 import AccountPageUI from "@/ui/Home/Account/AccountPageUI"
 
@@ -6,7 +6,7 @@ import AccountPageUI from "@/ui/Home/Account/AccountPageUI"
 const fetchUserInfo = async () => {
     'use server';
 
-    const user = await getUser();
+    const user = await getUserBasics();
     if (user === null) return { email: 'unknown', user_info: null, uid: null }
 
     const { email, user_info, id: uid } = user

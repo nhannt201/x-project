@@ -1,5 +1,6 @@
 
 import RegisterForm from '@/ui/Secured/RegisterForm';
+export const experimental_ppr = true
 
 function RegisterPage() {
     return (

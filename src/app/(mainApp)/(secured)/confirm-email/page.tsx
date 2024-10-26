@@ -1,5 +1,6 @@
 
 import ConfirmEmail from '@/ui/Secured/ConfirmEmail';
+export const experimental_ppr = true
 
 function ConfirmEmailPage() {
     return (

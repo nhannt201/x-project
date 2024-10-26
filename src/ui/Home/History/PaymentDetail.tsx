@@ -6,7 +6,7 @@ import Link from 'next/link';
 import _isEmpty from 'lodash/isEmpty';
 import { PaymentInvoice } from '@/types/payment';
 import { useRouter } from 'next/navigation';
-import { cancelInvoice, checkPaymentId } from '@/app/actions/paymentActions';
+import { cancelInvoice } from '@/app/actions/paymentActions';
 
 const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
     const route = useRouter()
@@ -57,11 +57,6 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                 <FaHourglassHalf className="mr-2" /> {status}
             </span>
         );
-    }
-
-    const handleReCheck = async () => {
-        await checkPaymentId(payment.paymentId);
-        route.refresh()
     }
 
     return (
@@ -153,13 +148,7 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                             Quay lại
                         </Link>
                         {(!payment.hasPaid && !payment.isCancelled) ? (
-                            <>
-                                <button
-                                    onClick={handleReCheck}
-                                    className="px-4 py-2 bg-yellow-500 text-white rounded-md hover:bg-yellow-400 transition duration-200 text-sm"
-                                >
-                                    Kiểm tra lại giao dịch
-                                </button>
+
                                 <button
                                     onClick={async () => {
                                         await cancelInvoice(payment.paymentId)
@@ -168,7 +157,7 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                                     className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-400 transition duration-200 text-sm"
                                 >
                                     Hủy đơn
-                                </button></>
+                                </button>
 
                         ) : (
                             <>

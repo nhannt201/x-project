@@ -2,6 +2,7 @@
 import ResetPasswordForm from '@/ui/Secured/ResetPasswordForm';
 import { redirect } from 'next/navigation';
 import { FC } from 'react';
+export const experimental_ppr = true
 
 interface ResetPasswordPageProps {
     searchParams: { [key: string]: string | string[] | undefined };

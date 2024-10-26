@@ -1,6 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextResponse} from 'next/server';
+import {getInvoice, paidInvoice} from "@/app/actions/paymentActions";
 
-// Định nghĩa giao diện TypeScript cho dữ liệu giao dịch
 interface TransactionData {
     gateway: string;
     transactionDate: string; // Định dạng ISO 8601 khuyến nghị
@@ -16,18 +16,17 @@ interface TransactionData {
     id: number;
 }
 
+// Nhận dữ liệu thanh toán thành công.
 export async function POST(request: Request) {
     try {
-        // 1. Kiểm tra Header Content-Type
         const contentType = request.headers.get('Content-Type') || request.headers.get('content-type');
         if (!contentType || !contentType.includes('application/json')) {
             return NextResponse.json(
                 { message: 'Content-Type phải là application/json.' },
-                { status: 415 } // Unsupported Media Type
+                { status: 415 }
             );
         }
 
-        // 2. Kiểm tra Header Authorization
         const authHeader = request.headers.get('Authorization') || request.headers.get('authorization');
         const expectedAuth = `Apikey ${process.env.SEPAY_ACCEPT_KEY}`;
 
@@ -38,10 +37,8 @@ export async function POST(request: Request) {
             );
         }
 
-        // 3. Lấy dữ liệu JSON từ body yêu cầu
         const input: unknown = await request.json();
 
-        // 4. Kiểm tra và xác thực dữ liệu
         if (!validateTransactionData(input)) {
             return NextResponse.json(
                 { message: 'Dữ liệu JSON không hợp lệ hoặc thiếu các trường bắt buộc.' },
@@ -49,18 +46,20 @@ export async function POST(request: Request) {
             );
         }
 
+
         const transactionData = input as TransactionData;
+        const {code, transactionDate, transferAmount} =transactionData
+        const { documentId = "", amount, paymentId } = await getInvoice(code);
 
-        // // 5. Định nghĩa đường dẫn tới file data.json
-        // const dataFilePath = path.join(process.cwd(), 'data.json');
-        //
-        // // 6. Chuyển đổi dữ liệu thành chuỗi JSON với định dạng đẹp và hỗ trợ Unicode
-        // const jsonData = JSON.stringify(transactionData, null, 2);
+        // Số tiền được tính 10% VAT.
+        const amountVAT = amount + (amount * 10) / 100;
+        const validate = paymentId === code && transferAmount === amountVAT
+        if(validate) {
+            await paidInvoice(documentId, paymentId, transactionDate);
+        }
 
-
-        // 8. Trả về phản hồi thành công
         return NextResponse.json(
-            { message: 'Dữ liệu đã được ghi đè thành công.', data: transactionData },
+            { message: 'Xác thực thành công!' },
             { status: 200 }
         );
 
@@ -77,7 +76,7 @@ export async function POST(request: Request) {
 
         // Lỗi khác
         return NextResponse.json(
-            { message: 'Lỗi khi ghi dữ liệu vào file.' },
+            { message: 'Lỗi không xác định.' },
             { status: 500 }
         );
     }
@@ -128,3 +127,4 @@ function validateTransactionData(data: any): data is TransactionData {
 
     return true;
 }
+

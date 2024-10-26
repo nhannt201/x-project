@@ -3,6 +3,8 @@ import { getPaymentHistory } from "@/app/actions/paymentActions";
 import { PaymentInvoice } from "@/types/payment";
 import PaymentHistoryPage from "@/ui/Home/History/HistoryUI";
 
+export const experimental_ppr = true
+
 
 const fetchHistory = async () => {
     'use server';

@@ -7,7 +7,6 @@ import {
 } from "@/services/paymentServices";
 import { PaymentInvoice } from "@/types/payment";
 import { generateTransactionCode } from "@/utils/paymentUltils";
-import axios from "axios";
 import _head from "lodash/head";
 import { getUser, getUserParams } from "@/services/userServices";
 import { StrapiParams } from "@/types/strapi";
@@ -17,17 +16,18 @@ import { CommandDataCreateUpdate } from "ehoadon-bkav/dist/types";
 import ehoadonConfig from "@/utils/ehoadonConfig";
 import _isEmpty from "lodash/isEmpty";
 
-export async function checkPaymentId(paymentId: string) {
-  try {
-    const response = await axios.get(
-      `${process.env.UYU_URL}/api/auth/payment?code=${paymentId}&key=${process.env.SERVER_INWORK_KEY}`
-    );
-    return response.data.status;
-  } catch (error) {
-    console.error("Error checking paymentId code:", error);
-    return false;
-  }
-}
+// Check by gmail token.
+// export async function checkPaymentId(paymentId: string) {
+//   try {
+//     const response = await axios.get(
+//       `${process.env.UYU_URL}/api/auth/payment?code=${paymentId}&key=${process.env.SERVER_INWORK_KEY}`
+//     );
+//     return response.data.status;
+//   } catch (error) {
+//     console.error("Error checking paymentId code:", error);
+//     return false;
+//   }
+// }
 
 export async function getInvoice(paymentId: string) {
   try {
@@ -39,7 +39,7 @@ export async function getInvoice(paymentId: string) {
   }
 }
 
-export async function createHoaDonBkav(paymentId: string) {
+export async function createHoaDonBkav(paymentId: string, transactionDate: string) {
   const {
     updatedAt: invoiceDate = "",
     note = "",
@@ -75,7 +75,7 @@ export async function createHoaDonBkav(paymentId: string) {
       {
         Invoice: {
           InvoiceTypeID: 1,
-          InvoiceDate: invoiceDate,
+          InvoiceDate: transactionDate || invoiceDate,
           BuyerName: fullName,
           BuyerTaxCode: isPersonal ? "" : taxCode,
           BuyerUnitName: isPersonal ? "" : companyName,
@@ -140,8 +140,8 @@ export async function cancelInvoice(paymentId: string) {
   await updatePaymentOrder(documentId, { isCancelled: true });
 }
 
-export async function paidInvoice(documentId: string, paymentId: string) {
-  await createHoaDonBkav(paymentId);
+export async function paidInvoice(documentId: string, paymentId: string, transactionDate: string) {
+  await createHoaDonBkav(paymentId, transactionDate);
   await updatePaymentOrder(documentId, { hasPaid: true });
 }
 

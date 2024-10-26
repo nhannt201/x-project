@@ -33,43 +33,51 @@ export const setMailAsMarkRead = async (
   }
 };
 
+// Dùng SePay Payment.
 export async function getConfirmPayment(
-  accessToken: string,
-  paymentId: string
+    paymentId: string
 ) {
-  const { documentId = "", amount, hasPaid } = await getInvoice(paymentId);
-  if (hasPaid) return true; // Check neu da thanh toan roi thi true lun!
-
-  const label = `uyu_token`;
-  const params = new URLSearchParams({
-    q: `label:"${label}" "${paymentId}" "${amount + (amount * 10) / 100}"`,
-    maxResults: `1`,
-  });
-  const response = await axios.get(GMAIL_THREADS_URL, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-    params,
-  });
-
-  try {
-    const { threads = [] } = response.data || {};
-    if (_isEmpty(threads)) return false;
-
-    const { snippet, id: mailId } = threads[0];
-    const validate = _includes(snippet, paymentId);
-    if (validate) {
-      await paidInvoice(documentId, paymentId);
-    }
-
-    await setMailAsMarkRead(accessToken, mailId);
-
-    return validate;
-  } catch (error: any) {
-    console.error("Có lỗi xảy ra khi kiểm tra payment: ", error.message);
-    return false;
-  }
+  const {  hasPaid } = await getInvoice(paymentId);
+  return hasPaid;
 }
+
+// export async function getConfirmPaymentByGmail(
+//   accessToken: string,
+//   paymentId: string
+// ) {
+//   const { documentId = "", amount, hasPaid } = await getInvoice(paymentId);
+//   if (hasPaid) return true; // Check neu da thanh toan roi thi true lun!
+//
+//   const label = `uyu_token`;
+//   const params = new URLSearchParams({
+//     q: `label:"${label}" "${paymentId}" "${amount + (amount * 10) / 100}"`,
+//     maxResults: `1`,
+//   });
+//   const response = await axios.get(GMAIL_THREADS_URL, {
+//     headers: {
+//       Authorization: `Bearer ${accessToken}`,
+//     },
+//     params,
+//   });
+//
+//   try {
+//     const { threads = [] } = response.data || {};
+//     if (_isEmpty(threads)) return false;
+//
+//     const { snippet, id: mailId } = threads[0];
+//     const validate = _includes(snippet, paymentId);
+//     if (validate) {
+//       await paidInvoice(documentId, paymentId);
+//     }
+//
+//     await setMailAsMarkRead(accessToken, mailId);
+//
+//     return validate;
+//   } catch (error: any) {
+//     console.error("Có lỗi xảy ra khi kiểm tra payment: ", error.message);
+//     return false;
+//   }
+// }
 
 export const updatePaymentTokens = async (posts: {
   access_token?: string;

@@ -1,12 +1,14 @@
 'use client';
 
-import { checkPaymentId, createInvoice, cancelInvoice } from '@/app/actions/paymentActions';
+import {  createInvoice, cancelInvoice } from '@/app/actions/paymentActions';
 import { PaymentConfig } from '@/types/payment';
 import { useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { FaMoneyBillWave, FaCheckCircle, FaHeadset } from 'react-icons/fa';
+import {getConfirmPayment} from "@/services/paymentServices";
 
 function RechargePage({ config }: { config: PaymentConfig }) {
+    const route = useRouter()
     const { bank_name: accountHolder, bank_number: accountNumber, amounts, countdown_seconds } = config;
     const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
     const [transactionCode, setTransactionCode] = useState<string>('');
@@ -37,7 +39,7 @@ function RechargePage({ config }: { config: PaymentConfig }) {
             const url = `https://img.vietqr.io/image/MB-${accountNumber}-compact.png?amount=${payNeedAmount}&addInfo=${code}`;
             setQrCodeUrl(url);
             setImageLoaded(false); // Reset trạng thái ảnh chưa tải
-            startCountdown();
+            await startCountdown();
             // Removed startApiCheck();
         } catch (error) {
             console.error(error);
@@ -67,7 +69,7 @@ function RechargePage({ config }: { config: PaymentConfig }) {
             cancelTransaction();
             return;
         }
-        const paid = await checkPaymentId(transactionCode);
+        const paid = await getConfirmPayment(transactionCode);
         if (paid) {
             setTransactionCompleted(true);
             setQrCodeUrl('');
@@ -83,12 +85,10 @@ function RechargePage({ config }: { config: PaymentConfig }) {
     const handleCancelTransaction = async () => {
         setIsLoading(true);
         try {
-            // Gọi API để hủy giao dịch
             await cancelInvoice(transactionCode);
             cancelTransaction();
         } catch (error) {
             console.error(error);
-            // Xử lý lỗi nếu cần
         } finally {
             setIsLoading(false);
         }
@@ -103,10 +103,6 @@ function RechargePage({ config }: { config: PaymentConfig }) {
         if (intervalId) clearInterval(intervalId);
     };
 
-    const handleSupport = () => {
-        // Chuyển hướng đến trang hỗ trợ
-        window.location.href = '/support';
-    };
 
     const resetTransaction = () => {
         setTransactionCode('');
@@ -229,7 +225,7 @@ function RechargePage({ config }: { config: PaymentConfig }) {
                                 </button>}
 
                                 <button
-                                    onClick={handleSupport}
+                                    onClick={() => route.push('/support')}
                                     className="px-4 py-2 bg-blue-500 text-white rounded flex items-center space-x-2"
                                 >
                                     <FaHeadset />

@@ -1,19 +1,19 @@
 "use server";
 
-import { getUser, getUserParams, updateUser } from "@/services/userServices";
+import { getUserBasics, getUserParams, updateUser} from "@/services/userServices";
 import { StrapiParams } from "@/types/strapi";
 import { UserInfo, UserResponseData } from "@/types/user";
 import _sumBy from "lodash/sumBy";
 
 export async function checkUserInfo(): Promise<boolean> {
-  const user = await getUser();
-  return user?.user_info !== null;
+  const user = await getUserBasics();
+  return user !== null;
 }
 
 export async function getUserInfo(): Promise<
   (UserInfo & { email?: string }) | null
 > {
-  const user = await getUser();
+  const user = await getUserBasics();
   if (!user) return null;
 
   const { email, user_info } = user || {};
@@ -25,7 +25,7 @@ export async function updateUserAction(userId: number, formData: UserInfo) {
 }
 
 export async function getUserBalance() {
-  const user = await getUser();
+  const user = await getUserBasics();
   if (!user) return {};
 
   const params: StrapiParams = {

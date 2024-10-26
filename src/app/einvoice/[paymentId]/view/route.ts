@@ -9,7 +9,7 @@ export async function GET(
   { params }: { params: { paymentId: string } }
 ) {
   try {
-    const { paymentId } = params || {};
+    const { paymentId } = await params || {};
 
     if (!paymentId || typeof paymentId !== "string") {
       return NextResponse.json(

@@ -1,5 +1,6 @@
 
 import ForgotPasswordForm from '@/ui/Secured/ForgotPasswordForm';
+export const experimental_ppr = true
 
 function ForgotPasswordPage() {
     return (
