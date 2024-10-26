@@ -52,7 +52,7 @@ const Preview: React.FC<PreviewProps> = ({ components, pageData }) => {
     // Tính toán chiều rộng layout chỉ khi component đã mount
     let layoutWidthBySetting = layoutWidth;
     if (isMounted) {
-        const shouldAutoWidth = isMobile || isTablet || (windowWidth !== undefined && windowWidth < layoutWidth);
+        const shouldAutoWidth = isMobile || isTablet
         const autoWidth = shouldAutoWidth || configAutoWidth;
         layoutWidthBySetting = autoWidth ? (windowWidth || layoutWidth) : layoutWidth;
     }

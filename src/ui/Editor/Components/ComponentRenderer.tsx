@@ -43,8 +43,18 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, isEdit
         }
     };
 
+    const listAllowOverflow = ['button']
+    const canOverflow = listAllowOverflow.includes(component.type)
+
+    if (isEditMode) {
+        return (
+            <div className={`w-full h-full overflow-hidden pointer-events-none select-none`}>
+                {renderComponent()}
+            </div>
+        );
+    }
     return (
-        <div className={`w-full h-full ${isHiddenOverflow ? 'overflow-hidden' : ''} ${isEditMode ? 'pointer-events-none select-none' : ''}`}>
+        <div className={`w-full h-full ${canOverflow ? '' : isHiddenOverflow ? 'overflow-hidden' : ''}`}>
             {renderComponent()}
         </div>
     );

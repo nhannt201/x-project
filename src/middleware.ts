@@ -36,23 +36,6 @@ export async function middleware(request: NextRequest) {
   // Nếu không phải domain chính, xử lý subdomain
   if (!isMainDomain) {
     try {
-      // Gửi domain hiện tại để kiểm tra xem có được phép hay không
-      // const allowedSubdomainsResponse = await fetch("https://api.yourdomain.com/allowed-subdomains", {
-      //   method: "POST",
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //   },
-      //   body: JSON.stringify({ domain: hostWithoutPort }),
-      //   cache: "no-store",
-      // });
-
-      // if (!allowedSubdomainsResponse.ok) {
-      //   throw new Error("Failed to fetch allowed subdomains");
-      // }
-
-      const isAllowed = true; //await allowedSubdomainsResponse.json();
-
-      if (isAllowed) {
         // Xử lý subdomain
         const regex = isDev
           ? new RegExp(`^(?<subdomain>.+)\\.localhost$`)
@@ -77,10 +60,7 @@ export async function middleware(request: NextRequest) {
           url.searchParams.set("path", originalPath);
           return NextResponse.rewrite(url);
         }
-      } else {
-        // Nếu domain không được phép, trả về 404
-        return NextResponse.rewrite(new URL("/not-found", request.url));
-      }
+
     } catch (error: any) {
       console.error("Error checking allowed subdomains:", error.message);
       // Xử lý lỗi khi gọi API (có thể chuyển hướng tới trang lỗi tùy chỉnh)

@@ -1,6 +1,19 @@
 // src/components/LayoutToolbar.tsx
 import React, { useEffect, useState } from 'react';
-import { FaCog, FaExpand, FaRedo, FaSearchPlus, FaSearchMinus, FaDesktop, FaMobileAlt, FaSync, FaTabletAlt } from 'react-icons/fa';
+import {
+    FaCog,
+    FaExpand,
+    FaRedo,
+    FaUndo,
+    FaSearchPlus,
+    FaSearchMinus,
+    FaDesktop,
+    FaMobileAlt,
+    FaSync,
+    FaTabletAlt,
+} from 'react-icons/fa';
+import { TbZoomReset } from "react-icons/tb";
+
 import Tooltip from '@mui/material/Tooltip';
 
 interface LayoutToolbarProps {
@@ -13,9 +26,13 @@ interface LayoutToolbarProps {
     onDesktopClick: () => void;
     onTabletClick: () => void;
     onMobileClick: () => void;
-    onSyncClick: () => void; // Thêm prop mới
+    onSyncClick: () => void;
+    onUndo: () => void;
+    onRedo: () => void;
+    canUndo: boolean;
+    canRedo: boolean;
     activeView: 'desktop' | 'mobile' | 'tablet';
-
+    isPreview: boolean
 }
 
 const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
@@ -29,7 +46,12 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
     onTabletClick,
     onMobileClick,
     onSyncClick,
+    onUndo,
+    onRedo,
+    canUndo,
+    canRedo,
     activeView,
+    isPreview = false
 }) => {
     const [openConfirm, setOpenConfirm] = useState(false);
 
@@ -43,8 +65,6 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
         setOpenConfirm(false);
         onSyncClick();
     };
-
-
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -64,10 +84,23 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                         event.preventDefault();
                         break;
                     case 'f':
+                        if (activeView !== 'desktop') return;
+
                         onFit();
                         event.preventDefault();
                         break;
-
+                    case 'z':
+                        if (canUndo) { // Kiểm tra khả năng Undo trước khi thực hiện
+                            onUndo();
+                            event.preventDefault();
+                        }
+                        break;
+                    case 'y':
+                        if (canRedo) { // Kiểm tra khả năng Redo trước khi thực hiện
+                            onRedo();
+                            event.preventDefault();
+                        }
+                        break;
                     default:
                         break;
                 }
@@ -75,6 +108,8 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
         };
 
         const handleWheel = (event: WheelEvent) => {
+            if (isPreview || activeView !== 'desktop') return;
+
             if (event.ctrlKey || event.metaKey) {
                 if (event.deltaY < 0) {
                     onZoomIn();
@@ -91,77 +126,75 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
             window.removeEventListener('keydown', handleKeyDown);
             window.removeEventListener('wheel', handleWheel);
         };
-    }, [onZoomIn, onZoomOut, onReset, onFit, onOpenSettings]);
+    }, [onZoomIn, onZoomOut, onReset, onFit, onOpenSettings, onUndo, onRedo, canUndo, canRedo]);
 
-
-    const getDeviceClass = (device: string) => `p-1.5 ${activeView === device ? 'bg-blue-500' : 'bg-gray-600'} text-white rounded ${activeView === device ? 'hover:bg-blue-600' : 'hover:bg-gray-500'} transition-colors duration-200 flex items-center ${activeView === device ? 'bg-blue-500' : ''}`
+    const getDeviceClass = (device: string) =>
+        `p-1.5 ${activeView === device ? 'bg-blue-500' : 'bg-gray-600'
+        } text-white rounded ${activeView === device ? 'hover:bg-blue-600' : 'hover:bg-gray-500'
+        } transition-colors duration-200 flex items-center`;
 
     return (
         <div className="fixed right-0 flex flex-col items-center bg-gray-800 p-2 w-12 h-screen shadow-lg z-10">
             {/* Toolbar Buttons Section */}
             <div className="flex flex-col space-y-3 items-center">
-                {/* Zoom Level Display */}
-                <span className="text-white text-center text-xs">
+
+                {!isPreview && <>   <span className="text-white text-center text-xs">
                     {Math.round(zoomLevel * 100)}%
                 </span>
 
-                {/* Zoom Out Button */}
-                <Tooltip title="Thu nhỏ (Ctrl/Cmd + - hoặc cuộn xuống)" placement="left">
-                    <button
-                        onClick={onZoomOut}
-                        className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
-                        aria-label="Thu nhỏ"
-                    >
-                        <FaSearchMinus size={16} />
-                    </button>
-                </Tooltip>
+                    {/* Zoom Out Button */}
+                    <Tooltip title="Thu nhỏ (Ctrl/Cmd + - hoặc cuộn xuống)" placement="left">
+                        <button
+                            onClick={onZoomOut}
+                            className={`p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center ${activeView === 'desktop' ? 'bg-gray-600 hover:bg-gray-500' : 'bg-gray-400 cursor-not-allowed'}`}
+                            aria-label="Thu nhỏ"
+                            disabled={activeView !== 'desktop'}
 
-                {/* Zoom In Button */}
-                <Tooltip title="Phóng to (Ctrl/Cmd + + hoặc cuộn lên)" placement="left">
-                    <button
-                        onClick={onZoomIn}
-                        className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
-                        aria-label="Phóng to"
-                    >
-                        <FaSearchPlus size={16} />
-                    </button>
-                </Tooltip>
+                        >
+                            <FaSearchMinus size={16} />
+                        </button>
+                    </Tooltip>
 
-                {/* Fit to Page Button */}
-                <Tooltip title="Vừa trang (Ctrl/Cmd + F)" placement="left">
-                    <button
-                        onClick={onFit}
-                        className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
-                        aria-label="Vừa trang"
-                    >
-                        <FaExpand size={16} />
-                    </button>
-                </Tooltip>
+                    {/* Zoom In Button */}
+                    <Tooltip title="Phóng to (Ctrl/Cmd + + hoặc cuộn lên)" placement="left">
+                        <button
+                            onClick={onZoomIn}
+                            className={`p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center ${activeView === 'desktop' ? 'bg-gray-600 hover:bg-gray-500' : 'bg-gray-400 cursor-not-allowed'}`}
+                            aria-label="Phóng to"
+                            disabled={activeView !== 'desktop'}
 
-                {/* Reset Button */}
-                <Tooltip title="Đặt lại (Ctrl/Cmd + 0)" placement="left">
-                    <button
-                        onClick={onReset}
-                        className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
-                        aria-label="Đặt lại"
-                    >
-                        <FaRedo size={16} />
-                    </button>
-                </Tooltip>
+                        >
+                            <FaSearchPlus size={16} />
+                        </button>
+                    </Tooltip>
 
-                {/* Settings Button */}
-                <Tooltip title="Cài đặt trang" placement="left">
-                    <button
-                        onClick={onOpenSettings}
-                        className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
-                        aria-label="Settings"
-                    >
-                        <FaCog size={16} />
-                    </button>
-                </Tooltip>
+                    {/* Fit to Page Button */}
+                    <Tooltip title="Vừa trang (Ctrl/Cmd + F)" placement="left">
+                        <button
+                            onClick={onFit}
+                            className={`p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center ${activeView === 'desktop' ? 'bg-gray-600 hover:bg-gray-500' : 'bg-gray-400 cursor-not-allowed'}`}
+                            aria-label="Vừa trang"
+                            disabled={activeView !== 'desktop'}
+                        >
+                            <FaExpand size={16} />
+                        </button>
+                    </Tooltip>
 
-                {/* Divider */}
-                <div className="w-full h-px bg-gray-700 my-2"></div>
+                    {/* Reset Button */}
+                    <Tooltip title="Đặt lại (Ctrl/Cmd + 0)" placement="left">
+                        <button
+                            onClick={onReset}
+                            className={`p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center ${activeView === 'desktop' ? 'bg-gray-600 hover:bg-gray-500' : 'bg-gray-400 cursor-not-allowed'}`}
+                            aria-label="Đặt lại"
+                            disabled={activeView !== 'desktop'}
+
+                        >
+                            <TbZoomReset size={16} />
+                        </button>
+                    </Tooltip>
+
+                    {/* Divider */}
+                    <div className="w-full h-px bg-gray-700 my-2"></div></>}
 
                 {/* View Mode Buttons */}
                 <Tooltip title="Chế độ Desktop" placement="left">
@@ -184,7 +217,6 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                     </button>
                 </Tooltip>
 
-
                 <Tooltip title="Chế độ Mobile" placement="left">
                     <button
                         onClick={onMobileClick}
@@ -195,17 +227,63 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                     </button>
                 </Tooltip>
 
-                {/* Sync Button */}
-                <Tooltip title="Đồng bộ dữ liệu từ desktop qua tablet, mobile" placement="left">
-                    <button
-                        onClick={handleSyncClick}
-                        className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
-                        aria-label="Sync Data"
-                    >
-                        <FaSync size={16} className="animate-spin-slow" />
-                    </button>
-                </Tooltip>
+                {!isPreview && <>
+                    <Tooltip title="Đồng bộ dữ liệu từ desktop qua tablet, mobile" placement="left">
+                        <button
+                            onClick={handleSyncClick}
+                            className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+                            aria-label="Sync Data"
+                        >
+                            <FaSync size={16} className="animate-spin-slow" />
+                        </button>
+                    </Tooltip>
+                    <div className="w-full h-px bg-gray-700 my-2"></div>
+                    <Tooltip title={canUndo ? "Hoàn tác (Ctrl/Cmd + Z)" : "Không còn thao tác để hoàn tác"} placement="left">
+                        <span className="inline-block">
+                            <button
+                                onClick={onUndo}
+                                disabled={!canUndo}
+                                className={`p-1.5 text-white rounded transition-colors duration-200 flex items-center ${canUndo ? 'bg-gray-600 hover:bg-gray-500' : 'bg-gray-400 cursor-not-allowed'
+                                    }`}
+                                aria-label="Hoàn tác"
+                            >
+                                <FaUndo size={16} />
+                            </button>
+                        </span>
+                    </Tooltip>
+                    <Tooltip title={canRedo ? "Làm lại (Ctrl/Cmd + Y)" : "Không còn thao tác để làm lại"} placement="left">
+                        <span className="inline-block">
+                            <button
+                                onClick={onRedo}
+                                disabled={!canRedo}
+                                className={`p-1.5 text-white rounded transition-colors duration-200 flex items-center ${canRedo ? 'bg-gray-600 hover:bg-gray-500' : 'bg-gray-400 cursor-not-allowed'
+                                    }`}
+                                aria-label="Làm lại"
+                            >
+                                <FaRedo size={16} />
+                            </button>
+                        </span>
+                    </Tooltip>
+                </>
+                }
+
             </div>
+
+
+            {!isPreview &&
+                <>
+                    <div className="w-full h-px bg-gray-700 my-2"></div>
+                    <Tooltip title="Cài đặt trang" placement="left">
+                        <button
+                            onClick={onOpenSettings}
+                            className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+                            aria-label="Settings"
+                        >
+                            <FaCog size={16} />
+                        </button>
+                    </Tooltip>
+                </>}
+
 
             {/* Confirmation Modal */}
             {openConfirm && (
@@ -234,9 +312,9 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                     </div>
                 </div>
             )}
-
         </div>
     );
+
 };
 
 export default LayoutToolbar;

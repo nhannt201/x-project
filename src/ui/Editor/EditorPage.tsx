@@ -50,7 +50,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
 
     const [showPreview, setShowPreview] = useState(false);
     const [selectedComponent, setSelectedComponent] = useState<number | null>(null);
-    const [activeTab, setActiveTab] = useState<'pageList' | 'components' | null>('pageList');
+    const [activeTab, setActiveTab] = useState<'pageList' | 'components' | null>(null);
     const [isProjectSettingsOpen, setIsProjectSettingsOpen] = useState(false);
     const [showMessage, setShowMessage] = useState<{ shown?: boolean; shownBackdrop?: boolean; message?: string }>({ shown: false, shownBackdrop: false, message: '' });
 
@@ -196,7 +196,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
             />
 
             {/* Nội dung chính */}
-            <div className={`flex flex-grow ${!showPreview ? 'overflow-auto' : ''} relative`}>
+            <div className={`flex flex-grow  overflow-hidden relative`}>
                 {!showPreview && (
                     <>
                         <FixedIconSidebar
@@ -218,28 +218,27 @@ function EditorPage({ projectData }: { projectData: Project }) {
                     </>
                 )}
 
-                {!showPreview ? (
-                    <LayoutEditor
-                        components={currentComponents}
-                        setComponents={setCurrentComponents}
-                        setSelectedComponent={handleSelectedComponent}
-                        selectedComponent={selectedComponent}
-                        pageData={currentPage}
-                        layoutRef={layoutRef}
-                        isOpenProjectSetting={isProjectSettingsOpen}
-                        isOpenTab={activeTab !== null}
-                        activeView={activeView}
-                        setActiveView={handleSetActiveView}
-                        onSyncClick={handleSyncClick}
-                    />
-                ) : (
-                    <LayoutPreview components={{ lg: lgComponents, sm: smComponents, xs: xsComponents }} pageData={currentPage} />
-                )}
+
+                <LayoutEditor
+                    components={currentComponents}
+                    setComponents={setCurrentComponents}
+                    setSelectedComponent={handleSelectedComponent}
+                    selectedComponent={selectedComponent}
+                    pageData={currentPage}
+                    layoutRef={layoutRef}
+                    isOpenProjectSetting={isProjectSettingsOpen}
+                    isOpenTab={activeTab !== null}
+                    activeView={activeView}
+                    setActiveView={handleSetActiveView}
+                    onSyncClick={handleSyncClick}
+                    isPreview={showPreview}
+                />
+
 
             </div>
 
             {/* Snackbar thông báo */}
-            <Snackbar
+            {!showPreview && (<Snackbar
                 open={showMessage.shown}
                 autoHideDuration={2500}
                 onClose={handleCloseMessage}
@@ -248,7 +247,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
                 <Alert onClose={handleCloseMessage} severity="info" sx={{ width: '100%' }}>
                     {showMessage.message}
                 </Alert>
-            </Snackbar>
+            </Snackbar>)}
         </div>
     );
 

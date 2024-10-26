@@ -20,7 +20,7 @@ import Fade from '@mui/material/Fade';
 const PADDING = 20; // Padding for auto-fit mode
 const DEFAULT_COLS = 120;
 const DEFAULT_SM_WIDTH = 770;
-const DEFAULT_XS_WIDTH = 430;
+const DEFAULT_XS_WIDTH = 320;
 
 
 
@@ -42,7 +42,8 @@ type LayoutProps = {
     isOpenTab: boolean;
     activeView: 'desktop' | 'mobile' | 'tablet';
     setActiveView: (v: 'desktop' | 'mobile' | 'tablet') => void;
-    onSyncClick: () => void
+    onSyncClick: () => void;
+    isPreview: boolean
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -56,16 +57,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     isOpenTab,
     activeView,
     setActiveView,
-    onSyncClick
+    onSyncClick,
+    isPreview = false
 }) => {
     const [isDragging, setIsDragging] = useState(false);
     const gridRef = useRef<HTMLDivElement>(null);
-
-    const handleDesktopClick = () => setActiveView('desktop');
-    const handleMobileClick = () => setActiveView('mobile');
-    const handleTabletClick = () => setActiveView('tablet');
-
-
 
     // kiểm tra đã click vào component để thực hiện được event key.
     const [clickComp, setClickComp] = useState<number | null>(null);
@@ -136,6 +132,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         handleUndo,
         handleRedo,
     } = useUndoRedo(components, setComponents);
+
+
+    const handleDesktopClick = () => { setActiveView('desktop'); setZoom(1) }
+    const handleMobileClick = () => { setActiveView('mobile'); setZoom(1) }
+    const handleTabletClick = () => { setActiveView('tablet'); setZoom(1) }
+
 
     const [copiedComponent, setCopiedComponent] = useState<ComponentType | null>(null);
     const [pasteCount, setPasteCount] = useState(0);
@@ -225,6 +227,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     };
 
     const handleBackgroundClick = (e: React.MouseEvent) => {
+        if (isPreview) return;
+
         if ((e.target as HTMLElement).classList.contains('react-grid-layout')) {
             setSelectedComponent(null);
         }
@@ -321,7 +325,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
     const handleKeyDown = useCallback(
         (event: KeyboardEvent) => {
-            if (selectedComponent !== null || openSettings || isOpenProjectSetting) return;
+            if (selectedComponent !== null || openSettings || isOpenProjectSetting || isPreview) return;
 
             if (event.ctrlKey && event.key === 'c' && clickComp != null) {
                 // Ctrl + C
@@ -362,6 +366,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     );
 
     useEffect(() => {
+        if (isPreview) return;
+
         window.addEventListener('keydown', handleKeyDown);
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
@@ -371,6 +377,21 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const selectedComp = components.find((comp) => comp.id === selectedComponent);
 
 
+    // useEffect(() => {
+    //     const zoomWidth = layoutWidth * zoom
+    //     if (zoomWidth <= DEFAULT_XS_WIDTH) {
+    //         setActiveView('mobile')
+    //         return;
+    //     }
+    //     if (zoomWidth <= DEFAULT_SM_WIDTH) {
+    //         setActiveView('tablet')
+    //         return;
+
+    //     }
+    //     // setActiveView('desktop')
+
+    // }, [zoom, setZoom])
+
     return (
         <div className="flex flex-col flex-1 overflow-hidden">
             <div
@@ -378,6 +399,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 style={{ backgroundColor: pageBackgroundColor }}
                 onClick={handleBackgroundClick}
                 onContextMenu={(e) => {
+                    if (isPreview) return;
+
                     handleContextMenu(e, null);
                     setSelectedComponent(null);
                 }}
@@ -403,9 +426,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         isDroppable={true}
                         onDrop={onDrop}
                         dropTargetType="COMPONENT"
-                        isResizable={true}
                         onDragStart={() => { handleCloseContextMenu(); setIsDragging(true) }}
                         onDragStop={(currentLayout: Layout[]) => {
+                            if (isPreview) return;
                             setIsDragging(false)
                             onLayoutChange(currentLayout);
                         }}
@@ -417,24 +440,32 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         resizeHandles={['sw', 'nw', 'se', 'ne']}
                         preventCollision={false}
                         useCSSTransforms={false}
+                        isResizable={!isPreview}
+                        isDraggable={!isPreview}
                     >
                         {components
                             .map((comp) => (
                                 <div
                                     key={comp.id}
                                     id={`grid-item-${comp.id}`}
-                                    className={`grid-item border-b hover:bg-gray-100 cursor-pointer bg-transparent ${comp.id === clickComp
+                                    className={isPreview ? '' : `grid-item border-b hover:bg-gray-100 cursor-pointer bg-transparent ${comp.id === clickComp
                                         ? 'border border-gray-800'
                                         : 'border border-gray-300'
                                         } transition-opacity  duration-300 transform ${comp.id === selectedComponent || comp.id === clickComp || selectedComponent === null ? 'opacity-100 scale-100 translate-y-0' : 'opacity-10 scale-95 translate-y-0'
                                         }`}
-                                    onDoubleClick={(e) => handleComponentDbClick(e, comp)}
+                                    onDoubleClick={(e) => {
+                                        if (isPreview) return;
+                                        handleComponentDbClick(e, comp)
+                                    }
+                                    }
                                     onContextMenu={(e) => {
                                         e.stopPropagation();
+                                        if (isPreview) return;
                                         handleContextMenu(e, comp.id);
                                         setSelectedComponent(null);
                                     }}
                                     onClick={() => {
+                                        if (isPreview) return;
                                         handleCloseContextMenu();
                                         setClickComp(comp.id);
                                         if (isOpenTab) setSelectedComponent(null);
@@ -442,7 +473,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                 >
                                     <ComponentRenderer
                                         component={comp}
-                                        isEditMode
+                                        isEditMode={!isPreview}
+                                    // isHiddenOverflow={(activeView === 'desktop') && isPreview == true}
                                     />
                                 </div>
                             ))}
@@ -581,7 +613,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 onTabletClick={handleTabletClick}
                 onMobileClick={handleMobileClick}
                 onSyncClick={onSyncClick}
+                onRedo={handleRedo}
+                onUndo={handleUndo}
+                canRedo={redoHistory.length > 0}
+                canUndo={actionHistory.length > 0}
                 activeView={activeView}
+                isPreview={isPreview}
             />
         </div >
     );

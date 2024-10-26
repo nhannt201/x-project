@@ -1,10 +1,13 @@
 // app/layout.tsx
 
-import Header from '@/ui/Home/Header';
+import Header from '@/ui/Home/Header/Header';
 import SidebarLeft from '@/ui/Home/SidebarLeft';
 import SidebarRight from '@/ui/Home/SidebarRight';
 import { getUserBalance, getUserInfo } from '@/app/actions/usersActions';
 import { HeaderHomeProps } from '@/types/header';
+
+export const experimental_ppr = true
+
 
 const fetchUserProfile = async () => {
   'use server'

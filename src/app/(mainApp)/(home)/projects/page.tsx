@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import ProjectsPageSkeleton from "@/ui/Home/Projects/ProjectsPageSkeleton";
 import { getProjectsByUser } from "@/app/actions/projectActions";
 
+export const experimental_ppr = true
 
 
 const fetchProjects = async () => {
@@ -18,9 +19,9 @@ const ProjectPage = async () => {
     const data: Project[] = await fetchProjects();
 
 
-    return <Suspense fallback={<ProjectsPageSkeleton />}>
+    return <><Suspense fallback={<ProjectsPageSkeleton />}>
         <Projects data={data} />
-    </Suspense >
+    </Suspense ></>
 }
 
 

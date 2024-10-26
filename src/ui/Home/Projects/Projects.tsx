@@ -8,6 +8,7 @@ import { Project } from '@/types/project';
 import Image from 'next/image'
 import { deleteProjectAction } from '@/app/actions/projectActions';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 interface ProjectsProps {
     data: Project[]
@@ -132,7 +133,11 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                             key={project.documentId}
                             className="bg-white rounded-md overflow-hidden shadow-md relative hover:shadow-lg transition-shadow duration-300"
                         >
-                            <a href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`} className="block">
+                            <Link
+                                href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
+                                className="block"
+                                prefetch
+                            >
                                 <Image
                                     src={project.cover ?? 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII='}
                                     alt="Landscape picture"
@@ -149,7 +154,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                                         Cập nhật: {new Date(project.updatedAt).toLocaleDateString()}
                                     </p>
                                 </div>
-                            </a>
+                            </Link>
                             {/* Nút hành động */}
                             <div className="absolute top-2 right-2" ref={actionMenuRef}>
                                 <ActionMenu
@@ -171,7 +176,10 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                             key={project.documentId}
                             className="flex items-center bg-white rounded-md shadow-md mb-4 hover:shadow-lg transition-shadow duration-300"
                         >
-                            <a href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`} className="flex items-center flex-1">
+                            <Link
+                                href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
+                                className="flex items-center flex-1" prefetch
+                            >
                                 <div className="p-4">
                                     <h3 className="text-lg font-semibold">{project.name}</h3>
                                     <p className="text-sm text-gray-500">
@@ -181,7 +189,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                                         Cập nhật: {new Date(project.updatedAt).toLocaleDateString()}
                                     </p>
                                 </div>
-                            </a>
+                            </Link>
                             {/* Nút hành động */}
                             <div className="relative mr-4" ref={actionMenuRef}>
                                 <ActionMenu

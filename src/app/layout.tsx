@@ -2,6 +2,7 @@
 import "./globals.css";
 
 // const inter = Inter({ subsets: ["latin"] });
+export const experimental_ppr = true
 
 
 // className={inter.className}
