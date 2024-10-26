@@ -10,8 +10,11 @@ import 'react-resizable/css/styles.css';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import useWindowSize from '@/hooks/useWindowSize'; // Import custom hook
 
-const DEFAULT_SM_WIDTH_PREVIEW = 870;
-const DEFAULT_XS_WIDTH_PREVIEW = 450;
+const DEFAULT_SM_WIDTH_DETECT = 1024;
+const DEFAULT_XS_WIDTH_DETECT = 600;
+
+const DEFAULT_SM_WIDTH = 770;
+const DEFAULT_XS_WIDTH = 320;
 
 type PreviewProps = {
     components: LayoutResponsive;
@@ -23,11 +26,11 @@ const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
     const { autoWidth: configAutoWidth, layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
 
     // Sử dụng useMediaQuery với noSsr: true để tránh lỗi hydration
-    const isMobile = useMediaQuery(`(max-width:${DEFAULT_XS_WIDTH_PREVIEW}px)`, { noSsr: true });
-    const isTablet = useMediaQuery(`(max-width:${DEFAULT_SM_WIDTH_PREVIEW}px)`, { noSsr: true }) && !isMobile;
+    const isMobile = useMediaQuery(`(max-width:${DEFAULT_XS_WIDTH_DETECT}px)`, { noSsr: true });
+    const isTablet = useMediaQuery(`(max-width:${DEFAULT_SM_WIDTH_DETECT}px)`, { noSsr: true }) && !isMobile;
 
     // Lấy kích thước cửa sổ
-    const { width: windowWidth } = useWindowSize();
+    const { width: windowWidth = 0 } = useWindowSize();
 
     // Thêm state để kiểm tra khi nào component đã mount
     const [isMounted, setIsMounted] = useState(false);
@@ -39,7 +42,7 @@ const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
     // Xác định loại thiết bị
     const deviceType = isMobile ? 'xs' : isTablet ? 'sm' : 'lg';
 
-    // Lấy layout và components tương ứng với loại thiết bị
+    // // Lấy layout và components tương ứng với loại thiết bị
     const currentLayout = components[deviceType] || [];
     const layout = currentLayout.map((comp) => ({
         i: comp.id.toString(),
@@ -49,35 +52,35 @@ const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
         h: Math.round(comp.h * 10),
     }));
 
-    // Tính toán chiều rộng layout chỉ khi component đã mount
-    let layoutWidthBySetting = layoutWidth;
-    if (isMounted) {
-        const shouldAutoWidth = isMobile || isTablet
-        const autoWidth = shouldAutoWidth || configAutoWidth;
-        layoutWidthBySetting = autoWidth ? (windowWidth || layoutWidth) : layoutWidth;
-    }
+    const layoutWidthByDevice = isMobile ? DEFAULT_XS_WIDTH : isTablet ? DEFAULT_SM_WIDTH : layoutWidth;
+    const isDesktop = !isMobile && !isTablet
+    const isMinDesktopWidth = windowWidth < layoutWidth && isDesktop
 
     return (
         <div
             className={`flex w-full h-full ${pageSetting.alignmentClass}`}
             style={{ backgroundColor: pageBackgroundColor }}
         >
-            <div
+            {isMounted && (
+                <div
                 className="relative"
                 style={{
                     backgroundColor: layoutColor,
-                    width: `${layoutWidthBySetting}px`,
+                    width: `${layoutWidthByDevice}px`,
                     height: `${layoutHeight}px`,
+                ...((!isDesktop ||  isMinDesktopWidth) && {
+                    transform: `scale(${windowWidth / layoutWidthByDevice})`,
+                    transformOrigin: 'top center'
+                })
+
                 }}
             >
-                {/* Chỉ render GridLayout khi component đã mount để tránh hydration mismatch */}
-                {isMounted && (
                     <GridLayout
                         className="layout"
                         layout={layout}
                         cols={120}
                         rowHeight={3}
-                        width={layoutWidthBySetting}
+                        width={windowWidth}
                         isResizable={false}
                         isDraggable={false}
                         compactType={null} // Cho phép grid items đè lên nhau
@@ -93,8 +96,8 @@ const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
                             </div>
                         ))}
                     </GridLayout>
-                )}
             </div>
+            )}
         </div>
     );
 }

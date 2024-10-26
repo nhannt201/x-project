@@ -1,5 +1,4 @@
-// hooks/useWindowSize.ts
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 interface WindowSize {
     width: number | undefined;
@@ -9,25 +8,29 @@ interface WindowSize {
 const useWindowSize = (): WindowSize => {
     const isClient = typeof window === 'object';
 
-    const getSize = () => ({
+    const getSize = useCallback(() => ({
         width: isClient ? window.innerWidth : undefined,
         height: isClient ? window.innerHeight : undefined,
-    });
+    }), [isClient]);
 
     const [windowSize, setWindowSize] = useState<WindowSize>(getSize);
 
     useEffect(() => {
-        if (!isClient) {
-            return;
-        }
+        if (!isClient) return;
 
         const handleResize = () => {
             setWindowSize(getSize());
         };
 
         window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, [isClient]);
+
+        // Gọi ngay lần đầu để cập nhật kích thước ban đầu
+        handleResize();
+
+        return () => {
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [isClient, getSize]);
 
     return windowSize;
 };

@@ -1,6 +1,6 @@
 // components/Header.tsx
 
-import React, { FC, useEffect } from 'react';
+import React, {FC, useCallback, useEffect} from 'react';
 import { FiSave, FiEye, FiSettings, FiEdit, FiUpload, FiArrowLeft } from 'react-icons/fi';
 import { Tooltip } from '@mui/material';
 import { Project } from '@/types/project';
@@ -39,8 +39,8 @@ const Header: FC<HeaderProps> = ({
     const pageListOptions = projectData.page_layouts.map(page => ({ value: page.documentId, name: page.title }));
     const defaultPage = { name: projectData.default_page?.title ?? '', value: projectData.default_page?.documentId ?? '' };
 
-    useEffect(() => {
-        const handleKeyDown = (event: KeyboardEvent) => {
+    const handleKeyDown = useCallback(
+        (event: KeyboardEvent) => {
             if (event.ctrlKey || event.metaKey) {
                 switch (event.key) {
                     case 's':
@@ -53,13 +53,19 @@ const Header: FC<HeaderProps> = ({
                         break;
                 }
             }
-        };
+        },
+[handleSave, handlePreview, handleEdit]
+    );
 
-        window.addEventListener('keydown', handleKeyDown, { passive: false });
+    useEffect(() => {
+        if (showPreview) return;
+
+        window.addEventListener('keydown', handleKeyDown);
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
         };
-    }, [handleSave, handlePreview, handleEdit]);
+    }, [handleKeyDown, showPreview]);
+
 
     return (
         <>
