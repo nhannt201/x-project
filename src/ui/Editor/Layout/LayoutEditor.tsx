@@ -15,6 +15,7 @@ import usePopoverPosition from '@/hooks/usePopoverPosition';
 import useUndoRedo from '@/hooks/useUndoRedo';
 import ContextMenu from './ContextMenu';
 import Fade from '@mui/material/Fade';
+import {AlignmentOptions} from "@/types/settings";
 
 
 const PADDING = 20; // Padding for auto-fit mode
@@ -72,6 +73,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         zoomIn,
         zoomOut,
         resetZoom,
+        pageSetting
     } = useGridSettings(pageData);
     const { layoutWidth: widthConfigPage, layoutHeight, layoutColor, pageBackgroundColor } = settings;
 
@@ -86,7 +88,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     } = useContextMenu();
 
     const { popoverPosition, calculatePopoverPosition } = usePopoverPosition({
-        editorWidth: layoutWidth,
+        editorWidth: widthConfigPage,
         editorHeight: layoutHeight,
     });
     const popoverRef = useRef<HTMLDivElement>(null);
@@ -103,7 +105,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 if (componentElement) {
                     const editorRect = gridRef.current.getBoundingClientRect();
                     const componentRect = componentElement.getBoundingClientRect();
-                    console.log(componentRect, 'componentRectzzz')
 
                     // Tính vị trí relative của component trong editor
                     const x = componentRect.left - editorRect.left + gridRef.current.scrollLeft;
@@ -230,8 +231,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const handleBackgroundClick = (e: React.MouseEvent) => {
         if (isPreview) return;
 
-        if ((e.target as HTMLElement).classList.contains('react-grid-layout')) {
+        if ((e.target as HTMLElement).classList.contains('react-grid-layout') || (e.target as HTMLElement).classList.contains('layout-editor-detect')) {
             setSelectedComponent(null);
+            setClickComp(null)
         }
         handleCloseContextMenu();
     };
@@ -378,25 +380,32 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const selectedComp = components.find((comp) => comp.id === selectedComponent);
 
 
-    useEffect(() => {
-        const zoomWidth = layoutWidth * zoom
-        if (zoomWidth <= DEFAULT_XS_WIDTH) {
-            setActiveView('mobile')
-            return;
-        }
-        if (zoomWidth <= DEFAULT_SM_WIDTH) {
-            setActiveView('tablet')
-            return;
+    // useEffect(() => {
+    //     const zoomWidth = layoutWidth * zoom
+    //     if (zoomWidth <= DEFAULT_XS_WIDTH) {
+    //         setActiveView('mobile')
+    //         return;
+    //     }
+    //     if (zoomWidth <= DEFAULT_SM_WIDTH) {
+    //         setActiveView('tablet')
+    //         return;
+    //
+    //     }
+    //     setActiveView('desktop')
+    //
+    // }, [zoom, setZoom])
 
-        }
-        setActiveView('desktop')
-
-    }, [zoom, setZoom])
+    const transformOriginMap: Record<AlignmentOptions, string> = {
+        "top-left": "top left",
+        "top-center": "top center",
+        "top-right": "top right",
+        center: "center center",
+    };
 
     return (
-        <div className="flex flex-col flex-1 overflow-hidden">
+        <div className="flex flex-col flex-1 " >
             <div
-                className="flex-1 overflow-auto relative mr-12"
+                className={`${isPreview ? 'flex w-full h-full ' + pageSetting.alignmentClass : 'flex-1 overflow-auto relative mr-12 layout-editor-detect'}`}
                 style={{ backgroundColor: pageBackgroundColor }}
                 onClick={handleBackgroundClick}
                 onContextMenu={(e) => {
@@ -408,11 +417,15 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 ref={gridRef}
             >
                 <div
-                    className="mx-auto flex-1 m-8 relative"
+                    className={isPreview ? 'relative' : 'mx-auto flex-1 m-8 relative'}
                     style={{
-                        width: `${layoutWidth * zoom}px`,
-                        height: `${layoutHeight * zoom}px`,
+                        width: `${layoutWidth }px`,
+                        height: `${layoutHeight}px`,
                         backgroundColor: layoutColor,
+                        transform: `scale(${zoom})`,
+                        transformOrigin: `${isPreview ? transformOriginMap[settings.pageAlignment]  : 'top center'}`,
+                        ...(isPreview && {marginRight: '3rem'})
+
                     }}
                     ref={layoutRef}
                 >
@@ -420,10 +433,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         className="layout h-[-webkit-fill-available]"
                         layout={layout}
                         cols={DEFAULT_COLS}
-                        rowHeight={3 * zoom}
-                        width={layoutWidth * zoom}
+                        rowHeight={3}
+                        width={layoutWidth}
                         maxRows={maxRows}
                         onLayoutChange={onLayoutChange}
+                        transformScale={zoom}
                         isDroppable={true}
                         onDrop={onDrop}
                         onDragStart={() => { handleCloseContextMenu(); setIsDragging(true) }}
@@ -468,13 +482,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                                         if (isPreview) return;
                                         handleCloseContextMenu();
                                         setClickComp(comp.id);
-                                        if (isOpenTab) setSelectedComponent(null);
+                                        if (isOpenTab || popoverPosition !== null && !isOpenTab) setSelectedComponent(null);
                                     }}
                                 >
                                     <ComponentRenderer
                                         component={comp}
                                         isEditMode={!isPreview}
-                                    // isHiddenOverflow={(activeView === 'desktop') && isPreview == true}
                                     />
                                 </div>
                             ))}
@@ -572,7 +585,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
                 {/* Editing Popover */}
                 {selectedComponent != null && (
-                    <Fade in={selectedComponent != null} timeout={{ enter: 300, exit: 200 }}>
+                    <Fade in={true} timeout={{ enter: 300, exit: 200 }}>
 
                         <div
                             ref={popoverRef}
