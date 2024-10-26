@@ -1,4 +1,3 @@
-import { Layout } from "react-grid-layout";
 
 export interface LayoutResponsive {
   lg: ComponentType[];
@@ -32,10 +31,19 @@ export type ComponentType = {
   // Cho component dropdown
   dropdownOptions?: string[];
   selectedOption?: string;
-} & Layout &
+}  & Layout &
   TableType &
   ImageType &
   LineType;
+
+type Layout = {
+  x: number,
+  y: number,
+  w: number,
+  h:number,
+  minH: number,
+  minW: number,
+}
 
 export type CellData = {
   content: string;

@@ -103,6 +103,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 if (componentElement) {
                     const editorRect = gridRef.current.getBoundingClientRect();
                     const componentRect = componentElement.getBoundingClientRect();
+                    console.log(componentRect, 'componentRectzzz')
 
                     // Tính vị trí relative của component trong editor
                     const x = componentRect.left - editorRect.left + gridRef.current.scrollLeft;
@@ -377,20 +378,20 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const selectedComp = components.find((comp) => comp.id === selectedComponent);
 
 
-    // useEffect(() => {
-    //     const zoomWidth = layoutWidth * zoom
-    //     if (zoomWidth <= DEFAULT_XS_WIDTH) {
-    //         setActiveView('mobile')
-    //         return;
-    //     }
-    //     if (zoomWidth <= DEFAULT_SM_WIDTH) {
-    //         setActiveView('tablet')
-    //         return;
+    useEffect(() => {
+        const zoomWidth = layoutWidth * zoom
+        if (zoomWidth <= DEFAULT_XS_WIDTH) {
+            setActiveView('mobile')
+            return;
+        }
+        if (zoomWidth <= DEFAULT_SM_WIDTH) {
+            setActiveView('tablet')
+            return;
 
-    //     }
-    //     // setActiveView('desktop')
+        }
+        setActiveView('desktop')
 
-    // }, [zoom, setZoom])
+    }, [zoom, setZoom])
 
     return (
         <div className="flex flex-col flex-1 overflow-hidden">
@@ -425,7 +426,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         onLayoutChange={onLayoutChange}
                         isDroppable={true}
                         onDrop={onDrop}
-                        dropTargetType="COMPONENT"
                         onDragStart={() => { handleCloseContextMenu(); setIsDragging(true) }}
                         onDragStop={(currentLayout: Layout[]) => {
                             if (isPreview) return;

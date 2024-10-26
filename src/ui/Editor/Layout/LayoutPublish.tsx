@@ -18,7 +18,7 @@ type PreviewProps = {
     pageData: Page;
 }
 
-const Preview: React.FC<PreviewProps> = ({ components, pageData }) => {
+const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
     const { settings, pageSetting } = useGridSettings(pageData);
     const { autoWidth: configAutoWidth, layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
 
@@ -99,4 +99,4 @@ const Preview: React.FC<PreviewProps> = ({ components, pageData }) => {
     );
 }
 
-export default Preview;
+export default LayoutPublish;

@@ -84,7 +84,7 @@ const Header: FC<HeaderProps> = ({
                 {/* Các nút nằm bên phải */}
                 <div className="flex items-center space-x-2">
 
-                    <div className={showPreview ? 'invisible' : 'flex items-center space-x-2'}>
+                    <div className={`flex items-center space-x-2 ${showPreview  && 'invisible'}`}>
                         <Tooltip title="Cài đặt dự án">
                             <button
                                 onClick={toggleSettings}

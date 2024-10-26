@@ -9,7 +9,7 @@ import _head from 'lodash/head';
 import _trimStart from 'lodash/trimStart';
 import _isEmpty from 'lodash/isEmpty';
 
-import LayoutPreview from '../../ui/Editor/Layout/LayoutPreview';
+import LayoutPublish from '../../ui/Editor/Layout/LayoutPublish';
 import { Project } from "@/types/project";
 
 interface SubdomainHandlerProps {
@@ -155,7 +155,7 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
     };
     const pageData = getPage();
 
-    return <LayoutPreview components={pageData.data} pageData={pageData} />;
+    return <LayoutPublish components={pageData.data} pageData={pageData} />;
 };
 
 export default SubdomainHandler;

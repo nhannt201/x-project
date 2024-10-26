@@ -108,8 +108,6 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
         };
 
         const handleWheel = (event: WheelEvent) => {
-            if (isPreview || activeView !== 'desktop') return;
-
             if (event.ctrlKey || event.metaKey) {
                 if (event.deltaY < 0) {
                     onZoomIn();
@@ -138,7 +136,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
             {/* Toolbar Buttons Section */}
             <div className="flex flex-col space-y-3 items-center">
 
-                {!isPreview && <>   <span className="text-white text-center text-xs">
+                <span className="text-white text-center text-xs">
                     {Math.round(zoomLevel * 100)}%
                 </span>
 
@@ -146,9 +144,8 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                     <Tooltip title="Thu nhỏ (Ctrl/Cmd + - hoặc cuộn xuống)" placement="left">
                         <button
                             onClick={onZoomOut}
-                            className={`p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center ${activeView === 'desktop' ? 'bg-gray-600 hover:bg-gray-500' : 'bg-gray-400 cursor-not-allowed'}`}
+                            className={`p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600 hover:bg-gray-500'`}
                             aria-label="Thu nhỏ"
-                            disabled={activeView !== 'desktop'}
 
                         >
                             <FaSearchMinus size={16} />
@@ -159,9 +156,8 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                     <Tooltip title="Phóng to (Ctrl/Cmd + + hoặc cuộn lên)" placement="left">
                         <button
                             onClick={onZoomIn}
-                            className={`p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center ${activeView === 'desktop' ? 'bg-gray-600 hover:bg-gray-500' : 'bg-gray-400 cursor-not-allowed'}`}
+                            className={`p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600 hover:bg-gray-500'`}
                             aria-label="Phóng to"
-                            disabled={activeView !== 'desktop'}
 
                         >
                             <FaSearchPlus size={16} />
@@ -184,9 +180,8 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                     <Tooltip title="Đặt lại (Ctrl/Cmd + 0)" placement="left">
                         <button
                             onClick={onReset}
-                            className={`p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center ${activeView === 'desktop' ? 'bg-gray-600 hover:bg-gray-500' : 'bg-gray-400 cursor-not-allowed'}`}
+                            className={`p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600 hover:bg-gray-500'`}
                             aria-label="Đặt lại"
-                            disabled={activeView !== 'desktop'}
 
                         >
                             <TbZoomReset size={16} />
@@ -194,7 +189,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                     </Tooltip>
 
                     {/* Divider */}
-                    <div className="w-full h-px bg-gray-700 my-2"></div></>}
+                    <div className="w-full h-px bg-gray-700 my-2"></div>
 
                 {/* View Mode Buttons */}
                 <Tooltip title="Chế độ Desktop" placement="left">

@@ -13,24 +13,13 @@ const useGridSettings = (page: Page) => {
     path,
   } as Settings;
   const [zoom, setZoom] = useState<number>(1);
-  // const maxZoom = {
-  //   desktop: 2,
-  //   tablet: 1.2,
-  //   mobile: 1.2,
-  // };
-
-  // const minZoom = {
-  //   desktop: 0.6,
-  //   tablet: 0.5,
-  //   mobile: 0.5,
-  // };
 
   const zoomIn = useCallback(() => {
-    setZoom((prev) => Math.min(prev + 0.1, 1.5));
+    setZoom((prev) => Math.min(prev + 0.1, 2));
   }, []);
 
   const zoomOut = useCallback(() => {
-    setZoom((prev) => Math.max(prev - 0.1, 0.5));
+    setZoom((prev) => Math.max(prev - 0.1, 0.1));
   }, []);
 
   const resetZoom = useCallback(() => {
