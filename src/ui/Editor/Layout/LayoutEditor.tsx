@@ -403,9 +403,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     };
 
     return (
-        <div className="flex flex-col flex-1 " >
+        <div className={`flex flex-col flex-1 ${isPreview ? 'mr-12' : ''}`} >
             <div
-                className={`${isPreview ? 'flex w-full h-full ' + pageSetting.alignmentClass : 'flex-1 overflow-auto relative mr-12 layout-editor-detect'}`}
+                className={`${isPreview ? 'flex w-full h-full overflow-auto  ' + pageSetting.alignmentClass : 'flex-1 overflow-auto relative mr-12 layout-editor-detect'}`}
                 style={{ backgroundColor: pageBackgroundColor }}
                 onClick={handleBackgroundClick}
                 onContextMenu={(e) => {
