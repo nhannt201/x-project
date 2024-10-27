@@ -2,7 +2,7 @@
 
 "use server";
 
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { cookies } from "next/headers";
 
 interface RegisterForm {
@@ -37,15 +37,15 @@ export const registerUser = async (form: RegisterForm) => {
   try {
     // Register user with Strapi, setting username as email
     const response = await axios.post(
-      `${process.env.STRAPI_API_URL}/api/auth/local/register`,
-      {
-        username: form.email, // Set username as email
-        email: form.email,
-        password: form.password,
-      }
+        `${process.env.STRAPI_API_URL}/api/auth/local/register`,
+        {
+          username: form.email, // Set username as email
+          email: form.email,
+          password: form.password,
+        }
     );
 
-    const { user, jwt: strapiToken } = response.data;
+    const { jwt: strapiToken } = response.data;
 
     // Set HttpOnly cookie with Strapi's JWT
     const cookieStore = await cookies();
@@ -60,11 +60,18 @@ export const registerUser = async (form: RegisterForm) => {
     });
 
     // Strapi will send confirmation email if configured
-    return { status: true, message: "Registration successful!" };
-  } catch (error: any) {
-    console.error(error.response?.data || error.message);
-    throw new Error(
-      error.response?.data?.message || error.message || "Registration failed."
-    );
+    return { status: true, message: "Đăng ký thành công!" };
+  } catch (error: unknown) {
+    if (error instanceof AxiosError) {
+      console.error(error.response?.data || error.message);
+      throw new Error(
+          error.response?.data?.message || error.message || "Registration failed."
+      );
+    } else if (error instanceof Error) {
+      console.error(error.message);
+      throw new Error(error.message || "Registration failed.");
+    } else {
+      throw new Error("An unknown error occurred during registration.");
+    }
   }
 };

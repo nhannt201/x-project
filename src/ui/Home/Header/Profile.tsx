@@ -20,7 +20,7 @@ const Profile: React.FC<ProfileProps> = ({ userProfile }) => {
     const [isLoading, setIsLoading] = React.useState(false);
     const router = useRouter();
 
-    const { balance, email = 'G', name = 'Khách hàng mới' } = userProfile;
+    const {  email = 'G', name = 'Khách hàng mới' } = userProfile;
     const subscriptionPlan = 'Gói Tiêu Chuẩn';
     const avatarUrl = '';
     const avatarLetter = (name || email).charAt(0).toUpperCase();

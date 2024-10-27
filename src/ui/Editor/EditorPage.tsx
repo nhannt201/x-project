@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState } from "react";
 import Header from "./Header";
 import FixedIconSidebar from "./SidebarLeft/FixedIconSidebar";
 import Collapsed from "./Collapsed";
 import PageList from "./SidebarLeft/PageList";
 import ListComponent from "./SidebarLeft/ListComponent";
 import LayoutEditor from "./Layout/LayoutEditor";
-import LayoutPreview from "./Layout/LayoutPublish";
 import { ComponentType, LayoutResponsive } from "@/types/layout";
 import { Project } from "@/types/project";
 import { useParams } from "next/navigation";

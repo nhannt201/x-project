@@ -2,7 +2,7 @@
 
 "use server";
 
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 
 interface ForgotPasswordForm {
   email: string;
@@ -14,10 +14,17 @@ export const forgotPassword = async (form: ForgotPasswordForm) => {
       email: form.email,
     });
     return {
-      message: "If this email exists, a password reset link has been sent.",
+      message: "Nếu email này tồn tại, một liên kết đặt lại mật khẩu đã được gửi.",
     };
-  } catch (error: any) {
-    console.error(error.response?.data || error.message);
-    throw new Error("An error occurred. Please try again later.");
+  } catch (error: unknown) {
+    if (error instanceof AxiosError) {
+      console.error(error.response?.data || error.message);
+        throw new Error("Đã xảy ra lỗi khi gửi liên kết đặt lại.");
+    } else if (error instanceof Error) {
+      console.error(error.message);
+      throw new Error("Đã xảy ra lỗi không mong muốn. Vui lòng thử lại sau.");
+    } else {
+      throw new Error("An unknown error occurred.");
+    }
   }
 };

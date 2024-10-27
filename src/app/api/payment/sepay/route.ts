@@ -37,7 +37,7 @@ export async function POST(request: Request) {
             );
         }
 
-        const input: unknown = await request.json();
+        const input: TransactionData = await request.json();
 
         if (!validateTransactionData(input)) {
             return NextResponse.json(
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
 }
 
 // Hàm kiểm tra và xác thực dữ liệu đầu vào
-function validateTransactionData(data: any): data is TransactionData {
+function validateTransactionData(data: TransactionData): data is TransactionData {
     if (typeof data !== 'object' || data === null) return false;
 
     const {

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
-    FiFileText, FiSquare, FiImage, FiVideo, FiMusic, FiCheckSquare, FiRadio, FiList, FiMap, FiBarChart2, FiCode, FiMessageSquare, FiMinus, FiShare2, FiType, FiLayout
+    FiFileText, FiSquare, FiImage,
 } from 'react-icons/fi';
 import { LuShapes } from "react-icons/lu";
 import { FaTable } from 'react-icons/fa';

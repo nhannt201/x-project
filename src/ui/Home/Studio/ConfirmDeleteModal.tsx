@@ -26,7 +26,7 @@ const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
             {/* Nội dung modal */}
             <div className="relative w-full max-w-md p-4 mx-auto bg-white rounded-md shadow-lg z-60">
                 <h2 className="text-xl font-bold mb-4">Xác nhận xóa</h2>
-                <p>Bạn có chắc chắn muốn xóa "{itemName}"?</p>
+                <p>Bạn có chắc chắn muốn xóa &quot;{itemName}&quot;?</p>
                 <div className="mt-4 text-right">
                     <button
                         onClick={onClose}

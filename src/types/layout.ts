@@ -45,16 +45,27 @@ type Layout = {
   minW: number,
 }
 
+
+export type ToggleableFormattingStyle = 'bold' | 'italic' | 'underline';
+export type NonToggleableFormattingStyle = 'textColor' | 'backgroundColor' | 'fontSize';
+export type FormattingStyle = ToggleableFormattingStyle | NonToggleableFormattingStyle;
+
+export type CellFormatting = {
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  textColor?: string;
+  backgroundColor?: string;
+  fontSize?: number;
+  // Add any additional formatting properties as needed
+};
+
+
 export type CellData = {
   content: string;
-  formatting?: {
-    bold?: boolean;
-    italic?: boolean;
-    underline?: boolean;
-    backgroundColor?: string;
-    textColor?: string;
-    fontSize?: number;
-  };
+  formatting: CellFormatting;
+
+
 };
 type TableType = {
   tableName?: string;

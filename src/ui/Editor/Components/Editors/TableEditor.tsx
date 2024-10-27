@@ -1,7 +1,7 @@
 // src/components/editors/TableEditor.tsx
 
 import React, { useState, useEffect } from 'react';
-import { ComponentType, CellData } from '@/types/layout';
+import { ComponentType, CellData, ToggleableFormattingStyle  } from '@/types/layout';
 import { FiBold, FiItalic, FiUnderline } from 'react-icons/fi';
 
 type TableEditorProps = {
@@ -13,10 +13,7 @@ const TableEditor: React.FC<TableEditorProps> = ({ component, editComponent }) =
     const { tableName = '', tableData = [] } = component;
 
     const [isModalOpen, setIsModalOpen] = useState(false);
-
-    const [selectedCell, setSelectedCell] = useState<{ rowIndex: number; colIndex: number } | null>(
-        null
-    );
+    const [selectedCell, setSelectedCell] = useState<{ rowIndex: number; colIndex: number } | null>(null);
 
     // Initialize table data if empty
     useEffect(() => {
@@ -24,44 +21,44 @@ const TableEditor: React.FC<TableEditorProps> = ({ component, editComponent }) =
             const initialData: CellData[][] = Array.from({ length: 2 }, () =>
                 Array.from({ length: 2 }, () => ({
                     content: '',
-                    formatting: {},
+                    formatting: {
+                        bold: false,
+                        italic: false,
+                        underline: false,
+                        textColor: '#000000',
+                        backgroundColor: '#ffffff',
+                        fontSize: 14,
+                    },
                 }))
             );
             editComponent({ tableData: initialData });
         }
-    }, []);
+    }, [editComponent, tableData.length]);
 
     const handleTableNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         editComponent({ tableName: value });
     };
 
-    const handleCellContentChange = (
-        rowIndex: number,
-        colIndex: number,
-        content: string
-    ) => {
-        const newData = [...tableData];
-        newData[rowIndex][colIndex] = {
-            ...newData[rowIndex][colIndex],
-            content,
-        };
+    const handleCellContentChange = (rowIndex: number, colIndex: number, content: string) => {
+        const newData = tableData.map((row, rIdx) =>
+            row.map((cell, cIdx) =>
+                rIdx === rowIndex && cIdx === colIndex ? { ...cell, content } : cell
+            )
+        );
         editComponent({ tableData: newData });
     };
 
-    const handleCellFormatting = (
-        formatting: Partial<CellData['formatting']>
-    ) => {
+    const handleCellFormatting = (formatting: Partial<CellData['formatting']>) => {
         if (!selectedCell) return;
         const { rowIndex, colIndex } = selectedCell;
-        const newData = [...tableData];
-        newData[rowIndex][colIndex] = {
-            ...newData[rowIndex][colIndex],
-            formatting: {
-                ...newData[rowIndex][colIndex].formatting,
-                ...formatting,
-            },
-        };
+        const newData = tableData.map((row, rIdx) =>
+            row.map((cell, cIdx) =>
+                rIdx === rowIndex && cIdx === colIndex
+                    ? { ...cell, formatting: { ...cell.formatting, ...formatting } }
+                    : cell
+            )
+        );
         editComponent({ tableData: newData });
     };
 
@@ -69,22 +66,20 @@ const TableEditor: React.FC<TableEditorProps> = ({ component, editComponent }) =
         setSelectedCell({ rowIndex, colIndex });
     };
 
-    const toggleFormatting = (style: keyof CellData['formatting']) => {
+    const toggleFormatting = (style: ToggleableFormattingStyle) => {
         if (!selectedCell) return;
         const { rowIndex, colIndex } = selectedCell;
         const cell = tableData[rowIndex][colIndex];
         const currentFormatting = cell.formatting || {};
-        const updatedFormatting = {
-            ...currentFormatting,
-            [style]: !currentFormatting[style],
-        };
+        const updatedFormatting: Partial<CellData['formatting']> = {};
+
+        // Toggle the boolean formatting styles
+        updatedFormatting[style] = !currentFormatting[style];
+
         handleCellFormatting(updatedFormatting);
     };
 
-    const handleColorChange = (
-        colorType: 'textColor' | 'backgroundColor',
-        color: string
-    ) => {
+    const handleColorChange = (colorType: 'textColor' | 'backgroundColor', color: string) => {
         handleCellFormatting({ [colorType]: color });
     };
 
@@ -93,21 +88,19 @@ const TableEditor: React.FC<TableEditorProps> = ({ component, editComponent }) =
     };
 
     const adjustTableSize = (newNumRows: number, newNumCols: number) => {
-        const updatedTableData: CellData[][] = [];
-
-        for (let i = 0; i < newNumRows; i++) {
-            const row: CellData[] = [];
-            for (let j = 0; j < newNumCols; j++) {
-                const existingCell = tableData[i]?.[j];
-                row.push(
-                    existingCell || {
-                        content: '',
-                        formatting: {},
-                    }
-                );
-            }
-            updatedTableData.push(row);
-        }
+        const updatedTableData: CellData[][] = Array.from({ length: newNumRows }, (_, rowIdx) =>
+            Array.from({ length: newNumCols }, (_, colIdx) => tableData[rowIdx]?.[colIdx] || {
+                content: '',
+                formatting: {
+                    bold: false,
+                    italic: false,
+                    underline: false,
+                    textColor: '#000000',
+                    backgroundColor: '#ffffff',
+                    fontSize: 14,
+                },
+            })
+        );
 
         editComponent({ tableData: updatedTableData });
     };
@@ -195,31 +188,33 @@ const TableEditor: React.FC<TableEditorProps> = ({ component, editComponent }) =
                                 <div className="mb-4 p-2 border rounded flex items-center gap-2">
                                     <button
                                         type="button"
-                                        className={`px-2 py-1 border rounded ${tableData[selectedCell.rowIndex][selectedCell.colIndex].formatting?.bold
+                                        className={`px-2 py-1 border rounded ${
+                                            tableData[selectedCell.rowIndex][selectedCell.colIndex].formatting.bold
                                                 ? 'bg-gray-200'
                                                 : ''
-                                            }`}
+                                        }`}
                                         onClick={() => toggleFormatting('bold')}
                                     >
                                         <FiBold />
                                     </button>
                                     <button
                                         type="button"
-                                        className={`px-2 py-1 border rounded ${tableData[selectedCell.rowIndex][selectedCell.colIndex].formatting?.italic
+                                        className={`px-2 py-1 border rounded ${
+                                            tableData[selectedCell.rowIndex][selectedCell.colIndex].formatting.italic
                                                 ? 'bg-gray-200'
                                                 : ''
-                                            }`}
+                                        }`}
                                         onClick={() => toggleFormatting('italic')}
                                     >
                                         <FiItalic />
                                     </button>
                                     <button
                                         type="button"
-                                        className={`px-2 py-1 border rounded ${tableData[selectedCell.rowIndex][selectedCell.colIndex].formatting
-                                                ?.underline
+                                        className={`px-2 py-1 border rounded ${
+                                            tableData[selectedCell.rowIndex][selectedCell.colIndex].formatting.underline
                                                 ? 'bg-gray-200'
                                                 : ''
-                                            }`}
+                                        }`}
                                         onClick={() => toggleFormatting('underline')}
                                     >
                                         <FiUnderline />
@@ -231,8 +226,7 @@ const TableEditor: React.FC<TableEditorProps> = ({ component, editComponent }) =
                                             min={8}
                                             max={72}
                                             value={
-                                                tableData[selectedCell.rowIndex][selectedCell.colIndex].formatting
-                                                    ?.fontSize || ''
+                                                tableData[selectedCell.rowIndex][selectedCell.colIndex].formatting.fontSize || ''
                                             }
                                             onChange={(e) =>
                                                 handleFontSizeChange(parseInt(e.target.value) || 14)
@@ -245,8 +239,8 @@ const TableEditor: React.FC<TableEditorProps> = ({ component, editComponent }) =
                                         <input
                                             type="color"
                                             value={
-                                                tableData[selectedCell.rowIndex][selectedCell.colIndex].formatting
-                                                    ?.textColor || '#000000'
+                                                tableData[selectedCell.rowIndex][selectedCell.colIndex].formatting.textColor ||
+                                                '#000000'
                                             }
                                             onChange={(e) => handleColorChange('textColor', e.target.value)}
                                             className="border p-1 rounded"
@@ -258,7 +252,7 @@ const TableEditor: React.FC<TableEditorProps> = ({ component, editComponent }) =
                                             type="color"
                                             value={
                                                 tableData[selectedCell.rowIndex][selectedCell.colIndex].formatting
-                                                    ?.backgroundColor || '#ffffff'
+                                                    .backgroundColor || '#ffffff'
                                             }
                                             onChange={(e) => handleColorChange('backgroundColor', e.target.value)}
                                             className="border p-1 rounded"
@@ -271,41 +265,49 @@ const TableEditor: React.FC<TableEditorProps> = ({ component, editComponent }) =
                             <div className="overflow-auto">
                                 <table className="table-auto border-collapse border border-gray-400 w-full">
                                     <tbody>
-                                        {tableData.map((row, rowIndex) => (
-                                            <tr key={rowIndex}>
-                                                {row.map((cell, colIndex) => (
-                                                    <td
-                                                        key={colIndex}
-                                                        className={`border border-gray-400 p-2 relative ${selectedCell?.rowIndex === rowIndex &&
-                                                                selectedCell?.colIndex === colIndex
-                                                                ? 'bg-blue-100'
-                                                                : ''
-                                                            }`}
-                                                        style={{
-                                                            backgroundColor: cell.formatting?.backgroundColor || 'transparent',
-                                                        }}
-                                                        onClick={() => handleCellClick(rowIndex, colIndex)}
-                                                    >
+                                    {tableData.map((row, rowIndex) => (
+                                        <tr key={rowIndex}>
+                                            {row.map((cell, colIndex) => (
+                                                <td
+                                                    key={colIndex}
+                                                    className={`border border-gray-400 p-2 relative ${
+                                                        selectedCell?.rowIndex === rowIndex &&
+                                                        selectedCell?.colIndex === colIndex
+                                                            ? 'bg-blue-100'
+                                                            : ''
+                                                    }`}
+                                                    style={{
+                                                        backgroundColor:
+                                                            cell.formatting.backgroundColor || 'transparent',
+                                                    }}
+                                                    onClick={() => handleCellClick(rowIndex, colIndex)}
+                                                >
                                                         <textarea
                                                             value={cell.content}
                                                             onChange={(e) =>
-                                                                handleCellContentChange(rowIndex, colIndex, e.target.value)
+                                                                handleCellContentChange(
+                                                                    rowIndex,
+                                                                    colIndex,
+                                                                    e.target.value
+                                                                )
                                                             }
                                                             className="w-full h-full border-none focus:outline-none resize-none bg-transparent"
                                                             style={{
-                                                                color: cell.formatting?.textColor || '#000000',
-                                                                fontWeight: cell.formatting?.bold ? 'bold' : 'normal',
-                                                                fontStyle: cell.formatting?.italic ? 'italic' : 'normal',
-                                                                textDecorationLine: cell.formatting?.underline ? 'underline' : 'none',
-                                                                fontSize: cell.formatting?.fontSize
+                                                                color: cell.formatting.textColor || '#000000',
+                                                                fontWeight: cell.formatting.bold ? 'bold' : 'normal',
+                                                                fontStyle: cell.formatting.italic ? 'italic' : 'normal',
+                                                                textDecorationLine: cell.formatting.underline
+                                                                    ? 'underline'
+                                                                    : 'none',
+                                                                fontSize: cell.formatting.fontSize
                                                                     ? `${cell.formatting.fontSize}px`
                                                                     : undefined,
                                                             }}
                                                         />
-                                                    </td>
-                                                ))}
-                                            </tr>
-                                        ))}
+                                                </td>
+                                            ))}
+                                        </tr>
+                                    ))}
                                     </tbody>
                                 </table>
                             </div>
@@ -323,9 +325,9 @@ const TableEditor: React.FC<TableEditorProps> = ({ component, editComponent }) =
                         </div>
                     </div>
                 </div>
-            )}
-        </div>
-    );
-};
+                    )}
+                </div>
+            );
+            };
 
-export default TableEditor;
+            export default TableEditor;

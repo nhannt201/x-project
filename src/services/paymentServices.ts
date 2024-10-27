@@ -1,37 +1,35 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from "axios";
 import strapiAxios from "../utils/strapiApi";
-import _includes from "lodash/includes";
-import _isEmpty from "lodash/isEmpty";
 import { PaymentInvoice } from "@/types/payment";
-import { getInvoice, paidInvoice } from "@/app/actions/paymentActions";
+import { getInvoice } from "@/app/actions/paymentActions";
 import { notFound } from "next/navigation";
-
-const GMAIL_THREADS_URL =
-  "https://gmail.googleapis.com/gmail/v1/users/me/threads";
-
-export const setMailAsMarkRead = async (
-  accessToken: string,
-  mailId: string
-) => {
-  const url = `https://gmail.googleapis.com/gmail/v1/users/me/messages/${mailId}/modify`;
-
-  const data = {
-    removeLabelIds: ["UNREAD", "Label_8063547903459605016"], // Remove UYU_TOKEN
-    addLabelIds: ["Label_1068529149602481684"], // Move to TOKEN_HANDLED
-  };
-
-  try {
-    await axios.post(url, data, {
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
-  } catch (error: any) {
-    console.error("Có lỗi khi đánh dấu payment đã đọc:", error.message);
-  }
-};
+//
+// const GMAIL_THREADS_URL =
+//   "https://gmail.googleapis.com/gmail/v1/users/me/threads";
+//
+// export const setMailAsMarkRead = async (
+//   accessToken: string,
+//   mailId: string
+// ) => {
+//   const url = `https://gmail.googleapis.com/gmail/v1/users/me/messages/${mailId}/modify`;
+//
+//   const data = {
+//     removeLabelIds: ["UNREAD", "Label_8063547903459605016"], // Remove UYU_TOKEN
+//     addLabelIds: ["Label_1068529149602481684"], // Move to TOKEN_HANDLED
+//   };
+//
+//   try {
+//     await axios.post(url, data, {
+//       headers: {
+//         "Content-Type": "application/json",
+//         Authorization: `Bearer ${accessToken}`,
+//       },
+//     });
+//   } catch (error: any) {
+//     console.error("Có lỗi khi đánh dấu payment đã đọc:", error.message);
+//   }
+// };
 
 // Dùng SePay Payment.
 export async function getConfirmPayment(
@@ -79,21 +77,21 @@ export async function getConfirmPayment(
 //   }
 // }
 
-export const updatePaymentTokens = async (posts: {
-  access_token?: string;
-  refresh_token?: string;
-  tokens?: object;
-}) => {
-  const response = await strapiAxios.put(`/payment-gmail-token`, {
-    data: posts,
-  });
-  return response.data;
-};
-
-export const getPaymentTokens = async () => {
-  const response = await strapiAxios.get(`/payment-gmail-token`);
-  return response.data;
-};
+// export const updatePaymentTokens = async (posts: {
+//   access_token?: string;
+//   refresh_token?: string;
+//   tokens?: object;
+// }) => {
+//   const response = await strapiAxios.put(`/payment-gmail-token`, {
+//     data: posts,
+//   });
+//   return response.data;
+// };
+//
+// export const getPaymentTokens = async () => {
+//   const response = await strapiAxios.get(`/payment-gmail-token`);
+//   return response.data;
+// };
 
 export const getPaymentConfig = async () => {
   const response = await strapiAxios.get(`/payment-config`);

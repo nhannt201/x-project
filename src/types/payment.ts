@@ -1,4 +1,3 @@
-import { UserInfo } from "os";
 import { UserResponseData } from "./user";
 
 export interface TokenResponse {
@@ -34,7 +33,7 @@ export interface PaymentInvoice {
   users_permissions_user?: UserResponseData;
 }
 
-export interface PaymentInvoiceResponse {
-  data: PaymentInvoice;
-  meta: object;
-}
+// export interface PaymentInvoiceResponse {
+//   data: PaymentInvoice;
+//   meta: object;
+// }

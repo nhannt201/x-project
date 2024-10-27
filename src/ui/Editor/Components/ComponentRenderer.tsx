@@ -18,7 +18,7 @@ type ComponentRendererProps = {
     isHiddenOverflow?: boolean
 };
 
-const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, isEditMode = false, isHiddenOverflow = true }) => {
+const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, isEditMode = false }) => {
     const renderComponent = () => {
         switch (component.type) {
             case 'text':
@@ -31,8 +31,6 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, isEdit
                 return <ImageRenderer component={component} />;
             case 'line':
                 return <LineRenderer component={component} />;
-            case 'text':
-                return <TextRenderer component={component} />;
             case 'list':
                 return <ListRenderer component={component} />;
             case 'table':
@@ -54,7 +52,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({ component, isEdit
         );
     }
     return (
-        <div className={`w-full h-full ${canOverflow ? '' : isHiddenOverflow ? 'overflow-hidden' : ''}`}>
+        <div className={`w-full h-full ${canOverflow ? '' : 'overflow-hidden' }`}>
             {renderComponent()}
         </div>
     );

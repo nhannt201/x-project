@@ -23,7 +23,9 @@ type PreviewProps = {
 
 const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
     const { settings, pageSetting } = useGridSettings(pageData);
-    const { autoWidth: configAutoWidth, layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
+    const {  layoutWidth, layoutHeight, layoutColor, pageBackgroundColor } = settings;
+
+    // autoWidth: configAutoWidth,
 
     // Sử dụng useMediaQuery với noSsr: true để tránh lỗi hydration
     const isMobile = useMediaQuery(`(max-width:${DEFAULT_XS_WIDTH_DETECT}px)`, { noSsr: true });

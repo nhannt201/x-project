@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import {
     FaThList,
     FaTh,
-    FaPlus,
     FaSearch,
     FaRegFileAlt,
     FaPuzzlePiece,
