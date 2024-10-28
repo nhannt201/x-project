@@ -9,12 +9,22 @@ const nextConfig: NextConfig = {
     // how many pages will be processed per worker
     staticGenerationMaxConcurrency: 8,
     // the minimum number of pages before spinning up a new export worker
-    staticGenerationMinPagesPerWorker: 25
+    staticGenerationMinPagesPerWorker: 25,
   },
   compiler: {
     removeConsole: {
-      exclude: ['error'],
+      exclude: ["error"],
     },
+  },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "picsum.photos",
+        port: "",
+        pathname: "/**",
+      },
+    ],
   },
 };
 
