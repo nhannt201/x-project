@@ -30,7 +30,7 @@ const EditorPageSkeleton: React.FC = () => {
 
                 {/* Main Content */}
                 <main className="flex-1 h-screen overflow-y-auto bg-gray-100 p-8">
-                    <div className="h-screen w-[1024px] bg-gray-300 rounded-md mx-auto animate-pulse"></div>
+                    <div className="h-screen w-[1280px] bg-gray-300 rounded-md mx-auto animate-pulse"></div>
                 </main>
 
                 {/* Right Sidebar */}

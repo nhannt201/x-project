@@ -1,38 +1,33 @@
-import { useState, useEffect, useCallback } from 'react';
+// hooks/useWindowSize.ts
+import { useState, useEffect } from "react";
+import { debounce } from "lodash";
 
-interface WindowSize {
-    width: number | undefined;
-    height: number | undefined;
-}
+const useWindowSize = () => {
+  const isClient = typeof window === "object";
 
-const useWindowSize = (): WindowSize => {
-    const isClient = typeof window === 'object';
+  const getSize = () => ({
+    width: isClient ? window.innerWidth : 0,
+    height: isClient ? window.innerHeight : 0,
+    devicePixelRatio: isClient ? window.devicePixelRatio : 1,
+  });
 
-    const getSize = useCallback(() => ({
-        width: isClient ? window.innerWidth : undefined,
-        height: isClient ? window.innerHeight : undefined,
-    }), [isClient]);
+  const [windowSize, setWindowSize] = useState(getSize);
 
-    const [windowSize, setWindowSize] = useState<WindowSize>(getSize);
+  useEffect(() => {
+    if (!isClient) {
+      return;
+    }
 
-    useEffect(() => {
-        if (!isClient) return;
+    // Debounce để tối ưu hiệu suất khi resize liên tục
+    const handleResize = debounce(() => {
+      setWindowSize(getSize());
+    }, 100); // Điều chỉnh thời gian debounce nếu cần
 
-        const handleResize = () => {
-            setWindowSize(getSize());
-        };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [isClient]);
 
-        window.addEventListener('resize', handleResize);
-
-        // Gọi ngay lần đầu để cập nhật kích thước ban đầu
-        handleResize();
-
-        return () => {
-            window.removeEventListener('resize', handleResize);
-        };
-    }, [isClient, getSize]);
-
-    return windowSize;
+  return windowSize;
 };
 
 export default useWindowSize;

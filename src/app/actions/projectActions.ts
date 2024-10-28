@@ -61,7 +61,7 @@ export async function createProjectAction({
 
   const page = await createPage({
     title: "Homepage",
-    path: "/homepage",
+    path: "homepage",
     project: projectId,
     config: DEFAULT_CONFIG,
     data: { lg: [], sm: [], xs: [] },

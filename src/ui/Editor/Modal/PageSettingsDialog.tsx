@@ -3,7 +3,7 @@ import { useParams, useRouter } from 'next/navigation';
 import debounce from 'lodash/debounce';
 import { FaTimes } from 'react-icons/fa';
 import { checkCustomPathAction, savePageConfigAction } from '@/app/actions/pageActions';
-import { AlignmentOptions, LayoutSetting, PageSetting, Settings, PageSEOConfig } from '@/types/settings';
+import {  LayoutSetting, Settings, PageSEOConfig } from '@/types/settings';
 import { isValidCustomPath } from '@/utils/layoutUtils';
 
 interface PageSettingsDialogProps {
@@ -22,15 +22,8 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     const { projectId, pageId } = useParams<{ projectId: string; pageId: string }>();
 
     const [layoutSettings, setLayoutSettings] = useState<LayoutSetting>({
-        autoWidth: currentSettings.autoWidth,
-        layoutWidth: currentSettings.layoutWidth,
         layoutHeight: currentSettings.layoutHeight,
         layoutColor: currentSettings.layoutColor,
-    });
-
-    const [pageSettings, setPageSettings] = useState<PageSetting>({
-        pageAlignment: currentSettings.pageAlignment,
-        pageBackgroundColor: currentSettings.pageBackgroundColor,
     });
 
     const [pageSEOConfig, setPageSEOConfig] = useState<PageSEOConfig>({
@@ -41,7 +34,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
     const [activeTab, setActiveTab] = useState<'Layout' | 'Page'>('Page');
 
-    // Các trạng thái liên quan đến đường dẫn tùy chỉnh
     const [customPathValid, setCustomPathValid] = useState<boolean>(true);
     const [customPathError, setCustomPathError] = useState<string>('');
     const [isCheckingPath, setIsCheckingPath] = useState<boolean>(false);
@@ -51,14 +43,8 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     useEffect(() => {
         if (open) {
             setLayoutSettings({
-                autoWidth: currentSettings.autoWidth,
-                layoutWidth: currentSettings.layoutWidth,
                 layoutHeight: currentSettings.layoutHeight,
                 layoutColor: currentSettings.layoutColor,
-            });
-            setPageSettings({
-                pageAlignment: currentSettings.pageAlignment,
-                pageBackgroundColor: currentSettings.pageBackgroundColor,
             });
             setActiveTab('Page');
 
@@ -69,13 +55,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
             setIsSaving(false);
         }
     }, [open, currentSettings]);
-
-    const alignmentOptions: { label: string; value: AlignmentOptions }[] = [
-        { label: 'Trên Trái', value: 'top-left' },
-        { label: 'Trên Trung', value: 'top-center' },
-        { label: 'Trên Phải', value: 'top-right' },
-        { label: 'Giữa', value: 'center' },
-    ];
 
     // Sử dụng useCallback và debounce từ lodash
     const validateCustomPath = useCallback(
@@ -140,7 +119,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                 path: pageSEOConfig.path,
                 config: {
                     layoutSettings,
-                    pageSettings
                 },
             });
             router.refresh();
@@ -197,64 +175,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                         <div className="flex-1 overflow-y-auto space-y-6">
                             {activeTab === 'Layout' && (
                                 <>
-                                    <div className="space-y-2">
-                                        <div className="flex items-center">
-                                            <input
-                                                type="checkbox"
-                                                id="autoWidth"
-                                                checked={layoutSettings.autoWidth}
-                                                onChange={(e) =>
-                                                    setLayoutSettings((prev) => ({
-                                                        ...prev,
-                                                        autoWidth: e.target.checked,
-                                                    }))
-                                                }
-                                                className="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                                            />
-                                            <label htmlFor="autoWidth" className="text-gray-700">
-                                                Chiều Rộng Tự Động
-                                            </label>
-                                        </div>
-                                        <p className="text-sm text-gray-500 pl-6">
-                                            {layoutSettings.autoWidth
-                                                ? 'Khi Chiều Rộng Tự Động được bật, trang sẽ tự động điều chỉnh kích thước theo màn hình thiết bị trong chế độ Xem trước và Xuất bản.'
-                                                : 'Khi Chiều Rộng Tự Động được tắt, trang sẽ sử dụng kích thước đã chỉ định trong tất cả các chế độ.'}
-                                        </p>
-                                    </div>
-
-                                    {!layoutSettings.autoWidth && (
-                                        <div>
-                                            <label htmlFor="layoutWidth" className="block text-gray-700">
-                                                Chiều Rộng Bố Cục (px):
-                                            </label>
-                                            <input
-                                                type="number"
-                                                id="layoutWidth"
-                                                value={layoutSettings.layoutWidth}
-                                                onChange={(e) => {
-                                                    let value = parseInt(e.target.value, 10);
-                                                    if (!isNaN(value)) {
-                                                        if (value > 2000) {
-                                                            value = 2000;
-                                                        }
-
-                                                        if (value < 0) {
-                                                            value = 0;
-                                                        }
-
-                                                        setLayoutSettings((prev) => ({
-                                                            ...prev,
-                                                            layoutWidth: value,
-                                                        }));
-                                                    }
-                                                }}
-                                                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
-                                                min="0"
-                                                max="2000"
-                                            />
-                                        </div>
-                                    )}
-
                                     <div>
                                         <label htmlFor="layoutHeight" className="block text-gray-700">
                                             Chiều Cao Bố Cục (px):
@@ -378,50 +298,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                                         )}
                                     </div>
 
-                                    <div>
-                                        <label htmlFor="pageAlignment" className="block text-gray-700 mb-2">
-                                            Căn Lề Trang:
-                                        </label>
-                                        <select
-                                            disabled={layoutSettings.autoWidth}
-                                            id="pageAlignment"
-                                            value={pageSettings.pageAlignment}
-                                            onChange={(e) =>
-                                                setPageSettings((prev) => ({
-                                                    ...prev,
-                                                    pageAlignment: e.target.value as AlignmentOptions,
-                                                }))
-                                            }
-                                            className="mt-1 block w-full bg-white border border-gray-300 text-gray-700 py-2 px-3 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                                        >
-                                            {alignmentOptions.map((option) => (
-                                                <option key={option.value} value={option.value}>
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        <p className="text-sm text-gray-500 pl-0">
-                                            {layoutSettings.autoWidth && 'Tùy chỉnh căn lề không khả dụng khi bật chế độ Chiều Rộng Tự Động'}
-                                        </p>
-                                    </div>
-
-                                    <div>
-                                        <label htmlFor="pageBackgroundColor" className="block text-gray-700">
-                                            Màu Nền Trang:
-                                        </label>
-                                        <input
-                                            type="color"
-                                            id="pageBackgroundColor"
-                                            value={pageSettings.pageBackgroundColor}
-                                            onChange={(e) =>
-                                                setPageSettings((prev) => ({
-                                                    ...prev,
-                                                    pageBackgroundColor: e.target.value,
-                                                }))
-                                            }
-                                            className="mt-1 w-16 h-10 border-none p-0"
-                                        />
-                                    </div>
                                 </>
                             )}
                         </div>

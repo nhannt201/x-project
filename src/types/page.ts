@@ -1,6 +1,6 @@
 import { LayoutResponsive } from "./layout";
 import { Project } from "./project";
-import { LayoutSetting, PageSetting } from "./settings";
+import { LayoutSetting } from "./settings";
 
 export interface Page {
   id: number;
@@ -10,7 +10,6 @@ export interface Page {
   alignment: string;
   description: string;
   config: {
-    pageSettings: PageSetting;
     layoutSettings: LayoutSetting;
   };
   data: LayoutResponsive;
