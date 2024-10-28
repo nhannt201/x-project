@@ -5,7 +5,6 @@ import ButtonRenderer from "./Renders/ButtonRenderer";
 import ShapeRenderer from "./Renders/ShapeRenderer";
 import ImageRenderer from "./Renders/ImageRenderer";
 import LineRenderer from "./Renders/LineRenderer";
-import ListRenderer from "./Renders/ListRenderer";
 import TableRenderer from "./Renders/TableRenderer";
 
 // Thêm các renderer khác nếu cần
@@ -31,8 +30,6 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         return <ImageRenderer component={component} />;
       case "line":
         return <LineRenderer component={component} />;
-      case "list":
-        return <ListRenderer component={component} />;
       case "table":
         return <TableRenderer component={component} />;
       // Thêm các case khác cho các component khác

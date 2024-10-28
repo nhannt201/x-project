@@ -1,3 +1,4 @@
+// src/types/layout.ts (hoặc nơi bạn định nghĩa các kiểu này)
 
 export interface LayoutResponsive {
   lg: ComponentType[];
@@ -9,46 +10,34 @@ export type ComponentType = {
   id: number;
   type: string;
   subtype?: string;
-  content?: string;
   fontSize?: number;
   backgroundColor?: string;
   textColor?: string;
-  width?: number;
-  height?: number;
-  isLocked?: boolean;
+  width?: number | "auto";
+  height?: number | "auto";
   borderRadius?: number; // Dành cho hình tròn hoặc góc bo
-  customWidth?: number;
-  customHeight?: number;
-  objectFit?: string;
-
-  // Cho component list
-  listType?: "unordered" | "ordered";
-  listItems?: string[];
-
-  // Cho component social-media
-  socialLinks?: { platform: string; url: string; icon?: string }[];
+  customWidth?: number | "auto";
+  customHeight?: number | "auto";
 
   // Cho component dropdown
-  dropdownOptions?: string[];
-  selectedOption?: string;
-}  & Layout &
+  // dropdownOptions?: string[];
+  // selectedOption?: string;
+} & Layout &
   TableType &
   ImageType &
-  LineType;
+  LineType &
+  ShapeType &
+  TextType &
+  ButtonType;
 
 type Layout = {
-  x: number,
-  y: number,
-  w: number,
-  h:number,
-  minH: number,
-  minW: number,
-}
-
-
-export type ToggleableFormattingStyle = 'bold' | 'italic' | 'underline';
-export type NonToggleableFormattingStyle = 'textColor' | 'backgroundColor' | 'fontSize';
-export type FormattingStyle = ToggleableFormattingStyle | NonToggleableFormattingStyle;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  minH: number;
+  minW: number;
+};
 
 export type CellFormatting = {
   bold?: boolean;
@@ -57,25 +46,61 @@ export type CellFormatting = {
   textColor?: string;
   backgroundColor?: string;
   fontSize?: number;
-  // Add any additional formatting properties as needed
 };
-
 
 export type CellData = {
   content: string;
   formatting: CellFormatting;
-
-
 };
+
 type TableType = {
   tableName?: string;
   tableData?: CellData[][];
 };
 
-type ImageType = {
+export type ImageType = {
   src?: string;
+  objectFit?: "fill" | "contain" | "cover" | "none" | "scale-down";
+  customWidth?: number | "auto";
+  customHeight?: number | "auto";
+  borderColor?: string;
+  borderThickness?: number;
 };
 
 type LineType = {
   lineThickness?: number;
+};
+
+type ShapeType = {
+  shapeType?: "circle" | "rectangle" | "square" | string;
+};
+
+// src/types/text.ts
+
+export type ToggleableFormattingStyle =
+  | "bold"
+  | "italic"
+  | "underline"
+  | "line-through";
+
+export type TextType = {
+  textType?: "paragraph" | "heading";
+  headingLevel?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+  content?: string;
+  fontSize?: number;
+  textColor?: string;
+  backgroundColor?: string;
+  textStyles?: ToggleableFormattingStyle[];
+};
+
+export type ButtonType = {
+  content?: string;
+  backgroundColor?: string;
+  textColor?: string;
+  borderRadius?: number;
+  customWidth?: number | "auto";
+  customHeight?: number | "auto";
+  borderColor?: string; // Đã loại bỏ việc chỉnh sửa này sau
+  borderThickness?: number;
+  hoverBackgroundColor?: string; // Thêm thuộc tính màu nền khi hover
 };

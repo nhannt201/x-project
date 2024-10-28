@@ -585,7 +585,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
                 onClick={handleCopy}
               >
-                Copy (Ctrl+C)
+                Sao chép (Ctrl+C)
               </li>
               <li
                 className={`px-4 py-2 ${
@@ -595,25 +595,25 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 }`}
                 onClick={copiedComponent ? handlePaste : undefined}
               >
-                Paste (Ctrl+V)
+                Dán (Ctrl+V)
               </li>
               <li
                 className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
                 onClick={handleDelete}
               >
-                Delete (Del)
+                Xóa (Del)
               </li>
               <li
                 className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
                 onClick={bringToFront}
               >
-                Bring to Front
+                Đưa lên trên cùng
               </li>
               <li
                 className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
                 onClick={sendBackward}
               >
-                Send Backward
+                Đưa xuống dưới cùng
               </li>
             </ul>
           </ContextMenu>
