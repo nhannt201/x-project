@@ -36,20 +36,20 @@ const SidebarLeft: React.FC = () => {
       name: "Nâng cấp dịch vụ",
       icon: <FaBoxOpen />,
       href: "/upgrades",
-      comingSoon: true,
+      comingSoon: false,
     },
     // { name: 'Phân tích', icon: <FaChartLine />, href: '/analytics', comingSoon: true },
     {
       name: "Lịch sử giao dịch",
       icon: <FaHistory />,
       href: "/history",
-      comingSoon: true,
+      comingSoon: false,
     },
     {
       name: "Nạp tiền",
       icon: <MdPayments />,
       href: "/payment",
-      comingSoon: true,
+      comingSoon: false,
     },
     {
       name: "Thiết lập tài khoản",

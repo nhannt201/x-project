@@ -21,7 +21,7 @@ const strings = {
   projectName: "Tên trang web",
   enterProjectName: "Nhập tên trang web",
   subdomain: "Tên miền phụ",
-  enterSubdomain: "Nhập tên miền phụ, có thể đổi sau đó",
+  enterSubdomain: "Nhập tên miền phụ, có thể thay đổi sau đó",
   validating: "Đang kiểm tra...",
   available: "khả dụng",
   unavailable: "đã tồn tại",

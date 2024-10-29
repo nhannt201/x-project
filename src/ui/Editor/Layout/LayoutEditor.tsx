@@ -38,7 +38,7 @@ type LayoutProps = {
   setSelectedComponent: (id: number | null) => void;
   selectedComponent: number | null;
   pageData: Page;
-  layoutRef: React.RefObject<HTMLDivElement>;
+  gridRef: React.RefObject<HTMLDivElement>;
   isOpenProjectSetting: boolean;
   isOpenTab: boolean;
   activeView: "desktop" | "mobile" | "tablet";
@@ -53,7 +53,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   setSelectedComponent,
   selectedComponent,
   pageData,
-  layoutRef,
+  gridRef,
   isOpenProjectSetting,
   isOpenTab,
   activeView,
@@ -62,7 +62,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   isPreview = false,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
-  const gridRef = useRef<HTMLDivElement>(null);
+  const layoutRef = useRef<HTMLDivElement>(null);
 
   // State để lưu trữ chiều rộng của gridRef
   const [gridWidth, setGridWidth] = useState<number>(

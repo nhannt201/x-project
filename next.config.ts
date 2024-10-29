@@ -11,11 +11,11 @@ const nextConfig: NextConfig = {
     // the minimum number of pages before spinning up a new export worker
     staticGenerationMinPagesPerWorker: 25,
   },
-  compiler: {
-    removeConsole: {
-      exclude: ["error"],
-    },
-  },
+  // compiler: {
+  //   removeConsole: {
+  //     exclude: ["error"],
+  //   },
+  // },
   images: {
     remotePatterns: [
       {

@@ -88,7 +88,7 @@ export async function updateCoverAction(
   projectId: string,
   data: {
     cover: string | null;
-  }
+  },
 ) {
   await updateProject(projectId, data);
 
@@ -101,7 +101,7 @@ export async function deleteProjectAction(
   projectId: string,
   data: {
     is_deleted?: boolean;
-  }
+  },
 ) {
   await updateProject(projectId, data);
 
@@ -116,9 +116,9 @@ export async function updateProjectAction(
   data: {
     name: string;
     subdomain: string;
-    domain: string;
-    default_page: string;
-  }
+    domain?: string;
+    default_page?: string;
+  },
 ) {
   if (!isValidSubdomain(data.subdomain)) {
     return {
