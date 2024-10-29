@@ -1,0 +1,81 @@
+/* Cấu hình cho toàn bộ trang web */
+body {
+  scrollbar-width: thin; /* Độ rộng của thanh cuộn trên Firefox */
+  scrollbar-color: #a0aec0 #f7fafc; /* Màu cho thumb và track trên Firefox */
+}
+
+/* Đối với Webkit (Chrome, Safari) */
+::-webkit-scrollbar {
+  width: 5px; /* Độ rộng của thanh cuộn dọc */
+  height: 5px; /* Độ cao của thanh cuộn ngang */
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #a0aec0; /* Màu của thumb */
+  border-radius: 10px; /* Bo tròn cho phần kéo */
+}
+
+::-webkit-scrollbar-track {
+  background-color: #f7fafc; /* Màu nền track */
+  border-radius: 10px; /* Bo tròn track */
+}
+
+/* Ẩn mũi tên của scrollbar (nếu có) */
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* Định dạng cho các component có thể thay đổi kích thước */
+.resizable-component {
+  border: 1px solid #ccc; /* Viền xám nhạt */
+  margin-bottom: 10px; /* Khoảng cách dưới mỗi component */
+  position: relative;
+}
+
+/* Định dạng cho trang Preview */
+.preview {
+  background-color: #e0f7fa; /* Màu xanh nhạt tương tự layout */
+  position: relative;
+  height: 100vh; /* Chiều cao đầy đủ màn hình */
+}
+
+/* Tùy chỉnh thêm cho các nút trong ứng dụng */
+button {
+  transition: background-color 0.3s ease;
+}
+
+/* Bỏ qua hiệu ứng màu placholder mặc định */
+.react-grid-item.react-grid-placeholder {
+  background: transparent !important;
+  opacity: 1;
+  transition-duration: 100ms;
+  z-index: 2;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -o-user-select: none;
+  user-select: none;
+}
+
+
+
+/* Handle của react-resizable bị ẩn và không tràn ra ngoài */
+.react-grid-item > .react-resizable-handle {
+  position: absolute;
+  opacity: 0;
+  margin: -5px;
+  z-index: 1;
+  pointer-events: none;
+
+}
+
+/* Khi hover vào grid-item, handle sẽ hiển thị và tràn ra ngoài */
+.react-grid-item:hover > .react-resizable-handle {
+  opacity: 1;
+  pointer-events: all;
+  z-index: 10;
+}
+
+.react-grid-item.react-draggable-dragging {
+  cursor: move;
+}

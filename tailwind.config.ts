@@ -13,6 +13,6 @@ const config: Config = {
       // sans: ["system-ui", "ui-sans-serif", "sans-serif", "DejaVu Sans"],
     },
   },
-  plugins: [],
+  plugins: [require("tailwind-scrollbar")],
 };
 export default config;

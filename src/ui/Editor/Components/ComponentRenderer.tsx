@@ -6,17 +6,22 @@ import ShapeRenderer from "./Renders/ShapeRenderer";
 import ImageRenderer from "./Renders/ImageRenderer";
 import LineRenderer from "./Renders/LineRenderer";
 import TableRenderer from "./Renders/TableRenderer";
+import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 
 // Thêm các renderer khác nếu cần
 
 type ComponentRendererProps = {
   component: ComponentType;
   isEditMode?: boolean;
+  isEditPopup?: boolean;
+  containerWidth?: number;
 };
 
 const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   component,
   isEditMode = false,
+  isEditPopup = false,
+  containerWidth = 0,
 }) => {
   const renderComponent = () => {
     switch (component.type) {
@@ -40,6 +45,38 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
 
   const listAllowOverflow = ["button"];
   const canOverflow = listAllowOverflow.includes(component.type);
+
+  if (isEditPopup) {
+    const skipList = ["text", "line"];
+    if (skipList.includes(component.type)) {
+      return (
+        <div
+          style={{
+            width: `auto`,
+            height: `auto`,
+            padding: 8,
+          }}
+        >
+          {renderComponent()}
+        </div>
+      );
+    } else {
+      const width = (containerWidth / DEFAULT_COLS) * component.w * 10;
+      const height = DEFAULT_ROWS_HEIGHT * component.h * 10;
+      return (
+        <div
+          style={{
+            width: `${width}px`,
+            maxWidth: `${width}px`,
+            height: `${height}px`,
+            padding: 8,
+          }}
+        >
+          {renderComponent()}
+        </div>
+      );
+    }
+  }
 
   if (isEditMode) {
     return (

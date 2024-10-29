@@ -9,12 +9,9 @@ import { Page } from "@/types/page";
 import PageSettingsDialog from "../Modal/PageSettingsDialog";
 import LayoutToolbar from "./LayoutToolbar";
 import ComponentRenderer from "../Components/ComponentRenderer";
-import ComponentEditor from "../Components/ComponentEditor";
 import useContextMenu from "@/hooks/useContextMenu";
-import usePopoverPosition from "@/hooks/usePopoverPosition";
 import useUndoRedo from "@/hooks/useUndoRedo";
 import ContextMenu from "./ContextMenu";
-import Fade from "@mui/material/Fade";
 import {
   DEFAULT_COLS,
   DEFAULT_LG_WIDTH,
@@ -22,15 +19,9 @@ import {
   DEFAULT_SM_WIDTH,
   DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
+import PopupEditor from "@/ui/Editor/Layout/PopupEditor";
 
 const PADDING = 20;
-
-interface ComponentRect {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-}
 
 type LayoutProps = {
   components: ComponentType[];
@@ -61,7 +52,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   onSyncClick,
   isPreview = false,
 }) => {
-  const [isDragging, setIsDragging] = useState(false);
   const layoutRef = useRef<HTMLDivElement>(null);
 
   // State để lưu trữ chiều rộng của gridRef
@@ -116,46 +106,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleContextMenu,
     handleCloseContextMenu,
   } = useContextMenu();
-
-  const { popoverPosition, calculatePopoverPosition } = usePopoverPosition({
-    editorWidth: DEFAULT_LG_WIDTH,
-    editorHeight: layoutHeight,
-  });
-  const popoverRef = useRef<HTMLDivElement>(null);
-
-  const handleComponentDbClick = (e: React.MouseEvent, comp: ComponentType) => {
-    e.stopPropagation();
-    if (!isDragging) {
-      setSelectedComponent(comp.id);
-      handleCloseContextMenu();
-      if (gridRef.current) {
-        // Lấy DOM node của component được click
-        const componentId = `grid-item-${comp.id}`;
-        const componentElement = document.getElementById(componentId);
-        if (componentElement) {
-          const editorRect = gridRef.current.getBoundingClientRect();
-          const componentRect = componentElement.getBoundingClientRect();
-
-          // Tính vị trí relative của component trong editor
-          const x =
-            componentRect.left - editorRect.left + gridRef.current.scrollLeft;
-          const y =
-            componentRect.top - editorRect.top + gridRef.current.scrollTop;
-
-          // Chuẩn bị dữ liệu componentRect
-          const componentData: ComponentRect = {
-            top: y,
-            left: x,
-            width: componentRect.width,
-            height: componentRect.height,
-          };
-
-          // Truyền dữ liệu vào hook để tính toán vị trí popover
-          calculatePopoverPosition(componentData, popoverRef);
-        }
-      }
-    }
-  };
 
   // Undo/Redo custom hook
   const {
@@ -309,6 +259,19 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setSelectedComponent,
     openSettings,
   ]);
+
+  const handleEdit = () => {
+    if (contextMenu?.componentId != null) {
+      const component = components.find(
+        (comp) => comp.id === contextMenu.componentId,
+      );
+      if (component) {
+        setSelectedComponent(component.id);
+        setClickComp(component.id);
+      }
+    }
+    handleCloseContextMenu();
+  };
 
   const handleCopy = () => {
     if (contextMenu?.componentId != null) {
@@ -507,11 +470,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             transformScale={zoom}
             onDragStart={() => {
               handleCloseContextMenu();
-              setIsDragging(true);
             }}
             onDragStop={(currentLayout: Layout[]) => {
               if (isPreview) return;
-              setIsDragging(false);
               onLayoutChange(currentLayout);
             }}
             compactType={null}
@@ -536,18 +497,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         comp.id === clickComp
                           ? "border border-gray-800"
                           : "border border-gray-300"
-                      } transition-opacity duration-300 transform ${
-                        comp.id === selectedComponent ||
-                        comp.id === clickComp ||
-                        selectedComponent === null
-                          ? "opacity-100 scale-100 translate-y-0"
-                          : "opacity-10 scale-95 translate-y-0"
-                      }`
+                      } transition-opacity duration-300 transform`
                 }
-                onDoubleClick={(e) => {
-                  if (isPreview) return;
-                  handleComponentDbClick(e, comp);
-                }}
                 onContextMenu={(e) => {
                   e.stopPropagation();
                   if (isPreview) return;
@@ -558,8 +509,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                   if (isPreview) return;
                   handleCloseContextMenu();
                   setClickComp(comp.id);
-                  if (isOpenTab || (popoverPosition !== null && !isOpenTab))
-                    setSelectedComponent(null);
+                  if (isOpenTab) setSelectedComponent(null);
                 }}
               >
                 <ComponentRenderer component={comp} isEditMode={!isPreview} />
@@ -581,6 +531,19 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             onClose={handleCloseContextMenu}
           >
             <ul className="bg-white shadow-md rounded-md overflow-hidden">
+              <li
+                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                onClick={handleEdit}
+              >
+                Chỉnh sửa
+              </li>
+              <li
+                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                onClick={handleCopy}
+              >
+                Sao chép (Ctrl+C)
+              </li>
+
               <li
                 className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
                 onClick={handleCopy}
@@ -660,38 +623,16 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             </ul>
           </ContextMenu>
         )}
-
-        {/* Editing Popover */}
-        {selectedComponent != null && (
-          <Fade in={true} timeout={{ enter: 300, exit: 200 }}>
-            <div
-              ref={popoverRef}
-              id="popover"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="popover-title"
-              className="absolute z-50 bg-white border border-gray-800 shadow-lg p-4 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg max-h-60 overflow-y-auto"
-              style={{
-                top: popoverPosition.top,
-                left: popoverPosition.left,
-              }}
-            >
-              <ComponentEditor
-                component={selectedComp}
-                editComponent={(newProps) => {
-                  setComponents((prevComponents) =>
-                    prevComponents.map((comp) =>
-                      comp.id === selectedComponent
-                        ? { ...comp, ...newProps }
-                        : comp,
-                    ),
-                  );
-                }}
-              />
-            </div>
-          </Fade>
-        )}
       </div>
+
+      <PopupEditor
+        isPopupOpen={selectedComponent != null}
+        selectedComp={selectedComp}
+        setSelectedComponent={setSelectedComponent}
+        setComponents={setComponents}
+        key="componentEditor"
+        containerWidth={layoutWidthComputed}
+      />
 
       <LayoutToolbar
         zoomLevel={zoom}

@@ -1,0 +1,13 @@
+import "./uyuApp.css";
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="vi">
+      <body suppressHydrationWarning>{children}</body>
+    </html>
+  );
+}
