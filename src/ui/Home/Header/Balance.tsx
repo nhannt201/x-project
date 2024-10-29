@@ -1,35 +1,32 @@
 // Balance.tsx
-'use client';
+"use client";
 
-import React from 'react';
-import { FaCoins } from 'react-icons/fa';
+import React from "react";
+import { FaCoins } from "react-icons/fa";
+import Link from "next/link";
 
 interface BalanceProps {
-    balance: number;
+  balance: number;
 }
 
 const Balance: React.FC<BalanceProps> = ({ balance }) => {
-    return (
-        <div className="flex items-center space-x-2">
-            <FaCoins className="text-yellow-400" />
-            <p className="text-sm">Số dư:</p>
-            <p className="text-sm font-semibold text-green-500">
-                {balance.toLocaleString('vi-VN', {
-                    style: 'currency',
-                    currency: 'VND'
-                })}
-            </p>
-            <button
-                className="ml-2 px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
-                onClick={() => {
-                    // Điều hướng đến trang nạp thêm
-                    window.location.href = '/payment';
-                }}
-            >
-                Nạp thêm
-            </button>
-        </div>
-    );
+  return (
+    <div className="flex items-center space-x-2">
+      <FaCoins className="text-yellow-400" />
+      <p className="text-sm">Số dư:</p>
+      <p className="text-sm font-semibold text-green-500">
+        {balance.toLocaleString("vi-VN", {
+          style: "currency",
+          currency: "VND",
+        })}
+      </p>
+      <Link href="/payment" prefetch>
+        <button className="ml-2 px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">
+          Nạp thêm
+        </button>
+      </Link>
+    </div>
+  );
 };
 
 export default Balance;

@@ -13,18 +13,18 @@ import {
 import ActionMenu from "./ActionMenu";
 import NewProjectModal from "./NewProjectModal";
 import EditProjectModal from "./EditProjectModal"; // Import EditProjectModal
-import { Project } from "@/types/project";
+import { ListProject, Project } from "@/types/project";
 import Image from "next/image";
 import { deleteProjectAction } from "@/app/actions/projectActions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 interface ProjectsProps {
-  data: Project[];
+  data: ListProject[];
 }
 
 export default function ProjectsPage({ data: projects }: ProjectsProps) {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("list");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"name" | "createdAt" | "updatedAt">(
     "name",
@@ -43,7 +43,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
   // Thêm state để quản lý EditProjectModal
   const [isEditModalOpen, setIsEditModalOpen] = useState<{
     isOpen: boolean;
-    project: Project | null;
+    project: ListProject | null;
   }>({ isOpen: false, project: null });
 
   // Refs cho menu lọc và sắp xếp
@@ -78,7 +78,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
     setIsDeleteModalOpen({ isOpen: true, projectId });
   };
 
-  const handleEdit = (project: Project) => {
+  const handleEdit = (project: ListProject) => {
     setIsEditModalOpen({ isOpen: true, project });
   };
 
@@ -98,7 +98,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
   };
 
   // Hàm lọc dữ liệu theo trạng thái
-  const filterProjects = (projects: Project[]) => {
+  const filterProjects = (projects: ListProject[]) => {
     return projects.filter((project) => {
       if (filterBy === "published") {
         return project.isPublished;
@@ -272,17 +272,6 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
               {/* Chuyển đổi giữa chế độ danh sách và lưới */}
               <div className="flex items-center space-x-1">
                 <button
-                  onClick={() => setViewMode("list")}
-                  className={`p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition ${
-                    viewMode === "list"
-                      ? "bg-blue-600 text-white"
-                      : "bg-gray-200 text-gray-700"
-                  }`}
-                  aria-label="Chế độ xem danh sách"
-                >
-                  <FaThList />
-                </button>
-                <button
                   onClick={() => setViewMode("grid")}
                   className={`p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition ${
                     viewMode === "grid"
@@ -292,6 +281,17 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                   aria-label="Chế độ xem lưới"
                 >
                   <FaTh />
+                </button>
+                <button
+                  onClick={() => setViewMode("list")}
+                  className={`p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition ${
+                    viewMode === "list"
+                      ? "bg-blue-600 text-white"
+                      : "bg-gray-200 text-gray-700"
+                  }`}
+                  aria-label="Chế độ xem danh sách"
+                >
+                  <FaThList />
                 </button>
               </div>
             </div>
@@ -323,6 +323,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                       className="w-full h-32 object-cover rounded-md"
                       width={400}
                       height={400}
+                      priority
                     />
                   </Link>
                   <div className="mt-2 flex justify-between items-center">
@@ -378,16 +379,6 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                     className="col-span-2 flex items-center space-x-4"
                     prefetch
                   >
-                    <Image
-                      src={
-                        project.cover ??
-                        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
-                      }
-                      alt={`${project.name} Cover`}
-                      className="w-16 h-16 object-cover rounded-md"
-                      width={64}
-                      height={64}
-                    />
                     <div>
                       <h3 className="text-lg font-semibold text-gray-800">
                         {project.name}

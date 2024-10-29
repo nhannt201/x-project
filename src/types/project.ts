@@ -1,4 +1,5 @@
 import { Page } from "./page";
+import { ImageData } from "@/types/strapi";
 
 export interface Project {
   id: number;
@@ -12,8 +13,7 @@ export interface Project {
   page_layouts: Page[];
   default_page: Page;
   locale: null | string;
-  cover: string | null;
-  isPublished?: boolean;
+  cover: ImageData | null;
 }
 
 export interface ProjectParams {
@@ -27,3 +27,18 @@ export interface ProjectParams {
     pageSize?: number;
   };
 }
+
+export type ListProject = {
+  documentId: string;
+  domain: string;
+  name: string;
+  createdAt: string;
+  publishedAt: string;
+  subdomain: string;
+  updatedAt: string;
+  default_page: {
+    documentId: string;
+  };
+  cover: string | null;
+  isPublished?: boolean;
+};

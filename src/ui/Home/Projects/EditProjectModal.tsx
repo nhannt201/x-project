@@ -14,12 +14,12 @@ import {
   checkSubdomainAction,
   updateProjectAction,
 } from "@/app/actions/projectActions";
-import { Project } from "@/types/project";
+import { ListProject } from "@/types/project";
 
 interface EditProjectModalProps {
   isOpen: boolean;
   onClose: () => void;
-  project: Project;
+  project: ListProject;
   onSave: () => void;
 }
 

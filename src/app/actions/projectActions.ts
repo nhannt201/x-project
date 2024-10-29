@@ -11,6 +11,7 @@ import { isValidSubdomain } from "@/utils/projectUltils";
 import isEmpty from "lodash/isEmpty";
 import { DEFAULT_CONFIG } from "@/utils/constant";
 import { getUser, getUserParams } from "@/services/userServices";
+import { uploadFileStrapi } from "@/services/uploadService";
 
 export async function getProjectsByUser() {
   const user = await getUser();
@@ -20,7 +21,7 @@ export async function getProjectsByUser() {
   const params = {
     populate: {
       projects: {
-        populate: "default_page",
+        populate: ["default_page", "cover"],
         filters: {
           publishedAt: {
             $notNull: true,
@@ -84,17 +85,13 @@ export async function createProjectAction({
   };
 }
 
-export async function updateCoverAction(
-  projectId: string,
-  data: {
-    cover: string | null;
-  },
-) {
-  await updateProject(projectId, data);
-
+export async function updateCoverAction(projectId: string, blob: Blob) {
+  const data = await uploadFileStrapi(blob);
+  const imageData = data[0];
+  await updateProject(projectId, { cover: imageData.id });
   return {
     status: true,
-    message: "Đã cập nhật project thành công!",
+    message: "Đã lưu ảnh thu nhỏ!",
   };
 }
 export async function deleteProjectAction(

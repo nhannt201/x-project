@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
     staticGenerationMaxConcurrency: 8,
     // the minimum number of pages before spinning up a new export worker
     staticGenerationMinPagesPerWorker: 25,
+    serverActions: {
+      bodySizeLimit: "5mb",
+    },
   },
   // compiler: {
   //   removeConsole: {
@@ -21,6 +24,18 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "picsum.photos",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "3000",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "uyu.vn",
         port: "",
         pathname: "/**",
       },

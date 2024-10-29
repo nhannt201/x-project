@@ -10,7 +10,7 @@ export const getProjects = async (params?: ProjectParams) => {
 
 export const getProject = async (
   id: string | string[],
-  params?: ProjectParams
+  params?: ProjectParams,
 ) => {
   try {
     const response = await axios.get(`/projects/${id}`, { params });
@@ -45,9 +45,9 @@ export const updateProject = async (
     domain?: string;
     page_layouts?: string[];
     default_page?: string;
-    cover?: string | null;
+    cover?: number | string | null;
     is_deleted?: boolean;
-  }
+  },
 ) => {
   const response = await axios.put(`/projects/${id}`, { data: post });
   return response.data;

@@ -77,26 +77,11 @@ function EditorPage({ projectData }: { projectData: Project }) {
   const getThumbnail = async () => {
     if (gridRef.current) {
       const canvas = await html2canvas(gridRef.current, { useCORS: true });
-      const thumbnailCanvas = document.createElement("canvas");
-      const thumbnailCtx = thumbnailCanvas.getContext("2d");
-
-      const thumbnailWidth = 1280;
-      const scaleFactor = thumbnailWidth / canvas.width;
-      thumbnailCanvas.width = thumbnailWidth;
-      thumbnailCanvas.height = canvas.height * scaleFactor;
-
-      if (thumbnailCtx) {
-        thumbnailCtx.drawImage(
-          canvas,
-          0,
-          0,
-          thumbnailCanvas.width,
-          thumbnailCanvas.height,
-        );
-      }
-
-      const imgData = thumbnailCanvas.toDataURL("image/png", 1.0);
-      await updateCoverAction(projectId, { cover: imgData });
+      canvas.toBlob(async (blob) => {
+        if (blob) {
+          await updateCoverAction(projectId, blob);
+        }
+      }, "image/png");
     }
   };
 
