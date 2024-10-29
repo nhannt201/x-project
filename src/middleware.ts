@@ -36,31 +36,30 @@ export async function middleware(request: NextRequest) {
   // Nếu không phải domain chính, xử lý subdomain
   if (!isMainDomain) {
     try {
-        // Xử lý subdomain
-        const regex = isDev
-          ? new RegExp(`^(?<subdomain>.+)\\.localhost$`)
-          : new RegExp(`^(?<subdomain>.+)\\.${mainDomain}$`);
+      // Xử lý subdomain
+      const regex = isDev
+        ? new RegExp(`^(?<subdomain>.+)\\.localhost$`)
+        : new RegExp(`^(?<subdomain>.+)\\.${mainDomain}$`);
 
-        let subdomain = "";
+      let subdomain = "";
 
-        if (regex.test(hostWithoutPort)) {
-          const match = hostWithoutPort.match(regex);
-          subdomain = match?.groups?.subdomain || "";
-        } else {
-          // Nếu host không phải subdomain của mainDomain, nhưng được phép
-          subdomain = hostWithoutPort;
-        }
+      if (regex.test(hostWithoutPort)) {
+        const match = hostWithoutPort.match(regex);
+        subdomain = match?.groups?.subdomain || "";
+      } else {
+        // Nếu host không phải subdomain của mainDomain, nhưng được phép
+        subdomain = hostWithoutPort;
+      }
 
-        if (subdomain) {
-          const originalPath = request.nextUrl.pathname;
+      if (subdomain) {
+        const originalPath = request.nextUrl.pathname;
 
-          const url = request.nextUrl.clone();
-          url.pathname = `/subdomain-handler`;
-          url.searchParams.set("subdomain", subdomain);
-          url.searchParams.set("path", originalPath);
-          return NextResponse.rewrite(url);
-        }
-
+        const url = request.nextUrl.clone();
+        url.pathname = `/subdomain-handler`;
+        url.searchParams.set("subdomain", subdomain);
+        url.searchParams.set("path", originalPath);
+        return NextResponse.rewrite(url);
+      }
     } catch (error: any) {
       console.error("Error checking allowed subdomains:", error.message);
       // Xử lý lỗi khi gọi API (có thể chuyển hướng tới trang lỗi tùy chỉnh)
@@ -86,8 +85,8 @@ export async function middleware(request: NextRequest) {
           await jwtVerify(token, secret, {
             algorithms: ["HS256"], // Đảm bảo thuật toán này phù hợp với cấu hình JWT của Strapi
           });
-          // Nếu token hợp lệ, chuyển hướng đến /dashboard
-          return NextResponse.redirect(new URL("/dashboard", request.url));
+          // Nếu token hợp lệ, chuyển hướng đến /projects
+          return NextResponse.redirect(new URL("/projects", request.url));
         } catch (error: any) {
           console.error("Authentication error for auth routes:", error.message);
           // Nếu token không hợp lệ, cho phép truy cập vào /sign-in hoặc /sign-up
@@ -109,7 +108,7 @@ export async function middleware(request: NextRequest) {
     ];
 
     const isProtectedRoute = protectedRoutes.some((route) =>
-      pathname.startsWith(route)
+      pathname.startsWith(route),
     );
 
     if (isProtectedRoute) {

@@ -13,6 +13,7 @@ export interface Project {
   default_page: Page;
   locale: null | string;
   cover: string | null;
+  isPublished?: boolean;
 }
 
 export interface ProjectParams {

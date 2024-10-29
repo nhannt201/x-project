@@ -10,7 +10,7 @@ const config: Config = {
       },
     },
     fontFamily: {
-      sans: ["Montserrat", "ui-sans-serif", "system-ui", "sans-serif"],
+      // sans: ["system-ui", "ui-sans-serif", "sans-serif", "DejaVu Sans"],
     },
   },
   plugins: [],

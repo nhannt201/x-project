@@ -13,7 +13,7 @@ export function toSlug(str: string): string {
 
   str = str.replace(/(\s+)/g, "-");
 
-  str = str.replace(/-+/g, "-");
+  str = str.replace(/-+/g, ""); // thay - giua moi chu thanh khoang trang.
 
   str = str.replace(/^-+|-+$/g, "");
 
@@ -29,6 +29,6 @@ export const generateRandomString = (length: number = 4): string => {
   const chars = "abcdefghijklmnopqrstuvwxyz";
   return Array.from(
     { length },
-    () => chars[Math.floor(Math.random() * chars.length)]
+    () => chars[Math.floor(Math.random() * chars.length)],
   ).join("");
 };

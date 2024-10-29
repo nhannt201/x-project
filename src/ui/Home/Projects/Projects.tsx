@@ -1,269 +1,430 @@
-'use client';
-
-import { useState, useRef, useEffect } from 'react';
-import { FaThList, FaTh, FaPlus, FaSearch } from 'react-icons/fa';
-import ActionMenu from './ActionMenu';
-import NewProjectModal from './NewProjectModal';
-import { Project } from '@/types/project';
-import Image from 'next/image'
-import { deleteProjectAction } from '@/app/actions/projectActions';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+"use client";
+import { useState, useRef, useEffect } from "react";
+import {
+  FaThList,
+  FaTh,
+  FaPlus,
+  FaSearch,
+  FaChevronDown,
+  FaCheck,
+} from "react-icons/fa";
+import ActionMenu from "./ActionMenu";
+import NewProjectModal from "./NewProjectModal";
+import { Project } from "@/types/project";
+import Image from "next/image";
+import { deleteProjectAction } from "@/app/actions/projectActions";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 interface ProjectsProps {
-    data: Project[]
+  data: Project[];
 }
 
 export default function ProjectsPage({ data: projects }: ProjectsProps) {
-    const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-    const [searchQuery, setSearchQuery] = useState('');
-    const [sortBy, setSortBy] = useState<'name' | 'createdAt' | 'updatedAt'>('name');
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [openActionMenuId, setOpenActionMenuId] = useState<string | null>(null);
-    // const [isDuplicateModalOpen, setIsDuplicateModalOpen] = useState<{ isOpen: boolean, projectId: string | null }>({ isOpen: false, projectId: null });
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<{ isOpen: boolean, projectId: string | null }>({ isOpen: false, projectId: null });
-    const actionMenuRef = useRef<HTMLDivElement | null>(null);
-    // const [newProjectName, setNewProjectName] = useState('');
-    const route = useRouter()
+  const [viewMode, setViewMode] = useState<"grid" | "list">("list");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"name" | "createdAt" | "updatedAt">(
+    "name",
+  );
+  const [filterBy, setFilterBy] = useState<"all" | "published" | "unpublished">(
+    "all",
+  );
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<{
+    isOpen: boolean;
+    projectId: string | null;
+  }>({ isOpen: false, projectId: null });
+  const [isFilterMenuOpen, setIsFilterMenuOpen] = useState(false);
+  const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
 
-    const handleClickOutside = (event: MouseEvent) => {
-        if (actionMenuRef.current && !actionMenuRef.current.contains(event.target as Node)) {
-            setOpenActionMenuId(null);
-        }
+  // Refs cho menu lọc và sắp xếp
+  const filterMenuRef = useRef<HTMLDivElement | null>(null);
+  const sortMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const router = useRouter();
+
+  const handleClickOutside = (event: MouseEvent) => {
+    if (
+      filterMenuRef.current &&
+      !filterMenuRef.current.contains(event.target as Node)
+    ) {
+      setIsFilterMenuOpen(false);
+    }
+    if (
+      sortMenuRef.current &&
+      !sortMenuRef.current.contains(event.target as Node)
+    ) {
+      setIsSortMenuOpen(false);
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
     };
+  }, []);
 
-    useEffect(() => {
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, []);
+  const handleDelete = (projectId: string) => {
+    setIsDeleteModalOpen({ isOpen: true, projectId });
+  };
 
-    const handleDelete = (projectId: string) => {
-        setIsDeleteModalOpen({ isOpen: true, projectId });
-    };
+  const confirmDelete = async () => {
+    if (isDeleteModalOpen.projectId) {
+      await deleteProjectAction(isDeleteModalOpen.projectId, {
+        is_deleted: true,
+      });
+      setIsDeleteModalOpen({ isOpen: false, projectId: null });
+      router.refresh();
+    }
+  };
 
-    const confirmDelete = async () => {
-        await deleteProjectAction(isDeleteModalOpen.projectId!, { is_deleted: true })
-        setIsDeleteModalOpen({ isOpen: false, projectId: null });
-        route.refresh()
-    };
+  // Hàm lọc dữ liệu theo trạng thái
+  const filterProjects = (projects: Project[]) => {
+    return projects.filter((project) => {
+      if (filterBy === "published") {
+        return project.isPublished;
+      } else if (filterBy === "unpublished") {
+        return !project.isPublished;
+      } else {
+        return true; // "all"
+      }
+    });
+  };
 
-    // const handleDuplicate = (projectId: string) => {
-    //     setIsDuplicateModalOpen({ isOpen: true, projectId });
-    // };
+  const filteredProjects = filterProjects(projects)
+    .filter((project) =>
+      project.name.toLowerCase().includes(searchQuery.toLowerCase()),
+    )
+    .sort((a, b) => {
+      if (sortBy === "name") {
+        return a.name.localeCompare(b.name);
+      }
+      return new Date(b[sortBy]).getTime() - new Date(a[sortBy]).getTime();
+    });
 
-    // const confirmDuplicate = () => {
-    //     if (newProjectName.trim()) {
-    //         console.log('Duplicated project with id:', isDuplicateModalOpen.projectId, 'as new project:', newProjectName);
-    //         setIsDuplicateModalOpen({ isOpen: false, projectId: null });
-    //         setNewProjectName('');
-    //     }
-    // };
+  return (
+    <div className="min-h-screen bg-gray-200 p-6 pl-32 pr-32">
+      {/* Header với tiêu đề và nút tạo mới */}
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-3xl font-extrabold text-gray-800">Trang web</h2>
+        <button
+          className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+          onClick={() => setIsModalOpen(true)}
+        >
+          <FaPlus className="mr-2" />
+          Tạo trang web mới
+        </button>
+      </div>
 
-    const filteredProjects = projects
-        .filter((project) =>
-            project.name.toLowerCase().includes(searchQuery.toLowerCase())
-        )
-        .sort((a, b) => {
-            if (sortBy === 'name') {
-                return a.name.localeCompare(b.name);
-            }
-            return new Date(b[sortBy]).getTime() - new Date(a[sortBy]).getTime();
-        });
+      {/* Container trắng bọc phần tìm kiếm, lọc, sắp xếp và chuyển đổi chế độ xem */}
+      <div className="bg-white rounded-lg shadow-lg p-6">
+        {/* Thanh công cụ */}
+        <div className="flex justify-between items-center mb-4">
+          {/* Thanh tìm kiếm */}
+          <div className="flex-1 relative">
+            <input
+              type="text"
+              placeholder="Tìm kiếm trang web..."
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-800"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
+          </div>
 
-    return (
-        <div className="p-4">
-            {/* Thanh công cụ trên */}
-            <div className="flex justify-between items-center mb-4">
-                <h2 className="text-2xl font-bold">Projects</h2>
-                <div className="flex items-center space-x-2">
-                    {/* Sắp xếp */}
-                    <select
-                        value={sortBy}
-                        onChange={(e) => setSortBy(e.target.value as any)}
-                        className="py-2 px-3 bg-gray-200 rounded-md"
-                    >
-                        <option value="name">Sắp xếp theo Tên</option>
-                        <option value="createdAt">Sắp xếp theo Ngày tạo</option>
-                        <option value="updatedAt">Sắp xếp theo Ngày cập nhật</option>
-                    </select>
-                    {/* Tìm kiếm */}
-                    <div className="relative">
-                        <input
-                            type="text"
-                            placeholder="Tìm kiếm Projects"
-                            className="pl-10 pr-4 py-2 border rounded-md bg-gray-200 text-gray-800"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                        <FaSearch className="absolute left-3 top-3 text-gray-600" />
-                    </div>
-
-                    {/* Nút tạo Project mới */}
-                    <button
-                        className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-                        onClick={() => setIsModalOpen(true)}
-                    >
-                        <FaPlus className="mr-2" />
-                        New Project
-                    </button>
-
-                    {/* Chuyển đổi chế độ xem */}
-                    <button
-                        onClick={() => setViewMode('list')}
-                        className={`p-2 rounded-md ${viewMode === 'list' ? 'bg-gray-300' : ''}`}
-                    >
-                        <FaThList />
-                    </button>
-                    <button
-                        onClick={() => setViewMode('grid')}
-                        className={`p-2 rounded-md ${viewMode === 'grid' ? 'bg-gray-300' : ''}`}
-                    >
-                        <FaTh />
-                    </button>
+          {/* Nút Lọc và Sắp xếp */}
+          <div className="flex items-center space-x-2 ml-4">
+            {/* Lọc */}
+            <div className="relative" ref={filterMenuRef}>
+              <button
+                className="flex items-center px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                onClick={() => setIsFilterMenuOpen(!isFilterMenuOpen)}
+              >
+                Lọc
+                <FaChevronDown className="ml-2" />
+              </button>
+              {isFilterMenuOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-300 rounded-md shadow-lg z-20">
+                  <button
+                    className={`flex justify-between items-center w-full text-left px-4 py-2 hover:bg-gray-100 ${
+                      filterBy === "unpublished" ? "bg-blue-100" : ""
+                    }`}
+                    onClick={() => {
+                      setFilterBy("unpublished");
+                      setIsFilterMenuOpen(false);
+                    }}
+                  >
+                    Chưa xuất bản
+                    {filterBy === "unpublished" && (
+                      <FaCheck className="text-blue-600" />
+                    )}
+                  </button>
+                  <button
+                    className={`flex justify-between items-center w-full text-left px-4 py-2 hover:bg-gray-100 ${
+                      filterBy === "published" ? "bg-blue-100" : ""
+                    }`}
+                    onClick={() => {
+                      setFilterBy("published");
+                      setIsFilterMenuOpen(false);
+                    }}
+                  >
+                    Đã xuất bản
+                    {filterBy === "published" && (
+                      <FaCheck className="text-blue-600" />
+                    )}
+                  </button>
+                  <button
+                    className={`flex justify-between items-center w-full text-left px-4 py-2 hover:bg-gray-100 ${
+                      filterBy === "all" ? "bg-blue-100" : ""
+                    }`}
+                    onClick={() => {
+                      setFilterBy("all");
+                      setIsFilterMenuOpen(false);
+                    }}
+                  >
+                    Tất cả
+                    {filterBy === "all" && (
+                      <FaCheck className="text-blue-600" />
+                    )}
+                  </button>
                 </div>
+              )}
             </div>
 
-            {/* Danh sách Projects */}
-            {viewMode === 'grid' ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                    {filteredProjects.map((project) => (
-                        <div
-                            key={project.documentId}
-                            className="bg-white rounded-md overflow-hidden shadow-md relative hover:shadow-lg transition-shadow duration-300"
-                        >
-                            <Link
-                                href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
-                                className="block"
-                                prefetch
-                            >
-                                <Image
-                                    src={project.cover ?? 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII='}
-                                    alt="Landscape picture"
-                                    className="w-full h-32 object-cover"
-                                    width={300}
-                                    height={300}
-                                />
-                                <div className="p-4">
-                                    <h3 className="text-lg font-semibold">{project.name}</h3>
-                                    <p className="text-sm text-gray-500" suppressHydrationWarning>
-                                        Ngày tạo: {new Date(project.createdAt).toLocaleDateString()}
-                                    </p>
-                                    <p className="text-sm text-gray-500" suppressHydrationWarning>
-                                        Cập nhật: {new Date(project.updatedAt).toLocaleDateString()}
-                                    </p>
-                                </div>
-                            </Link>
-                            {/* Nút hành động */}
-                            <div className="absolute top-2 right-2" ref={actionMenuRef}>
-                                <ActionMenu
-                                    onOpen={() => setOpenActionMenuId(project.documentId)}
-                                    onClose={() => setOpenActionMenuId(null)}
-                                    onDelete={() => handleDelete(project.documentId)}
-                                    // onDuplicate={() => handleDuplicate(project.documentId)}
-                                    isOpen={openActionMenuId === project.documentId}
-                                />
-                            </div>
-                        </div>
-                    ))}
+            {/* Sắp xếp */}
+            <div className="relative" ref={sortMenuRef}>
+              <button
+                className="flex items-center px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                onClick={() => setIsSortMenuOpen(!isSortMenuOpen)}
+              >
+                Sắp xếp
+                <FaChevronDown className="ml-2" />
+              </button>
+              {isSortMenuOpen && (
+                <div className="absolute right-0 mt-2 w-60 bg-white border border-gray-300 rounded-md shadow-lg z-20">
+                  <button
+                    className={`flex justify-between items-center w-full text-left px-4 py-2 hover:bg-gray-100 ${
+                      sortBy === "name" ? "bg-blue-100" : ""
+                    }`}
+                    onClick={() => {
+                      setSortBy("name");
+                      setIsSortMenuOpen(false);
+                    }}
+                  >
+                    Sắp xếp theo Tên
+                    {sortBy === "name" && <FaCheck className="text-blue-600" />}
+                  </button>
+                  <button
+                    className={`flex justify-between items-center w-full text-left px-4 py-2 hover:bg-gray-100 ${
+                      sortBy === "createdAt" ? "bg-blue-100" : ""
+                    }`}
+                    onClick={() => {
+                      setSortBy("createdAt");
+                      setIsSortMenuOpen(false);
+                    }}
+                  >
+                    Sắp xếp theo Ngày tạo
+                    {sortBy === "createdAt" && (
+                      <FaCheck className="text-blue-600" />
+                    )}
+                  </button>
+                  <button
+                    className={`flex justify-between items-center w-full text-left px-4 py-2 hover:bg-gray-100 ${
+                      sortBy === "updatedAt" ? "bg-blue-100" : ""
+                    }`}
+                    onClick={() => {
+                      setSortBy("updatedAt");
+                      setIsSortMenuOpen(false);
+                    }}
+                  >
+                    Sắp xếp theo Ngày cập nhật
+                    {sortBy === "updatedAt" && (
+                      <FaCheck className="text-blue-600" />
+                    )}
+                  </button>
                 </div>
-            ) : (
-                // Chế độ xem danh sách
-                <div>
-                    {filteredProjects.map((project) => (
-                        <div
-                            key={project.documentId}
-                            className="flex items-center bg-white rounded-md shadow-md mb-4 hover:shadow-lg transition-shadow duration-300"
-                        >
-                            <Link
-                                href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
-                                className="flex items-center flex-1" prefetch
-                            >
-                                <div className="p-4">
-                                    <h3 className="text-lg font-semibold">{project.name}</h3>
-                                    <p className="text-sm text-gray-500">
-                                        Ngày tạo: {new Date(project.createdAt).toLocaleDateString()}
-                                    </p>
-                                    <p className="text-sm text-gray-500">
-                                        Cập nhật: {new Date(project.updatedAt).toLocaleDateString()}
-                                    </p>
-                                </div>
-                            </Link>
-                            {/* Nút hành động */}
-                            <div className="relative mr-4" ref={actionMenuRef}>
-                                <ActionMenu
-                                    onOpen={() => setOpenActionMenuId(project.documentId)}
-                                    onClose={() => setOpenActionMenuId(null)}
-                                    onDelete={() => handleDelete(project.documentId)}
-                                    // onDuplicate={() => handleDuplicate(project.documentId)}
-                                    isOpen={openActionMenuId === project.documentId}
-                                />
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
+              )}
+            </div>
 
-            {/* Modal tạo Project mới */}
-            <NewProjectModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-            />
-
-            {/* Popup nhân bản Project */}
-            {/* {isDuplicateModalOpen.isOpen && (
-                <div className="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-20">
-                    <div className="bg-white p-6 rounded-md shadow-lg w-96 relative">
-                        <h2 className="text-xl font-semibold mb-4">Nhân bản Dự án</h2>
-                        <input
-                            type="text"
-                            value={newProjectName}
-                            onChange={(e) => setNewProjectName(e.target.value)}
-                            placeholder="Nhập tên cho dự án mới"
-                            className="w-full px-4 py-2 mb-4 border rounded-md"
-                        />
-                        <div className="flex justify-end space-x-2">
-                            <button
-                                className="px-4 py-2 bg-gray-300 rounded-md hover:bg-gray-400"
-                                onClick={() => setIsDuplicateModalOpen({ isOpen: false, projectId: null })}
-                            >
-                                Hủy
-                            </button>
-                            <button
-                                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-                                onClick={confirmDuplicate}
-                            >
-                                Nhân bản
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )} */}
-
-            {/* Popup xóa Project */}
-            {isDeleteModalOpen.isOpen && (
-                <div className="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-20">
-                    <div className="bg-white p-6 rounded-md shadow-lg w-96 relative">
-                        <h2 className="text-xl font-semibold mb-4">Xóa Dự án</h2>
-                        <p className="mb-4">Bạn có chắc chắn muốn xóa dự án này không?</p>
-                        <div className="flex justify-end space-x-2">
-                            <button
-                                className="px-4 py-2 bg-gray-300 rounded-md hover:bg-gray-400"
-                                onClick={() => setIsDeleteModalOpen({ isOpen: false, projectId: null })}
-                            >
-                                Hủy
-                            </button>
-                            <button
-                                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700"
-                                onClick={confirmDelete}
-                            >
-                                Xóa
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            {/* Chuyển đổi giữa chế độ danh sách và lưới */}
+            <div className="flex items-center space-x-1">
+              <button
+                onClick={() => setViewMode("list")}
+                className={`p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition ${
+                  viewMode === "list"
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-200 text-gray-700"
+                }`}
+                aria-label="Chế độ xem danh sách"
+              >
+                <FaThList />
+              </button>
+              <button
+                onClick={() => setViewMode("grid")}
+                className={`p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition ${
+                  viewMode === "grid"
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-200 text-gray-700"
+                }`}
+                aria-label="Chế độ xem lưới"
+              >
+                <FaTh />
+              </button>
+            </div>
+          </div>
         </div>
-    );
+
+        {/* Đường ngăn cách */}
+        <hr className="mb-6 border-gray-300" />
+
+        {/* Danh sách dự án */}
+        {viewMode === "grid" ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {filteredProjects.map((project) => (
+              <div
+                key={project.documentId}
+                className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-300 relative flex flex-col p-4"
+              >
+                {/* Bỏ Link bọc toàn bộ thẻ */}
+                <Link
+                  href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
+                  className="block flex-1"
+                  prefetch
+                >
+                  <Image
+                    src={
+                      project.cover ??
+                      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
+                    }
+                    alt={`${project.name} Cover`}
+                    className="w-full h-32 object-cover rounded-md"
+                    width={400}
+                    height={400}
+                  />
+                </Link>
+                <div className="mt-2 flex justify-between items-center">
+                  {/* Phần chứa tên và trạng thái vẫn là link */}
+                  <div>
+                    <Link
+                      href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
+                      prefetch
+                    >
+                      <h3 className="text-xl font-semibold text-gray-800">
+                        {project.name}
+                      </h3>
+                      <p className="text-sm text-gray-500 mt-1">
+                        {project.isPublished ? "Đã xuất bản" : "Chưa xuất bản"}
+                      </p>
+                    </Link>
+                  </div>
+                  {/* Đặt Action Menu bên ngoài Link */}
+                  <div>
+                    <ActionMenu
+                      onDelete={() => handleDelete(project.documentId)}
+                      isGridView={true}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          // Chế độ xem danh sách
+          <div className="space-y-4">
+            {/* Hàng tiêu đề */}
+            <div className="grid grid-cols-6 gap-4 items-center bg-gray-100 p-2 rounded-md font-bold">
+              <div className="col-span-2 flex items-center">Tên</div>
+              <div>Plan</div>
+              <div>Cập nhật gần nhất</div>
+              <div>Loại trình chỉnh sửa</div>
+              <div></div>
+              {/* Cột Action đã được đổi thành rỗng */}
+            </div>
+            {/* Các hàng dự án */}
+            {filteredProjects.map((project) => (
+              <div
+                key={project.documentId}
+                className="grid grid-cols-6 gap-4 items-center bg-white rounded-lg shadow hover:bg-gray-100 transition-colors duration-300 p-4"
+              >
+                {/* Đặt Link chỉ vào phần tên của project */}
+                <Link
+                  href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
+                  className="col-span-2 flex items-center space-x-4"
+                  prefetch
+                >
+                  <Image
+                    src={
+                      project.cover ??
+                      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
+                    }
+                    alt={`${project.name} Cover`}
+                    className="w-16 h-16 object-cover rounded-md"
+                    width={64}
+                    height={64}
+                  />
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-800">
+                      {project.name}
+                    </h3>
+                    <p className="text-sm text-gray-500">
+                      {project.isPublished ? "Đã xuất bản" : "Chưa xuất bản"}
+                    </p>
+                  </div>
+                </Link>
+                <div className="text-center">—</div>
+                <div className="text-center" suppressHydrationWarning>
+                  {new Date(project.updatedAt).toLocaleDateString()}
+                </div>
+                <div className="text-center">Wix Editor</div>
+                <div className="text-center">
+                  {/* Đặt Action Menu bên ngoài Link để tránh việc nhấn vào Action gây kích hoạt liên kết */}
+                  <ActionMenu
+                    onDelete={() => handleDelete(project.documentId)}
+                    isGridView={false}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Modal tạo trang web mới */}
+      <NewProjectModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
+
+      {/* Popup xóa trang web */}
+      {isDeleteModalOpen.isOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg w-11/12 max-w-md">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+              Xóa trang web
+            </h2>
+            <p className="text-gray-600 mb-6">
+              Bạn có chắc chắn muốn xóa trang web này không?
+            </p>
+            <div className="flex justify-end space-x-3">
+              <button
+                className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition"
+                onClick={() =>
+                  setIsDeleteModalOpen({ isOpen: false, projectId: null })
+                }
+              >
+                Hủy
+              </button>
+              <button
+                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
+                onClick={confirmDelete}
+              >
+                Xóa
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

@@ -88,7 +88,7 @@ const Header: FC<HeaderProps> = ({
             prefetch
             className="flex items-center space-x-2"
           >
-            <Tooltip title="Quay về trang chủ">
+            <Tooltip title="Quay về danh sách web">
               <FiArrowLeft className="text-lg" />
             </Tooltip>
           </Link>
@@ -107,7 +107,7 @@ const Header: FC<HeaderProps> = ({
           <div
             className={`flex items-center space-x-2 ${showPreview && "invisible"}`}
           >
-            <Tooltip title="Cài đặt dự án">
+            <Tooltip title="Cài đặt dự án web">
               <button
                 onClick={toggleSettings}
                 className="p-1 bg-gray-600 text-white rounded-md hover:bg-gray-500 focus:outline-none transition duration-300"
