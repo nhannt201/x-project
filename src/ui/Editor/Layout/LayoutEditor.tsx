@@ -3,7 +3,7 @@ import GridLayout, { Layout } from "react-grid-layout";
 import { ComponentType } from "@/types/layout";
 import { isLayoutEqual } from "@/utils/layoutUtils";
 import useGridSettings from "@/hooks/useGridSettings";
-import "react-grid-layout/css/styles.css";
+import "./gridLayout.css";
 import "react-resizable/css/styles.css";
 import { Page } from "@/types/page";
 import PageSettingsDialog from "../Modal/PageSettingsDialog";
@@ -488,6 +488,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             useCSSTransforms={false}
             isResizable={!isPreview}
             isDraggable={!isPreview}
+            isBounded={true}
           >
             {components.map((comp) => (
               <div
@@ -500,7 +501,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                         comp.id === clickComp
                           ? "border border-gray-800"
                           : "border border-gray-300"
-                      } transition-opacity duration-300 transform`
+                      }`
                 }
                 onDoubleClick={(e) => {
                   e.stopPropagation();
@@ -516,7 +517,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                   handleContextMenu(e, comp.id);
                   setSelectedComponent(null);
                 }}
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   if (isPreview) return;
                   if (!isDragging) {
                     handleCloseContextMenu();

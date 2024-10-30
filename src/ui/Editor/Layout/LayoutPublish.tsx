@@ -6,8 +6,8 @@ import { LayoutResponsive } from "@/types/layout";
 import useGridSettings from "@/hooks/useGridSettings";
 import { Page } from "@/types/page";
 import ComponentRenderer from "../Components/ComponentRenderer";
-import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
+import "./gridLayout.css";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import useWindowSize from "@/hooks/useWindowSize";
 import {
