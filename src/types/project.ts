@@ -39,6 +39,6 @@ export type ListProject = {
   default_page: {
     documentId: string;
   };
-  cover: string | null;
+  cover: string;
   isPublished?: boolean;
 };

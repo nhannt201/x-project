@@ -28,7 +28,9 @@ export type ComponentType = {
   LineType &
   ShapeType &
   TextType &
-  ButtonType;
+  ButtonType &
+  FlowType &
+  EffectType;
 
 type Layout = {
   x: number;
@@ -75,8 +77,6 @@ type ShapeType = {
   shapeType?: "circle" | "rectangle" | "square" | string;
 };
 
-// src/types/text.ts
-
 export type ToggleableFormattingStyle =
   | "bold"
   | "italic"
@@ -103,4 +103,18 @@ export type ButtonType = {
   borderColor?: string; // Đã loại bỏ việc chỉnh sửa này sau
   borderThickness?: number;
   hoverBackgroundColor?: string; // Thêm thuộc tính màu nền khi hover
+};
+
+type FlowType = {
+  actionType?: string;
+  triggerType?: string;
+  targetPage?: string;
+  emailAddress?: string;
+  phoneNumber?: string | number;
+  openInNewTab?: boolean;
+  url?: string;
+};
+
+type EffectType = {
+  effectType?: string;
 };

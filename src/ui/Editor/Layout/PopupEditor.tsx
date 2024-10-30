@@ -1,15 +1,25 @@
 import React, { useEffect, useRef, useState } from "react";
-import { MdClose } from "react-icons/md";
+import {
+  MdClose,
+  MdViewColumn,
+  MdViewStream,
+  MdFullscreen,
+  MdFullscreenExit,
+} from "react-icons/md";
+import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ComponentEditor from "../Components/ComponentEditor";
 import { ComponentType } from "@/types/layout";
 import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
+import FlowEditor from "@/ui/Editor/Layout/FlowEditor";
+import EffectEditor from "@/ui/Editor/Layout/EffectEditor";
 
 interface PopupProps {
   isPopupOpen: boolean;
   selectedComp: ComponentType | undefined;
   setSelectedComponent: (id: number | null) => void;
-  setComponents: React.Dispatch<React.SetStateAction<ComponentType[]>>;
+  setComponents: (component: ComponentType[]) => void;
   containerWidth: number;
+  components: ComponentType[];
 }
 
 const Popup: React.FC<PopupProps> = ({
@@ -18,13 +28,30 @@ const Popup: React.FC<PopupProps> = ({
   setSelectedComponent,
   setComponents,
   containerWidth,
+  components,
 }) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const [selectedCompTemp, setComponentTemp] = useState<
     ComponentType | undefined
   >(selectedComp);
 
-  // Đóng popup khi click bên ngoài
+  const [isVerticalLayout, setIsVerticalLayout] = useState(false);
+  const [isFullScreen, setIsFullScreen] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<"general" | "flow" | "effect">(
+    "general",
+  );
+
+  // Reset state when popup opens
+  useEffect(() => {
+    if (isPopupOpen) {
+      setIsVerticalLayout(false);
+      setIsFullScreen(false);
+      setActiveTab("general");
+    }
+  }, [isPopupOpen]);
+
+  // Close popup when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -41,77 +68,263 @@ const Popup: React.FC<PopupProps> = ({
     };
   }, [setSelectedComponent]);
 
-  // Cập nhật selectedCompTemp khi selectedComp thay đổi
+  // Update temp component when selectedComp changes
   useEffect(() => {
     setComponentTemp(selectedComp);
   }, [selectedComp]);
 
   if (!isPopupOpen || !selectedCompTemp) return null;
 
+  const popupContainerClasses = `
+    ${
+      isFullScreen
+        ? "fixed inset-0 w-full h-full mx-0 my-0 max-w-none max-h-none flex flex-col"
+        : "w-full max-w-5xl mx-4 sm:mx-0 max-h-[90vh] flex flex-col"
+    }
+    bg-white rounded-lg shadow-lg z-50 overflow-hidden
+  `;
+
+  const generateFlowDescription = (component: ComponentType) => {
+    const { triggerType, actionType } = component;
+    let description = "";
+
+    if (triggerType === "onClick") {
+      description += "Khi nhấn vào thành phần, ";
+    } else if (triggerType === "onDoubleClick") {
+      description += "Khi double click vào thành phần, ";
+    } else {
+      return null;
+    }
+
+    switch (actionType) {
+      case "openPage":
+        description += `sẽ mở trang "${component.url}"`;
+        description += component.openInNewTab ? " trong tab mới." : ".";
+        break;
+      case "sendEmail":
+        description += `sẽ mở trình gửi email đến "${component.emailAddress}".`;
+        break;
+      case "makeCall":
+        description += `sẽ gọi điện đến số "${component.phoneNumber}".`;
+        break;
+      default:
+        description = "";
+        break;
+    }
+
+    return description;
+  };
+
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50 ">
+    <div className="fixed inset-0 flex items-center justify-center z-50">
       {/* Overlay */}
       <div className="absolute inset-0 bg-black bg-opacity-50 transition-opacity"></div>
 
       {/* Popup Container */}
       <div
         ref={popupRef}
-        className="bg-white rounded-lg shadow-lg z-50 w-full max-w-5xl mx-4 sm:mx-0 max-h-[90vh] overflow-hidden relative transform transition-all duration-300 ease-in-out"
+        className={popupContainerClasses}
+        style={
+          !isFullScreen
+            ? { minHeight: "400px" } // Always have minHeight when not fullscreen
+            : {}
+        }
       >
-        {/* Header with Close Button, fixed/sticky */}
+        {/* Header with Controls */}
         <div className="sticky top-0 bg-white z-10 flex justify-between items-center p-4 border-b border-gray-200">
           <h2 className="text-xl font-semibold">Chỉnh sửa thành phần</h2>
-          <button
-            className="text-gray-500 hover:text-gray-700 focus:outline-none"
-            onClick={() => setSelectedComponent(null)}
-            aria-label="Đóng cửa sổ sửa"
+          <div className="flex items-center space-x-2">
+            {/* Layout Toggle Button */}
+            <button
+              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+              onClick={() => setIsVerticalLayout(!isVerticalLayout)}
+              aria-label="Chuyển đổi bố cục"
+            >
+              {isVerticalLayout ? (
+                <MdViewColumn size={24} />
+              ) : (
+                <MdViewStream size={24} />
+              )}
+            </button>
+            {/* Fullscreen Toggle Button */}
+            <button
+              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+              onClick={() => setIsFullScreen(!isFullScreen)}
+              aria-label="Chuyển đổi toàn màn hình"
+            >
+              {isFullScreen ? (
+                <MdFullscreenExit size={24} />
+              ) : (
+                <MdFullscreen size={24} />
+              )}
+            </button>
+            {/* Close Button */}
+            <button
+              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+              onClick={() => setSelectedComponent(null)}
+              aria-label="Đóng cửa sổ sửa"
+            >
+              <MdClose size={24} />
+            </button>
+          </div>
+        </div>
+
+        {/* Content Area */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          <PanelGroup
+            key={isPopupOpen ? "open" : "closed"} // Add key to reset panel size
+            direction={isVerticalLayout ? "vertical" : "horizontal"}
+            className={`flex-1 flex ${!isVerticalLayout ? "min-h-[70vh]" : ""}`}
           >
-            <MdClose size={24} />
-          </button>
+            {/* Panel 1 */}
+            <Panel
+              defaultSize={50}
+              className={`relative flex flex-col ${
+                !isVerticalLayout ? "min-h-[70vh]" : ""
+              }`}
+            >
+              <div className="p-4 h-full overflow-y-auto">
+                <ComponentRenderer
+                  component={selectedCompTemp}
+                  isEditPopup={true}
+                  containerWidth={containerWidth}
+                />
+              </div>
+            </Panel>
+
+            {/* Gutter */}
+            <PanelResizeHandle
+              className={`flex items-center justify-center bg-gray-300 ${
+                isVerticalLayout
+                  ? "h-2 cursor-row-resize"
+                  : "w-2 cursor-col-resize"
+              } hover:bg-gray-400 transition-colors duration-200`}
+            ></PanelResizeHandle>
+
+            {/* Panel 2 */}
+            <Panel
+              defaultSize={50}
+              className={`relative flex flex-col ${
+                !isVerticalLayout ? "min-h-[70vh]" : ""
+              }`}
+            >
+              <div className="p-4 h-full overflow-y-auto overflow-x-hidden flex flex-col">
+                {/* Tabs */}
+                <div className="mb-4 border-b border-gray-200">
+                  <nav className="flex space-x-4">
+                    <button
+                      className={`px-3 py-2 font-medium text-sm ${
+                        activeTab === "general"
+                          ? "border-b-2 border-blue-500 text-blue-600"
+                          : "text-gray-500 hover:text-gray-700"
+                      }`}
+                      onClick={() => setActiveTab("general")}
+                    >
+                      Chung
+                    </button>
+                    <button
+                      className={`px-3 py-2 font-medium text-sm ${
+                        activeTab === "flow"
+                          ? "border-b-2 border-blue-500 text-blue-600"
+                          : "text-gray-500 hover:text-gray-700"
+                      }`}
+                      onClick={() => setActiveTab("flow")}
+                    >
+                      Luồng
+                    </button>
+                    <button
+                      className={`px-3 py-2 font-medium text-sm ${
+                        activeTab === "effect"
+                          ? "border-b-2 border-blue-500 text-blue-600"
+                          : "text-gray-500 hover:text-gray-700"
+                      }`}
+                      onClick={() => setActiveTab("effect")}
+                    >
+                      Hiệu ứng
+                    </button>
+                  </nav>
+                </div>
+
+                {/* Tab Content */}
+                <div className="flex-1 overflow-y-auto">
+                  {activeTab === "general" && (
+                    <ComponentEditor
+                      component={selectedCompTemp}
+                      editComponent={(newProps) => {
+                        if (selectedCompTemp) {
+                          setComponentTemp({
+                            ...selectedCompTemp,
+                            ...newProps,
+                          });
+                        }
+                      }}
+                    />
+                  )}
+                  {activeTab === "flow" && (
+                    <FlowEditor
+                      component={selectedCompTemp}
+                      editComponent={(newProps) => {
+                        if (selectedCompTemp) {
+                          setComponentTemp({
+                            ...selectedCompTemp,
+                            ...newProps,
+                          });
+                        }
+                      }}
+                    />
+                  )}
+                  {activeTab === "effect" && (
+                    <EffectEditor
+                      component={selectedCompTemp}
+                      editComponent={(newProps) => {
+                        if (selectedCompTemp) {
+                          setComponentTemp({
+                            ...selectedCompTemp,
+                            ...newProps,
+                          });
+                        }
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+            </Panel>
+          </PanelGroup>
         </div>
 
-        {/* Chia làm 2 cột: Bên trái và bên phải */}
-        <div className="flex flex-row gap-5 p-6 border-t border-gray-200 pr-3 min-h-[70vh]">
-          <div className="flex-1 overflow-y-auto border border-gray-300">
-            {/* Nội dung phía bên trái với scroll và max-height */}
-            <ComponentRenderer
-              component={selectedCompTemp}
-              isEditPopup={true}
-              containerWidth={containerWidth}
-            />
-          </div>
-          <div className="flex-1 overflow-y-auto overflow-x-hidden pr-3 ">
-            {/* Popup Content phía bên phải */}
-            <ComponentEditor
-              component={selectedCompTemp}
-              editComponent={(newProps) => {
+        {/* Footer with Actions */}
+        <div className="sticky bottom-0 p-4 border-t border-gray-200 bg-white z-10">
+          {selectedCompTemp.actionType !== "none" &&
+            selectedCompTemp.actionType &&
+            generateFlowDescription(selectedCompTemp) && (
+              <div className="text-sm text-gray-600 mb-2">
+                {generateFlowDescription(selectedCompTemp)}
+              </div>
+            )}
+          <div className="flex justify-end">
+            <button
+              className="text-gray-500 hover:text-gray-700 px-4 py-2 rounded mr-2 focus:outline-none"
+              onClick={() => setSelectedComponent(null)}
+            >
+              Đóng
+            </button>
+            <button
+              className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 focus:outline-none"
+              onClick={() => {
                 if (selectedCompTemp) {
-                  setComponentTemp({ ...selectedCompTemp, ...newProps });
-                }
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Nút Cập nhật, không cuộn theo, nằm dưới cùng */}
-        <div className="p-4 border-t border-gray-200 flex justify-end bg-white">
-          <button
-            className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 focus:outline-none"
-            onClick={() => {
-              if (selectedCompTemp) {
-                setComponents((prevComponents) =>
-                  prevComponents.map((comp) =>
+                  const listComps = components.map((comp) =>
                     comp.id === selectedCompTemp.id
                       ? { ...comp, ...selectedCompTemp }
                       : comp,
-                  ),
-                );
-                setSelectedComponent(null);
-              }
-            }}
-          >
-            Cập nhật
-          </button>
+                  );
+                  setComponents(listComps);
+                  setSelectedComponent(null);
+                }
+              }}
+            >
+              Cập nhật
+            </button>
+          </div>
         </div>
       </div>
     </div>

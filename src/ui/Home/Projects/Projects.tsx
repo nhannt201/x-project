@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Tooltip from "@mui/material/Tooltip";
 import defaultThumb from "../../../../public/images/default_web_thumbnail.png";
+import _isEmpty from "lodash/isEmpty";
 interface ProjectsProps {
   data: ListProject[];
 }
@@ -331,7 +332,9 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                       prefetch
                     >
                       <Image
-                        src={project.cover ?? defaultThumb}
+                        src={
+                          _isEmpty(project.cover) ? defaultThumb : project.cover
+                        }
                         alt={`${project.name} Cover`}
                         className="w-full h-32 object-cover rounded-md "
                         width={400}

@@ -485,6 +485,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             useCSSTransforms={false}
             isResizable={!isPreview}
             isDraggable={!isPreview}
+            draggableHandle=".drag-handle" // Thêm dòng này để có thể mouse event trên component
           >
             {components.map((comp) => (
               <div
@@ -499,6 +500,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                           : "border border-gray-300"
                       } transition-opacity duration-300 transform`
                 }
+                onDoubleClick={(e) => {
+                  e.stopPropagation();
+                  if (isPreview) return;
+                  setSelectedComponent(comp.id);
+                  setClickComp(comp.id);
+                }}
                 onContextMenu={(e) => {
                   e.stopPropagation();
                   if (isPreview) return;
@@ -535,7 +542,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
                 onClick={handleEdit}
               >
-                Chỉnh sửa
+                Chỉnh sửa (Double Click)
               </li>
               <li
                 className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
@@ -629,8 +636,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         isPopupOpen={selectedComponent != null}
         selectedComp={selectedComp}
         setSelectedComponent={setSelectedComponent}
-        setComponents={setComponents}
-        key="componentEditor"
+        components={components}
+        setComponents={(components: ComponentType[]) => {
+          setComponents(components);
+          updateComponents(components);
+        }}
+        key={`componentEditor${selectedComp?.id}`}
         containerWidth={layoutWidthComputed}
       />
 
