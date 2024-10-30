@@ -1,4 +1,3 @@
-// components/ProjectsPage.tsx
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -12,28 +11,34 @@ import {
 } from "react-icons/fa";
 import ActionMenu from "./ActionMenu";
 import NewProjectModal from "./NewProjectModal";
-import EditProjectModal from "./EditProjectModal"; // Import EditProjectModal
+import EditProjectModal from "./EditProjectModal";
 import { ListProject } from "@/types/project";
 import Image from "next/image";
 import { deleteProjectAction } from "@/app/actions/projectActions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Tooltip from "@mui/material/Tooltip";
 import defaultThumb from "../../../../public/images/default_web_thumbnail.png";
 import _isEmpty from "lodash/isEmpty";
+import useLocalStorage from "@/hooks/useLocalStorage"; // Import custom hook
+
 interface ProjectsProps {
   data: ListProject[];
 }
 
+type ViewMode = "grid" | "list";
+type SortType = "name" | "createdAt" | "updatedAt";
+type FilterType = "all" | "published" | "unpublished";
+
 export default function ProjectsPage({ data: projects }: ProjectsProps) {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"name" | "createdAt" | "updatedAt">(
-    "name",
-  );
-  const [filterBy, setFilterBy] = useState<"all" | "published" | "unpublished">(
+  // Sử dụng custom hook để quản lý viewMode, sortBy, và filterBy
+  const [viewMode, setViewMode] = useLocalStorage<ViewMode>("viewMode", "grid");
+  const [sortBy, setSortBy] = useLocalStorage<SortType>("sortBy", "name");
+  const [filterBy, setFilterBy] = useLocalStorage<FilterType>(
+    "filterBy",
     "all",
   );
+  const [searchQuery, setSearchQuery] = useState("");
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<{
     isOpen: boolean;
@@ -316,61 +321,54 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
           {viewMode === "grid" ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {filteredProjects.map((project) => (
-                <Tooltip
+                <div
                   key={project.documentId}
-                  title={project.name}
-                  disableInteractive={true}
+                  className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-300 relative flex flex-col p-4"
                 >
-                  <div
-                    key={project.documentId}
-                    className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-300 relative flex flex-col p-4"
+                  {/* Bỏ Link bọc toàn bộ thẻ */}
+                  <Link
+                    href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
+                    className="block flex-1"
+                    prefetch
                   >
-                    {/* Bỏ Link bọc toàn bộ thẻ */}
-                    <Link
-                      href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
-                      className="block flex-1"
-                      prefetch
-                    >
-                      <Image
-                        src={
-                          _isEmpty(project.cover) ? defaultThumb : project.cover
-                        }
-                        alt={`${project.name} Cover`}
-                        className="w-full h-32 object-cover rounded-md "
-                        width={400}
-                        height={400}
-                        priority
-                      />
-                    </Link>
-                    <div className="mt-2 flex justify-between items-center">
-                      {/* Phần chứa tên và trạng thái vẫn là link */}
-                      <div>
-                        <Link
-                          href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
-                          prefetch
-                        >
-                          <h3 className="text-xl font-semibold text-gray-800 w-52 truncate">
-                            {project.name}
-                          </h3>
+                    <Image
+                      src={
+                        _isEmpty(project.cover) ? defaultThumb : project.cover
+                      }
+                      alt={`${project.name} Cover`}
+                      className="w-full h-32 object-cover rounded-md "
+                      width={400}
+                      height={400}
+                      priority
+                    />
+                  </Link>
+                  <div className="mt-2 flex justify-between items-center">
+                    {/* Phần chứa tên và trạng thái vẫn là link */}
+                    <div>
+                      <Link
+                        href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
+                        prefetch
+                      >
+                        <h3 className="text-xl font-semibold text-gray-800 w-52 truncate">
+                          {project.name}
+                        </h3>
 
-                          <p className="text-sm text-gray-500 mt-1">
-                            {project.isPublished
-                              ? "Đã xuất bản"
-                              : "Chưa xuất bản"}
-                          </p>
-                        </Link>
-                      </div>
-                      {/* Đặt Action Menu bên ngoài Link */}
-                      <div>
-                        <ActionMenu
-                          onDelete={() => handleDelete(project.documentId)}
-                          onEdit={() => handleEdit(project)} // Pass onEdit
-                          isGridView={true}
-                        />
-                      </div>
+                        <p className="text-sm text-gray-500 mt-1">
+                          {project.isPublished
+                            ? "Đã xuất bản"
+                            : "Chưa xuất bản"}
+                        </p>
+                      </Link>
+                    </div>
+                    {/* Đặt Action Menu bên ngoài Link */}
+                    <div>
+                      <ActionMenu
+                        onDelete={() => handleDelete(project.documentId)}
+                        onEdit={() => handleEdit(project)} // Pass onEdit
+                      />
                     </div>
                   </div>
-                </Tooltip>
+                </div>
               ))}
             </div>
           ) : (
@@ -387,49 +385,40 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
               </div>
               {/* Các hàng dự án */}
               {filteredProjects.map((project) => (
-                <Tooltip
+                <div
                   key={project.documentId}
-                  title={project.name}
-                  disableInteractive={true}
+                  className="grid grid-cols-6 gap-4 items-center bg-white rounded-lg shadow hover:bg-gray-100 transition-colors duration-300 p-4"
                 >
-                  <div
-                    key={project.documentId}
-                    className="grid grid-cols-6 gap-4 items-center bg-white rounded-lg shadow hover:bg-gray-100 transition-colors duration-300 p-4"
+                  {/* Đặt Link chỉ vào phần tên của project */}
+                  <Link
+                    href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
+                    className="col-span-2 flex items-center space-x-4"
+                    prefetch
                   >
-                    {/* Đặt Link chỉ vào phần tên của project */}
-                    <Link
-                      href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
-                      className="col-span-2 flex items-center space-x-4"
-                      prefetch
-                    >
-                      <div>
-                        <h3 className="text-lg font-semibold text-gray-800 w-96 truncate">
-                          {project.name}
-                        </h3>
-                        <p className="text-sm text-gray-500">
-                          {project.isPublished
-                            ? "Đã xuất bản"
-                            : "Chưa xuất bản"}
-                        </p>
-                      </div>
-                    </Link>
-                    <div>Tiêu chuẩn</div>
-                    <div suppressHydrationWarning>
-                      {new Date(project.createdAt).toLocaleDateString("vi-VN")}
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-800 w-96 truncate">
+                        {project.name}
+                      </h3>
+                      <p className="text-sm text-gray-500">
+                        {project.isPublished ? "Đã xuất bản" : "Chưa xuất bản"}
+                      </p>
                     </div>
-                    <div suppressHydrationWarning>
-                      {new Date(project.updatedAt).toLocaleDateString("vi-VN")}
-                    </div>
-                    <div className="text-center">
-                      {/* Đặt Action Menu bên ngoài Link để tránh việc nhấn vào Action gây kích hoạt liên kết */}
-                      <ActionMenu
-                        onDelete={() => handleDelete(project.documentId)}
-                        onEdit={() => handleEdit(project)} // Pass onEdit
-                        isGridView={false}
-                      />
-                    </div>
+                  </Link>
+                  <div>Tiêu chuẩn</div>
+                  <div suppressHydrationWarning>
+                    {new Date(project.createdAt).toLocaleDateString("vi-VN")}
                   </div>
-                </Tooltip>
+                  <div suppressHydrationWarning>
+                    {new Date(project.updatedAt).toLocaleDateString("vi-VN")}
+                  </div>
+                  <div className="text-center">
+                    {/* Đặt Action Menu bên ngoài Link để tránh việc nhấn vào Action gây kích hoạt liên kết */}
+                    <ActionMenu
+                      onDelete={() => handleDelete(project.documentId)}
+                      onEdit={() => handleEdit(project)} // Pass onEdit
+                    />
+                  </div>
+                </div>
               ))}
             </div>
           )}

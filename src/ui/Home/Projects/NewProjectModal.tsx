@@ -31,6 +31,7 @@ const strings = {
   create: "Tạo",
   none: "Không có",
   nameRequired: "Tên trang web không được để trống.",
+  nameTooLong: "Tên trang web không được vượt quá 25 ký tự.", // Thêm thông báo lỗi
   subdomainRequired: "Tên miền phụ không được để trống.",
   subdomainInvalid:
     "Tên miền phụ chỉ chứa chữ thường, số và dấu gạch ngang, không bắt đầu hoặc kết thúc bằng dấu gạch ngang.",
@@ -192,6 +193,10 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
     if (!name.trim()) {
       setField("nameError", strings.nameRequired);
       hasError = true;
+    } else if (name.length > 25) {
+      // Kiểm tra độ dài tên
+      setField("nameError", strings.nameTooLong);
+      hasError = true;
     } else {
       setField("nameError", null);
     }
@@ -298,10 +303,16 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
             onChange={(e) => setField("name", e.target.value)}
             placeholder={strings.enterProjectName}
             required
+            maxLength={25} // Giới hạn 25 ký tự
           />
-          {nameError && (
-            <p className="text-sm text-red-500 mt-1">{nameError}</p>
-          )}
+          <div className="flex justify-between items-center mt-1">
+            {nameError && <p className="text-sm text-red-500">{nameError}</p>}
+            <p
+              className={`text-sm ${name.length === 25 ? "text-red-500" : "text-gray-500"}`}
+            >
+              {name.length}/25 {strings.characters}
+            </p>
+          </div>
         </div>
 
         <div className="mb-4">

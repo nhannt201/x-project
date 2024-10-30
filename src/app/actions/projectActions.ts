@@ -26,6 +26,7 @@ export async function getProjectsByUser() {
           publishedAt: {
             $notNull: true,
           },
+          is_deleted: false,
         },
       },
     },

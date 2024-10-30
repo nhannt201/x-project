@@ -6,14 +6,9 @@ import { FaChevronDown, FaEdit, FaTrash } from "react-icons/fa";
 interface ActionMenuProps {
   onDelete: () => void;
   onEdit: () => void;
-  isGridView: boolean;
 }
 
-const ActionMenu: React.FC<ActionMenuProps> = ({
-  onDelete,
-  onEdit,
-  isGridView,
-}) => {
+const ActionMenu: React.FC<ActionMenuProps> = ({ onDelete, onEdit }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
