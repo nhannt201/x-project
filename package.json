@@ -35,7 +35,8 @@
     "react-resizable": "^3.0.5",
     "react-resizable-panels": "^2.1.6",
     "react-rnd": "^10.4.13",
-    "tailwind-scrollbar": "^3.1.0"
+    "tailwind-scrollbar": "^3.1.0",
+    "uuid": "^11.0.2"
   },
   "devDependencies": {
     "@types/jsonwebtoken": "^9.0.7",

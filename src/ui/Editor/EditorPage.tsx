@@ -15,6 +15,7 @@ import { Alert, Backdrop, CircularProgress, Snackbar } from "@mui/material";
 import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/app/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
+import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
 
 // Mapping giữa ViewType và key trong LayoutResponsive
 const viewToLayoutKeyMap: Record<ViewType, keyof LayoutResponsive> = {
@@ -237,6 +238,12 @@ function EditorPage({ projectData }: { projectData: Project }) {
             {activeTab === "components" && !selectedComp && (
               <Collapsed onToggle={() => setActiveTab(null)}>
                 <ListComponent addComponent={addComponent} />
+              </Collapsed>
+            )}
+
+            {activeTab === "media" && !selectedComp && (
+              <Collapsed onToggle={() => setActiveTab(null)}>
+                <MediaComponent />
               </Collapsed>
             )}
           </>

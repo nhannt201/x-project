@@ -39,8 +39,15 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "images.pexels.com",
+        port: "",
+        pathname: "/**",
+      },
     ],
   },
+  productionBrowserSourceMaps: false, // Tắt source maps trong môi trường production
 };
 
 export default nextConfig;

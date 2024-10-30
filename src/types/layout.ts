@@ -30,7 +30,8 @@ export type ComponentType = {
   TextType &
   ButtonType &
   FlowType &
-  EffectType;
+  EffectType &
+  DropImageType;
 
 type Layout = {
   x: number;
@@ -51,8 +52,8 @@ export type CellFormatting = {
 };
 
 export type CellData = {
-  content: string;
-  formatting: CellFormatting;
+  content?: string;
+  formatting?: CellFormatting;
 };
 
 type TableType = {
@@ -117,4 +118,11 @@ type FlowType = {
 
 type EffectType = {
   effectType?: string;
+};
+
+export type DropImageType = {
+  src?: string;
+  width?: number;
+  height?: number;
+  type?: string;
 };

@@ -21,6 +21,7 @@ import {
 } from "@/utils/constant";
 import PopupEditor from "@/ui/Editor/Layout/PopupEditor";
 import { ViewType } from "@/types/editor";
+import _isEmpty from "lodash/isEmpty";
 
 const PADDING = 20;
 
@@ -208,29 +209,47 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const maxRows = layoutHeight / 3;
 
-  const onDrop = (layout: Layout[], layoutItem: Layout, _event: DragEvent) => {
+  const getDropComponent = (_event: DragEvent, layoutItem: Layout): unknown => {
+    const imageData = _event.dataTransfer?.getData("imageData");
     const componentData = _event.dataTransfer?.getData("componentData");
-    if (!componentData) return;
 
-    const {
-      droppedType,
-      droppedContent,
-      droppedSize: { height: itemHeight, width: itemWidth },
-    } = JSON.parse(componentData);
+    if (imageData) {
+      const imageDataObject = JSON.parse(imageData);
 
-    // Ensure item doesn't exceed max height
-    if (layoutItem.y + itemHeight * 10 > maxRows) {
-      layoutItem.y = maxRows - itemHeight * 10;
+      return {
+        type: imageDataObject.droppedType,
+        src: imageDataObject.droppedSrc,
+        objectFit: "contain",
+        w: 3,
+        h: 12,
+      };
     }
 
+    if (componentData) {
+      const componentDataObject = JSON.parse(componentData);
+      if (layoutItem.y + componentDataObject.height * 10 > maxRows) {
+        layoutItem.y = maxRows - componentDataObject.height * 10;
+      }
+      return {
+        type: componentDataObject.droppedType,
+        content: componentDataObject.droppedContent,
+        w: componentDataObject.droppedSize.width,
+        h: componentDataObject.droppedSize.height,
+      };
+    }
+
+    return {};
+  };
+
+  const onDrop = (layout: Layout[], layoutItem: Layout, _event: DragEvent) => {
+    const componentData = getDropComponent(_event, layoutItem) as ComponentType;
+    if (_isEmpty(componentData)) return;
+
     const newComponent: ComponentType = {
+      ...componentData,
       id: Date.now(),
-      type: droppedType,
-      content: droppedContent,
       x: layoutItem.x,
       y: layoutItem.y,
-      w: itemWidth,
-      h: itemHeight,
       minH: 2,
       minW: 3,
     };
@@ -614,7 +633,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 }`}
                 onClick={actionHistory.length > 0 ? handleUndo : undefined}
               >
-                Undo (Ctrl+Z)
+                Hoàn tác (Ctrl+Z)
               </li>
               <li
                 className={`px-4 py-2 ${
@@ -624,7 +643,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 }`}
                 onClick={redoHistory.length > 0 ? handleRedo : undefined}
               >
-                Redo (Ctrl+Y)
+                Làm lại (Ctrl+Y)
               </li>
               <li
                 className={`px-4 py-2 ${
@@ -634,7 +653,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 }`}
                 onClick={copiedComponent ? handlePaste : undefined}
               >
-                Paste (Ctrl+V)
+                Dán (Ctrl+V)
               </li>
             </ul>
           </ContextMenu>
