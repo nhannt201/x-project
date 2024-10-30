@@ -6,9 +6,9 @@
     transition: all 200ms ease;
     transition-property: left, top, width, height;
 }
-.react-grid-item.cssTransforms {
-    transition-property: transform, width, height;
-}
+/*.react-grid-item.cssTransforms {*/
+/*    transition-property: transform, width, height;*/
+/*}*/
 .react-grid-item.resizing {
     transition: none;
     z-index: 1;

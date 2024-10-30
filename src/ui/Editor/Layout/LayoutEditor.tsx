@@ -20,6 +20,7 @@ import {
   DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
 import PopupEditor from "@/ui/Editor/Layout/PopupEditor";
+import { ViewType } from "@/types/editor";
 
 const PADDING = 20;
 
@@ -32,8 +33,8 @@ type LayoutProps = {
   gridRef: React.RefObject<HTMLDivElement>;
   isOpenProjectSetting: boolean;
   isOpenTab: boolean;
-  activeView: "desktop" | "mobile" | "tablet";
-  setActiveView: (v: "desktop" | "mobile" | "tablet") => void;
+  activeView: ViewType;
+  setActiveView: (v: ViewType) => void;
   onSyncClick: () => void;
   isPreview: boolean;
 };
@@ -485,7 +486,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             autoSize={false}
             resizeHandles={["sw", "nw", "se", "ne"]}
             preventCollision={false}
-            useCSSTransforms={false}
+            useCSSTransforms={true}
             isResizable={!isPreview}
             isDraggable={!isPreview}
             isBounded={true}

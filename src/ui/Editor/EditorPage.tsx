@@ -14,9 +14,7 @@ import { saveComponentsAction } from "@/app/actions/pageActions";
 import { Alert, Backdrop, CircularProgress, Snackbar } from "@mui/material";
 import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/app/actions/projectActions";
-
-// Định nghĩa loại view
-type ViewType = "desktop" | "tablet" | "mobile";
+import { ActiveEditorTab, ViewType } from "@/types/editor";
 
 // Mapping giữa ViewType và key trong LayoutResponsive
 const viewToLayoutKeyMap: Record<ViewType, keyof LayoutResponsive> = {
@@ -62,9 +60,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
   const [selectedComponent, setSelectedComponent] = useState<number | null>(
     null,
   );
-  const [activeTab, setActiveTab] = useState<"pageList" | "components" | null>(
-    null,
-  );
+  const [activeTab, setActiveTab] = useState<ActiveEditorTab>(null);
   const [isProjectSettingsOpen, setIsProjectSettingsOpen] = useState(false);
   const [showMessage, setShowMessage] = useState<{
     shown?: boolean;
@@ -143,7 +139,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
       ? currentComponents.find((comp) => comp.id === selectedComponent) || null
       : null;
 
-  const handleToggleTab = (tab: "pageList" | "components") => {
+  const handleToggleTab = (tab: ActiveEditorTab) => {
     setActiveTab((prev) => (prev === tab ? null : tab));
     setSelectedComponent(null);
   };

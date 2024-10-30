@@ -106,7 +106,7 @@ const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
             containerPadding={[0, 0]}
             allowOverlap={true}
             autoSize={false}
-            useCSSTransforms={false}
+            useCSSTransforms={true}
           >
             {currentLayout.map((comp) => (
               <div key={comp.id}>

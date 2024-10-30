@@ -1,4 +1,3 @@
-// src/components/LayoutToolbar.tsx
 import React, { useEffect, useState } from "react";
 import {
   FaCog,
@@ -15,6 +14,7 @@ import {
 import { TbZoomReset } from "react-icons/tb";
 
 import Tooltip from "@mui/material/Tooltip";
+import { ViewType } from "@/types/editor";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -31,7 +31,7 @@ interface LayoutToolbarProps {
   onRedo: () => void;
   canUndo: boolean;
   canRedo: boolean;
-  activeView: "desktop" | "mobile" | "tablet";
+  activeView: ViewType;
   isPreview: boolean;
 }
 
