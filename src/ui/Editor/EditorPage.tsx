@@ -9,7 +9,7 @@ import ListComponent from "./SidebarLeft/ListComponent";
 import LayoutEditor from "./Layout/LayoutEditor";
 import { ComponentType, LayoutResponsive } from "@/types/layout";
 import { Project } from "@/types/project";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { saveComponentsAction } from "@/app/actions/pageActions";
 import { Alert, Backdrop, CircularProgress, Snackbar } from "@mui/material";
 import html2canvas from "html2canvas-pro";
@@ -39,7 +39,8 @@ function EditorPage({ projectData }: { projectData: Project }) {
     projectId: string;
   }>();
 
-  const { default_page, page_layouts } = projectData;
+  const router = useRouter();
+  const { default_page, page_layouts, cover } = projectData;
 
   const currentPage =
     page_layouts.find((p) => p.documentId === pageId) ?? default_page;
@@ -74,12 +75,12 @@ function EditorPage({ projectData }: { projectData: Project }) {
   const gridRef = useRef<HTMLDivElement>(null);
 
   // Hàm tạo thumbnail
-  const getThumbnail = async () => {
+  const createThumbnail = async () => {
     if (gridRef.current) {
       const canvas = await html2canvas(gridRef.current, { useCORS: true });
       canvas.toBlob(async (blob) => {
         if (blob) {
-          await updateCoverAction(projectId, blob);
+          await updateCoverAction(projectId, cover?.id, blob);
         }
       }, "image/png");
     }
@@ -151,10 +152,11 @@ function EditorPage({ projectData }: { projectData: Project }) {
   const handleSave = async () => {
     try {
       setShowMessage({ shownBackdrop: true });
-      await getThumbnail();
+      await createThumbnail();
       await saveComponentsAction(pageId, {
         data: { lg: lgComponents, sm: smComponents, xs: xsComponents },
       });
+      router.refresh();
       setShowMessage({
         shown: true,
         shownBackdrop: false,
@@ -212,6 +214,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
         handleSave={handleSave}
         handlePublish={handleEdit}
         pageName={currentPage.title}
+        webName={projectData.name}
         projectData={projectData}
         isSettingsOpen={isProjectSettingsOpen}
         setIsSettingsOpen={setIsProjectSettingsOpen}

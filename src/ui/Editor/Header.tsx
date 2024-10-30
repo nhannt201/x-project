@@ -21,6 +21,7 @@ interface HeaderProps {
   handleSave: () => void;
   handlePublish: () => void;
   pageName: string;
+  webName: string;
   projectData: Project;
   setIsSettingsOpen: (bool: boolean) => void;
   isSettingsOpen: boolean;
@@ -33,6 +34,7 @@ const Header: FC<HeaderProps> = ({
   handleSave,
   handlePublish,
   pageName,
+  webName,
   projectData,
   setIsSettingsOpen,
   isSettingsOpen,
@@ -92,7 +94,9 @@ const Header: FC<HeaderProps> = ({
               <FiArrowLeft className="text-lg" />
             </Tooltip>
           </Link>
-          <h1 className="text-lg font-bold">UYU</h1>
+          <h1 className="text-lg font-bold truncate w-[230px]">
+            {webName ?? "UYU"}
+          </h1>
         </div>
 
         {/* Tên trang hiện tại */}

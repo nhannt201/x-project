@@ -8,6 +8,7 @@ import {
   toSlug,
   MAIN_DOMAIN,
   MAX_SUBDOMAIN_LENGTH,
+  generateRandomString,
 } from "@/utils/projectUltils";
 import {
   checkSubdomainAction,
@@ -42,15 +43,6 @@ const strings = {
   cannotCheckSubdomain: "Không thể kiểm tra tên miền phụ.",
   emptySubdomainError:
     "Không thể tạo tên miền phụ mới vì tên miền phụ hiện tại trống.",
-};
-
-// Hàm tạo chuỗi ngẫu nhiên gồm các chữ cái
-const generateRandomString = (length: number = 4): string => {
-  const chars = "abcdefghijklmnopqrstuvwxyz";
-  return Array.from(
-    { length },
-    () => chars[Math.floor(Math.random() * chars.length)],
-  ).join("");
 };
 
 interface NewProjectModalProps {

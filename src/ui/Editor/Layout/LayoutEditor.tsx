@@ -53,6 +53,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   isPreview = false,
 }) => {
   const layoutRef = useRef<HTMLDivElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   // State để lưu trữ chiều rộng của gridRef
   const [gridWidth, setGridWidth] = useState<number>(
@@ -470,9 +471,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             transformScale={zoom}
             onDragStart={() => {
               handleCloseContextMenu();
+              setIsDragging(true);
             }}
             onDragStop={(currentLayout: Layout[]) => {
               if (isPreview) return;
+              setIsDragging(false);
               onLayoutChange(currentLayout);
             }}
             compactType={null}
@@ -485,7 +488,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             useCSSTransforms={false}
             isResizable={!isPreview}
             isDraggable={!isPreview}
-            draggableHandle=".drag-handle" // Thêm dòng này để có thể mouse event trên component
           >
             {components.map((comp) => (
               <div
@@ -503,8 +505,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 onDoubleClick={(e) => {
                   e.stopPropagation();
                   if (isPreview) return;
-                  setSelectedComponent(comp.id);
-                  setClickComp(comp.id);
+                  if (!isDragging) {
+                    setSelectedComponent(comp.id);
+                    setClickComp(comp.id);
+                  }
                 }}
                 onContextMenu={(e) => {
                   e.stopPropagation();
@@ -514,9 +518,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 }}
                 onClick={() => {
                   if (isPreview) return;
-                  handleCloseContextMenu();
-                  setClickComp(comp.id);
-                  if (isOpenTab) setSelectedComponent(null);
+                  if (!isDragging) {
+                    handleCloseContextMenu();
+                    setClickComp(comp.id);
+                    if (isOpenTab) setSelectedComponent(null);
+                  }
                 }}
               >
                 <ComponentRenderer component={comp} isEditMode={!isPreview} />

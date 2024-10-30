@@ -17,6 +17,8 @@ const strings = {
   close: "Đóng",
   projectName: "Tên trang web",
   enterProjectName: "Nhập tên trang web",
+  projectNameTooLong: "Tên trang web không được vượt quá 25 ký tự.",
+  projectNameRequired: "Tên trang web không được để trống.",
   customSubdomain: "Tên miền phụ",
   enterCustomSubdomain: "Nhập tên miền phụ",
   customDomain: "Tên miền tùy chỉnh",
@@ -102,21 +104,13 @@ const disallowedDomains: string[] = [
   ".icu",
 ];
 
-// Hàm chuyển đổi tên dự án thành slug không chứa dấu gạch ngang (nếu cần)
-const toSlugNoHyphen = (text: string): string => {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s]/g, "") // Loại bỏ ký tự không hợp lệ
-    .replace(/\s+/g, ""); // Loại bỏ dấu cách
-};
-
 interface State {
   projectName: string;
   customSubdomain: string;
   customDomain: string;
   defaultPage: { name: string; value: string };
   errors: {
+    projectName?: string;
     subdomain: string;
     domain: string;
   };
@@ -330,12 +324,15 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     e.preventDefault();
 
     let valid = true;
-    const newErrors = { ...state.errors };
+    const newErrors: State["errors"] = { ...state.errors };
 
     // Kiểm tra tên dự án
     if (!projectName.trim()) {
       valid = false;
-      // Có thể thêm thông báo lỗi cho tên dự án nếu cần
+      newErrors.projectName = strings.projectNameRequired;
+    } else if (projectName.length > 25) {
+      valid = false;
+      newErrors.projectName = strings.projectNameTooLong;
     }
 
     // Kiểm tra subdomain
@@ -463,17 +460,41 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
                   type="text"
                   id="projectName"
                   ref={firstInputRef}
-                  className="w-full p-2 px-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={`w-full p-2 px-4 border ${
+                    errors.projectName ? "border-red-500" : "border-gray-300"
+                  } rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
                   placeholder={strings.enterProjectName}
                   value={projectName}
                   onChange={(e) =>
                     setState((prev) => ({
                       ...prev,
-                      projectName: e.target.value,
+                      projectName: e.target.value.slice(0, 25), // Giới hạn 25 ký tự
+                      errors: {
+                        ...prev.errors,
+                        projectName: "", // Xóa lỗi khi người dùng nhập
+                      },
                     }))
                   }
                   required
+                  maxLength={25} // Thêm thuộc tính maxLength
                 />
+                <div className="flex justify-between mt-1">
+                  {errors.projectName && (
+                    <p className="text-sm text-red-600 flex items-center">
+                      <FiAlertCircle className="mr-1" />
+                      {errors.projectName}
+                    </p>
+                  )}
+                  <p
+                    className={`text-sm ${
+                      projectName.length === 25
+                        ? "text-red-600"
+                        : "text-gray-500"
+                    }`}
+                  >
+                    {projectName.length}/25 ký tự
+                  </p>
+                </div>
               </div>
 
               {/* Subdomain Tùy Chỉnh */}

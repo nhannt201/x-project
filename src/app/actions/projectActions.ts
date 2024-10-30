@@ -7,11 +7,12 @@ import {
 } from "@/services/projectService";
 import { createPage } from "@/services/pageServices";
 
-import { isValidSubdomain } from "@/utils/projectUltils";
+import { generateRandomString, isValidSubdomain } from "@/utils/projectUltils";
 import isEmpty from "lodash/isEmpty";
 import { DEFAULT_CONFIG } from "@/utils/constant";
 import { getUser, getUserParams } from "@/services/userServices";
-import { uploadFileStrapi } from "@/services/uploadService";
+import { deleteFileStrapi, uploadFileStrapi } from "@/services/uploadService";
+import _truncate from "lodash/truncate";
 
 export async function getProjectsByUser() {
   const user = await getUser();
@@ -86,10 +87,16 @@ export async function createProjectAction({
   };
 }
 
-export async function updateCoverAction(projectId: string, blob: Blob) {
+export async function updateCoverAction(
+  projectId: string,
+  oldImageId: number | undefined,
+  blob: Blob,
+) {
+  if (oldImageId) await deleteFileStrapi(oldImageId);
   const data = await uploadFileStrapi(blob);
   const imageData = data[0];
   await updateProject(projectId, { cover: imageData.id });
+
   return {
     status: true,
     message: "Đã lưu ảnh thu nhỏ!",
@@ -105,7 +112,7 @@ export async function deleteProjectAction(
 
   return {
     status: true,
-    message: "Đã cập nhật project thành công!",
+    message: "Đã cập nhật web thành công!",
   };
 }
 
@@ -126,7 +133,17 @@ export async function updateProjectAction(
     };
   }
 
-  await updateProject(projectId, data);
+  // Đảm bảo subdomain lun lớn hơn 5 kí tự.
+  const subdomain =
+    data.subdomain.length < 5
+      ? data.subdomain + generateRandomString(4)
+      : data.subdomain;
+
+  await updateProject(projectId, {
+    ...data,
+    name: _truncate(data.name, { length: 25 }), // Đảm bảo tên ko vượt quá 25 kí tự.
+    subdomain,
+  });
 
   return {
     status: true,

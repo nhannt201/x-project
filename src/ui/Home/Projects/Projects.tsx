@@ -349,7 +349,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                         href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
                         prefetch
                       >
-                        <h3 className="text-xl font-semibold text-gray-800 w-52 truncate">
+                        <h3 className="text-xl font-semibold text-gray-800 w-60 truncate">
                           {project.name}
                         </h3>
 
