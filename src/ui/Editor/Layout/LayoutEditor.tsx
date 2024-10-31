@@ -3,8 +3,8 @@ import GridLayout, { Layout } from "react-grid-layout";
 import { ComponentType } from "@/types/layout";
 import { isLayoutEqual } from "@/utils/layoutUtils";
 import useGridSettings from "@/hooks/useGridSettings";
-import "./gridLayout.css";
-import "./effect.css";
+import "../Styles/gridLayout.css";
+import "../Styles/effect.css";
 import "react-resizable/css/styles.css";
 import { Page } from "@/types/page";
 import PageSettingsDialog from "../Modal/PageSettingsDialog";
@@ -23,6 +23,7 @@ import {
 import PopupEditor from "@/ui/Editor/Layout/PopupEditor";
 import { ViewType } from "@/types/editor";
 import _isEmpty from "lodash/isEmpty";
+import MenuItems from "@/ui/Editor/Layout/MenuItems";
 
 const PADDING = 20;
 
@@ -553,106 +554,30 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             ))}
           </GridLayout>
         </div>
-        <PageSettingsDialog
-          open={openSettings}
-          onClose={handleCloseSettings}
-          currentSettings={settings}
-        />
-
-        {/* Component Context Menu */}
-        {contextMenu && (
-          <ContextMenu
-            mouseX={contextMenu.mouseX}
-            mouseY={contextMenu.mouseY}
-            onClose={handleCloseContextMenu}
-          >
-            <ul className="bg-white shadow-md rounded-md overflow-hidden">
-              <li
-                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                onClick={handleEdit}
-              >
-                Chỉnh sửa (Double Click)
-              </li>
-              <li
-                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                onClick={bringToFront}
-              >
-                Đưa lên trên cùng
-              </li>
-              <li
-                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                onClick={sendBackward}
-              >
-                Đưa xuống dưới cùng
-              </li>
-              <li
-                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                onClick={handleCopy}
-              >
-                Sao chép (Ctrl+C)
-              </li>
-              <li
-                className={`px-4 py-2 ${
-                  !copiedComponent
-                    ? "text-gray-400 cursor-not-allowed"
-                    : "hover:bg-gray-100 cursor-pointer"
-                }`}
-                onClick={copiedComponent ? handlePaste : undefined}
-              >
-                Dán (Ctrl+V)
-              </li>
-              <li
-                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                onClick={handleDelete}
-              >
-                Xóa (Del)
-              </li>
-            </ul>
-          </ContextMenu>
-        )}
-
-        {/* Background Context Menu */}
-        {backgroundContextMenu && (
-          <ContextMenu
-            mouseX={backgroundContextMenu.mouseX}
-            mouseY={backgroundContextMenu.mouseY}
-            onClose={handleCloseContextMenu}
-          >
-            <ul className="bg-white shadow-md rounded-md overflow-hidden">
-              <li
-                className={`px-4 py-2 ${
-                  actionHistory.length === 0
-                    ? "text-gray-400 cursor-not-allowed"
-                    : "hover:bg-gray-100 cursor-pointer"
-                }`}
-                onClick={actionHistory.length > 0 ? handleUndo : undefined}
-              >
-                Hoàn tác (Ctrl+Z)
-              </li>
-              <li
-                className={`px-4 py-2 ${
-                  redoHistory.length === 0
-                    ? "text-gray-400 cursor-not-allowed"
-                    : "hover:bg-gray-100 cursor-pointer"
-                }`}
-                onClick={redoHistory.length > 0 ? handleRedo : undefined}
-              >
-                Làm lại (Ctrl+Y)
-              </li>
-              <li
-                className={`px-4 py-2 ${
-                  !copiedComponent
-                    ? "text-gray-400 cursor-not-allowed"
-                    : "hover:bg-gray-100 cursor-pointer"
-                }`}
-                onClick={copiedComponent ? handlePaste : undefined}
-              >
-                Dán (Ctrl+V)
-              </li>
-            </ul>
-          </ContextMenu>
-        )}
       </div>
+
+      <PageSettingsDialog
+        open={openSettings}
+        onClose={handleCloseSettings}
+        currentSettings={settings}
+      />
+
+      <MenuItems
+        contextMenu={contextMenu}
+        handleCloseContextMenu={handleCloseContextMenu}
+        handleEdit={handleEdit}
+        bringToFront={bringToFront}
+        sendBackward={sendBackward}
+        handleCopy={handleCopy}
+        copiedComponent={copiedComponent}
+        handlePaste={handlePaste}
+        backgroundContextMenu={backgroundContextMenu}
+        actionHistory={actionHistory}
+        handleDelete={handleDelete}
+        handleUndo={handleUndo}
+        handleRedo={handleRedo}
+        redoHistory={redoHistory}
+      />
 
       <PopupEditor
         isPopupOpen={selectedComponent != null}

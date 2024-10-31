@@ -1,12 +1,7 @@
 // src/hooks/useContextMenu.ts
 
 import { useState } from "react";
-
-type ContextMenuState = {
-  mouseX: number;
-  mouseY: number;
-  componentId: number | null;
-} | null;
+import { ContextMenuState } from "@/types/editor";
 
 export default function useContextMenu() {
   const [contextMenu, setContextMenu] = useState<ContextMenuState>(null);
@@ -17,7 +12,7 @@ export default function useContextMenu() {
 
   const handleContextMenu = (
     event: React.MouseEvent,
-    componentId: number | null
+    componentId: number | null,
   ) => {
     event.preventDefault();
 

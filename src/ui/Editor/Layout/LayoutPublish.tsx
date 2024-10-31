@@ -7,8 +7,8 @@ import useGridSettings from "@/hooks/useGridSettings";
 import { Page } from "@/types/page";
 import ComponentRenderer from "../Components/ComponentRenderer";
 import "react-resizable/css/styles.css";
-import "./gridLayout.css";
-import "./effect.css";
+import "../Styles/gridLayout.css";
+import "../Styles/effect.css";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import useWindowSize from "@/hooks/useWindowSize";
 import {
