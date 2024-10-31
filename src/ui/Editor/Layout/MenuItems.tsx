@@ -10,7 +10,7 @@ interface MenuItemsProps {
   bringToFront: () => void;
   sendBackward: () => void;
   handleCopy: () => void;
-  copiedComponent: ComponentType | null;
+  copiedComponent: boolean;
   handlePaste: () => void;
   backgroundContextMenu: {
     mouseX: number;
@@ -21,6 +21,8 @@ interface MenuItemsProps {
   handleUndo: () => void;
   handleRedo: () => void;
   redoHistory: ComponentType[][];
+  isMultiSelect: boolean;
+  isMultiCopied: boolean;
 }
 
 export default function MenuItems({
@@ -30,7 +32,6 @@ export default function MenuItems({
   bringToFront,
   sendBackward,
   handleCopy,
-  copiedComponent,
   handlePaste,
   backgroundContextMenu,
   actionHistory,
@@ -38,6 +39,9 @@ export default function MenuItems({
   handleUndo,
   handleRedo,
   redoHistory,
+  isMultiSelect,
+  copiedComponent,
+  isMultiCopied,
 }: MenuItemsProps) {
   return (
     <>
@@ -49,29 +53,35 @@ export default function MenuItems({
           onClose={handleCloseContextMenu}
         >
           <ul className="bg-white shadow-md rounded-md overflow-hidden">
-            <li
-              className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-              onClick={handleEdit}
-            >
-              Chỉnh sửa (Double Click)
-            </li>
-            <li
-              className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-              onClick={bringToFront}
-            >
-              Đưa lên trên cùng
-            </li>
-            <li
-              className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-              onClick={sendBackward}
-            >
-              Đưa xuống dưới cùng
-            </li>
+            {!isMultiSelect && (
+              <>
+                <li
+                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                  onClick={handleEdit}
+                >
+                  Chỉnh sửa (Double Click)
+                </li>
+                <li
+                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                  onClick={bringToFront}
+                >
+                  Đưa lên trên cùng
+                </li>
+                <li
+                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                  onClick={sendBackward}
+                >
+                  Đưa xuống dưới cùng
+                </li>
+              </>
+            )}
             <li
               className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
               onClick={handleCopy}
             >
-              Sao chép (Ctrl+C)
+              {isMultiSelect
+                ? "Sao chép các thành phần đã chọn (Ctrl+C)"
+                : "Sao chép (Ctrl+C)"}
             </li>
             <li
               className={`px-4 py-2 ${
@@ -81,13 +91,15 @@ export default function MenuItems({
               }`}
               onClick={copiedComponent ? handlePaste : undefined}
             >
-              Dán (Ctrl+V)
+              {isMultiCopied
+                ? "Dán các thành phần đã sao chép (Ctrl+V)"
+                : "Dán (Ctrl+V)"}
             </li>
             <li
               className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
               onClick={handleDelete}
             >
-              Xóa (Del)
+              {isMultiSelect ? "Xóa các thành phần đã chọn (Del)" : "Xóa (Del)"}
             </li>
           </ul>
         </ContextMenu>
@@ -129,7 +141,9 @@ export default function MenuItems({
               }`}
               onClick={copiedComponent ? handlePaste : undefined}
             >
-              Dán (Ctrl+V)
+              {isMultiCopied
+                ? "Dán các thành phần đã sao chép (Ctrl+V)"
+                : "Dán (Ctrl+V)"}
             </li>
           </ul>
         </ContextMenu>
