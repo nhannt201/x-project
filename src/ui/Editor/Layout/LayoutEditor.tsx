@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import GridLayout, { Layout } from "react-grid-layout";
+import { Layout } from "react-grid-layout";
 import { ComponentType } from "@/types/layout";
 import { isLayoutEqual } from "@/utils/layoutUtils";
 import useGridSettings from "@/hooks/useGridSettings";
@@ -12,11 +12,9 @@ import LayoutToolbar from "./LayoutToolbar";
 import ComponentRenderer from "../Components/ComponentRenderer";
 import useContextMenu from "@/hooks/useContextMenu";
 import useUndoRedo from "@/hooks/useUndoRedo";
-import ContextMenu from "./ContextMenu";
 import {
   DEFAULT_COLS,
   DEFAULT_LG_WIDTH,
-  DEFAULT_ROWS_HEIGHT,
   DEFAULT_SM_WIDTH,
   DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
@@ -24,6 +22,7 @@ import PopupEditor from "@/ui/Editor/Layout/PopupEditor";
 import { ViewType } from "@/types/editor";
 import _isEmpty from "lodash/isEmpty";
 import MenuItems from "@/ui/Editor/Layout/MenuItems";
+import GridContainer from "@/ui/Editor/Layout/GridContainer";
 
 const PADDING = 20;
 
@@ -455,106 +454,83 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const transformScale = isPreview ? (gridWidth ?? 1) / DEFAULT_LG_WIDTH : zoom;
 
+  const handleBgContext = (e: React.MouseEvent) => {
+    if (isPreview) return;
+
+    handleContextMenu(e, null);
+    setSelectedComponent(null);
+  };
+
+  const onDragStart = () => {
+    handleCloseContextMenu();
+    setIsDragging(true);
+  };
+
+  const onDragStop = (currentLayout: Layout[]) => {
+    if (isPreview) return;
+    setIsDragging(false);
+    onLayoutChange(currentLayout);
+  };
   return (
     <div className={`flex flex-col flex-1 overflow-hidden`}>
-      <div
-        className={`flex-1 overflow-auto relative mr-12 bg-gray-200 layout-editor-detect`}
-        onClick={handleBackgroundClick}
-        onContextMenu={(e) => {
-          if (isPreview) return;
-
-          handleContextMenu(e, null);
-          setSelectedComponent(null);
-        }}
-        ref={gridRef}
-      >
-        <div
-          className={`mx-auto relative ${isPreview ? "" : "m-8"}`}
-          style={{
-            width: `${layoutWidthComputed}px`,
-            height: `${layoutHeight}px`,
-            backgroundColor: layoutColor,
-            transform: `scale(${transformScale})`,
-            transformOrigin: "top center",
-            transition: "transform 0.2s ease",
-          }}
-          ref={layoutRef}
-        >
-          <GridLayout
-            className="layout h-full"
-            layout={layout}
-            cols={DEFAULT_COLS}
-            rowHeight={DEFAULT_ROWS_HEIGHT}
-            width={layoutWidthComputed}
-            maxRows={maxRows}
-            onLayoutChange={onLayoutChange}
-            isDroppable={true}
-            onDrop={onDrop}
-            transformScale={zoom}
-            onDragStart={() => {
-              handleCloseContextMenu();
-              setIsDragging(true);
-            }}
-            onDragStop={(currentLayout: Layout[]) => {
+      <GridContainer
+        isPreview={isPreview}
+        handleBgContext={handleBgContext}
+        handleBackgroundClick={handleBackgroundClick}
+        gridRef={gridRef}
+        layoutWidthComputed={layoutWidthComputed}
+        layoutHeight={layoutHeight}
+        layoutColor={layoutColor}
+        transformScale={transformScale}
+        layoutRef={layoutRef}
+        layout={layout}
+        maxRows={maxRows}
+        onLayoutChange={onLayoutChange}
+        onDrop={onDrop}
+        zoom={zoom}
+        onDragStart={onDragStart}
+        onDragStop={onDragStop}
+        children={components.map((comp) => (
+          <div
+            key={comp.id}
+            id={`grid-item-${comp.id}`}
+            className={
+              isPreview
+                ? ""
+                : `grid-item border-b hover:bg-gray-100 cursor-pointer bg-transparent ${
+                    comp.id === clickComp
+                      ? "border border-gray-800"
+                      : "border border-gray-300"
+                  }`
+            }
+            onDoubleClick={(e) => {
+              e.stopPropagation();
               if (isPreview) return;
-              setIsDragging(false);
-              onLayoutChange(currentLayout);
+              if (!isDragging) {
+                setSelectedComponent(comp.id);
+                setClickComp(comp.id);
+              }
             }}
-            compactType={null}
-            margin={[0, 0]}
-            containerPadding={[0, 0]}
-            allowOverlap={true}
-            autoSize={false}
-            resizeHandles={["sw", "nw", "se", "ne"]}
-            preventCollision={false}
-            useCSSTransforms={true}
-            isResizable={!isPreview}
-            isDraggable={!isPreview}
-            isBounded={true}
+            onContextMenu={(e) => {
+              e.stopPropagation();
+              if (isPreview) return;
+              handleContextMenu(e, comp.id);
+              setSelectedComponent(null);
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isPreview) return;
+              if (!isDragging) {
+                handleCloseContextMenu();
+                setClickComp(comp.id);
+                if (isOpenTab) setSelectedComponent(null);
+              }
+            }}
           >
-            {components.map((comp) => (
-              <div
-                key={comp.id}
-                id={`grid-item-${comp.id}`}
-                className={
-                  isPreview
-                    ? ""
-                    : `grid-item border-b hover:bg-gray-100 cursor-pointer bg-transparent ${
-                        comp.id === clickComp
-                          ? "border border-gray-800"
-                          : "border border-gray-300"
-                      }`
-                }
-                onDoubleClick={(e) => {
-                  e.stopPropagation();
-                  if (isPreview) return;
-                  if (!isDragging) {
-                    setSelectedComponent(comp.id);
-                    setClickComp(comp.id);
-                  }
-                }}
-                onContextMenu={(e) => {
-                  e.stopPropagation();
-                  if (isPreview) return;
-                  handleContextMenu(e, comp.id);
-                  setSelectedComponent(null);
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (isPreview) return;
-                  if (!isDragging) {
-                    handleCloseContextMenu();
-                    setClickComp(comp.id);
-                    if (isOpenTab) setSelectedComponent(null);
-                  }
-                }}
-              >
-                <ComponentRenderer component={comp} isEditMode={!isPreview} />
-              </div>
-            ))}
-          </GridLayout>
-        </div>
-      </div>
+            <ComponentRenderer component={comp} isEditMode={!isPreview} />
+          </div>
+        ))}
+      />
 
       <PageSettingsDialog
         open={openSettings}
