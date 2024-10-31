@@ -575,11 +575,16 @@ const LayoutEditor: React.FC<LayoutProps> = ({
               </li>
               <li
                 className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                onClick={handleCopy}
+                onClick={bringToFront}
               >
-                Sao chép (Ctrl+C)
+                Đưa lên trên cùng
               </li>
-
+              <li
+                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                onClick={sendBackward}
+              >
+                Đưa xuống dưới cùng
+              </li>
               <li
                 className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
                 onClick={handleCopy}
@@ -601,18 +606,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 onClick={handleDelete}
               >
                 Xóa (Del)
-              </li>
-              <li
-                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                onClick={bringToFront}
-              >
-                Đưa lên trên cùng
-              </li>
-              <li
-                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                onClick={sendBackward}
-              >
-                Đưa xuống dưới cùng
               </li>
             </ul>
           </ContextMenu>
@@ -678,7 +671,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         zoomLevel={zoom}
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
-        onFit={handleFit} // Đảm bảo rằng nút "Fit" gọi hàm handleFit đã được sửa đổi
+        onFit={handleFit}
         onReset={resetZoom}
         onOpenSettings={handleOpenSettings}
         onDesktopClick={handleDesktopClick}

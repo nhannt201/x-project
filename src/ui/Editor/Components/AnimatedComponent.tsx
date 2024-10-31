@@ -20,7 +20,9 @@ const AnimatedComponent: React.FC<AnimatedComponentProps> = ({
   // Build className for hoverEffect and clickEffect
   const hoverClickClass = [
     hoverEffect && hoverEffect !== "none" ? `effect-hover-${hoverEffect}` : "",
-    clickEffect && clickEffect !== "none" ? `effect-click-${clickEffect}` : "",
+    clickEffect && clickEffect !== "none"
+      ? `effect-click-${clickEffect} cursor-pointer`
+      : "",
   ]
     .filter(Boolean)
     .join(" ");

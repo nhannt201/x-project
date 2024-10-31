@@ -44,10 +44,9 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     }
   };
 
-  const width = (containerWidth / DEFAULT_COLS) * component.w * 10;
-  const height = DEFAULT_ROWS_HEIGHT * component.h * 10;
-
   if (isEditPopup) {
+    const width = (containerWidth / DEFAULT_COLS) * component.w * 10;
+    const height = DEFAULT_ROWS_HEIGHT * component.h * 10;
     return (
       <AnimatedComponent component={component}>
         <div
