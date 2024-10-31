@@ -26,8 +26,8 @@ const AnimatedComponent: React.FC<AnimatedComponentProps> = ({
     .join(" ");
 
   return (
-    <div className={appearClass}>
-      <div className={hoverClickClass}>{children}</div>
+    <div className={`w-full h-full ${appearClass}`}>
+      <div className={`w-full h-full ${hoverClickClass}`}>{children}</div>
     </div>
   );
 };
