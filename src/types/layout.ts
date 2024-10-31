@@ -15,7 +15,7 @@ export type ComponentType = {
   textColor?: string;
   width?: number | "auto";
   height?: number | "auto";
-  borderRadius?: number; // Dành cho hình tròn hoặc góc bo
+  borderRadius?: number;
   customWidth?: number | "auto";
   customHeight?: number | "auto";
 
@@ -116,8 +116,33 @@ type FlowType = {
   url?: string;
 };
 
+export type EffectList =
+  | "none"
+  | "zoomIn"
+  | "zoomOut"
+  | "fadeIn"
+  | "fadeOut"
+  | "partialFade"
+  | "continuousRotate"
+  | "bounceUp"
+  | "bounceDown"
+  | "slideInLeft"
+  | "slideInRight"
+  | "flipX"
+  | "flipY"
+  | "shake"
+  | "blackAndWhite"
+  | "pulse"
+  | "grow"
+  | "shrink"
+  | "slideInUp"
+  | "slideInDown"
+  | "bounceLeft"
+  | "bounceRight";
 type EffectType = {
-  effectType?: string;
+  appearEffect?: EffectList;
+  hoverEffect?: EffectList;
+  clickEffect?: EffectList;
 };
 
 export type DropImageType = {

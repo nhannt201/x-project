@@ -21,29 +21,36 @@ const nextConfig: NextConfig = {
   // },
   images: {
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "picsum.photos",
-        port: "",
-        pathname: "/**",
-      },
+      // {
+      //   protocol: "https",
+      //   hostname: "picsum.photos",
+      //   port: "",
+      //   pathname: "/**",
+      // },
       {
         protocol: "http",
         hostname: "localhost",
         port: "3000",
         pathname: "/**",
       },
+      // {
+      //   protocol: "https",
+      //   hostname: "uyu.vn",
+      //   port: "",
+      //   pathname: "/**",
+      // },
+      // {
+      //   protocol: "https",
+      //   hostname: "images.pexels.com",
+      //   port: "",
+      //   pathname: "/**",
+      // },
+      // Accept any url
       {
         protocol: "https",
-        hostname: "uyu.vn",
+        hostname: "**",
         port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "images.pexels.com",
-        port: "",
-        pathname: "/**",
+        pathname: "**",
       },
     ],
   },

@@ -7,6 +7,7 @@ import ImageRenderer from "./Renders/ImageRenderer";
 import LineRenderer from "./Renders/LineRenderer";
 import TableRenderer from "./Renders/TableRenderer";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
+import AnimatedComponent from "./AnimatedComponent";
 
 // Thêm các renderer khác nếu cần
 
@@ -47,23 +48,10 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   const canOverflow = listAllowOverflow.includes(component.type);
 
   if (isEditPopup) {
-    const skipList = ["text", "line"];
-    if (skipList.includes(component.type)) {
-      return (
-        <div
-          style={{
-            width: `auto`,
-            height: `auto`,
-            padding: 8,
-          }}
-        >
-          {renderComponent()}
-        </div>
-      );
-    } else {
-      const width = (containerWidth / DEFAULT_COLS) * component.w * 10;
-      const height = DEFAULT_ROWS_HEIGHT * component.h * 10;
-      return (
+    const width = (containerWidth / DEFAULT_COLS) * component.w * 10;
+    const height = DEFAULT_ROWS_HEIGHT * component.h * 10;
+    return (
+      <AnimatedComponent component={component}>
         <div
           style={{
             width: `${width}px`,
@@ -74,8 +62,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         >
           {renderComponent()}
         </div>
-      );
-    }
+      </AnimatedComponent>
+    );
   }
 
   if (isEditMode) {
@@ -88,9 +76,11 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     );
   }
   return (
-    <div className={`w-full h-full ${canOverflow ? "" : "overflow-hidden"}`}>
-      {renderComponent()}
-    </div>
+    <AnimatedComponent component={component}>
+      <div className={`w-full h-full ${canOverflow ? "" : "overflow-hidden "}`}>
+        {renderComponent()}
+      </div>
+    </AnimatedComponent>
   );
 };
 

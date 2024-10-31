@@ -4,6 +4,7 @@ import { ComponentType } from "@/types/layout";
 import { isLayoutEqual } from "@/utils/layoutUtils";
 import useGridSettings from "@/hooks/useGridSettings";
 import "./gridLayout.css";
+import "./effect.css";
 import "react-resizable/css/styles.css";
 import { Page } from "@/types/page";
 import PageSettingsDialog from "../Modal/PageSettingsDialog";
