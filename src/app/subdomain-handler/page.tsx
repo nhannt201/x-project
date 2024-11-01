@@ -129,7 +129,7 @@ export async function generateMetadata({
       description: pageData.description,
       url: `https://${hostWithoutPort}/${path || ""}`,
       // siteName: 'Tên Trang Web Của Bạn',
-      // thumbnail: [
+      // images: [
       //     {
       //         url: 'https://example.com/image.jpg',
       //         width: 800,

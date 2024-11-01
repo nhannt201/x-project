@@ -79,7 +79,7 @@ const MediaComponent: React.FC = () => {
 
       setTotalResults(response.data.total_results);
     } catch (error) {
-      console.error("Error fetching thumbnail from Pexels:", error);
+      console.error("Error fetching images from Pexels:", error);
     } finally {
       setLoading(false);
     }

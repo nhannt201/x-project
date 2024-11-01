@@ -36,7 +36,7 @@ export interface ProjectParams {
 
 export type ListProject = {
   documentId: string;
-  domain: string;
+  domain?: string | null;
   name: string;
   createdAt: string;
   publishedAt: string;

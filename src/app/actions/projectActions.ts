@@ -13,12 +13,87 @@ import { DEFAULT_CONFIG } from "@/utils/constant";
 import { getUser, getUserParams } from "@/services/userServices";
 import { deleteFileStrapi, uploadFileStrapi } from "@/services/uploadService";
 import _truncate from "lodash/truncate";
+import strapiApi from "@/lib/strapiApi";
+import { ListProject, Project } from "@/types/project";
+import _isEmpty from "lodash/isEmpty";
+import { getKey, setKey } from "@/lib/redis";
 
-export async function getProjectsByUser() {
+// Đảm bảo rằng bạn đã import các hàm getKey và setKey từ module Redis của bạn
+
+async function getThumbnail(thumbnailName: string): Promise<string> {
+  if (_isEmpty(thumbnailName)) return "";
+
+  const key = `thumbnail:${thumbnailName}`;
+  try {
+    const cachedImage = await getKey(key);
+    if (cachedImage) {
+      const imageBase64 =
+        cachedImage.startsWith('"') && cachedImage.endsWith('"')
+          ? cachedImage.slice(1, -1)
+          : cachedImage;
+      return `data:image/png;base64,${imageBase64}`;
+    }
+
+    const response = await strapiApi.get(
+      `${process.env.STRAPI_API_URL}/uploads/${thumbnailName}`,
+      {
+        responseType: "arraybuffer",
+      },
+    );
+
+    if (response.status !== 200) {
+      console.error(
+        `Failed to fetch thumbnail: ${thumbnailName}, Status: ${response.status}`,
+      );
+      return "";
+    }
+
+    const imageBuffer = Buffer.from(response.data, "binary");
+    const imageBase64 = imageBuffer.toString("base64");
+
+    // Lưu trực tiếp chuỗi Base64 vào Redis, có thể đặt TTL là 1 giờ (3600 giây)
+    await setKey(key, imageBase64);
+
+    return `data:image/png;base64,${imageBase64}`;
+  } catch (error) {
+    console.error("Error getting thumbnail:", error);
+    return "";
+  }
+}
+
+function convertProjectClient(projects: Project[]) {
+  if (_isEmpty(projects)) {
+    return [];
+  }
+
+  return projects.map(async (project) => {
+    const coverThumbnail = project.cover
+      ? project.cover.formats.large.hash + project.cover.formats.large.ext
+      : "";
+
+    const cover = await getThumbnail(coverThumbnail);
+
+    return {
+      documentId: project.documentId,
+      domain: project.domain,
+      name: project.name,
+      createdAt: project.createdAt,
+      publishedAt: project.publishedAt,
+      subdomain: project.subdomain,
+      updatedAt: project.updatedAt,
+      default_page: {
+        documentId: project.default_page.documentId,
+      },
+      cover,
+    };
+  });
+}
+
+export async function getProjectsByUser(): Promise<ListProject[]> {
   const user = await getUser();
   if (!user) return [];
 
-  // Lay danh sach publish project by user.
+  // Lấy danh sách publish project by user.
   const params = {
     populate: {
       projects: {
@@ -33,9 +108,11 @@ export async function getProjectsByUser() {
     },
   };
   const userParamData = await getUserParams(user.id, params);
-  if (!userParamData) return [];
+  if (!userParamData || !userParamData.projects) return [];
 
-  return userParamData.projects;
+  const { projects } = userParamData;
+
+  return Promise.all(convertProjectClient(projects));
 }
 
 export async function createProjectAction({

@@ -71,7 +71,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
 
   const gridRef = useRef<HTMLDivElement>(null);
 
-  // Hàm tạo thumbnail
+  // Hàm tạo images
   const createThumbnail = async () => {
     if (gridRef.current) {
       const canvas = await html2canvas(gridRef.current, { useCORS: true });

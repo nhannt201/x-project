@@ -3,6 +3,7 @@ import strapiApi from "@/lib/strapiApi";
 import { getKey, setKey } from "@/lib/redis";
 import path from "node:path";
 import * as fs from "node:fs";
+
 export async function GET(
   req: NextRequest,
   { params }: { params: { imageName: string } },
