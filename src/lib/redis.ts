@@ -1,0 +1,28 @@
+// src/lib/redis.ts
+import Redis from "ioredis";
+export const cacheKey = "next";
+const redis = new Redis({
+  host: process.env.REDIS_HOST || "127.0.0.1",
+  port: Number(process.env.REDIS_PORT) || 6379,
+  password: process.env.REDIS_PASSWORD || undefined,
+});
+
+export const delAll = async (inputPattern: string) => {
+  const customPattern = `${cacheKey}:${inputPattern}`;
+  const keys = await redis.keys(customPattern);
+  if (keys.length > 0) {
+    await redis.del(...keys);
+  }
+};
+
+export const getKey = async (key: string) => {
+  const customKey = `${cacheKey}:${key}`;
+  return redis.get(customKey);
+};
+
+export const setKey = async (key: string, data: string | object) => {
+  const customKey = `${cacheKey}:${key}`;
+  return redis.set(customKey, JSON.stringify(data), "EX", 3600);
+};
+
+export default redis;

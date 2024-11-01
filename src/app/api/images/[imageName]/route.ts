@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import strapiApi from "@/utils/strapiApi";
+import strapiApi from "@/lib/strapiApi";
 
 export async function GET(
   req: NextRequest,

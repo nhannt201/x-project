@@ -22,6 +22,7 @@
     "googleapis": "^144.0.0",
     "html2canvas-pro": "^1.5.8",
     "inline-style-prefixer": "^7.0.1",
+    "ioredis": "^5.4.1",
     "jose": "^5.9.4",
     "jsonwebtoken": "^9.0.2",
     "lodash": "^4.17.21",
@@ -35,6 +36,7 @@
     "react-resizable": "^3.0.5",
     "react-resizable-panels": "^2.1.6",
     "react-rnd": "^10.4.13",
+    "react-selecto": "^1.26.3",
     "tailwind-scrollbar": "^3.1.0",
     "uuid": "^11.0.2"
   },

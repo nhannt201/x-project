@@ -1,10 +1,10 @@
 import { ProjectParams } from "@/types/project";
-import axios from "../utils/strapiApi";
+import strapiApi from "../lib/strapiApi";
 import { notFound } from "next/navigation";
 import { AxiosError } from "axios";
 
 export const getProjects = async (params?: ProjectParams) => {
-  const response = await axios.get("/projects", { params });
+  const response = await strapiApi.get("/projects", { params });
   return response.data;
 };
 
@@ -13,7 +13,7 @@ export const getProject = async (
   params?: ProjectParams,
 ) => {
   try {
-    const response = await axios.get(`/projects/${id}`, { params });
+    const response = await strapiApi.get(`/projects/${id}`, { params });
     return response.data;
   } catch (error) {
     if (error instanceof AxiosError) {
@@ -33,7 +33,7 @@ export const createProject = async (post: {
   subdomain: string;
   users_permissions_user: string | null | number;
 }) => {
-  const response = await axios.post("/projects", { data: post });
+  const response = await strapiApi.post("/projects", { data: post });
   return response.data;
 };
 
@@ -49,11 +49,11 @@ export const updateProject = async (
     is_deleted?: boolean;
   },
 ) => {
-  const response = await axios.put(`/projects/${id}`, { data: post });
+  const response = await strapiApi.put(`/projects/${id}`, { data: post });
   return response.data;
 };
 
 export const deleteProject = async (id: number) => {
-  const response = await axios.delete(`/projects/${id}`);
+  const response = await strapiApi.delete(`/projects/${id}`);
   return response.data;
 };

@@ -2,13 +2,14 @@
 "use server";
 
 import { StrapiParams } from "@/types/strapi";
-import strapiApi from "../utils/strapiApi";
+import strapiApi from "../lib/strapiApi";
 
 import { UserInfo, UserResponseData } from "@/types/user";
 import axios, { AxiosError } from "axios";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import _pick from 'lodash/pick'
+import _pick from "lodash/pick";
+import { getKey, setKey, delAll } from "@/lib/redis";
 
 interface ErrorResponse {
   status: number;
@@ -24,19 +25,34 @@ export const getUserBasics = async (): Promise<UserResponseData | null> => {
   if (!token) {
     return null;
   }
-
+  const key = `user:${token}:basics`;
   try {
+    const cachedData = await getKey(key);
+    if (cachedData) {
+      const user = JSON.parse(cachedData);
+      return user as UserResponseData;
+    }
     // Fetch user data from Strapi using Strapi's JWT
     const userResponse = await axios.get(
-        `${process.env.STRAPI_API_URL}/api/users/me`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      `${process.env.STRAPI_API_URL}/api/users/me`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
     );
     const user: UserResponseData = userResponse.data;
-    return _pick(user, ['id', 'documentId', 'user_info', 'email', 'projects', 'history_payments']) as UserResponseData
+    const pickData = _pick(user, [
+      "id",
+      "documentId",
+      "user_info",
+      "email",
+      "projects",
+      "history_payments",
+    ]) as UserResponseData;
+
+    await setKey(key, pickData);
+    return pickData;
   } catch (error) {
     if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<ErrorResponse>;
@@ -49,7 +65,6 @@ export const getUserBasics = async (): Promise<UserResponseData | null> => {
     return null;
   }
 };
-
 
 export const getUser = async (): Promise<UserResponseData | null> => {
   const cookieStore = await cookies();
@@ -59,66 +74,69 @@ export const getUser = async (): Promise<UserResponseData | null> => {
     return null;
   }
 
+  const key = `user:${token}:full`;
   try {
-    // Fetch user data from Strapi using Strapi's JWT
+    const cachedData = await getKey(key);
+    if (cachedData) {
+      const user = JSON.parse(cachedData);
+      return user as UserResponseData;
+    }
+
     const userResponse = await axios.get(
       `${process.env.STRAPI_API_URL}/api/users/me`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
     const user: UserResponseData = userResponse.data;
-
+    await setKey(key, user);
     return user;
   } catch (error) {
     if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<ErrorResponse>;
 
-      // console?.error(
-      //   "Error fetching user:",
-      //   axiosError?.response?.data || axiosError?.message
-      // );
-
       if (axiosError.response?.status === 401) {
-        // Chuyển hướng đến trang block nếu lỗi 401
         redirect("/block");
       }
     } else {
-      // Xử lý các lỗi không phải của Axios
       console.error("Unexpected error:", error);
     }
     return null;
   }
 };
 
-
 export const getUserParams = async (
   userId: number,
-  params?: StrapiParams
+  params?: StrapiParams,
 ): Promise<UserResponseData | null> => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+
+  if (!token) {
+    return null;
+  }
+
+  const key = `user:${token}:params:${JSON.stringify(params)}`;
   try {
-    // Fetch user data from Strapi using Strapi's JWT
+    const cachedData = await getKey(key);
+    if (cachedData) {
+      const user = JSON.parse(cachedData);
+      return user as UserResponseData;
+    }
     const userResponse = await strapiApi.get(`/users/${userId}`, { params });
     const user: UserResponseData = userResponse.data;
-
+    await setKey(key, user);
     return user;
   } catch (error) {
     if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<ErrorResponse>;
 
-      // console?.error(
-      //   "Error fetching user:",
-      //   axiosError.response?.data || axiosError?.message
-      // );
-
       if (axiosError.response?.status === 401) {
-        // Chuyển hướng đến trang block nếu lỗi 401
         redirect("/block");
       }
     } else {
-      // Xử lý các lỗi không phải của Axios
       console.error("Unexpected error:", error);
     }
     return null;
@@ -126,26 +144,28 @@ export const getUserParams = async (
 };
 
 export const updateUser = async (userId: number, userInfo: UserInfo) => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+
+  if (!token) {
+    return null;
+  }
+
+  const pattern = `user:${token}:*`;
   try {
     const response = await strapiApi.put(`/users/${userId}`, {
       user_info: userInfo,
     });
+    await delAll(pattern);
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<ErrorResponse>;
 
-      // console?.error(
-      //   "Error fetching user:",
-      //   axiosError?.response?.data || axiosError?.message
-      // );
-
       if (axiosError.response?.status === 401) {
-        // Chuyển hướng đến trang block nếu lỗi 401
         redirect("/block");
       }
     } else {
-      // Xử lý các lỗi không phải của Axios
       console.error("Unexpected error:", error);
     }
     return null;
