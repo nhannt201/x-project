@@ -68,6 +68,8 @@ export type ImageType = {
   customHeight?: number | "auto";
   borderColor?: string;
   borderThickness?: number;
+  priority?: boolean;
+  borderRadius?: number;
 };
 
 type LineType = {

@@ -1,6 +1,7 @@
 // src/components/renderers/ImageRenderer.tsx
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { ComponentType } from "@/types/layout";
 
 type ImageRendererProps = {
@@ -16,6 +17,7 @@ const ImageRenderer: React.FC<ImageRendererProps> = ({ component }) => {
     customWidth,
     customHeight,
     borderRadius,
+    priority,
   } = component;
 
   // Xác định kích thước width và height
@@ -28,6 +30,8 @@ const ImageRenderer: React.FC<ImageRendererProps> = ({ component }) => {
       ? "100%"
       : `${customHeight}px`;
 
+  const [isLoading, setIsLoading] = useState(true);
+
   return (
     <div
       style={{
@@ -37,26 +41,31 @@ const ImageRenderer: React.FC<ImageRendererProps> = ({ component }) => {
         border: borderColor
           ? `${borderThickness || 0}px solid ${borderColor}`
           : "0px solid transparent",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
+        position: "relative", // Đảm bảo Image với fill hoạt động đúng
         overflow: "hidden",
       }}
       className="rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
     >
+      {/* Skeleton Loading */}
+      {isLoading && (
+        <div className="absolute inset-0 bg-gray-200 animate-pulse"></div>
+      )}
+
+      {/* Hiển thị Image nếu src tồn tại */}
       {src ? (
-        <img
+        <Image
           src={src}
           alt="Image Component"
-          style={{
-            objectFit: objectFit || "cover",
-            width: "100%",
-            height: "100%",
-            transition: "transform 0.3s ease", // Thêm hiệu ứng chuyển đổi nếu cần
-          }}
+          fill
+          style={{ objectFit: objectFit || "cover" }}
+          onLoad={() => setIsLoading(false)}
+          sizes="(max-width: 768px) 100vw,
+                 (max-width: 1200px) 50vw,
+                 33vw" // Thêm sizes để cải thiện hiệu suất
+          priority={priority} // Thêm priority nếu cần
         />
       ) : (
-        <span style={{ color: "#999", fontSize: "14px" }}>
+        <span className="flex items-center justify-center w-full h-full text-gray-500 text-sm">
           Không có hình ảnh có sẵn
         </span>
       )}

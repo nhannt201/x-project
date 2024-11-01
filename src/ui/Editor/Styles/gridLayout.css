@@ -10,10 +10,10 @@
 /*    transition-property: transform, width, height;*/
 /*}*/
 
-/*.react-grid-item img {*/
-/*    pointer-events: none;*/
-/*    user-select: none;*/
-/*}*/
+.react-grid-item img {
+    pointer-events: none;
+    user-select: none;
+}
 
 .react-grid-item.resizing {
     transition: none;

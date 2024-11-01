@@ -13,6 +13,7 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
   component,
   editComponent,
 }) => {
+  // Trạng thái để quản lý xem chiều rộng và chiều cao có được thiết lập tự động hay không
   const [isWidthAuto, setIsWidthAuto] = useState<boolean>(
     component.customWidth === "auto" || component.customWidth === undefined,
   );
@@ -20,9 +21,9 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
     component.customHeight === "auto" || component.customHeight === undefined,
   );
 
-  // Tạo một hàm debounce chung cho việc chỉnh sửa màu nền và hover
-  const debounceColor = useCallback(
-    debounce((property: keyof ImageType, value: string) => {
+  // Hàm debounce để xử lý thay đổi thuộc tính sau khi người dùng nhập xong
+  const debounceChange = useCallback(
+    debounce((property: keyof ImageType, value: string | number | boolean) => {
       editComponent({ [property]: value });
     }, 200),
     [editComponent],
@@ -31,45 +32,55 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
   // Dọn dẹp debounce khi component bị unmount
   useEffect(() => {
     return () => {
-      debounceColor.cancel();
+      debounceChange.cancel();
     };
-  }, [debounceColor]);
+  }, [debounceChange]);
 
-  // Đảm bảo các thuộc tính mặc định
+  // Thiết lập các giá trị mặc định nếu các thuộc tính chưa được thiết lập
   useEffect(() => {
+    const defaultProps: Partial<ComponentType> = {};
+
     if (component.customWidth === undefined || component.customWidth === null) {
-      editComponent({ customWidth: "auto" });
+      defaultProps.customWidth = "auto";
       setIsWidthAuto(true);
     }
     if (
       component.customHeight === undefined ||
       component.customHeight === null
     ) {
-      editComponent({ customHeight: "auto" });
+      defaultProps.customHeight = "auto";
       setIsHeightAuto(true);
     }
     if (
       component.borderRadius === undefined ||
       component.borderRadius === null
     ) {
-      editComponent({ borderRadius: 0 });
+      defaultProps.borderRadius = 0;
     }
     if (
       component.borderThickness === undefined ||
       component.borderThickness === null
     ) {
-      editComponent({ borderThickness: 0 });
+      defaultProps.borderThickness = 0;
     }
     if (
       component.hoverBackgroundColor === undefined ||
       component.hoverBackgroundColor === null
     ) {
-      editComponent({
-        hoverBackgroundColor: component.backgroundColor || "#000000",
-      });
+      defaultProps.hoverBackgroundColor =
+        component.backgroundColor || "#000000";
+    }
+    if (component.priority === undefined || component.priority === null) {
+      defaultProps.priority = false;
+    }
+
+    // Cập nhật các thuộc tính mặc định nếu cần
+    if (Object.keys(defaultProps).length > 0) {
+      editComponent(defaultProps);
     }
   }, [component, editComponent]);
 
+  // Hàm xử lý thay đổi chiều rộng
   const handleWidthChange = (value: string | number) => {
     if (value === "auto") {
       editComponent({ customWidth: "auto" });
@@ -83,6 +94,7 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
     }
   };
 
+  // Hàm xử lý thay đổi chiều cao
   const handleHeightChange = (value: string | number) => {
     if (value === "auto") {
       editComponent({ customHeight: "auto" });
@@ -94,6 +106,11 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
       });
       setIsHeightAuto(false);
     }
+  };
+
+  // Hàm xử lý thay đổi thuộc tính priority
+  const handlePriorityChange = (checked: boolean) => {
+    editComponent({ priority: checked });
   };
 
   return (
@@ -108,30 +125,34 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
           name="src"
           value={component.src || ""}
           onChange={(e) => {
-            const value = e.target.value || null; // Set to null if the input is empty
-            debounceColor("src", value ?? "");
+            const value = e.target.value || "";
+            debounceChange("src", value);
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          placeholder="Nhập URL hình ảnh..."
         />
       </div>
 
       {/* Chỉnh sửa Object Fit */}
-      <select
-        name="objectFit"
-        value={component.objectFit || "cover"}
-        onChange={(e) => {
-          editComponent({
-            objectFit: e.target.value as ImageType["objectFit"],
-          });
-        }}
-        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-      >
-        <option value="fill">Lấp đầy (Fill)</option>
-        <option value="contain">Chứa (Contain)</option>
-        <option value="cover">Phủ kín (Cover)</option>
-        <option value="none">Không (None)</option>
-        <option value="scale-down">Thu nhỏ (Scale Down)</option>
-      </select>
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Cách Hiển Thị (Object Fit):
+        </label>
+        <select
+          name="objectFit"
+          value={component.objectFit || "cover"}
+          onChange={(e) => {
+            debounceChange("objectFit", e.target.value);
+          }}
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        >
+          <option value="fill">Lấp đầy (Fill)</option>
+          <option value="contain">Chứa (Contain)</option>
+          <option value="cover">Phủ kín (Cover)</option>
+          <option value="none">Không (None)</option>
+          <option value="scale-down">Thu nhỏ (Scale Down)</option>
+        </select>
+      </div>
 
       {/* Chỉnh sửa Bo Tròn */}
       <div>
@@ -145,14 +166,15 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
           onChange={(e) => {
             const value = parseInt(e.target.value);
             if (!isNaN(value)) {
-              editComponent({ borderRadius: value });
+              debounceChange("borderRadius", value);
             } else {
               // Nếu người dùng xóa giá trị, đặt borderRadius về mặc định
-              editComponent({ borderRadius: 0 });
+              debounceChange("borderRadius", 0);
             }
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
           min={0}
+          placeholder="Nhập bo góc..."
         />
       </div>
 
@@ -170,7 +192,7 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
               if (e.target.checked) {
                 handleWidthChange("auto");
               } else {
-                handleWidthChange(100);
+                handleWidthChange(100); // Giá trị mặc định khi không tự động
               }
             }}
             className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
@@ -194,6 +216,7 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
             className="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
             disabled={isWidthAuto}
             min={1}
+            placeholder="Nhập chiều rộng (px)"
           />
         </div>
       </div>
@@ -212,7 +235,7 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
               if (e.target.checked) {
                 handleHeightChange("auto");
               } else {
-                handleHeightChange(100);
+                handleHeightChange(100); // Giá trị mặc định khi không tự động
               }
             }}
             className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
@@ -236,8 +259,36 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
             className="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
             disabled={isHeightAuto}
             min={1}
+            placeholder="Nhập chiều cao (px)"
           />
         </div>
+      </div>
+
+      {/* Thêm thuộc tính Priority */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Ưu Tiên (Priority):
+        </label>
+        <div className="mt-1 flex items-center space-x-2">
+          <input
+            type="checkbox"
+            id="priority"
+            checked={component.priority || false}
+            onChange={(e) => {
+              handlePriorityChange(e.target.checked);
+            }}
+            className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+          />
+          <label htmlFor="priority" className="text-sm text-gray-700">
+            Đánh dấu hình ảnh này là ưu tiên
+          </label>
+        </div>
+        {/* Ghi chú về thuộc tính Priority */}
+        <p className="mt-1 text-xs text-gray-500">
+          <strong>Ưu Tiên:</strong> Đánh dấu hình ảnh này là ưu tiên sẽ giúp
+          hình ảnh quan trọng (ví dụ: hình ảnh ở đầu trang) tải nhanh hơn, cải
+          thiện trải nghiệm người dùng.
+        </p>
       </div>
     </div>
   );
