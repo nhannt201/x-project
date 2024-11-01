@@ -62,6 +62,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const [multiSelectedComponents, setMultiSelectedComponents] = useState<
     number[]
   >([]);
+  const [isSelecting, setIsSelecting] = useState(false);
+
   // State để lưu trữ chiều rộng của gridRef
   const [gridWidth, setGridWidth] = useState<number>(
     gridRef.current?.clientWidth ?? DEFAULT_LG_WIDTH,
@@ -273,19 +275,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     debouncedUpdateComponents([...components, newComponent]);
   };
 
-  const handleBackgroundClick = (e: React.MouseEvent) => {
-    if (isPreview) return;
-
-    if (
-      (e.target as HTMLElement).classList.contains("react-grid-layout") ||
-      (e.target as HTMLElement).classList.contains("layout-editor-detect")
-    ) {
-      setSelectedComponent(null);
-      setClickComp(null);
-    }
-    handleCloseContextMenu();
-  };
-
   useEffect(() => {
     if (isOpenProjectSetting || openSettings) {
       setSelectedComponent(null);
@@ -297,6 +286,25 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setSelectedComponent,
     openSettings,
   ]);
+
+  const handleBackgroundClick = (e: React.MouseEvent) => {
+    if (isPreview) return;
+
+    if (isSelecting && multiSelectedComponents.length > 0) {
+      setIsSelecting(false);
+      return;
+    }
+
+    if (
+      (e.target as HTMLElement).classList.contains("react-grid-layout") ||
+      (e.target as HTMLElement).classList.contains("layout-editor-detect")
+    ) {
+      setSelectedComponent(null);
+      setClickComp(null);
+      setMultiSelectedComponents([]);
+    }
+    handleCloseContextMenu();
+  };
 
   const handleEdit = () => {
     if (contextMenu?.componentId != null) {
@@ -660,45 +668,48 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         isPreview={isPreview}
       />
 
-      {isPreview ||
-      isDragging ||
-      selectedComponent !== null ||
-      openSettings ||
-      isOpenProjectSetting ? (
-        <></>
-      ) : (
-        <Selecto
-          container={layoutRef.current}
-          selectableTargets={[".grid-item"]}
-          hitRate={0}
-          selectByClick={true}
-          selectFromInside={false}
-          ratio={0}
-          onSelect={(e) => {
-            const selectedIds = e.selected
-              .map((el) =>
-                Number(el.getAttribute("id")?.replace("grid-item-", "")),
-              )
-              .filter((id) => !isNaN(id));
-            if (selectedIds.length > 0) setMultiSelectedComponents(selectedIds);
-          }}
-          onDragStart={(e) => {
-            if (
-              e.inputEvent.target.classList.contains("grid-item") &&
-              multiSelectedComponents.includes(
-                Number(e.inputEvent.target.getAttribute("data-grid-id")),
-              )
-            ) {
-              e.stop();
-            }
-          }}
-          onSelectEnd={(e) => {
-            if (e.isDragStart) {
-              e.inputEvent.preventDefault();
-            }
-          }}
-        />
-      )}
+      {!isPreview &&
+        !isDragging &&
+        selectedComponent === null &&
+        !openSettings &&
+        !isOpenProjectSetting && (
+          <Selecto
+            container={layoutRef.current}
+            selectableTargets={[".grid-item"]}
+            hitRate={0}
+            selectByClick={true}
+            selectFromInside={false}
+            ratio={0}
+            onSelect={(e) => {
+              const selectedIds = e.selected
+                .map((el) =>
+                  Number(el.getAttribute("id")?.replace("grid-item-", "")),
+                )
+                .filter((id) => !isNaN(id));
+              if (selectedIds.length > 0)
+                setMultiSelectedComponents(selectedIds);
+            }}
+            onDragStart={(e) => {
+              if (
+                e.inputEvent.target.classList.contains("grid-item") &&
+                multiSelectedComponents.includes(
+                  Number(e.inputEvent.target.getAttribute("data-grid-id")),
+                )
+              ) {
+                e.stop();
+              }
+            }}
+            onSelectEnd={(e) => {
+              if (e.isDragStart) {
+                e.inputEvent.preventDefault();
+              }
+              // Đặt trạng thái isSelecting thành true khi kết thúc việc chọn
+              if (e.selected.length > 0) {
+                setIsSelecting(true); // <--- Thêm dòng này
+              }
+            }}
+          />
+        )}
     </div>
   );
 };
