@@ -150,7 +150,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
     try {
       setShowMessage({ shownBackdrop: true });
       await createThumbnail();
-      await saveComponentsAction(pageId, {
+      await saveComponentsAction(pageId, projectId, {
         data: { lg: lgComponents, sm: smComponents, xs: xsComponents },
       });
       router.refresh();

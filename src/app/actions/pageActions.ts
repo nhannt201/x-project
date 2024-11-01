@@ -2,7 +2,6 @@
 
 import {
   createPage,
-  deletePage,
   getPage,
   getPages,
   updatePage,
@@ -38,7 +37,7 @@ export async function duplicatePageAction({
 
   const projectData = await getProject(projectId, { populate: "page_layouts" });
   const listPageId = projectData.data.page_layouts.map(
-    (p: Page) => p.documentId
+    (p: Page) => p.documentId,
   );
   const { documentId: newPageId } = page.data;
 
@@ -75,7 +74,7 @@ export async function createPageAction({
 
   const projectData = await getProject(projectId, { populate: "page_layouts" });
   const listPageId = projectData.data.page_layouts.map(
-    (p: Page) => p.documentId
+    (p: Page) => p.documentId,
   );
   const { documentId: newPageId } = page.data;
 
@@ -92,9 +91,10 @@ export async function createPageAction({
 
 export async function savePageConfigAction(
   pageId: string,
-  data: { title: string; description: string; path: string; config: object }
+  projectId: string,
+  data: { title: string; description: string; path: string; config: object },
 ) {
-  await updatePage(pageId, data);
+  await updatePage(pageId, projectId, data);
   return { status: true, message: "Cập nhật cấu hình trang hoàn tất!" };
 }
 
@@ -105,11 +105,11 @@ export async function deletePageAction({
   pageId: string;
   projectId: string;
 }) {
-  await deletePage(pageId);
+  await updatePage(pageId, projectId, { is_deleted: true });
 
   const projectData = await getProject(projectId, { populate: "page_layouts" });
   const listPageId = projectData.data.page_layouts.map(
-    (p: Page) => p.documentId
+    (p: Page) => p.documentId,
   );
 
   await updateProject(projectId, {
@@ -121,15 +121,16 @@ export async function deletePageAction({
 
 export async function saveComponentsAction(
   pageId: string,
-  data: { data: LayoutResponsive }
+  projectId: string,
+  data: { data: LayoutResponsive },
 ) {
-  await updatePage(pageId, data);
+  await updatePage(pageId, projectId, data);
   return { status: true, message: "Đã lưu các components!" };
 }
 
 export async function checkCustomPathAction(
   projectId: string,
-  customPath: string
+  customPath: string,
 ) {
   if (!isValidCustomPath(customPath)) {
     return { exists: false, customPath };

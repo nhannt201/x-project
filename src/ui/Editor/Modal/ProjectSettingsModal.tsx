@@ -134,7 +134,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
       name: "Không có",
       value: "",
     },
-    errors: { subdomain: "", domain: "" },
+    errors: { subdomain: "", domain: "", projectName: "" },
     isCheckingSubdomain: false,
     subdomainExists: false,
     isCheckingDomain: false,
@@ -263,7 +263,15 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setField("customSubdomain", value);
     setField("subdomainExists", false);
 
-    if (value && !validateSubdomain(value)) {
+    if (!value) {
+      setField("errors", {
+        ...state.errors,
+        subdomain: strings.customSubdomain + " " + strings.projectNameRequired,
+      });
+      return;
+    }
+
+    if (!validateSubdomain(value)) {
       if (value.length < 5) {
         setField("errors", {
           ...state.errors,
@@ -335,8 +343,12 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
       newErrors.projectName = strings.projectNameTooLong;
     }
 
-    // Kiểm tra subdomain
-    if (customSubdomain) {
+    // Kiểm tra subdomain (bắt buộc)
+    if (!customSubdomain.trim()) {
+      valid = false;
+      newErrors.subdomain =
+        strings.customSubdomain + " " + strings.projectNameRequired;
+    } else {
       if (!validateSubdomain(customSubdomain)) {
         valid = false;
         if (customSubdomain.length < 5) {
@@ -353,7 +365,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
       }
     }
 
-    // Kiểm tra domain
+    // Kiểm tra domain (chỉ nếu customDomain không trống)
     if (customDomain) {
       if (!validateDomain(customDomain)) {
         valid = false;
@@ -497,7 +509,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
                 </div>
               </div>
 
-              {/* Subdomain Tùy Chỉnh */}
+              {/* Subdomain Tùy Chỉnh (Bắt Buộc) */}
               <div className="mb-4">
                 <label
                   htmlFor="customSubdomain"
@@ -515,6 +527,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
                     placeholder={strings.enterCustomSubdomain}
                     value={customSubdomain}
                     onChange={handleSubdomainChange}
+                    required // Thêm thuộc tính required
                   />
                   <span className="inline-flex items-center px-3 py-2 bg-gray-200 text-gray-700 border border-l-0 border-gray-300 rounded-r-md">
                     .uyu.vn
@@ -563,13 +576,23 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
                       },
                     }))
                   }
+                  required // Thêm thuộc tính required
                 >
+                  <option value="" disabled>
+                    -- Chọn Trang Mặc Định --
+                  </option>
                   {initialSettings?.pageListOptions.map((o) => (
                     <option value={o.value} key={o.value}>
                       {o.name}
                     </option>
                   ))}
                 </select>
+                {/*{errors.defaultPage && (*/}
+                {/*  <p className="mt-1 text-sm text-red-600 flex items-center">*/}
+                {/*    <FiAlertCircle className="mr-1" />*/}
+                {/*    {errors.defaultPage}*/}
+                {/*  </p>*/}
+                {/*)}*/}
               </div>
             </div>
           )}
@@ -692,12 +715,14 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
                 !!errors.subdomain ||
                 !!errors.domain ||
                 projectName.trim() === "" ||
+                customSubdomain.trim() === "" ||
                 domainExists ||
                 subdomainExists ||
-                customSubdomain.length < 5 ||
-                customSubdomain.length > 63 ||
-                customDomain.length < 3 ||
-                customDomain.length > 253
+                (customSubdomain.length > 0 &&
+                  (customSubdomain.length < 5 ||
+                    customSubdomain.length > 63)) ||
+                (customDomain.length > 0 &&
+                  (customDomain.length < 3 || customDomain.length > 253))
                   ? "opacity-50 cursor-not-allowed"
                   : ""
               }`}
@@ -707,12 +732,14 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
                 !!errors.subdomain ||
                 !!errors.domain ||
                 projectName.trim() === "" ||
+                customSubdomain.trim() === "" || // Bắt buộc customSubdomain
                 domainExists ||
                 subdomainExists ||
-                customSubdomain.length < 5 ||
-                customSubdomain.length > 63 ||
-                customDomain.length < 3 ||
-                customDomain.length > 253
+                (customSubdomain.length > 0 &&
+                  (customSubdomain.length < 5 ||
+                    customSubdomain.length > 63)) ||
+                (customDomain.length > 0 &&
+                  (customDomain.length < 3 || customDomain.length > 253))
               }
             >
               {strings.saveChanges}

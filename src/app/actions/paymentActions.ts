@@ -16,19 +16,6 @@ import { CommandDataCreateUpdate } from "ehoadon-bkav/dist/types";
 import ehoadonConfig from "@/utils/ehoadonConfig";
 import _isEmpty from "lodash/isEmpty";
 
-// Check by gmail token.
-// export async function checkPaymentId(paymentId: string) {
-//   try {
-//     const response = await axios.get(
-//       `${process.env.UYU_URL}/api/auth/payment?code=${paymentId}&key=${process.env.SERVER_INWORK_KEY}`
-//     );
-//     return response.data.status;
-//   } catch (error) {
-//     console.error("Error checking paymentId code:", error);
-//     return false;
-//   }
-// }
-
 export async function getInvoice(paymentId: string) {
   try {
     const { data } = await findPaymentOrder(paymentId);
@@ -39,7 +26,10 @@ export async function getInvoice(paymentId: string) {
   }
 }
 
-export async function createHoaDonBkav(paymentId: string, transactionDate: string) {
+export async function createHoaDonBkav(
+  paymentId: string,
+  transactionDate: string,
+) {
   const {
     updatedAt: invoiceDate = "",
     note = "",
@@ -47,7 +37,6 @@ export async function createHoaDonBkav(paymentId: string, transactionDate: strin
     documentId,
     users_permissions_user: user,
   } = await getInvoice(paymentId);
-  console.log(user, "user");
 
   const { user_info, email } = (user as UserResponseData) || {};
   if (user_info === null) return;
@@ -140,7 +129,11 @@ export async function cancelInvoice(paymentId: string) {
   await updatePaymentOrder(documentId, { isCancelled: true });
 }
 
-export async function paidInvoice(documentId: string, paymentId: string, transactionDate: string) {
+export async function paidInvoice(
+  documentId: string,
+  paymentId: string,
+  transactionDate: string,
+) {
   await createHoaDonBkav(paymentId, transactionDate);
   await updatePaymentOrder(documentId, { hasPaid: true });
 }

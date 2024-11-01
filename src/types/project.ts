@@ -19,6 +19,12 @@ export interface Project {
 export interface ProjectParams {
   filters?: {
     [key: string]: string | object | unknown;
+    domain?: {
+      $eq?: string;
+    };
+    subdomain?: {
+      $eq?: string;
+    };
   };
   populate?: object | object[] | string | string[];
   sort?: string;

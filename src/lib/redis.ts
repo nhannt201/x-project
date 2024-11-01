@@ -15,6 +15,11 @@ export const delAll = async (inputPattern: string) => {
   }
 };
 
+export const delKey = async (key: string) => {
+  const customKey = `${cacheKey}:${key}`;
+  return redis.del(customKey);
+};
+
 export const getKey = async (key: string) => {
   const customKey = `${cacheKey}:${key}`;
   return redis.get(customKey);
