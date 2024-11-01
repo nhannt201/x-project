@@ -5,7 +5,7 @@ import { delKey } from "@/lib/redis";
 
 export const uploadFileStrapi = async (blob: Blob) => {
   const formData = new FormData();
-  formData.append("files", blob, "images.png");
+  formData.append("files", blob, "thumbnail.png");
 
   try {
     const response = await axios.post(

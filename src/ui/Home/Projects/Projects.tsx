@@ -340,6 +340,8 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                       width={400}
                       height={400}
                       priority
+                      placeholder="blur"
+                      blurDataURL={defaultThumb.blurDataURL}
                     />
                   </Link>
                   <div className="mt-2 flex justify-between items-center">
