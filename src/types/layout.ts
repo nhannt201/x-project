@@ -1,4 +1,4 @@
-// src/types/layout.ts (hoặc nơi bạn định nghĩa các kiểu này)
+// src/types/layout.ts
 
 export interface LayoutResponsive {
   lg: ComponentType[];
@@ -18,6 +18,13 @@ export type ComponentType = {
   borderRadius?: number;
   customWidth?: number | "auto";
   customHeight?: number | "auto";
+
+  // Table Border Settings
+  tableBorderColor?: string; // Màu viền bảng
+  tableBorderThickness?: number; // Độ dày viền bảng
+
+  // Table Alignment Settings (Thêm tùy chọn căn chỉnh bảng)
+  tableAlign?: "left" | "center" | "right"; // Căn chỉnh bảng
 
   // Cho component dropdown
   // dropdownOptions?: string[];
@@ -43,17 +50,20 @@ type Layout = {
 };
 
 export type CellFormatting = {
-  bold?: boolean;
-  italic?: boolean;
-  underline?: boolean;
-  textColor?: string;
-  backgroundColor?: string;
-  fontSize?: number;
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  lineThrough: boolean; // Thêm thuộc tính lineThrough
+  textColor: string;
+  backgroundColor: string;
+  fontSize: number;
+  textAlign: "left" | "center" | "right"; // Thêm thuộc tính căn chỉnh ngang
+  verticalAlign: "top" | "middle" | "bottom"; // Thêm thuộc tính căn chỉnh dọc
 };
 
 export type CellData = {
   content?: string;
-  formatting?: CellFormatting;
+  formatting: CellFormatting; // Làm cho formatting bắt buộc
 };
 
 type TableType = {
@@ -84,7 +94,7 @@ export type ToggleableFormattingStyle =
   | "bold"
   | "italic"
   | "underline"
-  | "line-through";
+  | "lineThrough"; // Sử dụng camelCase
 
 export type TextType = {
   textType?: "paragraph" | "heading";
@@ -141,6 +151,7 @@ export type EffectList =
   | "slideInDown"
   | "bounceLeft"
   | "bounceRight";
+
 type EffectType = {
   appearEffect?: EffectList;
   hoverEffect?: EffectList;

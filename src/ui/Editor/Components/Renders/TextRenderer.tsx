@@ -31,8 +31,6 @@ const TextRenderer: React.FC<TextRendererProps> = ({ component }) => {
             return "italic";
           case "underline":
             return "underline";
-          case "line-through":
-            return "line-through";
           default:
             return "";
         }
