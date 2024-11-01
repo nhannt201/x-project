@@ -90,14 +90,15 @@ export const updateProject = async (
   }
 
   const key = `projects:${id}`;
+  const keySubdomain = `projects:${post.subdomain}`;
   const pattern = `user:${token}:*`;
   const response = await strapiApi.put(`/projects/${id}`, { data: post });
   await delKey(key);
+  await delKey(keySubdomain);
   await delAll(pattern);
+
+  if (post.domain) {
+    await delKey(`projects:${post.domain}`);
+  }
   return response.data;
 };
-
-// export const deleteProject = async (id: number) => {
-//   const response = await strapiApi.delete(`/projects/${id}`);
-//   return response.data;
-// };

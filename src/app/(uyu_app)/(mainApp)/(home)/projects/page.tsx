@@ -27,7 +27,7 @@ const fetchProjects = async () => {
         documentId: project.default_page.documentId,
       },
       cover: project.cover
-        ? `${process.env.UYU_URL}/api/images/${coverThumbnail}`
+        ? `${process.env.UYU_URL}/thumbnail/${coverThumbnail}`
         : "",
     };
   }) as ListProject[];

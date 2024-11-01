@@ -1,10 +1,11 @@
 "use server";
 
 import axios from "axios";
+import { delKey } from "@/lib/redis";
 
 export const uploadFileStrapi = async (blob: Blob) => {
   const formData = new FormData();
-  formData.append("files", blob, "screenshot.png");
+  formData.append("files", blob, "thumbnail.png");
 
   try {
     const response = await axios.post(
@@ -36,7 +37,10 @@ export const deleteFileStrapi = async (fileId: number) => {
     );
 
     if (response.status === 200) {
-      console.log("Xóa tệp thành công.");
+      const data = response.data;
+      const largeImage = data.formats.large.hash + data.formats.large.ext;
+      const key = `thumbnail:${largeImage}`;
+      await delKey(key);
     } else {
       console.error("Xóa tệp thất bại.", response.data);
     }

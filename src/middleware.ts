@@ -105,6 +105,7 @@ export async function middleware(request: NextRequest) {
       "/services",
       "/studio",
       "/einvoice",
+      "/thumbnail",
     ];
 
     const isProtectedRoute = protectedRoutes.some((route) =>

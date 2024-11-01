@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
       // },
       // {
       //   protocol: "https",
-      //   hostname: "images.pexels.com",
+      //   hostname: "thumbnail.pexels.com",
       //   port: "",
       //   pathname: "/**",
       // },
