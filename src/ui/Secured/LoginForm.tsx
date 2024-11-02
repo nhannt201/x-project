@@ -2,6 +2,7 @@
 
 import { useState, ChangeEvent, FormEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { loginUser } from "@/app/actions/loginActions";
 import { FaUser, FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
@@ -55,8 +56,15 @@ export default function LoginForm() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen w-full bg-gray-900">
-      <Link href="/" className="text-6xl font-extrabold mb-8 text-white">
-        UYU
+      <Link href="/" className="mb-8">
+        <Image
+          src="/images/logo.png"
+          alt="Logo UYU"
+          width={150}
+          height={50}
+          className="object-contain"
+          priority
+        />
       </Link>
       <div className="bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-md">
         <h2 className="text-3xl font-semibold mb-6 text-white text-center">

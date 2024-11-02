@@ -1,41 +1,47 @@
 // Header.tsx
-'use client';
+"use client";
 
-import React, { Suspense } from 'react';
-import Balance from './Balance';
-import Profile from './Profile';
-import BalanceSkeleton from './BalanceSkeleton';
-import ProfileSkeleton from './ProfileSkeleton';
-import { HeaderHomeProps } from '@/types/header';
+import React, { Suspense } from "react";
+import Balance from "./Balance";
+import Profile from "./Profile";
+import BalanceSkeleton from "./BalanceSkeleton";
+import ProfileSkeleton from "./ProfileSkeleton";
+import { HeaderHomeProps } from "@/types/header";
+import Image from "next/image";
 
 interface HeaderProps {
-    userProfile: HeaderHomeProps;
+  userProfile: HeaderHomeProps;
 }
 
 const Header: React.FC<HeaderProps> = ({ userProfile }) => {
+  return (
+    <header className="relative flex justify-between items-center bg-gray-900 text-white px-4 py-2">
+      {/* Tiêu đề và số dư */}
+      <div className="flex items-center space-x-6">
+        <a href="/">
+          <Image
+            src="/images/logo.png"
+            alt="Logo UYU"
+            width={50}
+            height={32}
+            className="object-contain"
+          />
+        </a>
+        {/* Sử dụng Suspense cho Balance */}
+        <Suspense fallback={<BalanceSkeleton />}>
+          <Balance balance={userProfile.balance} />
+        </Suspense>
+      </div>
 
-    return (
-        <header className="relative flex justify-between items-center bg-gray-900 text-white px-4 py-2">
-            {/* Tiêu đề và số dư */}
-            <div className="flex items-center space-x-6">
-                <a href="/">
-                    <h1 className="text-xl font-bold">UYU</h1>
-                </a>
-                {/* Sử dụng Suspense cho Balance */}
-                <Suspense fallback={<BalanceSkeleton />}>
-                    <Balance balance={userProfile.balance} />
-                </Suspense>
-            </div>
-
-            {/* Nút cài đặt, thông báo và avatar */}
-            <div className="flex items-center space-x-3">
-                {/* Sử dụng Suspense cho Profile */}
-                <Suspense fallback={<ProfileSkeleton />}>
-                    <Profile userProfile={userProfile} />
-                </Suspense>
-            </div>
-        </header>
-    );
+      {/* Nút cài đặt, thông báo và avatar */}
+      <div className="flex items-center space-x-3">
+        {/* Sử dụng Suspense cho Profile */}
+        <Suspense fallback={<ProfileSkeleton />}>
+          <Profile userProfile={userProfile} />
+        </Suspense>
+      </div>
+    </header>
+  );
 };
 
 export default Header;

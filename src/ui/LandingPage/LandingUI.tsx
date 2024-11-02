@@ -5,20 +5,19 @@ import {
   FaBars,
   FaTimes,
   FaRegSmile,
-  FaLightbulb,
   FaMobileAlt,
   FaQuestionCircle,
   FaShieldAlt,
-  FaRocket,
-  FaUsers,
+  FaCubes,
+  FaLink,
+  FaSearch,
 } from "react-icons/fa";
-import { FaRegHandRock } from "react-icons/fa";
+
+import { CursorArrowRaysIcon } from "@heroicons/react/24/outline";
 
 import { Rnd } from "react-rnd";
 import Link from "next/link";
 import Image from "next/image";
-import banhUot from "../../../public/images/banh-uot.jpg";
-import aboutUs from "../../../public/images/about.png";
 
 interface DroppedItem {
   id: number;
@@ -29,6 +28,9 @@ interface DroppedItem {
   };
   content?: React.ReactNode;
 }
+
+// Hàm easing để làm mượt animation
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
 export default function LandingPageUI() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
@@ -50,7 +52,7 @@ export default function LandingPageUI() {
   const paragraphRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLDivElement | null>(null);
 
-  // State để quản lý vị trí của icon con chuột
+  // State để quản lý vị trí của icon chuột
   const [mousePosition, setMousePosition] = useState<{
     x: number;
     y: number;
@@ -155,17 +157,17 @@ export default function LandingPageUI() {
   useEffect(() => {
     const componentsToDragIn: DroppedItem["component"][] = [
       "heading",
-      "image",
       "paragraph",
+      "image",
       "button",
     ];
 
     // Định nghĩa vị trí cho từng thành phần để tránh chồng lấn
     const positions = [
       { xOffset: 110, yOffset: 30 }, // Vị trí cho 'heading'
-      { xOffset: 160, yOffset: 110 }, // Vị trí cho 'image'
-      { xOffset: 10, yOffset: 330 }, // Vị trí cho 'paragraph'
-      { xOffset: 60, yOffset: 390 }, // Vị trí cho 'button'
+      { xOffset: 10, yOffset: 110 }, // Vị trí cho 'paragraph'
+      { xOffset: 160, yOffset: 220 }, // Vị trí cho 'image'
+      { xOffset: 60, yOffset: 400 }, // Vị trí cho 'button'
     ];
 
     componentsToDragIn.forEach((component, index) => {
@@ -206,8 +208,8 @@ export default function LandingPageUI() {
         setMousePosition({ x: startX, y: startY });
         setDraggedComponent(component);
 
-        // Animate the mouse cursor moving from start to end with zoom in
-        const duration = 1000; // Thời gian hoạt ảnh (ms)
+        // Animate the mouse cursor moving from start to end with easing
+        const duration = 800; // Thời gian hoạt ảnh (ms)
         const frameRate = 60;
         const totalFrames = (duration / 1000) * frameRate;
         let frame = 0;
@@ -215,8 +217,9 @@ export default function LandingPageUI() {
         const animate = () => {
           frame++;
           const progress = frame / totalFrames;
-          const currentX = startX + (endX - startX) * progress;
-          const currentY = startY + (endY - startY) * progress;
+          const easeProgress = easeOutCubic(progress);
+          const currentX = startX + (endX - startX) * easeProgress;
+          const currentY = startY + (endY - startY) * easeProgress;
           setMousePosition({ x: currentX, y: currentY });
           if (frame < totalFrames) {
             requestAnimationFrame(animate);
@@ -234,7 +237,7 @@ export default function LandingPageUI() {
                 offsetY = -20;
                 content = (
                   <h2 className="text-2xl font-bold text-black">
-                    Bánh ướt Việt Nam
+                    Bánh ướt Truyền Thống Việt Nam
                   </h2>
                 );
                 break;
@@ -243,11 +246,11 @@ export default function LandingPageUI() {
                 offsetY = -50;
                 content = (
                   <Image
-                    src={banhUot}
+                    src={"/images/banh-uot.jpg"}
                     width="300"
                     height="200"
-                    alt="Bánh ướt - Trình tạo website tùy chỉnh"
-                    className="pointer-events-none"
+                    alt="Bánh ướt - Món ăn truyền thống Việt Nam"
+                    className="pointer-events-none rounded-lg shadow-lg"
                     priority
                   />
                 );
@@ -256,10 +259,11 @@ export default function LandingPageUI() {
                 offsetX = 0;
                 offsetY = -50;
                 content = (
-                  <p className="text-gray-700 max-w-md">
-                    Bánh ướt là món ăn truyền thống Việt Nam, thường dùng vào
-                    bữa sáng. Làm từ bột gạo, ăn kèm với chả, thịt nướng và nước
-                    mắm chua ngọt.
+                  <p className="text-gray-700 max-w-md text-justify">
+                    Bánh ướt là một món ăn truyền thống của Việt Nam, thường
+                    được thưởng thức vào bữa sáng. Được làm từ bột gạo mịn, bánh
+                    ướt thường được ăn kèm với chả, thịt nướng và nước mắm chua
+                    ngọt, tạo nên hương vị độc đáo và hấp dẫn.
                   </p>
                 );
                 break;
@@ -267,8 +271,8 @@ export default function LandingPageUI() {
                 offsetX = -50;
                 offsetY = -15;
                 content = (
-                  <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm pointer-events-none">
-                    Tìm hiểu thêm
+                  <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">
+                    Đặt Món Ngay
                   </button>
                 );
                 break;
@@ -277,16 +281,15 @@ export default function LandingPageUI() {
             }
 
             const newItem: DroppedItem = {
-              id: Date.now() + Math.random(), // Đảm bảo ID duy nhất
+              id: Date.now() + Math.random(),
               component,
               defaultPosition: {
                 x: positions[index].xOffset + offsetX,
                 y: positions[index].yOffset + offsetY,
               },
-              content, // Sử dụng nội dung cụ thể cho các thành phần tự động kéo
+              content,
             };
             setDroppedItems((prevItems) => {
-              // Tránh thêm các thành phần trùng lặp
               const isAlreadyAdded = prevItems.some(
                 (item) => item.component === component && item.content,
               );
@@ -302,7 +305,7 @@ export default function LandingPageUI() {
           }
         };
         animate();
-      }, index * 1500); // Thực hiện mỗi thành phần sau 1.5 giây
+      }, index * 1500);
     });
   }, []);
 
@@ -311,7 +314,13 @@ export default function LandingPageUI() {
       {/* Navigation Bar */}
       <nav className="fixed w-full bg-gray-900 shadow z-50">
         <div className="container mx-auto px-6 py-4 flex justify-between items-center">
-          <div className="text-2xl font-bold text-white">UYU</div>
+          <Image
+            src="/images/logo.png"
+            alt="Logo UYU"
+            width={50}
+            height={32}
+            className="object-contain"
+          />
           <div className="hidden md:flex space-x-6">
             <a
               href="#intro"
@@ -512,68 +521,75 @@ export default function LandingPageUI() {
                 onDragOver={allowDrop}
                 onDragLeave={handleDragLeave}
               >
-                {droppedItems.length === 0 && (
-                  <p className="text-gray-500 text-base">
-                    Kéo thả thành phần vào đây để tạo trang web tùy chỉnh của
-                    bạn
-                  </p>
+                {droppedItems.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-full">
+                    <p className="text-gray-500 text-base mb-4">
+                      Kéo thả thành phần vào đây để tạo trang web tùy chỉnh của
+                      bạn
+                    </p>
+                    <p className="text-gray-400 text-sm">
+                      Hãy thử kéo thêm các thành phần từ thanh bên để khám phá
+                      thêm tính năng!
+                    </p>
+                  </div>
+                ) : (
+                  droppedItems.map((item) => (
+                    <Rnd
+                      key={item.id}
+                      position={{
+                        x: item.defaultPosition.x,
+                        y: item.defaultPosition.y,
+                      }}
+                      bounds="parent"
+                      onDragStop={(e, data) => {
+                        const updatedItems = droppedItems.map((currentItem) => {
+                          if (currentItem.id === item.id) {
+                            return {
+                              ...currentItem,
+                              defaultPosition: { x: data.x, y: data.y },
+                            };
+                          }
+                          return currentItem;
+                        });
+                        setDroppedItems(updatedItems);
+                      }}
+                    >
+                      <div className="cursor-grab">
+                        {item.content ? (
+                          item.content
+                        ) : (
+                          <>
+                            {item.component === "heading" && (
+                              <h2 className="text-xl font-bold text-black">
+                                Tiêu đề mới
+                              </h2>
+                            )}
+                            {item.component === "image" && (
+                              <Image
+                                src={"/images/about.png"}
+                                width="300"
+                                height="200"
+                                alt="Hình ảnh trình tạo website tùy chỉnh"
+                                className="pointer-events-none"
+                              />
+                            )}
+                            {item.component === "paragraph" && (
+                              <p className="text-gray-700 max-w-sm">
+                                Nội dung mới cho trình tạo website tùy chỉnh của
+                                bạn.
+                              </p>
+                            )}
+                            {item.component === "button" && (
+                              <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">
+                                Nút mới
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </Rnd>
+                  ))
                 )}
-                {droppedItems.map((item) => (
-                  <Rnd
-                    key={item.id}
-                    position={{
-                      x: item.defaultPosition.x,
-                      y: item.defaultPosition.y,
-                    }}
-                    bounds="parent"
-                    onDragStop={(e, data) => {
-                      const updatedItems = droppedItems.map((currentItem) => {
-                        if (currentItem.id === item.id) {
-                          return {
-                            ...currentItem,
-                            defaultPosition: { x: data.x, y: data.y },
-                          };
-                        }
-                        return currentItem;
-                      });
-                      setDroppedItems(updatedItems);
-                    }}
-                  >
-                    <div className="cursor-grab">
-                      {item.content ? (
-                        item.content
-                      ) : (
-                        <>
-                          {item.component === "heading" && (
-                            <h2 className="text-xl font-bold text-black">
-                              Tiêu đề mới
-                            </h2>
-                          )}
-                          {item.component === "image" && (
-                            <Image
-                              src={banhUot}
-                              width="300"
-                              height="200"
-                              alt="Hình ảnh trình tạo website tùy chỉnh"
-                              className="pointer-events-none"
-                            />
-                          )}
-                          {item.component === "paragraph" && (
-                            <p className="text-gray-700 max-w-sm">
-                              Nội dung mới cho trình tạo website tùy chỉnh của
-                              bạn.
-                            </p>
-                          )}
-                          {item.component === "button" && (
-                            <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">
-                              Nút mới
-                            </button>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </Rnd>
-                ))}
 
                 {/* Mouse Cursor Icon and Component Being Dragged */}
                 {isDragging && mousePosition && (
@@ -584,18 +600,14 @@ export default function LandingPageUI() {
                         left: mousePosition.x,
                         top: mousePosition.y,
                         transform: "translate(-50%, -50%)",
-                        zIndex: 100,
                       }}
                     >
-                      {/* Mouse Cursor Icon */}
-                      <FaRegHandRock
-                        size={32}
-                        className="text-blue-600 animate-pulse"
-                      />
+                      {/* Sử dụng Heroicons - HandIcon đại diện cho việc nắm kéo */}
+                      <CursorArrowRaysIcon className="h-8 w-8 text-blue-600 animate-pulse" />
                     </div>
                     {draggedComponent && (
                       <div
-                        className="fixed z-50 pointer-events-none"
+                        className="fixed z-40 pointer-events-none"
                         style={{
                           left: mousePosition.x,
                           top: mousePosition.y + 40,
@@ -654,26 +666,60 @@ export default function LandingPageUI() {
                 </p>
               </div>
             </div>
-            {/* Feature 2 */}
+
+            {/* Feature 2 - URL Tùy Chỉnh Thoải Mái */}
             <div className="p-4">
               <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
                 <div className="flex justify-center mb-4 text-blue-600">
-                  <FaLightbulb size={48} />
+                  <FaLink size={48} />
                 </div>
                 <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                  Thư Viện Mẫu Đa Dạng
+                  URL Tùy Chỉnh Thoải Mái
                 </h3>
                 <p className="text-gray-600">
-                  Hàng trăm mẫu thiết kế chuyên nghiệp sẵn sàng sử dụng trong
-                  trình tạo.
+                  Dễ dàng tạo và chỉnh sửa đường dẫn website, giúp người dùng dễ
+                  nhớ và tìm kiếm hơn.
                 </p>
               </div>
             </div>
-            {/* Feature 3 */}
+
+            {/* Feature 3 - Tạo Component */}
+            <div className="p-4">
+              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
+                <div className="flex justify-center mb-4 text-blue-600">
+                  <FaCubes size={48} />
+                </div>
+                <h3 className="text-xl font-semibold mb-2 text-gray-800">
+                  Tạo Component
+                </h3>
+                <p className="text-gray-600">
+                  Tự do xây dựng và tái sử dụng các component tùy chỉnh cho
+                  website của bạn.
+                </p>
+              </div>
+            </div>
+
+            {/* Feature 4 - Thiết Kế Đáp Ứng */}
             <div className="p-4">
               <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
                 <div className="flex justify-center mb-4 text-blue-600">
                   <FaMobileAlt size={48} />
+                </div>
+                <h3 className="text-xl font-semibold mb-2 text-gray-800">
+                  Thiết Kế Đáp Ứng
+                </h3>
+                <p className="text-gray-600">
+                  Đảm bảo website của bạn hiển thị tốt trên mọi thiết bị, từ máy
+                  tính để bàn đến di động.
+                </p>
+              </div>
+            </div>
+
+            {/* Feature 5 - Tối Ưu SEO */}
+            <div className="p-4">
+              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
+                <div className="flex justify-center mb-4 text-blue-600">
+                  <FaSearch size={48} />
                 </div>
                 <h3 className="text-xl font-semibold mb-2 text-gray-800">
                   Tối Ưu SEO
@@ -684,7 +730,8 @@ export default function LandingPageUI() {
                 </p>
               </div>
             </div>
-            {/* Feature 4 */}
+
+            {/* Feature 6 - Bảo Mật Cao */}
             <div className="p-4">
               <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
                 <div className="flex justify-center mb-4 text-blue-600">
@@ -696,36 +743,6 @@ export default function LandingPageUI() {
                 <p className="text-gray-600">
                   Bảo vệ dữ liệu và thông tin người dùng với các tiêu chuẩn bảo
                   mật tiên tiến trong trình tạo.
-                </p>
-              </div>
-            </div>
-            {/* Feature 5 */}
-            <div className="p-4">
-              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
-                <div className="flex justify-center mb-4 text-blue-600">
-                  <FaRocket size={48} />
-                </div>
-                <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                  Hiệu Năng Cao
-                </h3>
-                <p className="text-gray-600">
-                  Tối ưu hóa tốc độ tải trang để mang lại trải nghiệm người dùng
-                  mượt mà với trình tạo website.
-                </p>
-              </div>
-            </div>
-            {/* Feature 6 */}
-            <div className="p-4">
-              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
-                <div className="flex justify-center mb-4 text-blue-600">
-                  <FaUsers size={48} />
-                </div>
-                <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                  Hỗ Trợ Khách Hàng
-                </h3>
-                <p className="text-gray-600">
-                  Đội ngũ hỗ trợ tận tâm luôn sẵn sàng giải đáp mọi thắc mắc của
-                  bạn về trình tạo website.
                 </p>
               </div>
             </div>
@@ -742,7 +759,7 @@ export default function LandingPageUI() {
           <div className="flex flex-col md:flex-row items-center">
             <div className="md:w-1/2 md:pr-8">
               <Image
-                src={aboutUs}
+                src={"/images/about.png"}
                 width="600"
                 height="500"
                 alt="Sứ mệnh của trình tạo website tùy chỉnh UYU"

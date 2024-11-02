@@ -1,6 +1,10 @@
 "use server";
 
-import { getUserBasics, getUserParams, updateUser} from "@/services/userServices";
+import {
+  getUserBasics,
+  getUserParams,
+  updateUser,
+} from "@/services/userServices";
 import { StrapiParams } from "@/types/strapi";
 import { UserInfo, UserResponseData } from "@/types/user";
 import _sumBy from "lodash/sumBy";
@@ -35,9 +39,6 @@ export async function getUserBalance() {
         filters: {
           hasPaid: {
             $eq: true,
-          },
-          isSpent: {
-            $eq: false,
           },
           isCancelled: {
             $eq: false,

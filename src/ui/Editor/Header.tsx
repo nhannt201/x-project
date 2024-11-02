@@ -13,6 +13,7 @@ import { Tooltip } from "@mui/material";
 import { Project } from "@/types/project";
 import ProjectSettingsModal from "./Modal/ProjectSettingsModal";
 import Link from "next/link";
+import Image from "next/image";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -94,9 +95,13 @@ const Header: FC<HeaderProps> = ({
               <FiArrowLeft className="text-lg" />
             </Tooltip>
           </Link>
-          <h1 className="text-lg font-bold truncate w-[230px]">
-            {webName ?? "UYU"}
-          </h1>
+          <Image
+            src="/images/logo.png"
+            alt="Logo UYU"
+            width={50}
+            height={32}
+            className="object-contain"
+          />
         </div>
 
         {/* Tên trang hiện tại */}
