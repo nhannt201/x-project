@@ -145,13 +145,15 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
         {/* Header với tiêu đề và nút tạo mới */}
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-3xl font-extrabold text-gray-800">Trang web</h2>
-          <button
-            className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-            onClick={() => setIsModalOpen(true)}
-          >
-            <FaPlus className="mr-2" />
-            Tạo trang web mới
-          </button>
+          {filteredProjects.length > 0 && (
+            <button
+              className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              onClick={() => setIsModalOpen(true)}
+            >
+              <FaPlus className="mr-2" />
+              Tạo trang web mới
+            </button>
+          )}
         </div>
 
         {/* Container trắng bọc phần tìm kiếm, lọc, sắp xếp và chuyển đổi chế độ xem */}
@@ -317,8 +319,22 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
           {/* Đường ngăn cách */}
           <hr className="mb-6 border-gray-300" />
 
-          {/* Danh sách dự án */}
-          {viewMode === "grid" ? (
+          {/* Kiểm tra xem có dự án nào sau khi lọc hay không */}
+          {filteredProjects.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20">
+              <p className="text-2xl text-gray-600 mb-4">
+                Khởi đầu dự án web đầu tiên của bạn ngay bây giờ!
+              </p>
+              <button
+                className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                onClick={() => setIsModalOpen(true)}
+              >
+                <FaPlus className="mr-2" />
+                Tạo trang web mới
+              </button>
+            </div>
+          ) : // Nếu có dự án, hiển thị theo chế độ lưới hoặc danh sách
+          viewMode === "grid" ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {filteredProjects.map((project) => (
                 <div
