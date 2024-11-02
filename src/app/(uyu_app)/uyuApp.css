@@ -1,4 +1,8 @@
 /* Cấu hình cho toàn bộ trang web */
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   scrollbar-width: thin; /* Độ rộng của thanh cuộn trên Firefox */
   scrollbar-color: #a0aec0 #f7fafc; /* Màu cho thumb và track trên Firefox */

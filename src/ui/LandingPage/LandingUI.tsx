@@ -18,6 +18,7 @@ import { CursorArrowRaysIcon } from "@heroicons/react/24/outline";
 import { Rnd } from "react-rnd";
 import Link from "next/link";
 import Image from "next/image";
+import styles from "./animation.module.css";
 
 interface DroppedItem {
   id: number;
@@ -144,14 +145,45 @@ export default function LandingPageUI() {
   ) => {
     e.dataTransfer.setData("component", component);
     setDraggingItem(component); // Đặt thành phần đang kéo
-    console.log(`Bắt đầu kéo: ${component}`);
   };
 
   // Xử lý khi kết thúc kéo
   const handleDragEnd = () => {
     setDraggingItem(null);
-    console.log("Kết thúc kéo");
   };
+
+  const dishes = [
+    {
+      name: "Bánh ướt",
+      image: "/images/banh-uot.jpg",
+      description:
+        "Bánh ướt là một món ăn truyền thống của Việt Nam, thường được thưởng thức vào bữa sáng. Được làm từ bột gạo mịn, bánh ướt thường được ăn kèm với chả, thịt nướng và nước mắm chua ngọt, tạo nên hương vị độc đáo và hấp dẫn.",
+    },
+    {
+      name: "Lẩu Mắm Đồng Tháp",
+      image: "/images/lau-mam.jpg",
+      description:
+        "Lẩu mắm là đặc sản nổi tiếng của Đồng Tháp, với hương vị đậm đà từ mắm cá linh và các loại rau thơm tươi ngon. Món ăn này thường được dùng kèm với tôm, cá, và các loại rau như cần tây, bắp chuối.",
+    },
+    {
+      name: "Bánh xèo",
+      image: "/images/banh-xeo.jpg",
+      description:
+        "Bánh xèo là một món ăn truyền thống của miền Nam Việt Nam, được làm từ bột gạo, nước cốt dừa và nghệ, tạo nên màu vàng hấp dẫn. Bánh xèo thường được cuốn với rau sống và chấm với nước mắm chua ngọt.",
+    },
+    {
+      name: "Phở",
+      image: "/images/pho.png",
+      description:
+        "Phở là món ăn nổi tiếng của Việt Nam với nước dùng trong và đậm đà, bánh phở mềm mại, thịt bò hoặc gà, cùng các loại rau thơm như hành và ngò gai.",
+    },
+    {
+      name: "Nem Lai Vung",
+      image: "/images/nem-lai-vung.jpg",
+      description:
+        "Nem Lai Vung là một món ăn đặc sản của Đồng Tháp, nổi bật với vị giòn rụm từ lớp bánh tráng mỏng được cuốn cùng nhân thịt heo tươi, mộc nhĩ, và các loại rau thơm. Món nem được chiên vàng đều, ăn kèm với nước chấm chua ngọt rất hấp dẫn.",
+    },
+  ];
 
   // useEffect để giả lập auto kéo thả
   useEffect(() => {
@@ -164,11 +196,13 @@ export default function LandingPageUI() {
 
     // Định nghĩa vị trí cho từng thành phần để tránh chồng lấn
     const positions = [
-      { xOffset: 110, yOffset: 30 }, // Vị trí cho 'heading'
-      { xOffset: 10, yOffset: 110 }, // Vị trí cho 'paragraph'
-      { xOffset: 160, yOffset: 220 }, // Vị trí cho 'image'
-      { xOffset: 60, yOffset: 400 }, // Vị trí cho 'button'
+      { xOffset: 130, yOffset: 30 }, // Vị trí cho 'heading'
+      { xOffset: 30, yOffset: 110 }, // Vị trí cho 'paragraph'
+      { xOffset: 180, yOffset: 220 }, // Vị trí cho 'image'
+      { xOffset: 80, yOffset: 400 }, // Vị trí cho 'button'
     ];
+
+    const dish = dishes.sort(() => Math.random() - 0.5)[0];
 
     componentsToDragIn.forEach((component, index) => {
       setTimeout(() => {
@@ -209,7 +243,7 @@ export default function LandingPageUI() {
         setDraggedComponent(component);
 
         // Animate the mouse cursor moving from start to end with easing
-        const duration = 800; // Thời gian hoạt ảnh (ms)
+        const duration = 2000; // Thời gian hoạt ảnh (ms)
         const frameRate = 60;
         const totalFrames = (duration / 1000) * frameRate;
         let frame = 0;
@@ -236,9 +270,7 @@ export default function LandingPageUI() {
                 offsetX = -100;
                 offsetY = -20;
                 content = (
-                  <h2 className="text-2xl font-bold text-black">
-                    Bánh ướt Truyền Thống Việt Nam
-                  </h2>
+                  <h2 className="text-2xl font-bold text-black">{dish.name}</h2>
                 );
                 break;
               case "image":
@@ -246,10 +278,10 @@ export default function LandingPageUI() {
                 offsetY = -50;
                 content = (
                   <Image
-                    src={"/images/banh-uot.jpg"}
+                    src={dish.image}
                     width="300"
                     height="200"
-                    alt="Bánh ướt - Món ăn truyền thống Việt Nam"
+                    alt={`${dish.name} - Món ăn đặc sản Việt Nam`}
                     className="pointer-events-none rounded-lg shadow-lg"
                     priority
                   />
@@ -260,10 +292,7 @@ export default function LandingPageUI() {
                 offsetY = -50;
                 content = (
                   <p className="text-gray-700 max-w-md text-justify">
-                    Bánh ướt là một món ăn truyền thống của Việt Nam, thường
-                    được thưởng thức vào bữa sáng. Được làm từ bột gạo mịn, bánh
-                    ướt thường được ăn kèm với chả, thịt nướng và nước mắm chua
-                    ngọt, tạo nên hương vị độc đáo và hấp dẫn.
+                    {dish.description}
                   </p>
                 );
                 break;
@@ -272,7 +301,7 @@ export default function LandingPageUI() {
                 offsetY = -15;
                 content = (
                   <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">
-                    Đặt Món Ngay
+                    Tìm Hiểu Thêm
                   </button>
                 );
                 break;
@@ -305,12 +334,12 @@ export default function LandingPageUI() {
           }
         };
         animate();
-      }, index * 1500);
+      }, index * 3000);
     });
   }, []);
 
   return (
-    <div className="font-sans antialiased text-black bg-gray-50 scroll-smooth">
+    <div className="font-sans antialiased text-black bg-gray-50">
       {/* Navigation Bar */}
       <nav className="fixed w-full bg-gray-900 shadow z-50">
         <div className="container mx-auto px-6 py-4 flex justify-between items-center">
@@ -322,36 +351,36 @@ export default function LandingPageUI() {
             className="object-contain"
           />
           <div className="hidden md:flex space-x-6">
-            <a
+            <Link
               href="#intro"
               className="text-white hover:text-blue-400 transition"
             >
               Giới thiệu
-            </a>
-            <a
+            </Link>
+            <Link
               href="#features"
               className="text-white hover:text-blue-400 transition"
             >
               Tính Năng
-            </a>
-            <a
+            </Link>
+            <Link
               href="#about"
               className="text-white hover:text-blue-400 transition"
             >
               Về UYU
-            </a>
-            <a
+            </Link>
+            <Link
               href="#faq"
               className="text-white hover:text-blue-400 transition"
             >
               FAQ
-            </a>
-            <a
+            </Link>
+            <Link
               href="#partners"
               className="text-white hover:text-blue-400 transition"
             >
               Đối tác
-            </a>
+            </Link>
           </div>
           <div className="hidden md:flex space-x-4">
             <Link href={"/sign-in"} prefetch>
@@ -382,36 +411,36 @@ export default function LandingPageUI() {
         {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-gray-900 shadow">
-            <a
+            <Link
               href="#intro"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Giới thiệu
-            </a>
-            <a
+            </Link>
+            <Link
               href="#features"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Tính Năng
-            </a>
-            <a
+            </Link>
+            <Link
               href="#about"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Về UYU
-            </a>
-            <a
+            </Link>
+            <Link
               href="#faq"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               FAQ
-            </a>
-            <a
+            </Link>
+            <Link
               href="#partners"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Đối tác
-            </a>
+            </Link>
             <div className="px-4 py-2 border-t border-gray-700">
               <Link href={"/sign-in"} prefetch>
                 <button className="w-full mb-2 px-4 py-2 border border-white text-white rounded hover:bg-white hover:text-black transition">
@@ -431,8 +460,21 @@ export default function LandingPageUI() {
       {/* Intro Section */}
       <section
         id="intro"
-        className="bg-white scroll-mt-20 min-h-screen flex items-center justify-center pt-20"
+        className={`bg-white scroll-mt-20 min-h-screen flex items-center justify-center pt-20  ${styles.area}`}
       >
+        <ul className={styles.circles}>
+          <li></li>
+          <li></li>
+          <li></li>
+          <li></li>
+          <li></li>
+          <li></li>
+          <li></li>
+          <li></li>
+          <li></li>
+          <li></li>
+          <li></li>
+        </ul>
         <div className="container mx-auto px-8 flex flex-col md:flex-row items-center">
           {/* Left Content */}
           <div className="w-full md:w-1/2 md:pr-12 text-center md:text-left mb-8 md:mb-0">
@@ -511,7 +553,7 @@ export default function LandingPageUI() {
               <div
                 id="layout"
                 ref={layoutRef}
-                className={`w-3/4 bg-white border border-dashed border-gray-400 p-4 rounded-r-lg min-h-[500px] overflow-hidden relative transition-shadow duration-300 ${
+                className={`bg-opacity-50 w-3/4 bg-white border border-dashed border-gray-400 p-4 rounded-r-lg min-h-[500px] overflow-hidden relative transition-shadow duration-300 ${
                   isLayoutHovered ? "shadow-2xl border-blue-600" : ""
                 }`}
                 onDrop={(e) => {
@@ -524,12 +566,7 @@ export default function LandingPageUI() {
                 {droppedItems.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full">
                     <p className="text-gray-500 text-base mb-4">
-                      Kéo thả thành phần vào đây để tạo trang web tùy chỉnh của
-                      bạn
-                    </p>
-                    <p className="text-gray-400 text-sm">
-                      Hãy thử kéo thêm các thành phần từ thanh bên để khám phá
-                      thêm tính năng!
+                      Kéo thả thành phần để trải nghiệm
                     </p>
                   </div>
                 ) : (
@@ -764,6 +801,7 @@ export default function LandingPageUI() {
                 height="500"
                 alt="Sứ mệnh của trình tạo website tùy chỉnh UYU"
                 className="w-full md:max-w-xl rounded-lg shadow-lg mb-6 md:mb-0 object-cover"
+                priority
               />
             </div>
             <div className="md:w-1/2">
