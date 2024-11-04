@@ -7,7 +7,7 @@ import Collapsed from "./Collapsed";
 import PageList from "./SidebarLeft/PageList";
 import ListComponent from "./SidebarLeft/ListComponent";
 import LayoutEditor from "./Layout/LayoutEditor";
-import { ComponentType, LayoutResponsive } from "@/types/layout";
+import { ComponentData, ComponentType, LayoutResponsive } from "@/types/layout";
 import { Project } from "@/types/project";
 import { useParams, useRouter } from "next/navigation";
 import { saveComponentsAction } from "@/app/actions/pageActions";
@@ -16,6 +16,7 @@ import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/app/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
 import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
+import { v4 as uuid } from "uuid";
 
 // Mapping giữa ViewType và key trong LayoutResponsive
 const viewToLayoutKeyMap: Record<ViewType, keyof LayoutResponsive> = {
@@ -25,7 +26,7 @@ const viewToLayoutKeyMap: Record<ViewType, keyof LayoutResponsive> = {
 };
 
 // Hàm khởi tạo các components, đảm bảo các key luôn là mảng
-const initializeComponents = (data: any): LayoutResponsive => {
+const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
   const lg = Array.isArray(data.lg) ? data.lg : [];
   const sm = Array.isArray(data.sm) && data.sm.length > 0 ? data.sm : lg;
   const xs = Array.isArray(data.xs) && data.xs.length > 0 ? data.xs : lg;
@@ -58,7 +59,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
   const [activeView, setActiveView] = useState<ViewType>("desktop");
 
   const [showPreview, setShowPreview] = useState(false);
-  const [selectedComponent, setSelectedComponent] = useState<number | null>(
+  const [selectedComponent, setSelectedComponent] = useState<string | null>(
     null,
   );
   const [activeTab, setActiveTab] = useState<ActiveEditorTab>(null);
@@ -84,11 +85,10 @@ function EditorPage({ projectData }: { projectData: Project }) {
   };
 
   // Hàm thêm một component mới
-  const addComponent = (component: { type: string; content: string }) => {
-    const newComponent: ComponentType = {
-      id: Date.now(),
-      type: component.type,
-      content: component.content,
+  const addComponent = (component: { type: string; data: ComponentData }) => {
+    const id = uuid();
+    const defaultLayout = {
+      i: id,
       x: 0,
       y: Infinity,
       w: 3,
@@ -96,6 +96,13 @@ function EditorPage({ projectData }: { projectData: Project }) {
       minH: 3,
       minW: 2,
     };
+    const newComponent: ComponentType = {
+      id,
+      type: component.type,
+      layout: defaultLayout,
+      data: component.data,
+    };
+
     const setComponents =
       viewToLayoutKeyMap[activeView] === "lg"
         ? setLgComponents
@@ -173,7 +180,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
     setShowMessage((prev) => ({ ...prev, shown: false, shownBackdrop: false }));
   };
 
-  const handleSelectedComponent = (id: number | null) => {
+  const handleSelectedComponent = (id: string | null) => {
     setActiveTab(null);
     setSelectedComponent(id);
   };
@@ -237,7 +244,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
 
             {activeTab === "components" && !selectedComp && (
               <Collapsed onToggle={() => setActiveTab(null)}>
-                <ListComponent addComponent={addComponent} />
+                <ListComponent />
               </Collapsed>
             )}
 

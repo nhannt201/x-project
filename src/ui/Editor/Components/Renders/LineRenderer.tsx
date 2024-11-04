@@ -1,22 +1,17 @@
-// src/components/renderers/LineRenderer.tsx
-import React from 'react';
-import { ComponentType } from "@/types/layout";
+import React from "react";
+import { RenderComponentProps } from "@/types/editor";
 
-type LineRendererProps = {
-    component: ComponentType;
-};
+const LineRenderer: React.FC<RenderComponentProps> = ({ data }) => {
+  const { subtype, backgroundColor, lineThickness } = data;
 
-const LineRenderer: React.FC<LineRendererProps> = ({ component }) => {
-    const { subtype, backgroundColor, lineThickness } = component;
+  const styles: React.CSSProperties = {
+    borderTopStyle: subtype ?? "solid",
+    borderTopColor: backgroundColor || "#000000",
+    borderTopWidth: lineThickness ? `${lineThickness}px` : "2px",
+    width: "100%",
+  };
 
-    const styles: React.CSSProperties = {
-        borderTopStyle: subtype || 'solid',
-        borderTopColor: backgroundColor || '#000000',
-        borderTopWidth: lineThickness ? `${lineThickness}px` : '2px',
-        width: '100%',
-    };
-
-    return <div style={styles}></div>;
+  return <div style={styles}></div>;
 };
 
 export default LineRenderer;

@@ -1,31 +1,22 @@
-// src/components/editors/LineEditor.tsx
 import React, { useCallback, useEffect, useState } from "react";
 import debounce from "lodash/debounce";
-import { ComponentType } from "@/types/layout";
+import { EditorComponentProps } from "@/types/editor";
+import { Property } from "csstype";
+import BorderTopStyle = Property.BorderTopStyle;
 
-type LineEditorProps = {
-  component: ComponentType;
-  editComponent: (newProps: Partial<ComponentType>) => void;
-};
-
-const LineEditor: React.FC<LineEditorProps> = ({
-  component,
-  editComponent,
-}) => {
-  // Trạng thái để kiểm soát giá trị đầu vào màu sắc
+const LineEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
+  const { backgroundColor, subtype, lineThickness } = data;
   const [lineColor, setLineColor] = useState<string>(
-    component.backgroundColor || "#000000",
+    backgroundColor || "#000000",
   );
 
-  // Tạo một hàm debounce cho việc chỉnh sửa màu sắc
   const debounceEditColor = useCallback(
     debounce((color: string) => {
-      editComponent({ backgroundColor: color });
+      updateData({ backgroundColor: color });
     }, 200),
-    [editComponent],
+    [updateData],
   );
 
-  // Dọn dẹp debounce khi component bị unmount
   useEffect(() => {
     return () => {
       debounceEditColor.cancel();
@@ -34,23 +25,17 @@ const LineEditor: React.FC<LineEditorProps> = ({
 
   // Đảm bảo các thuộc tính mặc định
   useEffect(() => {
-    if (component.subtype === undefined || component.subtype === null) {
-      editComponent({ subtype: "solid" });
+    if (subtype === undefined || subtype === null) {
+      updateData({ subtype: "solid" });
     }
-    if (
-      component.lineThickness === undefined ||
-      component.lineThickness === null
-    ) {
-      editComponent({ lineThickness: 2 });
+    if (lineThickness === undefined || lineThickness === null) {
+      updateData({ lineThickness: 2 });
     }
-    if (
-      component.backgroundColor === undefined ||
-      component.backgroundColor === null
-    ) {
-      editComponent({ backgroundColor: "#000000" });
+    if (backgroundColor === undefined || backgroundColor === null) {
+      updateData({ backgroundColor: "#000000" });
       setLineColor("#000000");
     }
-  }, [component, editComponent]);
+  }, [data, updateData]);
 
   const handleLineColorChange = (value: string) => {
     setLineColor(value);
@@ -66,9 +51,11 @@ const LineEditor: React.FC<LineEditorProps> = ({
         </label>
         <select
           name="lineStyle"
-          value={component.subtype || "solid"}
+          value={subtype || "solid"}
           onChange={(e) => {
-            editComponent({ subtype: e.target.value });
+            updateData({
+              subtype: e.target.value as BorderTopStyle | undefined,
+            });
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
         >
@@ -102,10 +89,10 @@ const LineEditor: React.FC<LineEditorProps> = ({
         <input
           type="number"
           name="lineThickness"
-          value={component.lineThickness || 2}
+          value={lineThickness || 2}
           onChange={(e) => {
             const value = parseInt(e.target.value, 10);
-            editComponent({ lineThickness: isNaN(value) ? 2 : value });
+            updateData({ lineThickness: isNaN(value) ? 2 : value });
           }}
           className="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
           min={1}

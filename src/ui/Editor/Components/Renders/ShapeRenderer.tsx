@@ -1,20 +1,14 @@
-// src/components/renderers/ShapeRenderer.tsx
-
 import React from "react";
-import { ComponentType } from "@/types/layout";
+import { RenderComponentProps } from "@/types/editor";
 
-type ShapeRendererProps = {
-  component: ComponentType;
-};
-
-const ShapeRenderer: React.FC<ShapeRendererProps> = ({ component }) => {
+const ShapeRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   const {
     shapeType,
     backgroundColor,
     borderRadius,
     customWidth,
     customHeight,
-  } = component;
+  } = data;
 
   // Helper function to determine CSS size
   const getSize = (size: number | "auto" | undefined): string => {

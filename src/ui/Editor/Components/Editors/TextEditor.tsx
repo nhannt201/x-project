@@ -1,73 +1,59 @@
 // src/components/editors/TextEditor.tsx
 
 import React, { useCallback, useEffect } from "react";
-import { ComponentType } from "@/types/layout";
+import { ToggleableFormattingStyle } from "@/types/layout";
 import debounce from "lodash/debounce";
+import { EditorComponentProps } from "@/types/editor";
 
-type ToggleableFormattingStyle =
-  | "bold"
-  | "italic"
-  | "underline"
-  | "line-through";
+const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
+  const {
+    textType,
+    fontSize,
+    textStyles,
+    content,
+    headingLevel,
+    textColor,
+    backgroundColor,
+  } = data;
 
-type TextEditorProps = {
-  component: ComponentType;
-  editComponent: (newProps: Partial<ComponentType>) => void;
-};
-
-const TextEditor: React.FC<TextEditorProps> = ({
-  component,
-  editComponent,
-}) => {
-  // Tạo một hàm debounce cho việc chỉnh sửa màu chữ với độ trễ 200ms
-  const debouncedEditTextColor = useCallback(
-    debounce((newColor: string) => {
-      editComponent({ textColor: newColor });
+  const debouncedEditColor = useCallback(
+    debounce((key: string, newColor: string) => {
+      updateData({ [key]: newColor });
     }, 200),
-    [editComponent],
+    [updateData],
   );
 
-  // Tạo một hàm debounce cho việc chỉnh sửa màu nền với độ trễ 200ms
-  const debouncedEditBackgroundColor = useCallback(
-    debounce((newColor: string) => {
-      editComponent({ backgroundColor: newColor });
-    }, 200),
-    [editComponent],
-  );
-
-  // Dọn dẹp debounce khi component bị unmount
   useEffect(() => {
     return () => {
-      debouncedEditTextColor.cancel();
-      debouncedEditBackgroundColor.cancel();
+      debouncedEditColor.cancel();
     };
-  }, [debouncedEditTextColor, debouncedEditBackgroundColor]);
+  }, [debouncedEditColor]);
 
   // Đảm bảo textType và fontSize mặc định
   useEffect(() => {
-    if (!component.textType) {
-      editComponent({ textType: "paragraph" });
+    if (!textType) {
+      updateData({ textType: "paragraph" });
     }
     if (
-      component.textType === "paragraph" &&
-      (component.fontSize === undefined || component.fontSize === null)
+      textType === "paragraph" &&
+      (fontSize === undefined || fontSize === null)
     ) {
-      editComponent({ fontSize: 16 });
+      updateData({ fontSize: 16 });
     }
     if (
-      component.textType === "heading" &&
-      (component.fontSize === undefined || component.fontSize === null)
+      textType === "heading" &&
+      (fontSize === undefined || fontSize === null)
     ) {
-      editComponent({ fontSize: 24 });
+      updateData({ fontSize: 24 });
     }
-  }, [component.textType, component.fontSize, editComponent]);
+  }, [textType, fontSize, updateData]);
 
   const toggleStyle = (style: ToggleableFormattingStyle) => {
-    const currentStyles = component.textStyles || [];
+    const currentStyles = textStyles || [];
     if (currentStyles.includes(style)) {
-      editComponent({ textStyles: currentStyles.filter((s) => s !== style) });
+      updateData({ textStyles: currentStyles.filter((s) => s !== style) });
     } else {
-      editComponent({ textStyles: [...currentStyles, style] });
+      updateData({ textStyles: [...currentStyles, style] });
     }
   };
 
@@ -80,9 +66,9 @@ const TextEditor: React.FC<TextEditorProps> = ({
         </label>
         <select
           name="textType"
-          value={component.textType || "paragraph"}
+          value={textType || "paragraph"}
           onChange={(e) => {
-            editComponent({
+            updateData({
               textType: e.target.value as "paragraph" | "heading",
             });
           }}
@@ -98,12 +84,12 @@ const TextEditor: React.FC<TextEditorProps> = ({
         <label className="block text-sm font-medium text-gray-700">
           Nội Dung:
         </label>
-        {component.textType === "paragraph" ? (
+        {textType === "paragraph" ? (
           <textarea
             name="content"
-            value={component.content || ""}
+            value={content || ""}
             onChange={(e) => {
-              editComponent({ content: e.target.value });
+              updateData({ content: e.target.value });
             }}
             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 resize-y"
             rows={5}
@@ -112,9 +98,9 @@ const TextEditor: React.FC<TextEditorProps> = ({
           <input
             type="text"
             name="content"
-            value={component.content || ""}
+            value={content || ""}
             onChange={(e) => {
-              editComponent({ content: e.target.value });
+              updateData({ content: e.target.value });
             }}
             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
           />
@@ -122,16 +108,16 @@ const TextEditor: React.FC<TextEditorProps> = ({
       </div>
 
       {/* Nếu là Heading, chọn Cấp Độ Heading */}
-      {component.textType === "heading" && (
+      {textType === "heading" && (
         <div>
           <label className="block text-sm font-medium text-gray-700">
             Cấp Độ Tiêu Đề:
           </label>
           <select
             name="headingLevel"
-            value={component.headingLevel || "h1"}
+            value={headingLevel || "h1"}
             onChange={(e) => {
-              editComponent({
+              updateData({
                 headingLevel: e.target.value as
                   | "h1"
                   | "h2"
@@ -154,7 +140,7 @@ const TextEditor: React.FC<TextEditorProps> = ({
       )}
 
       {/* Kích thước font (chỉ cho Đoạn văn) */}
-      {component.textType === "paragraph" && (
+      {textType === "paragraph" && (
         <div>
           <label className="block text-sm font-medium text-gray-700">
             Kích Thước Font (px):
@@ -162,14 +148,14 @@ const TextEditor: React.FC<TextEditorProps> = ({
           <input
             type="number"
             name="fontSize"
-            value={component.fontSize || 16}
+            value={fontSize || 16}
             onChange={(e) => {
               const value = parseInt(e.target.value);
               if (!isNaN(value)) {
-                editComponent({ fontSize: value });
+                updateData({ fontSize: value });
               } else {
                 // Nếu người dùng xóa giá trị, đặt fontSize về mặc định
-                editComponent({ fontSize: 16 });
+                updateData({ fontSize: 16 });
               }
             }}
             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
@@ -186,29 +172,29 @@ const TextEditor: React.FC<TextEditorProps> = ({
         <div className="mt-2 flex space-x-2">
           <button
             type="button"
-            className={`px-4 py-2 border rounded-md focus:outline-none ${component.textStyles?.includes("bold") ? "bg-indigo-500 text-white" : "bg-white text-gray-700"}`}
+            className={`px-4 py-2 border rounded-md focus:outline-none ${textStyles?.includes("bold") ? "bg-indigo-500 text-white" : "bg-white text-gray-700"}`}
             onClick={() => toggleStyle("bold")}
           >
             Đậm
           </button>
           <button
             type="button"
-            className={`px-4 py-2 border rounded-md focus:outline-none ${component.textStyles?.includes("italic") ? "bg-indigo-500 text-white" : "bg-white text-gray-700"}`}
+            className={`px-4 py-2 border rounded-md focus:outline-none ${textStyles?.includes("italic") ? "bg-indigo-500 text-white" : "bg-white text-gray-700"}`}
             onClick={() => toggleStyle("italic")}
           >
             Nghiêng
           </button>
           <button
             type="button"
-            className={`px-4 py-2 border rounded-md focus:outline-none ${component.textStyles?.includes("underline") ? "bg-indigo-500 text-white" : "bg-white text-gray-700"}`}
+            className={`px-4 py-2 border rounded-md focus:outline-none ${textStyles?.includes("underline") ? "bg-indigo-500 text-white" : "bg-white text-gray-700"}`}
             onClick={() => toggleStyle("underline")}
           >
             Gạch Dưới
           </button>
           <button
             type="button"
-            className={`px-4 py-2 border rounded-md focus:outline-none ${component.textStyles?.includes("line-through") ? "bg-indigo-500 text-white" : "bg-white text-gray-700"}`}
-            onClick={() => toggleStyle("line-through")}
+            className={`px-4 py-2 border rounded-md focus:outline-none ${textStyles?.includes("lineThrough") ? "bg-indigo-500 text-white" : "bg-white text-gray-700"}`}
+            onClick={() => toggleStyle("lineThrough")}
           >
             Gạch Ngang
           </button>
@@ -223,9 +209,9 @@ const TextEditor: React.FC<TextEditorProps> = ({
         <input
           type="color"
           name="textColor"
-          value={component.textColor || "#000000"}
+          value={textColor || "#000000"}
           onChange={(e) => {
-            debouncedEditTextColor(e.target.value);
+            debouncedEditColor("textColor", e.target.value);
           }}
           className="mt-1 block w-full"
         />
@@ -239,9 +225,9 @@ const TextEditor: React.FC<TextEditorProps> = ({
         <input
           type="color"
           name="backgroundColor"
-          value={component.backgroundColor || "#ffffff"}
+          value={backgroundColor || "#ffffff"}
           onChange={(e) => {
-            debouncedEditBackgroundColor(e.target.value);
+            debouncedEditColor("backgroundColor", e.target.value);
           }}
           className="mt-1 block w-full"
         />

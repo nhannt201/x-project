@@ -1,6 +1,6 @@
-// src/types/layout.ts
-
 import { Layout } from "react-grid-layout";
+import { IconType } from "react-icons";
+import { Property } from "csstype";
 
 export interface LayoutResponsive {
   lg: ComponentType[];
@@ -8,21 +8,7 @@ export interface LayoutResponsive {
   xs: ComponentType[];
 }
 
-type BasicType = {
-  type?: string;
-  fontSize?: number;
-  backgroundColor?: string;
-  textColor?: string;
-  width?: number | "auto";
-  height?: number | "auto";
-  borderRadius?: number;
-  customWidth?: number | "auto";
-  customHeight?: number | "auto";
-};
-
-export type ComponentType = BasicType &
-  Layout &
-  ImageType &
+export type ComponentData = ImageType &
   LineType &
   ShapeType &
   TextType &
@@ -30,6 +16,22 @@ export type ComponentType = BasicType &
   FlowType &
   EffectType &
   DropImageType;
+
+export type ComponentInitType = {
+  type: string;
+  name: string;
+  data: ComponentData;
+  width: number;
+  height: number;
+  icon: IconType;
+};
+
+export type ComponentType = {
+  id: string;
+  type: string;
+  layout: Layout;
+  data: ComponentData;
+};
 
 export type ImageType = {
   src?: string;
@@ -44,10 +46,16 @@ export type ImageType = {
 
 type LineType = {
   lineThickness?: number;
+  subtype?: Property.BorderTopStyle | undefined;
 };
 
 type ShapeType = {
   shapeType?: "circle" | "rectangle" | "square" | string;
+  customWidth?: number | "auto";
+  customHeight?: number | "auto";
+  backgroundColor?: string;
+  borderRadius?: number;
+  subtype?: Property.BorderTopStyle | undefined;
 };
 
 export type ToggleableFormattingStyle =

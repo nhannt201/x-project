@@ -1,50 +1,49 @@
 // src/components/editors/ShapeEditor.tsx
 
-import React, { useState, useEffect, useCallback } from "react";
-import { ComponentType } from "@/types/layout";
+import React, { useState, useCallback } from "react";
 import debounce from "lodash/debounce";
+import { EditorComponentProps } from "@/types/editor";
 
-type ShapeEditorProps = {
-  component: ComponentType;
-  editComponent: (newProps: Partial<ComponentType>) => void;
-};
-
-const ShapeEditor: React.FC<ShapeEditorProps> = ({
-  component,
-  editComponent,
-}) => {
+const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
+  const {
+    customHeight,
+    customWidth,
+    backgroundColor,
+    shapeType,
+    borderRadius,
+  } = data;
   const [isWidthAuto, setIsWidthAuto] = useState<boolean>(
-    component.customWidth === "auto" || component.customWidth === undefined,
+    customWidth === "auto" || customWidth === undefined,
   );
   const [isHeightAuto, setIsHeightAuto] = useState<boolean>(
-    component.customHeight === "auto" || component.customHeight === undefined,
+    customHeight === "auto" || customHeight === undefined,
   );
 
   // Tạo một hàm debounce cho việc chỉnh sửa màu nền với độ trễ 200ms
   const debouncedEditBackgroundColor = useCallback(
     debounce((newColor: string) => {
-      editComponent({ backgroundColor: newColor });
+      updateData({ backgroundColor: newColor });
     }, 200),
-    [editComponent],
+    [updateData],
   );
 
   // Hàm xử lý thay đổi chiều rộng
   const handleWidthChange = (value: string | number) => {
     if (value === "auto") {
-      editComponent({ customWidth: "auto" });
+      updateData({ customWidth: "auto" });
     } else {
       const numericValue = typeof value === "string" ? parseInt(value) : value;
-      editComponent({ customWidth: isNaN(numericValue) ? 100 : numericValue });
+      updateData({ customWidth: isNaN(numericValue) ? 100 : numericValue });
     }
   };
 
   // Hàm xử lý thay đổi chiều cao
   const handleHeightChange = (value: string | number) => {
     if (value === "auto") {
-      editComponent({ customHeight: "auto" });
+      updateData({ customHeight: "auto" });
     } else {
       const numericValue = typeof value === "string" ? parseInt(value) : value;
-      editComponent({ customHeight: isNaN(numericValue) ? 100 : numericValue });
+      updateData({ customHeight: isNaN(numericValue) ? 100 : numericValue });
     }
   };
 
@@ -57,9 +56,9 @@ const ShapeEditor: React.FC<ShapeEditorProps> = ({
         </label>
         <select
           name="shapeType"
-          value={component.shapeType || "rectangle"}
+          value={shapeType || "rectangle"}
           onChange={(e) => {
-            editComponent({ shapeType: e.target.value });
+            updateData({ shapeType: e.target.value });
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
         >
@@ -78,7 +77,7 @@ const ShapeEditor: React.FC<ShapeEditorProps> = ({
         <input
           type="color"
           name="backgroundColor"
-          value={component.backgroundColor || "#ffffff"}
+          value={backgroundColor || "#ffffff"}
           onChange={(e) => {
             debouncedEditBackgroundColor(e.target.value);
           }}
@@ -87,7 +86,7 @@ const ShapeEditor: React.FC<ShapeEditorProps> = ({
       </div>
 
       {/* Nếu không phải hình tròn, hiển thị Border Radius */}
-      {component.shapeType !== "circle" && (
+      {shapeType !== "circle" && (
         <div>
           <label className="block text-sm font-medium text-gray-700">
             Bo Góc (px):
@@ -95,10 +94,10 @@ const ShapeEditor: React.FC<ShapeEditorProps> = ({
           <input
             type="number"
             name="borderRadius"
-            value={component.borderRadius || 0}
+            value={borderRadius || 0}
             onChange={(e) => {
               const value = parseInt(e.target.value) || 0;
-              editComponent({ borderRadius: value });
+              updateData({ borderRadius: value });
             }}
             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
             min={0}
@@ -133,7 +132,7 @@ const ShapeEditor: React.FC<ShapeEditorProps> = ({
           <input
             type="number"
             name="customWidth"
-            value={isWidthAuto ? "" : component.customWidth || 100}
+            value={isWidthAuto ? "" : customWidth || 100}
             onChange={(e) => {
               handleWidthChange(e.target.value);
             }}
@@ -171,7 +170,7 @@ const ShapeEditor: React.FC<ShapeEditorProps> = ({
           <input
             type="number"
             name="customHeight"
-            value={isHeightAuto ? "" : component.customHeight || 100}
+            value={isHeightAuto ? "" : customHeight || 100}
             onChange={(e) => {
               handleHeightChange(e.target.value);
             }}

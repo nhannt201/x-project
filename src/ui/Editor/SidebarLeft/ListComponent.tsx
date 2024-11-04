@@ -1,51 +1,46 @@
 import React, { useState, useMemo } from "react";
 import { FiFileText, FiSquare, FiImage } from "react-icons/fi";
 import { LuShapes } from "react-icons/lu";
-import { FaTable } from "react-icons/fa";
 import { MdLineWeight } from "react-icons/md";
+import { ComponentInitType } from "@/types/layout";
 
-type ComponentType = {
-  type: string;
-  subtype?: string;
-  content: string;
-  icon: React.ReactNode;
-  width: number;
-  height: number;
-};
-
-type ListComponentProps = {
-  addComponent: (component: ComponentType) => void;
-};
-
-const ListComponent: React.FC<ListComponentProps> = ({ addComponent }) => {
+function ListComponent() {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const components: ComponentType[] = [
+  const components: ComponentInitType[] = [
     {
       type: "text",
-      content: "Văn bản",
-      icon: <FiFileText />,
+      name: "Văn bản mới",
+      data: {
+        content: "Văn bản mới",
+      },
+      icon: FiFileText,
       width: 3,
       height: 2,
     },
     {
       type: "button",
-      content: "Nút bấm",
-      icon: <FiSquare />,
+      name: "Nút bấm",
+      data: {
+        content: "Nút mới",
+      },
+      icon: FiSquare,
       width: 3,
       height: 2,
     },
     {
       type: "shape",
-      content: "Hình dạng",
-      icon: <LuShapes />,
+      name: "Hình dạng",
+      data: {},
+      icon: LuShapes,
       width: 3,
       height: 3,
     },
     {
       type: "image",
-      content: "Hình ảnh",
-      icon: <FiImage />,
+      name: "Hình ảnh",
+      data: {},
+      icon: FiImage,
       width: 4,
       height: 3,
     },
@@ -62,8 +57,9 @@ const ListComponent: React.FC<ListComponentProps> = ({ addComponent }) => {
     // { type: 'chart', content: 'Chart', icon: <FiBarChart2 />, width: 5, height: 3 },
     {
       type: "line",
-      content: "Đường kẻ",
-      icon: <MdLineWeight />,
+      name: "Đường kẻ",
+      data: {},
+      icon: MdLineWeight,
       width: 3,
       height: 1,
     },
@@ -79,16 +75,16 @@ const ListComponent: React.FC<ListComponentProps> = ({ addComponent }) => {
 
   const handleDragStart = (
     event: React.DragEvent<HTMLLIElement>,
-    component: ComponentType,
+    component: ComponentInitType,
   ) => {
-    const { type, subtype, content, height, width } = component;
+    const { type, data, height, width } = component;
     event.dataTransfer.setData(
       "componentData",
       JSON.stringify({
-        droppedType: type,
-        droppedSubtype: subtype,
-        droppedContent: content,
-        droppedSize: { height, width },
+        type,
+        data,
+        height,
+        width,
       }),
     );
     event.dataTransfer.effectAllowed = "move";
@@ -96,7 +92,7 @@ const ListComponent: React.FC<ListComponentProps> = ({ addComponent }) => {
 
   const filteredComponents = useMemo(() => {
     return components.filter((comp) =>
-      comp.content.toLowerCase().includes(searchQuery.toLowerCase()),
+      comp.name.toLowerCase().includes(searchQuery.toLowerCase()),
     );
   }, [searchQuery]);
 
@@ -118,32 +114,35 @@ const ListComponent: React.FC<ListComponentProps> = ({ addComponent }) => {
         style={{ height: "calc(100vh - 300px)" }}
       >
         <ul className="space-y-2">
-          {filteredComponents.map((comp, index) => (
-            <li
-              key={index}
-              draggable
-              onDragStart={(e) => handleDragStart(e, comp)}
-              className="group flex items-center p-2 bg-gray-200 hover:bg-gray-300 rounded cursor-grab transition-colors duration-200 ease-in-out w-full"
-            >
-              <div className="flex items-center space-x-3 w-full">
-                {/* Hiển thị icon */}
-                <div className="flex items-center justify-center w-6 h-6 text-gray-600 group-hover:text-gray-800 flex-shrink-0">
-                  {comp.icon}
+          {filteredComponents.map((comp, index) => {
+            const { icon: ComponentIcon, name } = comp;
+            return (
+              <li
+                key={index}
+                draggable
+                onDragStart={(e) => handleDragStart(e, comp)}
+                className="group flex items-center p-2 bg-gray-200 hover:bg-gray-300 rounded cursor-grab transition-colors duration-200 ease-in-out w-full"
+              >
+                <div className="flex items-center space-x-3 w-full">
+                  {/* Hiển thị icon */}
+                  <div className="flex items-center justify-center w-6 h-6 text-gray-600 group-hover:text-gray-800 flex-shrink-0">
+                    <ComponentIcon />
+                  </div>
+                  {/* Nội dung component */}
+                  <span
+                    className="flex-1 text-sm font-medium text-gray-700 group-hover:text-gray-900 truncate"
+                    title={name}
+                  >
+                    {name}
+                  </span>
                 </div>
-                {/* Nội dung component */}
-                <span
-                  className="flex-1 text-sm font-medium text-gray-700 group-hover:text-gray-900 truncate"
-                  title={comp.content}
-                >
-                  {comp.content}
-                </span>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </div>
   );
-};
+}
 
 export default ListComponent;

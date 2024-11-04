@@ -1,24 +1,16 @@
-import { ComponentType, EffectList } from "@/types/layout";
+import { EffectList } from "@/types/layout";
 import React, { useEffect, useState } from "react";
+import { EditorComponentProps } from "@/types/editor";
 
-interface EffectEditorProps {
-  component: ComponentType;
-  editComponent: (newProps: Partial<ComponentType>) => void;
-}
-
-const EffectEditor: React.FC<EffectEditorProps> = ({
-  component,
-  editComponent,
-}) => {
-  // State cho hiệu ứng khi xuất hiện và hiệu ứng khi hover/click/di chuyển chuột
+const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   const [appearEffect, setAppearEffect] = useState<EffectList>(
-    component.appearEffect || "none",
+    data.appearEffect || "none",
   );
   const [hoverEffect, setHoverEffect] = useState<EffectList>(
-    component.hoverEffect || "none",
+    data.hoverEffect || "none",
   );
   const [clickEffect, setClickEffect] = useState<EffectList>(
-    component.clickEffect || "none",
+    data.clickEffect || "none",
   );
 
   const effectOptions = [
@@ -47,7 +39,7 @@ const EffectEditor: React.FC<EffectEditorProps> = ({
   ];
 
   useEffect(() => {
-    editComponent({ appearEffect, hoverEffect, clickEffect });
+    updateData({ appearEffect, hoverEffect, clickEffect });
   }, [appearEffect, hoverEffect, clickEffect]);
 
   return (

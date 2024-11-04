@@ -1,22 +1,21 @@
-// src/components/AnimatedComponent.jsx
 import React from "react";
-import { ComponentType } from "@/types/layout";
+import { ComponentData } from "@/types/layout";
 
 interface AnimatedComponentProps {
-  component?: ComponentType;
+  data?: ComponentData;
   children?: React.ReactNode;
 }
 
 const AnimatedComponent: React.FC<AnimatedComponentProps> = ({
-  component,
+  data,
   children,
 }) => {
-  if (!component) {
+  if (!data) {
     // Không có prop component, trả về children trực tiếp
     return <>{children}</>;
   }
 
-  const { appearEffect, hoverEffect, clickEffect } = component;
+  const { appearEffect, hoverEffect, clickEffect } = data;
 
   // Kiểm tra sự tồn tại của từng hiệu ứng
   const hasAppearEffect = appearEffect && appearEffect !== "none";

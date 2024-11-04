@@ -1,32 +1,32 @@
-// src/components/editors/ImageEditor.tsx
-
 import React, { useCallback, useEffect, useState } from "react";
-import { ComponentType, ImageType } from "@/types/layout";
+import { ComponentData, ImageType } from "@/types/layout";
 import debounce from "lodash/debounce";
+import { EditorComponentProps } from "@/types/editor";
 
-type ImageEditorProps = {
-  component: ComponentType;
-  editComponent: (newProps: Partial<ComponentType>) => void;
-};
-
-const ImageEditor: React.FC<ImageEditorProps> = ({
-  component,
-  editComponent,
-}) => {
-  // Trạng thái để quản lý xem chiều rộng và chiều cao có được thiết lập tự động hay không
+const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
+  const {
+    customWidth,
+    customHeight,
+    borderRadius,
+    borderThickness,
+    hoverBackgroundColor,
+    backgroundColor,
+    priority,
+    src,
+    objectFit,
+  } = data;
   const [isWidthAuto, setIsWidthAuto] = useState<boolean>(
-    component.customWidth === "auto" || component.customWidth === undefined,
+    customWidth === "auto" || customWidth === undefined,
   );
   const [isHeightAuto, setIsHeightAuto] = useState<boolean>(
-    component.customHeight === "auto" || component.customHeight === undefined,
+    customHeight === "auto" || customHeight === undefined,
   );
 
-  // Hàm debounce để xử lý thay đổi thuộc tính sau khi người dùng nhập xong
   const debounceChange = useCallback(
     debounce((property: keyof ImageType, value: string | number | boolean) => {
-      editComponent({ [property]: value });
+      updateData({ [property]: value });
     }, 200),
-    [editComponent],
+    [updateData],
   );
 
   // Dọn dẹp debounce khi component bị unmount
@@ -38,56 +38,43 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
 
   // Thiết lập các giá trị mặc định nếu các thuộc tính chưa được thiết lập
   useEffect(() => {
-    const defaultProps: Partial<ComponentType> = {};
+    const defaultProps: Partial<ComponentData> = {};
 
-    if (component.customWidth === undefined || component.customWidth === null) {
+    if (customWidth === undefined || customWidth === null) {
       defaultProps.customWidth = "auto";
       setIsWidthAuto(true);
     }
-    if (
-      component.customHeight === undefined ||
-      component.customHeight === null
-    ) {
+    if (customHeight === undefined || customHeight === null) {
       defaultProps.customHeight = "auto";
       setIsHeightAuto(true);
     }
-    if (
-      component.borderRadius === undefined ||
-      component.borderRadius === null
-    ) {
+    if (borderRadius === undefined || borderRadius === null) {
       defaultProps.borderRadius = 0;
     }
-    if (
-      component.borderThickness === undefined ||
-      component.borderThickness === null
-    ) {
+    if (borderThickness === undefined || borderThickness === null) {
       defaultProps.borderThickness = 0;
     }
-    if (
-      component.hoverBackgroundColor === undefined ||
-      component.hoverBackgroundColor === null
-    ) {
-      defaultProps.hoverBackgroundColor =
-        component.backgroundColor || "#000000";
+    if (hoverBackgroundColor === undefined || hoverBackgroundColor === null) {
+      defaultProps.hoverBackgroundColor = backgroundColor || "#000000";
     }
-    if (component.priority === undefined || component.priority === null) {
+    if (priority === undefined || priority === null) {
       defaultProps.priority = false;
     }
 
     // Cập nhật các thuộc tính mặc định nếu cần
     if (Object.keys(defaultProps).length > 0) {
-      editComponent(defaultProps);
+      updateData(defaultProps);
     }
-  }, [component, editComponent]);
+  }, [data, updateData]);
 
   // Hàm xử lý thay đổi chiều rộng
   const handleWidthChange = (value: string | number) => {
     if (value === "auto") {
-      editComponent({ customWidth: "auto" });
+      updateData({ customWidth: "auto" });
       setIsWidthAuto(true);
     } else {
       const numericValue = typeof value === "string" ? parseInt(value) : value;
-      editComponent({
+      updateData({
         customWidth: isNaN(numericValue) ? "auto" : numericValue,
       });
       setIsWidthAuto(false);
@@ -97,11 +84,11 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
   // Hàm xử lý thay đổi chiều cao
   const handleHeightChange = (value: string | number) => {
     if (value === "auto") {
-      editComponent({ customHeight: "auto" });
+      updateData({ customHeight: "auto" });
       setIsHeightAuto(true);
     } else {
       const numericValue = typeof value === "string" ? parseInt(value) : value;
-      editComponent({
+      updateData({
         customHeight: isNaN(numericValue) ? "auto" : numericValue,
       });
       setIsHeightAuto(false);
@@ -110,7 +97,7 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
 
   // Hàm xử lý thay đổi thuộc tính priority
   const handlePriorityChange = (checked: boolean) => {
-    editComponent({ priority: checked });
+    updateData({ priority: checked });
   };
 
   return (
@@ -123,7 +110,7 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
         <input
           type="text"
           name="src"
-          value={component.src || ""}
+          value={src || ""}
           onChange={(e) => {
             const value = e.target.value || "";
             debounceChange("src", value);
@@ -140,7 +127,7 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
         </label>
         <select
           name="objectFit"
-          value={component.objectFit || "cover"}
+          value={objectFit || "cover"}
           onChange={(e) => {
             debounceChange("objectFit", e.target.value);
           }}
@@ -162,7 +149,7 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
         <input
           type="number"
           name="borderRadius"
-          value={component.borderRadius || 0}
+          value={borderRadius || 0}
           onChange={(e) => {
             const value = parseInt(e.target.value);
             if (!isNaN(value)) {
@@ -206,8 +193,8 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
             value={
               isWidthAuto
                 ? ""
-                : typeof component.customWidth === "number"
-                  ? component.customWidth
+                : typeof customWidth === "number"
+                  ? customWidth
                   : 100
             }
             onChange={(e) => {
@@ -249,8 +236,8 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
             value={
               isHeightAuto
                 ? ""
-                : typeof component.customHeight === "number"
-                  ? component.customHeight
+                : typeof customHeight === "number"
+                  ? customHeight
                   : 100
             }
             onChange={(e) => {
@@ -273,7 +260,7 @@ const ImageEditor: React.FC<ImageEditorProps> = ({
           <input
             type="checkbox"
             id="priority"
-            checked={component.priority || false}
+            checked={priority || false}
             onChange={(e) => {
               handlePriorityChange(e.target.checked);
             }}

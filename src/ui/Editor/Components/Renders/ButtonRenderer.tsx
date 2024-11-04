@@ -1,13 +1,7 @@
-// src/components/renderers/ButtonRenderer.tsx
-
 import React, { useState } from "react";
-import { ComponentType } from "@/types/layout";
+import { RenderComponentProps } from "@/types/editor";
 
-type ButtonRendererProps = {
-  component: ComponentType;
-};
-
-const ButtonRenderer: React.FC<ButtonRendererProps> = ({ component }) => {
+const ButtonRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   const {
     content,
     backgroundColor,
@@ -18,7 +12,7 @@ const ButtonRenderer: React.FC<ButtonRendererProps> = ({ component }) => {
     borderColor,
     borderThickness,
     hoverBackgroundColor,
-  } = component;
+  } = data;
 
   // Xác định kích thước width và height
   const width =

@@ -8,8 +8,6 @@ import LineRenderer from "./Renders/LineRenderer";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 import AnimatedComponent from "./AnimatedComponent";
 
-// Thêm các renderer khác nếu cần
-
 type ComponentRendererProps = {
   component: ComponentType;
   isEditMode?: boolean;
@@ -23,18 +21,19 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   isEditPopup = false,
   containerWidth = 0,
 }) => {
+  const { data, layout, type } = component;
   const renderComponent = () => {
-    switch (component.type) {
+    switch (type) {
       case "text":
-        return <TextRenderer component={component} />;
+        return <TextRenderer data={data} />;
       case "button":
-        return <ButtonRenderer component={component} />;
+        return <ButtonRenderer data={data} />;
       case "shape":
-        return <ShapeRenderer component={component} />;
+        return <ShapeRenderer data={data} />;
       case "image":
-        return <ImageRenderer component={component} />;
+        return <ImageRenderer data={data} />;
       case "line":
-        return <LineRenderer component={component} />;
+        return <LineRenderer data={data} />;
       // Thêm các case khác cho các component khác
       default:
         return <div>Cannot render this component</div>;
@@ -42,10 +41,10 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   };
 
   if (isEditPopup) {
-    const width = (containerWidth / DEFAULT_COLS) * component.w * 10;
-    const height = DEFAULT_ROWS_HEIGHT * component.h * 10;
+    const width = (containerWidth / DEFAULT_COLS) * layout.w * 10;
+    const height = DEFAULT_ROWS_HEIGHT * layout.h * 10;
     return (
-      <AnimatedComponent component={component}>
+      <AnimatedComponent data={data}>
         <div
           style={{
             width: `${width}px`,
@@ -70,7 +69,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     );
   }
   return (
-    <AnimatedComponent component={component}>
+    <AnimatedComponent data={data}>
       <div className={`w-full h-full overflow-hidden`}>{renderComponent()}</div>
     </AnimatedComponent>
   );

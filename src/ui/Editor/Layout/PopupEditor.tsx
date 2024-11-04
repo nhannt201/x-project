@@ -8,10 +8,10 @@ import {
 } from "react-icons/md";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ComponentEditor from "../Components/ComponentEditor";
-import { ComponentType } from "@/types/layout";
+import { ComponentData, ComponentType } from "@/types/layout";
 import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
-import FlowEditor from "@/ui/Editor/Layout/FlowEditor";
-import EffectEditor from "@/ui/Editor/Layout/EffectEditor";
+import FlowEditor from "@/ui/Editor/Components/Editors/FlowEditor";
+import EffectEditor from "@/ui/Editor/Components/Editors/EffectEditor";
 
 interface PopupProps {
   isPopupOpen: boolean;
@@ -84,7 +84,7 @@ const Popup: React.FC<PopupProps> = ({
     bg-white rounded-lg shadow-lg z-50 overflow-hidden
   `;
 
-  const generateFlowDescription = (component: ComponentType) => {
+  const generateFlowDescription = (component: ComponentData) => {
     const { triggerType, actionType } = component;
     let description = "";
 
@@ -262,12 +262,15 @@ const Popup: React.FC<PopupProps> = ({
                   )}
                   {activeTab === "flow" && (
                     <FlowEditor
-                      component={selectedCompTemp}
-                      editComponent={(newProps) => {
+                      data={selectedCompTemp.data}
+                      updateData={(newProps) => {
                         if (selectedCompTemp) {
                           setComponentTemp({
                             ...selectedCompTemp,
-                            ...newProps,
+                            data: {
+                              ...selectedCompTemp.data,
+                              ...newProps,
+                            },
                           });
                         }
                       }}
@@ -275,12 +278,15 @@ const Popup: React.FC<PopupProps> = ({
                   )}
                   {activeTab === "effect" && (
                     <EffectEditor
-                      component={selectedCompTemp}
-                      editComponent={(newProps) => {
+                      data={selectedCompTemp.data}
+                      updateData={(newProps) => {
                         if (selectedCompTemp) {
                           setComponentTemp({
                             ...selectedCompTemp,
-                            ...newProps,
+                            data: {
+                              ...selectedCompTemp.data,
+                              ...newProps,
+                            },
                           });
                         }
                       }}
@@ -292,10 +298,9 @@ const Popup: React.FC<PopupProps> = ({
           </PanelGroup>
         </div>
 
-        {/* Footer with Actions */}
         <div className="sticky bottom-0 p-4 border-t border-gray-200 bg-white z-10">
-          {selectedCompTemp.actionType !== "none" &&
-            selectedCompTemp.actionType &&
+          {selectedCompTemp.data.actionType !== "none" &&
+            selectedCompTemp.data.actionType &&
             generateFlowDescription(selectedCompTemp) && (
               <div className="text-sm text-gray-600 mb-2">
                 {generateFlowDescription(selectedCompTemp)}
@@ -313,9 +318,7 @@ const Popup: React.FC<PopupProps> = ({
               onClick={() => {
                 if (selectedCompTemp) {
                   const listComps = components.map((comp) =>
-                    comp.i === selectedCompTemp.i
-                      ? { ...comp, ...selectedCompTemp }
-                      : comp,
+                    comp.id === selectedCompTemp.id ? selectedCompTemp : comp,
                   );
                   setComponents(listComps);
                   setSelectedComponent(null);

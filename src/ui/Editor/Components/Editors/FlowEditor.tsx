@@ -1,28 +1,14 @@
-import { ComponentType } from "@/types/layout";
 import React, { useEffect, useState } from "react";
+import { EditorComponentProps } from "@/types/editor";
 
-interface FlowEditorProps {
-  component: ComponentType;
-  editComponent: (newProps: Partial<ComponentType>) => void;
-}
+const FlowEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
+  const [triggerType, setTriggerType] = useState(data.triggerType || "none");
+  const [actionType, setActionType] = useState(data.actionType || "none");
 
-const FlowEditor: React.FC<FlowEditorProps> = ({
-  component,
-  editComponent,
-}) => {
-  const [triggerType, setTriggerType] = useState(
-    component.triggerType || "none",
-  );
-  const [actionType, setActionType] = useState(component.actionType || "none");
-
-  const [url, setUrl] = useState(component.url || "");
-  const [openInNewTab, setOpenInNewTab] = useState(
-    component.openInNewTab || false,
-  );
-  const [emailAddress, setEmailAddress] = useState(
-    component.emailAddress || "",
-  );
-  const [phoneNumber, setPhoneNumber] = useState(component.phoneNumber || "");
+  const [url, setUrl] = useState(data.url || "");
+  const [openInNewTab, setOpenInNewTab] = useState(data.openInNewTab || false);
+  const [emailAddress, setEmailAddress] = useState(data.emailAddress || "");
+  const [phoneNumber, setPhoneNumber] = useState(data.phoneNumber || "");
 
   const triggerOptions = [
     { value: "none", label: "Không có" },
@@ -45,7 +31,7 @@ const FlowEditor: React.FC<FlowEditorProps> = ({
       setEmailAddress("");
       setPhoneNumber("");
     }
-    editComponent({
+    updateData({
       triggerType,
       actionType,
       url,

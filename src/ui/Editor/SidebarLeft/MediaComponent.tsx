@@ -1,12 +1,7 @@
-// components/MediaComponent.tsx
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Image from "next/image";
-import { ComponentType, DropImageType } from "@/types/layout";
-import { FiFileText, FiImage, FiSquare } from "react-icons/fi";
-import { LuShapes } from "react-icons/lu";
-import { FaTable } from "react-icons/fa";
-import { MdLineWeight } from "react-icons/md";
+import { DropImageType } from "@/types/layout";
 
 type ImageFile = {
   id: number; // Sử dụng photo.id từ Pexels làm id duy nhất
@@ -117,13 +112,14 @@ const MediaComponent: React.FC = () => {
     event: React.DragEvent<HTMLDivElement>,
     component: DropImageType,
   ) => {
-    const { type, src, height, width } = component;
+    const { type, src } = component;
     event.dataTransfer.setData(
-      "imageData",
+      "componentData",
       JSON.stringify({
-        droppedType: type,
-        droppedSrc: src,
-        droppedSize: { height, width },
+        type,
+        data: { src, objectFit: "contain" },
+        height: 12,
+        width: 3,
       }),
     );
     event.dataTransfer.effectAllowed = "move";

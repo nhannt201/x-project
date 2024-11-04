@@ -1,13 +1,10 @@
-// src/components/ComponentEditor.tsx
 import React from "react";
-import { ComponentType } from "@/types/layout";
+import { ComponentData, ComponentType } from "@/types/layout";
 import TextEditor from "./Editors/TextEditor";
 import ButtonEditor from "./Editors/ButtonEditor";
 import ShapeEditor from "./Editors/ShapeEditor";
 import ImageEditor from "./Editors/ImageEditor";
 import LineEditor from "./Editors/LineEditor";
-
-// Thêm các editor khác nếu cần
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -20,28 +17,28 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
 }) => {
   if (!component) return <div>Select a component to edit</div>;
 
+  const { data, type } = component;
+  const updateData = (newData: Partial<ComponentData>) => {
+    editComponent({
+      data: {
+        ...data,
+        ...newData,
+      },
+    });
+  };
+
   const renderEditor = () => {
-    switch (component.type) {
+    switch (type) {
       case "text":
-        return (
-          <TextEditor component={component} editComponent={editComponent} />
-        );
+        return <TextEditor data={data} updateData={updateData} />;
       case "button":
-        return (
-          <ButtonEditor component={component} editComponent={editComponent} />
-        );
+        return <ButtonEditor data={data} updateData={updateData} />;
       case "shape":
-        return (
-          <ShapeEditor component={component} editComponent={editComponent} />
-        );
+        return <ShapeEditor data={data} updateData={updateData} />;
       case "image":
-        return (
-          <ImageEditor component={component} editComponent={editComponent} />
-        );
+        return <ImageEditor data={data} updateData={updateData} />;
       case "line":
-        return (
-          <LineEditor component={component} editComponent={editComponent} />
-        );
+        return <LineEditor data={data} updateData={updateData} />;
       // Thêm các case khác cho các component khác
       default:
         return <div>No editor available for this component</div>;

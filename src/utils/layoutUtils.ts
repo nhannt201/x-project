@@ -8,13 +8,15 @@ export const isLayoutEqual = (
   if (newLayout.length !== components.length) return false;
 
   return newLayout.every((layoutItem) => {
-    const comp = components.find((c) => c.i === layoutItem.i);
-    if (!comp) return false;
+    const compType = components.find((c) => c.id === layoutItem.i);
+    if (!compType) return false;
+
+    const { layout } = compType;
     return (
-      comp.x === layoutItem.x &&
-      comp.y === layoutItem.y &&
-      comp.w === layoutItem.w / 10 && // Chia lại để khôi phục kích thước ban đầu
-      comp.h === layoutItem.h / 10 // Chia lại để khôi phục kích thước ban đầu
+      layout.x === layoutItem.x &&
+      layout.y === layoutItem.y &&
+      layout.w === layoutItem.w / 10 && // Chia lại để khôi phục kích thước ban đầu
+      layout.h === layoutItem.h / 10 // Chia lại để khôi phục kích thước ban đầu
     );
   });
 };

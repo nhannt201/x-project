@@ -1,14 +1,8 @@
-// src/components/renderers/ImageRenderer.tsx
-
 import React, { useState } from "react";
 import Image from "next/image";
-import { ComponentType } from "@/types/layout";
+import { RenderComponentProps } from "@/types/editor";
 
-type ImageRendererProps = {
-  component: ComponentType;
-};
-
-const ImageRenderer: React.FC<ImageRendererProps> = ({ component }) => {
+const ImageRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   const {
     src,
     objectFit,
@@ -18,7 +12,7 @@ const ImageRenderer: React.FC<ImageRendererProps> = ({ component }) => {
     customHeight,
     borderRadius,
     priority,
-  } = component;
+  } = data;
 
   // Xác định kích thước width và height
   const width =

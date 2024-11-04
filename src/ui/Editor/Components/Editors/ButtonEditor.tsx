@@ -1,32 +1,33 @@
-// src/components/editors/ButtonEditor.tsx
-
 import React, { useCallback, useEffect, useState } from "react";
-import { ButtonType, ComponentType } from "@/types/layout";
+import { ButtonType } from "@/types/layout";
 import debounce from "lodash/debounce";
+import { EditorComponentProps } from "@/types/editor";
 
-type ButtonEditorProps = {
-  component: ComponentType;
-  editComponent: (newProps: Partial<ComponentType>) => void;
-};
-
-// Hàm debounceColor chung bên trong component
-const ButtonEditor: React.FC<ButtonEditorProps> = ({
-  component,
-  editComponent,
-}) => {
+const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
+  const {
+    borderRadius,
+    customWidth,
+    customHeight,
+    borderThickness,
+    hoverBackgroundColor,
+    backgroundColor,
+    content,
+    textColor,
+    borderColor,
+  } = data;
   const [isWidthAuto, setIsWidthAuto] = useState<boolean>(
-    component.customWidth === "auto" || component.customWidth === undefined,
+    customWidth === "auto" || customWidth === undefined,
   );
   const [isHeightAuto, setIsHeightAuto] = useState<boolean>(
-    component.customHeight === "auto" || component.customHeight === undefined,
+    customHeight === "auto" || customHeight === undefined,
   );
 
   // Tạo một hàm debounce cho việc chỉnh sửa màu
   const debounceColor = useCallback(
     debounce((property: keyof ButtonType, value: string) => {
-      editComponent({ [property]: value });
+      updateData({ [property]: value });
     }, 200),
-    [editComponent],
+    [updateData],
   );
 
   // Dọn dẹp debounce khi component bị unmount
@@ -38,46 +39,34 @@ const ButtonEditor: React.FC<ButtonEditorProps> = ({
 
   // Đảm bảo các thuộc tính mặc định
   useEffect(() => {
-    if (
-      component.borderRadius === undefined ||
-      component.borderRadius === null
-    ) {
-      editComponent({ borderRadius: 0 }); // Giá trị mặc định cho borderRadius là 0
+    if (borderRadius === undefined || borderRadius === null) {
+      updateData({ borderRadius: 0 }); // Giá trị mặc định cho borderRadius là 0
     }
-    if (
-      component.borderThickness === undefined ||
-      component.borderThickness === null
-    ) {
-      editComponent({ borderThickness: 0 }); // Giá trị mặc định cho borderThickness là 0
+    if (borderThickness === undefined || borderThickness === null) {
+      updateData({ borderThickness: 0 }); // Giá trị mặc định cho borderThickness là 0
     }
-    if (component.customWidth === undefined || component.customWidth === null) {
-      editComponent({ customWidth: "auto" }); // Giá trị mặc định cho customWidth là 'auto'
+    if (customWidth === undefined || customWidth === null) {
+      updateData({ customWidth: "auto" }); // Giá trị mặc định cho customWidth là 'auto'
       setIsWidthAuto(true);
     }
-    if (
-      component.customHeight === undefined ||
-      component.customHeight === null
-    ) {
-      editComponent({ customHeight: "auto" }); // Giá trị mặc định cho customHeight là 'auto'
+    if (customHeight === undefined || customHeight === null) {
+      updateData({ customHeight: "auto" }); // Giá trị mặc định cho customHeight là 'auto'
       setIsHeightAuto(true);
     }
-    if (
-      component.hoverBackgroundColor === undefined ||
-      component.hoverBackgroundColor === null
-    ) {
-      editComponent({
-        hoverBackgroundColor: component.backgroundColor || "#000000",
+    if (hoverBackgroundColor === undefined || hoverBackgroundColor === null) {
+      updateData({
+        hoverBackgroundColor: backgroundColor || "#000000",
       }); // Giá trị mặc định cho hoverBackgroundColor
     }
-  }, [component, editComponent]);
+  }, [data, updateData]);
 
   const handleWidthChange = (value: string | number) => {
     if (value === "auto") {
-      editComponent({ customWidth: "auto" });
+      updateData({ customWidth: "auto" });
       setIsWidthAuto(true);
     } else {
       const numericValue = typeof value === "string" ? parseInt(value) : value;
-      editComponent({
+      updateData({
         customWidth: isNaN(numericValue) ? "auto" : numericValue,
       });
       setIsWidthAuto(false);
@@ -86,11 +75,11 @@ const ButtonEditor: React.FC<ButtonEditorProps> = ({
 
   const handleHeightChange = (value: string | number) => {
     if (value === "auto") {
-      editComponent({ customHeight: "auto" });
+      updateData({ customHeight: "auto" });
       setIsHeightAuto(true);
     } else {
       const numericValue = typeof value === "string" ? parseInt(value) : value;
-      editComponent({
+      updateData({
         customHeight: isNaN(numericValue) ? "auto" : numericValue,
       });
       setIsHeightAuto(false);
@@ -107,9 +96,9 @@ const ButtonEditor: React.FC<ButtonEditorProps> = ({
         <input
           type="text"
           name="content"
-          value={component.content || ""}
+          value={content || ""}
           onChange={(e) => {
-            editComponent({ content: e.target.value });
+            updateData({ content: e.target.value });
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
         />
@@ -123,11 +112,11 @@ const ButtonEditor: React.FC<ButtonEditorProps> = ({
         <input
           type="color"
           name="backgroundColor"
-          value={component.backgroundColor || "#000000"}
+          value={backgroundColor || "#000000"}
           onChange={(e) => {
             debounceColor("backgroundColor", e.target.value);
             // Cập nhật hoverBackgroundColor để mặc định bằng backgroundColor nếu không được chỉnh sửa
-            editComponent({ hoverBackgroundColor: e.target.value });
+            updateData({ hoverBackgroundColor: e.target.value });
           }}
           className="mt-1 block w-full"
         />
@@ -141,11 +130,7 @@ const ButtonEditor: React.FC<ButtonEditorProps> = ({
         <input
           type="color"
           name="hoverBackgroundColor"
-          value={
-            component.hoverBackgroundColor ||
-            component.backgroundColor ||
-            "#000000"
-          }
+          value={hoverBackgroundColor || backgroundColor || "#000000"}
           onChange={(e) => {
             debounceColor("hoverBackgroundColor", e.target.value);
           }}
@@ -160,10 +145,10 @@ const ButtonEditor: React.FC<ButtonEditorProps> = ({
         <input
           type="color"
           name="borderColor"
-          value={component.borderColor || "#000000"}
+          value={borderColor || "#000000"}
           onChange={(e) => {
             debounceColor("borderColor", e.target.value);
-            editComponent({ borderColor: e.target.value });
+            updateData({ borderColor: e.target.value });
           }}
           className="mt-1 block w-full"
         />
@@ -176,14 +161,14 @@ const ButtonEditor: React.FC<ButtonEditorProps> = ({
         <input
           type="number"
           name="borderThickness"
-          value={component.borderThickness || 0}
+          value={borderThickness || 0}
           onChange={(e) => {
             const value = parseInt(e.target.value);
             if (!isNaN(value)) {
-              editComponent({ borderThickness: value });
+              updateData({ borderThickness: value });
             } else {
               // Nếu người dùng xóa giá trị, đặt borderRadius về mặc định
-              editComponent({ borderThickness: 0 });
+              updateData({ borderThickness: 0 });
             }
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
@@ -199,7 +184,7 @@ const ButtonEditor: React.FC<ButtonEditorProps> = ({
         <input
           type="color"
           name="textColor"
-          value={component.textColor || "#ffffff"}
+          value={textColor || "#ffffff"}
           onChange={(e) => {
             debounceColor("textColor", e.target.value);
           }}
@@ -215,14 +200,14 @@ const ButtonEditor: React.FC<ButtonEditorProps> = ({
         <input
           type="number"
           name="borderRadius"
-          value={component.borderRadius || 0}
+          value={borderRadius || 0}
           onChange={(e) => {
             const value = parseInt(e.target.value);
             if (!isNaN(value)) {
-              editComponent({ borderRadius: value });
+              updateData({ borderRadius: value });
             } else {
               // Nếu người dùng xóa giá trị, đặt borderRadius về mặc định
-              editComponent({ borderRadius: 0 });
+              updateData({ borderRadius: 0 });
             }
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
@@ -258,8 +243,8 @@ const ButtonEditor: React.FC<ButtonEditorProps> = ({
             value={
               isWidthAuto
                 ? ""
-                : typeof component.customWidth === "number"
-                  ? component.customWidth
+                : typeof customWidth === "number"
+                  ? customWidth
                   : 100
             }
             onChange={(e) => {
@@ -300,8 +285,8 @@ const ButtonEditor: React.FC<ButtonEditorProps> = ({
             value={
               isHeightAuto
                 ? ""
-                : typeof component.customHeight === "number"
-                  ? component.customHeight
+                : typeof customHeight === "number"
+                  ? customHeight
                   : 100
             }
             onChange={(e) => {
