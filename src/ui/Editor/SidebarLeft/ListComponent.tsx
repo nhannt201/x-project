@@ -57,7 +57,7 @@ const ListComponent: React.FC<ListComponentProps> = ({ addComponent }) => {
     // { type: 'heading', subtype: 'h3', content: 'Heading 3', icon: <FaHeading />, width: 4, height: 2 },
     // { type: 'list', subtype: 'unordered', content: 'Unordered List', icon: <FiList />, width: 3, height: 2 },
     // { type: 'list', subtype: 'ordered', content: 'Ordered List', icon: <FiList />, width: 3, height: 2 },
-    { type: "table", content: "Bảng", icon: <FaTable />, width: 5, height: 3 },
+    // { type: "table", content: "Bảng", icon: <FaTable />, width: 5, height: 3 },
     // { type: 'map', content: 'Map', icon: <FiMap />, width: 5, height: 3 },
     // { type: 'chart', content: 'Chart', icon: <FiBarChart2 />, width: 5, height: 3 },
     {

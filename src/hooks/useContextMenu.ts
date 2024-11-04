@@ -12,7 +12,7 @@ export default function useContextMenu() {
 
   const handleContextMenu = (
     event: React.MouseEvent,
-    componentId: number | null,
+    componentId: string | null,
   ) => {
     event.preventDefault();
 

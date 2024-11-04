@@ -5,7 +5,6 @@ import ButtonRenderer from "./Renders/ButtonRenderer";
 import ShapeRenderer from "./Renders/ShapeRenderer";
 import ImageRenderer from "./Renders/ImageRenderer";
 import LineRenderer from "./Renders/LineRenderer";
-import TableRenderer from "./Renders/TableRenderer";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 import AnimatedComponent from "./AnimatedComponent";
 
@@ -36,8 +35,6 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         return <ImageRenderer component={component} />;
       case "line":
         return <LineRenderer component={component} />;
-      case "table":
-        return <TableRenderer component={component} />;
       // Thêm các case khác cho các component khác
       default:
         return <div>Cannot render this component</div>;

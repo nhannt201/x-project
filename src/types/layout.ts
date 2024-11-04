@@ -1,15 +1,15 @@
 // src/types/layout.ts
 
+import { Layout } from "react-grid-layout";
+
 export interface LayoutResponsive {
   lg: ComponentType[];
   sm: ComponentType[];
   xs: ComponentType[];
 }
 
-export type ComponentType = {
-  id: number;
-  type: string;
-  subtype?: string;
+type BasicType = {
+  type?: string;
   fontSize?: number;
   backgroundColor?: string;
   textColor?: string;
@@ -18,19 +18,10 @@ export type ComponentType = {
   borderRadius?: number;
   customWidth?: number | "auto";
   customHeight?: number | "auto";
+};
 
-  // Table Border Settings
-  tableBorderColor?: string; // Màu viền bảng
-  tableBorderThickness?: number; // Độ dày viền bảng
-
-  // Table Alignment Settings (Thêm tùy chọn căn chỉnh bảng)
-  tableAlign?: "left" | "center" | "right"; // Căn chỉnh bảng
-
-  // Cho component dropdown
-  // dropdownOptions?: string[];
-  // selectedOption?: string;
-} & Layout &
-  TableType &
+export type ComponentType = BasicType &
+  Layout &
   ImageType &
   LineType &
   ShapeType &
@@ -39,37 +30,6 @@ export type ComponentType = {
   FlowType &
   EffectType &
   DropImageType;
-
-type Layout = {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  minH: number;
-  minW: number;
-};
-
-export type CellFormatting = {
-  bold: boolean;
-  italic: boolean;
-  underline: boolean;
-  lineThrough: boolean; // Thêm thuộc tính lineThrough
-  textColor: string;
-  backgroundColor: string;
-  fontSize: number;
-  textAlign: "left" | "center" | "right"; // Thêm thuộc tính căn chỉnh ngang
-  verticalAlign: "top" | "middle" | "bottom"; // Thêm thuộc tính căn chỉnh dọc
-};
-
-export type CellData = {
-  content?: string;
-  formatting: CellFormatting; // Làm cho formatting bắt buộc
-};
-
-type TableType = {
-  tableName?: string;
-  tableData?: CellData[][];
-};
 
 export type ImageType = {
   src?: string;

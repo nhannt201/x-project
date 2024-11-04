@@ -6,7 +6,6 @@ import ButtonEditor from "./Editors/ButtonEditor";
 import ShapeEditor from "./Editors/ShapeEditor";
 import ImageEditor from "./Editors/ImageEditor";
 import LineEditor from "./Editors/LineEditor";
-import TableEditor from "./Editors/TableEditor";
 
 // Thêm các editor khác nếu cần
 
@@ -42,10 +41,6 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
       case "line":
         return (
           <LineEditor component={component} editComponent={editComponent} />
-        );
-      case "table":
-        return (
-          <TableEditor component={component} editComponent={editComponent} />
         );
       // Thêm các case khác cho các component khác
       default:

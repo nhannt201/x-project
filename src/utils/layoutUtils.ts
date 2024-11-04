@@ -3,12 +3,12 @@ import { Layout } from "react-grid-layout";
 
 export const isLayoutEqual = (
   newLayout: Layout[],
-  components: ComponentType[]
+  components: ComponentType[],
 ): boolean => {
   if (newLayout.length !== components.length) return false;
 
   return newLayout.every((layoutItem) => {
-    const comp = components.find((c) => c.id.toString() === layoutItem.i);
+    const comp = components.find((c) => c.i === layoutItem.i);
     if (!comp) return false;
     return (
       comp.x === layoutItem.x &&

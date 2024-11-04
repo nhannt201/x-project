@@ -25,14 +25,15 @@ import MenuItems from "@/ui/Editor/Layout/MenuItems";
 import GridContainer from "@/ui/Editor/Layout/GridContainer";
 import Selecto from "react-selecto";
 import debounce from "lodash.debounce";
+import { v4 as uuid } from "uuid";
 
 const PADDING = 20;
 
 type LayoutProps = {
   components: ComponentType[];
   setComponents: React.Dispatch<React.SetStateAction<ComponentType[]>>;
-  setSelectedComponent: (id: number | null) => void;
-  selectedComponent: number | null;
+  setSelectedComponent: (id: string | null) => void;
+  selectedComponent: string | null;
   pageData: Page;
   gridRef: React.RefObject<HTMLDivElement>;
   isOpenProjectSetting: boolean;
@@ -60,7 +61,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [multiSelectedComponents, setMultiSelectedComponents] = useState<
-    number[]
+    string[]
   >([]);
   const [isSelecting, setIsSelecting] = useState(false);
 
@@ -97,7 +98,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   }, []);
 
   // Kiểm tra đã click vào component để thực hiện được event key.
-  const [clickComp, setClickComp] = useState<number | null>(null);
+  const [clickComp, setClickComp] = useState<string | null>(null);
   const { settings, zoom, setZoom, zoomIn, zoomOut, resetZoom } =
     useGridSettings(pageData);
   const { layoutHeight, layoutColor } = settings;
@@ -193,7 +194,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   }, [setZoom]);
 
   const layout: Layout[] = components.map((comp) => ({
-    i: comp.id.toString(),
+    i: comp.i,
     x: comp.x,
     y: comp.y,
     w: Math.round(comp.w * 10), // Multiply by 10 to simulate 0.1 step
@@ -208,9 +209,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     }
 
     const updatedComponents = components.map((comp) => {
-      const layoutItem = newLayout.find(
-        (item) => item.i === comp.id.toString(),
-      );
+      const layoutItem = newLayout.find((item) => item.i === comp.i);
 
       if (layoutItem) {
         return {
@@ -266,7 +265,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
     const newComponent: ComponentType = {
       ...componentData,
-      id: Date.now(),
+      i: uuid(),
       x: layoutItem.x,
       y: layoutItem.y,
       minH: 2,
@@ -309,11 +308,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const handleEdit = () => {
     if (contextMenu?.componentId != null) {
       const component = components.find(
-        (comp) => comp.id === contextMenu.componentId,
+        (comp) => comp.i === contextMenu.componentId,
       );
       if (component) {
-        setSelectedComponent(component.id);
-        setClickComp(component.id);
+        setSelectedComponent(component.i);
+        setClickComp(component.i);
       }
     }
     handleCloseContextMenu();
@@ -322,12 +321,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const handleCopy = () => {
     if (multiSelectedComponents.length > 0) {
       const componentsToCopy = components.filter((comp) =>
-        multiSelectedComponents.includes(comp.id),
+        multiSelectedComponents.includes(comp.i),
       );
       setCopiedMultiComponent(componentsToCopy.map((comp) => ({ ...comp })));
       setPasteCount(0);
     } else if (clickComp != null) {
-      const component = components.find((comp) => comp.id === clickComp);
+      const component = components.find((comp) => comp.i === clickComp);
       if (component) {
         setCopiedComponent({ ...component });
         setPasteCount(0); // Reset paste count when copying a new component
@@ -356,7 +355,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       setClickComp(null);
       setPasteCount(pasteCount + 1);
     } else if (copiedComponent) {
-      const newId = Date.now();
+      const newId = uuid();
       const componentWidth = Math.round(copiedComponent.w * 10);
       const componentHeight = Math.round(copiedComponent.h * 10);
 
@@ -376,7 +375,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
       const newComponent: ComponentType = {
         ...copiedComponent,
-        id: newId,
+        i: newId,
         x: newX,
         y: newY,
       };
@@ -390,7 +389,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const handleDelete = () => {
     if (multiSelectedComponents.length > 0) {
       const updatedComponents = components.filter(
-        (comp) => !multiSelectedComponents.includes(comp.id),
+        (comp) => !multiSelectedComponents.includes(comp.i),
       );
       debouncedUpdateComponents(updatedComponents);
       setMultiSelectedComponents([]);
@@ -398,7 +397,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       setSelectedComponent(null);
     } else if (clickComp !== null) {
       const updatedComponents = components.filter(
-        (comp) => comp.id !== clickComp,
+        (comp) => comp.i !== clickComp,
       );
       debouncedUpdateComponents(updatedComponents);
       if (selectedComponent === clickComp) {
@@ -412,7 +411,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const bringToFront = () => {
     if (contextMenu?.componentId != null) {
       const index = components.findIndex(
-        (comp) => comp.id === contextMenu.componentId,
+        (comp) => comp.i === contextMenu.componentId,
       );
       if (index !== -1) {
         const updatedComponents = [...components];
@@ -427,7 +426,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const sendBackward = () => {
     if (contextMenu?.componentId != null) {
       const index = components.findIndex(
-        (comp) => comp.id === contextMenu.componentId,
+        (comp) => comp.i === contextMenu.componentId,
       );
       if (index !== -1) {
         const updatedComponents = [...components];
@@ -495,7 +494,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     };
   }, [handleKeyDown]);
 
-  const selectedComp = components.find((comp) => comp.id === selectedComponent);
+  const selectedComp = components.find((comp) => comp.i === selectedComponent);
 
   const transformScale = isPreview ? (gridWidth ?? 1) / DEFAULT_LG_WIDTH : zoom;
 
@@ -537,14 +536,14 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         onDragStop={onDragStop}
         children={components.map((comp) => (
           <div
-            key={comp.id}
-            id={`grid-item-${comp.id}`}
+            key={comp.i}
+            id={`grid-item-${comp.i}`}
             className={
               isPreview
                 ? ""
                 : `grid-item border-b hover:bg-gray-100 cursor-pointer bg-transparent ${
-                    comp.id === clickComp ||
-                    multiSelectedComponents.includes(comp.id)
+                    comp.i === clickComp ||
+                    multiSelectedComponents.includes(comp.i)
                       ? "border border-gray-800"
                       : "border border-gray-300"
                   }`
@@ -553,17 +552,17 @@ const LayoutEditor: React.FC<LayoutProps> = ({
               e.stopPropagation();
               if (isPreview) return;
               if (!isDragging) {
-                setSelectedComponent(comp.id);
-                setClickComp(comp.id);
+                setSelectedComponent(comp.i);
+                setClickComp(comp.i);
               }
             }}
             onContextMenu={(e) => {
               e.stopPropagation();
               if (isPreview) return;
-              handleContextMenu(e, comp.id);
-              setClickComp(comp.id);
+              handleContextMenu(e, comp.i);
+              setClickComp(comp.i);
               if (
-                !multiSelectedComponents.includes(comp.id) ||
+                !multiSelectedComponents.includes(comp.i) ||
                 multiSelectedComponents.length === 1
               ) {
                 setMultiSelectedComponents([]);
@@ -575,7 +574,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
               if (isPreview) return;
               if (!isDragging) {
                 handleCloseContextMenu();
-                setClickComp(comp.id);
+                setClickComp(comp.i);
                 setMultiSelectedComponents([]);
                 if (isOpenTab) setSelectedComponent(null);
               }
@@ -625,7 +624,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
           setComponents(components);
           debouncedUpdateComponents(components);
         }}
-        key={`componentEditor${selectedComp?.id}`}
+        key={`componentEditor${selectedComp?.i}`}
         containerWidth={layoutWidthComputed}
       />
 
@@ -681,19 +680,17 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             selectFromInside={false}
             ratio={0}
             onSelect={(e) => {
-              const selectedIds = e.selected
-                .map((el) =>
-                  Number(el.getAttribute("id")?.replace("grid-item-", "")),
-                )
-                .filter((id) => !isNaN(id));
-              if (selectedIds.length > 0)
+              const selectedIds = e.selected.map(
+                (el) => el.getAttribute("id")?.replace("grid-item-", "") || "",
+              );
+              if (selectedIds && selectedIds.length > 0)
                 setMultiSelectedComponents(selectedIds);
             }}
             onDragStart={(e) => {
               if (
                 e.inputEvent.target.classList.contains("grid-item") &&
                 multiSelectedComponents.includes(
-                  Number(e.inputEvent.target.getAttribute("data-grid-id")),
+                  e.inputEvent.target.getAttribute("data-grid-id"),
                 )
               ) {
                 e.stop();

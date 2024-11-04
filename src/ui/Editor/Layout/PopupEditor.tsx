@@ -16,7 +16,7 @@ import EffectEditor from "@/ui/Editor/Layout/EffectEditor";
 interface PopupProps {
   isPopupOpen: boolean;
   selectedComp: ComponentType | undefined;
-  setSelectedComponent: (id: number | null) => void;
+  setSelectedComponent: (id: string | null) => void;
   setComponents: (component: ComponentType[]) => void;
   containerWidth: number;
   components: ComponentType[];
@@ -313,7 +313,7 @@ const Popup: React.FC<PopupProps> = ({
               onClick={() => {
                 if (selectedCompTemp) {
                   const listComps = components.map((comp) =>
-                    comp.id === selectedCompTemp.id
+                    comp.i === selectedCompTemp.i
                       ? { ...comp, ...selectedCompTemp }
                       : comp,
                   );

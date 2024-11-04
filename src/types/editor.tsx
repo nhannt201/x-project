@@ -4,5 +4,5 @@ export type ViewType = "desktop" | "tablet" | "mobile";
 export type ContextMenuState = {
   mouseX: number;
   mouseY: number;
-  componentId: number | null;
+  componentId: string | null;
 } | null;
