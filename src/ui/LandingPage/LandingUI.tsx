@@ -167,7 +167,7 @@ export default function LandingPageUI() {
     },
     {
       name: "Bánh xèo",
-      image: "/images/banh-xeo.jpg",
+      image: "/images/banh-xeo.png",
       description:
         "Bánh xèo là một món ăn truyền thống của miền Nam Việt Nam, được làm từ bột gạo, nước cốt dừa và nghệ, tạo nên màu vàng hấp dẫn. Bánh xèo thường được cuốn với rau sống và chấm với nước mắm chua ngọt.",
     },
@@ -475,18 +475,15 @@ export default function LandingPageUI() {
           <li></li>
           <li></li>
         </ul>
-        <div className="container mx-auto px-8 flex flex-col md:flex-row items-center">
+        <div className="container mx-auto px-8 flex flex-col md:flex-row items-center z-10">
           {/* Left Content */}
           <div className="w-full md:w-1/2 md:pr-12 text-center md:text-left mb-8 md:mb-0">
-            {/* Đổi H1 để chứa từ khóa chính và rút gọn */}
             <h1 className="text-4xl font-bold mb-4 text-black">
               Trình Tạo Website Tùy Chỉnh UYU
             </h1>
-            {/* Rút gọn đoạn văn và thêm max-width */}
             <p className="text-lg mb-6 text-gray-700 max-w-lg">
-              Tạo trang web đẹp mắt và chuyên nghiệp một cách dễ dàng với giao
-              diện trực quan và các tính năng mạnh mẽ của trình tạo website tùy
-              chỉnh UYU.
+              Biến ý tưởng thành website trong tích tắc. Khám phá sức mạnh của
+              nền tảng ngay hôm nay và tạo dấu ấn của riêng bạn!
             </p>
             <Link href={"/sign-in"} prefetch>
               <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition text-sm">
@@ -494,6 +491,7 @@ export default function LandingPageUI() {
               </button>
             </Link>
           </div>
+
           {/* Drag and Drop Area - Hidden on Mobile */}
           <div className="w-full md:w-1/2 hidden md:block">
             <div className="flex">
