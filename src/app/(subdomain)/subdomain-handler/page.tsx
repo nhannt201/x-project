@@ -9,7 +9,7 @@ import _head from "lodash/head";
 import _trimStart from "lodash/trimStart";
 import _isEmpty from "lodash/isEmpty";
 
-import LayoutPublish from "../../ui/Editor/Layout/LayoutPublish";
+import LayoutPublish from "../../../ui/Editor/Layout/LayoutPublish";
 import { Project } from "@/types/project";
 
 interface SubdomainHandlerProps {

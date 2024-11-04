@@ -4,7 +4,15 @@ import Link from "next/link";
 import Image from "next/image";
 import Footer from "@/ui/Secured/Footer";
 
-export default function NotFound() {
+export default function NotFound({
+  message = "Trang bạn đang tìm kiếm không tồn tại hoặc đã bị di chuyển.",
+  target = "/",
+  buttonContent = "Quay lại trang chủ",
+}: {
+  message?: string;
+  target?: string;
+  buttonContent?: string;
+}) {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen w-full bg-gray-900 text-white">
       <Image
@@ -17,12 +25,10 @@ export default function NotFound() {
       />
       <div className="text-center px-4">
         <h2 className="text-5xl font-bold mb-4">Oops! Bạn bị lạc rồi.</h2>
-        <p className="text-lg text-gray-300 mb-8">
-          Trang bạn đang tìm kiếm không tồn tại hoặc đã bị di chuyển.
-        </p>
-        <Link href="/">
+        <p className="text-lg text-gray-300 mb-8">{message}</p>
+        <Link href={target} prefetch>
           <button className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-200">
-            Quay lại trang chủ
+            {buttonContent}
           </button>
         </Link>
       </div>

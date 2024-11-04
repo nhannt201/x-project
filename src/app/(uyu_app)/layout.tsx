@@ -5,9 +5,5 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <html lang="vi">
-      <body suppressHydrationWarning>{children}</body>
-    </html>
-  );
+  return children;
 }
