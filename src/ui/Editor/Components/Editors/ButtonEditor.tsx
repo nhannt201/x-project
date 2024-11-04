@@ -55,7 +55,7 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     }
     if (hoverBackgroundColor === undefined || hoverBackgroundColor === null) {
       updateData({
-        hoverBackgroundColor: backgroundColor || "#000000",
+        hoverBackgroundColor: hoverBackgroundColor || "#000000",
       }); // Giá trị mặc định cho hoverBackgroundColor
     }
   }, [data, updateData]);
@@ -116,7 +116,7 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           onChange={(e) => {
             debounceColor("backgroundColor", e.target.value);
             // Cập nhật hoverBackgroundColor để mặc định bằng backgroundColor nếu không được chỉnh sửa
-            updateData({ hoverBackgroundColor: e.target.value });
+            updateData({ backgroundColor: e.target.value });
           }}
           className="mt-1 block w-full"
         />
