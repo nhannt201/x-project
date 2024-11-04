@@ -31,7 +31,9 @@ function ListComponent() {
     {
       type: "shape",
       name: "Hình dạng",
-      data: {},
+      data: {
+        backgroundColor: "#000",
+      },
       icon: LuShapes,
       width: 3,
       height: 3,

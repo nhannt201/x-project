@@ -420,6 +420,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleCloseContextMenu();
   };
 
+  const handleSelectAll = () => {
+    const listCompIds = components.map((comp) => comp.id);
+    setMultiSelectedComponents(listCompIds);
+  };
+
   const bringToFront = () => {
     if (contextMenu?.componentId != null) {
       const index = components.findIndex(
@@ -476,6 +481,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         event.preventDefault();
         setSelectedComponent(null);
         handleUndo();
+      }
+      if (event.ctrlKey && event.key === "a") {
+        event.preventDefault();
+        handleSelectAll();
       } else if (
         (event.ctrlKey && event.key === "y") ||
         (event.ctrlKey && event.shiftKey && event.key === "Z")
