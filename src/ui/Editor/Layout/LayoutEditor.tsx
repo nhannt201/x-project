@@ -42,6 +42,7 @@ type LayoutProps = {
   setActiveView: (v: ViewType) => void;
   onSyncClick: () => void;
   isPreview: boolean;
+  font?: string;
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -57,6 +58,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   setActiveView,
   onSyncClick,
   isPreview = false,
+  font,
 }) => {
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -536,9 +538,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setIsDragging(false);
     onLayoutChange(currentLayout);
   };
+
   return (
     <div className={`flex flex-col flex-1 overflow-hidden`}>
       <GridContainer
+        font={font}
         isPreview={isPreview}
         handleBgContext={handleBgContext}
         handleBackgroundClick={handleBackgroundClick}

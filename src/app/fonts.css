@@ -1,0 +1,353 @@
+/* styles/fonts.css */
+
+/* Alegreya - Normal */
+@font-face {
+    font-family: 'Alegreya';
+    src: url('../../public/fonts/Alegreya/Alegreya-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Alegreya - Italic */
+@font-face {
+    font-family: 'Alegreya';
+    src: url('../../public/fonts/Alegreya/Alegreya-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Arimo - Normal */
+@font-face {
+    font-family: 'Arimo';
+    src: url('../../public/fonts/Arimo/Arimo-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Inter - Normal */
+@font-face {
+    font-family: 'Inter';
+    src: url('../../public/fonts/Inter/Inter-VariableFont_opsz,wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Inter - Italic */
+@font-face {
+    font-family: 'Inter';
+    src: url('../../public/fonts/Inter/Inter-Italic-VariableFont_opsz,wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Itim - Normal */
+@font-face {
+    font-family: 'Itim';
+    src: url('../../public/fonts/Itim/Itim-Regular.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Josefin Sans - Normal */
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../../public/fonts/Josefin_Sans/JosefinSans-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+
+@font-face {
+    font-family: 'Josefin Sans';
+    src: url('../../public/fonts/Josefin_Sans/JosefinSans-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Montserrat - Normal */
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../../public/fonts/Montserrat/Montserrat-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../../public/fonts/Montserrat/Montserrat-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Mulish - Normal */
+@font-face {
+    font-family: 'Mulish';
+    src: url('../../public/fonts/Mulish/Mulish-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Mulish';
+    src: url('../../public/fonts/Mulish/Mulish-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Noto Sans - Normal */
+@font-face {
+    font-family: 'Noto Sans';
+    src: url('../../public/fonts/Noto_Sans/NotoSans-VariableFont_wdth,wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Noto Sans';
+    src: url('../../public/fonts/Noto_Sans/NotoSans-Italic-VariableFont_wdth,wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Nunito - Normal */
+@font-face {
+    font-family: 'Nunito';
+    src: url('../../public/fonts/Nunito/Nunito-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Nunito';
+    src: url('../../public/fonts/Nunito/Nunito-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Nunito Sans - Normal */
+@font-face {
+    font-family: 'Nunito Sans';
+    src: url('../../public/fonts/Nunito_Sans/NunitoSans-VariableFont_YTLC,opsz,wdth,wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Nunito Sans';
+    src: url('../../public/fonts/Nunito_Sans/NunitoSans-Italic-VariableFont_YTLC,opsz,wdth,wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Open Sans - Normal */
+@font-face {
+    font-family: 'Open Sans';
+    src: url('../../public/fonts/Open_Sans/OpenSans-VariableFont_wdth,wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Open Sans';
+    src: url('../../public/fonts/Open_Sans/OpenSans-Italic-VariableFont_wdth,wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Oswald - Normal */
+@font-face {
+    font-family: 'Oswald';
+    src: url('../../public/fonts/Oswald/Oswald-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Playfair Display - Normal */
+@font-face {
+    font-family: 'Playfair Display';
+    src: url('../../public/fonts/Playfair_Display/PlayfairDisplay-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Playfair Display';
+    src: url('../../public/fonts/Playfair_Display/PlayfairDisplay-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Quicksand - Normal */
+@font-face {
+    font-family: 'Quicksand';
+    src: url('../../public/fonts/Quicksand/Quicksand-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Raleway - Normal */
+@font-face {
+    font-family: 'Raleway';
+    src: url('../../public/fonts/Raleway/Raleway-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Raleway';
+    src: url('../../public/fonts/Raleway/Raleway-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Roboto Condensed - Normal */
+@font-face {
+    font-family: 'Roboto Condensed';
+    src: url('../../public/fonts/Roboto_Condensed/RobotoCondensed-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Roboto Condensed';
+    src: url('../../public/fonts/Roboto_Condensed/RobotoCondensed-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Roboto Mono - Normal */
+@font-face {
+    font-family: 'Roboto Mono';
+    src: url('../../public/fonts/Roboto_Mono/RobotoMono-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Roboto Mono';
+    src: url('../../public/fonts/Roboto_Mono/RobotoMono-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Source Code Pro - Normal */
+@font-face {
+    font-family: 'Source Code Pro';
+    src: url('../../public/fonts/Source_Code_Pro/SourceCodePro-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Source Code Pro';
+    src: url('../../public/fonts/Source_Code_Pro/SourceCodePro-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+
+
+/* Các lớp CSS để áp dụng font */
+.font-Alegreya {
+    font-family: 'Alegreya', sans-serif;
+}
+
+.font-Alegreya-Italic {
+    font-family: 'Alegreya', sans-serif;
+    font-style: italic;
+}
+
+.font-Arimo {
+    font-family: 'Arimo', sans-serif;
+}
+
+.font-Inter {
+    font-family: 'Inter', sans-serif;
+}
+
+.font-Itim {
+    font-family: 'Itim', sans-serif;
+}
+
+.font-Josefin_Sans {
+    font-family: 'Josefin Sans', sans-serif;
+}
+
+.font-Merriweather_Sans {
+    font-family: 'Merriweather Sans', sans-serif;
+}
+
+.font-Montserrat {
+    font-family: 'Montserrat', sans-serif;
+}
+
+.font-Mulish {
+    font-family: 'Mulish', sans-serif;
+}
+
+.font-Noto_Sans {
+    font-family: 'Noto Sans', sans-serif;
+}
+
+.font-Nunito {
+    font-family: 'Nunito', sans-serif;
+}
+
+.font-Nunito_Sans {
+    font-family: 'Nunito Sans', sans-serif;
+}
+
+.font-Open_Sans {
+    font-family: 'Open Sans', sans-serif;
+}
+
+.font-Oswald {
+    font-family: 'Oswald', sans-serif;
+}
+
+.font-Playfair_Display {
+    font-family: 'Playfair Display', serif;
+}
+
+.font-Quicksand {
+    font-family: 'Quicksand', sans-serif;
+}
+
+.font-Raleway {
+    font-family: 'Raleway', sans-serif;
+}
+
+.font-Roboto_Condensed {
+    font-family: 'Roboto Condensed', sans-serif;
+}
+
+.font-Roboto_Mono {
+    font-family: 'Roboto Mono', monospace;
+}
+
+.font-Source_Code_Pro {
+    font-family: 'Source Code Pro', monospace;
+}

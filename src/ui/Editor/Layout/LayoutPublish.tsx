@@ -29,7 +29,7 @@ type PreviewProps = {
 
 const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
   const { settings } = useGridSettings(pageData);
-  const { layoutHeight, layoutColor } = settings;
+  const { layoutHeight, layoutColor, layoutFont } = settings;
 
   // State để xác định khi nào component đã mount
   const [isMounted, setIsMounted] = useState(false);
@@ -81,7 +81,9 @@ const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
   const scale = (windowWidth / layoutWidthByDevice) * zoomLevel;
 
   return (
-    <div className="flex-1 overflow-hidden relative">
+    <div
+      className={`flex-1 overflow-hidden relative font-${layoutFont ?? "sans"}`}
+    >
       {/* Chỉ render layout sau khi component đã mount để tránh hydration issues */}
       {isMounted && (
         <div

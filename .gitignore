@@ -41,3 +41,6 @@ next-env.d.ts
 # Ignore credentials.json file
 credentials.json
 token.json
+
+# fonts
+/public/fonts

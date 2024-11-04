@@ -551,7 +551,7 @@ export default function LandingPageUI() {
               <div
                 id="layout"
                 ref={layoutRef}
-                className={`bg-opacity-50 w-3/4 bg-white border border-dashed border-gray-400 p-4 rounded-r-lg min-h-[500px] overflow-hidden relative transition-shadow duration-300 ${
+                className={`w-3/4 bg-white border border-dashed border-gray-400 p-4 rounded-r-lg min-h-[500px] overflow-hidden relative transition-shadow duration-300 ${
                   isLayoutHovered ? "shadow-2xl border-blue-600" : ""
                 }`}
                 onDrop={(e) => {

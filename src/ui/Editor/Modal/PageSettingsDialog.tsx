@@ -8,6 +8,7 @@ import {
 } from "@/app/actions/pageActions";
 import { LayoutSetting, Settings, PageSEOConfig } from "@/types/settings";
 import { isValidCustomPath } from "@/utils/layoutUtils";
+import { LIST_FONTS } from "@/utils/constant";
 
 interface PageSettingsDialogProps {
   open: boolean;
@@ -29,6 +30,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   const [layoutSettings, setLayoutSettings] = useState<LayoutSetting>({
     layoutHeight: currentSettings.layoutHeight,
     layoutColor: currentSettings.layoutColor,
+    layoutFont: currentSettings.layoutFont,
   });
 
   const [pageSEOConfig, setPageSEOConfig] = useState<PageSEOConfig>({
@@ -50,6 +52,12 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       setLayoutSettings({
         layoutHeight: currentSettings.layoutHeight,
         layoutColor: currentSettings.layoutColor,
+        layoutFont: currentSettings.layoutFont,
+      });
+      setPageSEOConfig({
+        title: currentSettings.title,
+        description: currentSettings.description,
+        path: currentSettings.path,
       });
       setActiveTab("Page");
 
@@ -64,7 +72,17 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   // Sử dụng useCallback và debounce từ lodash
   const validateCustomPath = useCallback(
     debounce(async (path: string) => {
-      if (!isValidCustomPath(path)) {
+      const trimmedPath = path.trim();
+
+      // Nếu đường dẫn chưa thay đổi so với đường dẫn hiện tại, bỏ qua kiểm tra
+      if (trimmedPath === currentSettings.path) {
+        setCustomPathValid(true);
+        setCustomPathError("");
+        setIsCheckingPath(false);
+        return;
+      }
+
+      if (!isValidCustomPath(trimmedPath)) {
         setCustomPathValid(false);
         setCustomPathError(
           "Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Chỉ sử dụng chữ cái, số, dấu gạch ngang (-), dấu gạch dưới (_), dấu chấm (.), và dấu gạch chéo (/).",
@@ -75,7 +93,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
       setIsCheckingPath(true);
       try {
-        const response = await checkCustomPathAction(projectId, path);
+        const response = await checkCustomPathAction(projectId, trimmedPath);
         if (response.exists && currentSettings.path !== response.customPath) {
           setCustomPathValid(false);
           setCustomPathError(
@@ -169,7 +187,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                       : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                   }`}
                 >
-                  Trang
+                  Chung
                 </button>
                 <button
                   onClick={() => setActiveTab("Layout")}
@@ -179,7 +197,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                       : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                   }`}
                 >
-                  Bố Cục
+                  Nâng cao
                 </button>
               </nav>
             </div>
@@ -187,6 +205,33 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
             <div className="flex-1 overflow-y-auto space-y-6">
               {activeTab === "Layout" && (
                 <>
+                  <div>
+                    <label htmlFor="pageFont" className="block text-gray-700">
+                      Chọn Phông Chữ:
+                    </label>
+                    <select
+                      id="pageFont"
+                      value={layoutSettings.layoutFont || ""}
+                      onChange={(e) =>
+                        setLayoutSettings((prev) => ({
+                          ...prev,
+                          layoutFont: e.target.value,
+                        }))
+                      }
+                      className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
+                    >
+                      <option value="">Chọn font</option>
+                      {LIST_FONTS.map((font) => (
+                        <option
+                          key={font.value}
+                          value={font.value}
+                          className={`font-${font.value}`}
+                        >
+                          {font.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   <div>
                     <label
                       htmlFor="layoutHeight"
@@ -241,6 +286,48 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                       className="mt-1 w-16 h-10 border-none p-0"
                     />
                   </div>
+
+                  <div>
+                    <label htmlFor="customPath" className="block text-gray-700">
+                      Đường Dẫn Tùy Chỉnh:
+                    </label>
+                    <div className="flex items-center">
+                      <input
+                        type="text"
+                        id="customPath"
+                        value={pageSEOConfig.path}
+                        onChange={(e) =>
+                          setPageSEOConfig((prev) => ({
+                            ...prev,
+                            path: e.target.value,
+                          }))
+                        }
+                        className={`mt-1 w-full px-3 py-2 border ${
+                          customPathValid ? "border-gray-300" : "border-red-500"
+                        } rounded-md focus:outline-none focus:ring focus:ring-blue-200`}
+                        placeholder="Nhập đường dẫn tùy chỉnh, ví dụ: about-us hoặc products/item-1"
+                      />
+                    </div>
+
+                    {isCheckingPath && (
+                      <p className="text-sm text-gray-500 mt-1">
+                        Đang kiểm tra đường dẫn...
+                      </p>
+                    )}
+                    {!isCheckingPath && customPathError && (
+                      <p className="text-sm text-red-500 mt-1">
+                        {customPathError}
+                      </p>
+                    )}
+                    {!isCheckingPath &&
+                      customPathValid &&
+                      pageSEOConfig.path && (
+                        <p className="text-sm text-gray-500 mt-1">
+                          Đường dẫn sẽ có dạng:{" "}
+                          <strong>/{pageSEOConfig.path}</strong>
+                        </p>
+                      )}
+                  </div>
                 </>
               )}
 
@@ -286,48 +373,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                       placeholder="Mô Tả Trang"
                     ></textarea>
                   </div>
-
-                  <div>
-                    <label htmlFor="customPath" className="block text-gray-700">
-                      Đường Dẫn Tùy Chỉnh:
-                    </label>
-                    <div className="flex items-center">
-                      <input
-                        type="text"
-                        id="customPath"
-                        value={pageSEOConfig.path}
-                        onChange={(e) =>
-                          setPageSEOConfig((prev) => ({
-                            ...prev,
-                            path: e.target.value,
-                          }))
-                        }
-                        className={`mt-1 w-full px-3 py-2 border ${
-                          customPathValid ? "border-gray-300" : "border-red-500"
-                        } rounded-md focus:outline-none focus:ring focus:ring-blue-200`}
-                        placeholder="Nhập đường dẫn tùy chỉnh, ví dụ: about-us hoặc products/item-1"
-                      />
-                    </div>
-
-                    {isCheckingPath && (
-                      <p className="text-sm text-gray-500 mt-1">
-                        Đang kiểm tra đường dẫn...
-                      </p>
-                    )}
-                    {!isCheckingPath && customPathError && (
-                      <p className="text-sm text-red-500 mt-1">
-                        {customPathError}
-                      </p>
-                    )}
-                    {!isCheckingPath &&
-                      customPathValid &&
-                      pageSEOConfig.path && (
-                        <p className="text-sm text-gray-500 mt-1">
-                          Đường dẫn sẽ có dạng:{" "}
-                          <strong>/{pageSEOConfig.path}</strong>
-                        </p>
-                      )}
-                  </div>
                 </>
               )}
             </div>
@@ -336,14 +381,22 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
               <button
                 onClick={handleCancel}
                 disabled={isSaving}
-                className={`px-4 py-2 rounded transition-colors duration-200 ${isSaving ? "bg-gray-200 text-gray-500 cursor-not-allowed" : "bg-gray-300 text-gray-700 hover:bg-gray-400"}`}
+                className={`px-4 py-2 rounded transition-colors duration-200 ${
+                  isSaving
+                    ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                    : "bg-gray-300 text-gray-700 hover:bg-gray-400"
+                }`}
               >
                 Hủy
               </button>
               <button
                 onClick={handleSave}
                 disabled={isSaving}
-                className={`px-4 py-2 rounded transition-colors duration-200 ${isSaving ? "bg-blue-300 text-white cursor-not-allowed" : "bg-blue-500 text-white hover:bg-blue-600"}`}
+                className={`px-4 py-2 rounded transition-colors duration-200 ${
+                  isSaving
+                    ? "bg-blue-300 text-white cursor-not-allowed"
+                    : "bg-blue-500 text-white hover:bg-blue-600"
+                }`}
               >
                 {isSaving ? "Đang lưu..." : "Lưu"}
               </button>

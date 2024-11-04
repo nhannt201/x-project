@@ -1,8 +1,11 @@
+"use client";
+
 import GridLayout, { Layout } from "react-grid-layout";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 import React from "react";
 
 interface GridContainerProps {
+  font?: string;
   isPreview: boolean;
   handleBgContext: (e: React.MouseEvent) => void;
   handleBackgroundClick: (e: React.MouseEvent) => void;
@@ -23,6 +26,7 @@ interface GridContainerProps {
 }
 
 export default function GridContainer({
+  font,
   isPreview,
   handleBgContext,
   handleBackgroundClick,
@@ -43,7 +47,7 @@ export default function GridContainer({
 }: GridContainerProps) {
   return (
     <div
-      className={`flex-1 overflow-auto relative mr-12 bg-gray-200 layout-editor-detect`}
+      className={`flex-1 overflow-auto relative mr-12 bg-gray-200 layout-editor-detect font-${font || "sans"}`}
       onClick={handleBackgroundClick}
       onContextMenu={handleBgContext}
       ref={gridRef}

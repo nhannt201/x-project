@@ -269,6 +269,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
           setActiveView={handleSetActiveView}
           onSyncClick={handleSyncClick}
           isPreview={showPreview}
+          font={currentPage.config.layoutSettings.layoutFont}
         />
       </div>
 
