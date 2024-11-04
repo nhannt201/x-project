@@ -1,14 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { EditorComponentProps } from "@/types/editor";
+import { FlowType } from "@/types/layout";
 
 const FlowEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
-  const [triggerType, setTriggerType] = useState(data.triggerType || "none");
-  const [actionType, setActionType] = useState(data.actionType || "none");
+  const flowData = data as FlowType;
+  const [triggerType, setTriggerType] = useState(
+    flowData.triggerType || "none",
+  );
+  const [actionType, setActionType] = useState(flowData.actionType || "none");
 
-  const [url, setUrl] = useState(data.url || "");
-  const [openInNewTab, setOpenInNewTab] = useState(data.openInNewTab || false);
-  const [emailAddress, setEmailAddress] = useState(data.emailAddress || "");
-  const [phoneNumber, setPhoneNumber] = useState(data.phoneNumber || "");
+  const [url, setUrl] = useState(flowData.url || "");
+  const [openInNewTab, setOpenInNewTab] = useState(
+    flowData.openInNewTab || false,
+  );
+  const [emailAddress, setEmailAddress] = useState(flowData.emailAddress || "");
+  const [phoneNumber, setPhoneNumber] = useState(flowData.phoneNumber || "");
 
   const triggerOptions = [
     { value: "none", label: "Không có" },

@@ -1,14 +1,10 @@
 import React from "react";
 import { RenderComponentProps } from "@/types/editor";
+import { ShapeType } from "@/types/layout";
 
 const ShapeRenderer: React.FC<RenderComponentProps> = ({ data }) => {
-  const {
-    shapeType,
-    backgroundColor,
-    borderRadius,
-    customWidth,
-    customHeight,
-  } = data;
+  const { backgroundColor, customWidth, customHeight, borderRadius } =
+    data as ShapeType;
 
   // Helper function to determine CSS size
   const getSize = (size: number | "auto" | undefined): string => {
@@ -16,24 +12,30 @@ const ShapeRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     return `${size}px`;
   };
 
-  // Xác định width và height dựa trên giá trị customWidth và customHeight
+  // Determine width and height based on customWidth and customHeight
   const width = getSize(customWidth);
-  const height =
-    shapeType === "square" && width !== "100%" ? width : getSize(customHeight);
+  const height = getSize(customHeight);
 
-  // Xác định borderRadius dựa trên shapeType
-  const computedBorderRadius: string | number =
-    shapeType === "circle"
-      ? "50%"
-      : borderRadius !== undefined
-        ? `${borderRadius}px`
-        : 0;
+  // Build border-radius string from individual values
+  const constructBorderRadius = () => {
+    if (!borderRadius) return "0";
+
+    const { topLeft, topRight, bottomRight, bottomLeft } = borderRadius;
+
+    // Provide default values if any corner is undefined (extra safety)
+    const tl = topLeft ? `${topLeft.value}${topLeft.unit}` : "0";
+    const tr = topRight ? `${topRight.value}${topRight.unit}` : "0";
+    const br = bottomRight ? `${bottomRight.value}${bottomRight.unit}` : "0";
+    const bl = bottomLeft ? `${bottomLeft.value}${bottomLeft.unit}` : "0";
+
+    return `${tl} ${tr} ${br} ${bl}`;
+  };
 
   const styles: React.CSSProperties = {
-    backgroundColor: backgroundColor || "#000000",
+    backgroundColor: backgroundColor || "#ffffff",
     width,
     height,
-    borderRadius: computedBorderRadius,
+    borderRadius: constructBorderRadius(),
   };
 
   return <div style={styles}></div>;

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { RenderComponentProps } from "@/types/editor";
+import { ImageType } from "@/types/layout";
 
 const ImageRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   const {
@@ -12,7 +13,7 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     customHeight,
     borderRadius,
     priority,
-  } = data;
+  } = data as ImageType;
 
   // Xác định kích thước width và height
   const width =

@@ -14,7 +14,7 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     content,
     textColor,
     borderColor,
-  } = data;
+  } = data as ButtonType;
   const [isWidthAuto, setIsWidthAuto] = useState<boolean>(
     customWidth === "auto" || customWidth === undefined,
   );

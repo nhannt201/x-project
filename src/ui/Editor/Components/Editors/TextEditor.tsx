@@ -1,7 +1,7 @@
 // src/components/editors/TextEditor.tsx
 
 import React, { useCallback, useEffect } from "react";
-import { ToggleableFormattingStyle } from "@/types/layout";
+import { TextType, ToggleableFormattingStyle } from "@/types/layout";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
 
@@ -14,7 +14,7 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     headingLevel,
     textColor,
     backgroundColor,
-  } = data;
+  } = data as TextType;
 
   const debouncedEditColor = useCallback(
     debounce((key: string, newColor: string) => {

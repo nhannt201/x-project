@@ -14,7 +14,7 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     priority,
     src,
     objectFit,
-  } = data;
+  } = data as ImageType;
   const [isWidthAuto, setIsWidthAuto] = useState<boolean>(
     customWidth === "auto" || customWidth === undefined,
   );
@@ -38,7 +38,7 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
 
   // Thiết lập các giá trị mặc định nếu các thuộc tính chưa được thiết lập
   useEffect(() => {
-    const defaultProps: Partial<ComponentData> = {};
+    const defaultProps: Partial<ImageType> = {};
 
     if (customWidth === undefined || customWidth === null) {
       defaultProps.customWidth = "auto";

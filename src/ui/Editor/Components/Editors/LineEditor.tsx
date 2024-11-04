@@ -3,9 +3,10 @@ import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
 import { Property } from "csstype";
 import BorderTopStyle = Property.BorderTopStyle;
+import { LineType } from "@/types/layout";
 
 const LineEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
-  const { backgroundColor, subtype, lineThickness } = data;
+  const { backgroundColor, subtype, lineThickness } = data as LineType;
   const [lineColor, setLineColor] = useState<string>(
     backgroundColor || "#000000",
   );

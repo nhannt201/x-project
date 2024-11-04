@@ -8,14 +8,14 @@ export interface LayoutResponsive {
   xs: ComponentType[];
 }
 
-export type ComponentData = ImageType &
-  LineType &
-  ShapeType &
-  TextType &
-  ButtonType &
-  FlowType &
-  EffectType &
-  DropImageType;
+export type ComponentData =
+  | ImageType
+  | LineType
+  | ShapeType
+  | TextType
+  | ButtonType
+  | FlowType
+  | EffectType;
 
 export type ComponentInitType = {
   type: string;
@@ -42,22 +42,38 @@ export type ImageType = {
   borderThickness?: number;
   priority?: boolean;
   borderRadius?: number;
+  hoverBackgroundColor?: string;
+  backgroundColor?: string;
 };
 
-type LineType = {
+export type LineType = {
   lineThickness?: number;
   subtype?: Property.BorderTopStyle | undefined;
+  backgroundColor?: string;
 };
 
-type ShapeType = {
-  shapeType?: "circle" | "rectangle" | "square" | string;
+export type BorderRadiusValue = {
+  value: number;
+  unit: "px" | "%";
+};
+
+export type BorderRadiusCorner =
+  | "topLeft"
+  | "topRight"
+  | "bottomRight"
+  | "bottomLeft";
+
+export type ShapeType = {
   customWidth?: number | "auto";
   customHeight?: number | "auto";
   backgroundColor?: string;
-  borderRadius?: number;
-  subtype?: Property.BorderTopStyle | undefined;
+  borderRadius?: {
+    topLeft: BorderRadiusValue;
+    topRight: BorderRadiusValue;
+    bottomRight: BorderRadiusValue;
+    bottomLeft: BorderRadiusValue;
+  };
 };
-
 export type ToggleableFormattingStyle =
   | "bold"
   | "italic"
@@ -86,7 +102,7 @@ export type ButtonType = {
   hoverBackgroundColor?: string; // Thêm thuộc tính màu nền khi hover
 };
 
-type FlowType = {
+export type FlowType = {
   actionType?: string;
   triggerType?: string;
   targetPage?: string;
@@ -120,15 +136,8 @@ export type EffectList =
   | "bounceLeft"
   | "bounceRight";
 
-type EffectType = {
+export type EffectType = {
   appearEffect?: EffectList;
   hoverEffect?: EffectList;
   clickEffect?: EffectList;
-};
-
-export type DropImageType = {
-  src?: string;
-  width?: number;
-  height?: number;
-  type?: string;
 };

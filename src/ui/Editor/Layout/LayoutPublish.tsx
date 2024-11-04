@@ -64,11 +64,11 @@ const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
   // Lấy layout và components tương ứng với loại thiết bị
   const currentLayout = components[deviceType] || [];
   const layout = currentLayout.map((comp) => ({
-    i: comp.id.toString(),
-    x: comp.x,
-    y: comp.y,
-    w: Math.round(comp.w * 10),
-    h: Math.round(comp.h * 10),
+    i: comp.layout.i,
+    x: comp.layout.x,
+    y: comp.layout.y,
+    w: Math.round(comp.layout.w * 10),
+    h: Math.round(comp.layout.h * 10),
   }));
 
   const layoutWidthByDevice = isMobile

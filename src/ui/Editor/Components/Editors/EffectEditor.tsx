@@ -1,16 +1,21 @@
-import { EffectList } from "@/types/layout";
+import { EffectList, EffectType } from "@/types/layout";
 import React, { useEffect, useState } from "react";
 import { EditorComponentProps } from "@/types/editor";
 
 const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
+  const {
+    appearEffect: appearEffectData,
+    hoverEffect: hoverEffectData,
+    clickEffect: clickEffectData,
+  } = data as EffectType;
   const [appearEffect, setAppearEffect] = useState<EffectList>(
-    data.appearEffect || "none",
+    appearEffectData || "none",
   );
   const [hoverEffect, setHoverEffect] = useState<EffectList>(
-    data.hoverEffect || "none",
+    hoverEffectData || "none",
   );
   const [clickEffect, setClickEffect] = useState<EffectList>(
-    data.clickEffect || "none",
+    clickEffectData || "none",
   );
 
   const effectOptions = [

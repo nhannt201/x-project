@@ -1,5 +1,6 @@
 import React from "react";
 import { RenderComponentProps } from "@/types/editor";
+import { TextType } from "@/types/layout";
 
 const TextRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   const {
@@ -10,7 +11,7 @@ const TextRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     textStyles,
     fontSize,
     headingLevel,
-  } = data;
+  } = data as TextType;
 
   // Xác định các lớp TailwindCSS dựa trên textStyles
   const getTextStylesClasses = (): string => {

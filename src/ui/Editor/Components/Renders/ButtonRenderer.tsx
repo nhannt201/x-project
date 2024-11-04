@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { RenderComponentProps } from "@/types/editor";
+import { ButtonType } from "@/types/layout";
 
 const ButtonRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   const {
@@ -12,7 +13,7 @@ const ButtonRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     borderColor,
     borderThickness,
     hoverBackgroundColor,
-  } = data;
+  } = data as ButtonType;
 
   // Xác định kích thước width và height
   const width =

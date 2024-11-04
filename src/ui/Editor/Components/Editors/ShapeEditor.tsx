@@ -1,23 +1,52 @@
-// src/components/editors/ShapeEditor.tsx
-
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
+import {
+  BorderRadiusCorner,
+  BorderRadiusValue,
+  ComponentData,
+  ShapeType,
+} from "@/types/layout";
 
 const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
-  const {
-    customHeight,
-    customWidth,
-    backgroundColor,
-    shapeType,
-    borderRadius,
-  } = data;
+  const { customHeight, customWidth, backgroundColor, borderRadius } =
+    data as ShapeType;
+
   const [isWidthAuto, setIsWidthAuto] = useState<boolean>(
     customWidth === "auto" || customWidth === undefined,
   );
   const [isHeightAuto, setIsHeightAuto] = useState<boolean>(
     customHeight === "auto" || customHeight === undefined,
   );
+  const [selectedBorderRadiusPreset, setSelectedBorderRadiusPreset] =
+    useState<string>("custom");
+
+  const [borderRadiusState, setBorderRadiusState] = useState<{
+    topLeft: BorderRadiusValue;
+    topRight: BorderRadiusValue;
+    bottomRight: BorderRadiusValue;
+    bottomLeft: BorderRadiusValue;
+  }>({
+    topLeft: { value: 0, unit: "px" },
+    topRight: { value: 0, unit: "px" },
+    bottomRight: { value: 0, unit: "px" },
+    bottomLeft: { value: 0, unit: "px" },
+  });
+
+  useEffect(() => {
+    if (borderRadius) {
+      setBorderRadiusState(borderRadius);
+    }
+  }, [borderRadius]);
+
+  const MAX_BORDER_RADIUS_PX = 100;
+  const MAX_BORDER_RADIUS_PERCENT = 100;
+
+  // Các tùy chọn border-radius nhanh
+  const borderRadiusPresets = [
+    { label: "Không bo góc", value: "0" },
+    { label: "Mọi góc đều 50%", value: "50%" },
+  ];
 
   // Tạo một hàm debounce cho việc chỉnh sửa màu nền với độ trễ 200ms
   const debouncedEditBackgroundColor = useCallback(
@@ -47,28 +76,97 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     }
   };
 
-  return (
-    <div className="space-y-4">
-      {/* Chọn kiểu Hình Dạng */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700">
-          Kiểu Hình Dạng:
-        </label>
-        <select
-          name="shapeType"
-          value={shapeType || "rectangle"}
-          onChange={(e) => {
-            updateData({ shapeType: e.target.value });
-          }}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-        >
-          <option value="rectangle">Hình chữ nhật</option>
-          <option value="circle">Hình tròn</option>
-          <option value="square">Hình vuông</option>
-          {/* Thêm các loại hình dạng khác nếu cần */}
-        </select>
-      </div>
+  // Hàm xử lý chọn nhanh border-radius
+  const handlePresetSelect = (value: string) => {
+    setSelectedBorderRadiusPreset(value);
+    if (value === "custom") return;
 
+    // Phân tích giá trị preset và cập nhật borderRadiusState
+    const parts = value.split(/\s+/);
+    const newBorderRadius = { ...borderRadiusState };
+
+    if (value.includes("/")) {
+      // Nếu có dấu "/"
+      const [horizontal, vertical] = value
+        .split("/")
+        .map((part) => part.trim());
+      const horizontalParts = horizontal.split(" ");
+      const verticalParts = vertical.split(" ");
+
+      newBorderRadius.topLeft = parseBorderRadiusPart(
+        horizontalParts[0],
+        verticalParts[0],
+      );
+      newBorderRadius.topRight = parseBorderRadiusPart(
+        horizontalParts[1] || horizontalParts[0],
+        verticalParts[1] || verticalParts[0],
+      );
+      newBorderRadius.bottomRight = parseBorderRadiusPart(
+        horizontalParts[2] || horizontalParts[0],
+        verticalParts[2] || verticalParts[0],
+      );
+      newBorderRadius.bottomLeft = parseBorderRadiusPart(
+        horizontalParts[3] || horizontalParts[0],
+        verticalParts[3] || verticalParts[0],
+      );
+    } else {
+      // Không có dấu "/"
+      newBorderRadius.topLeft = parseBorderRadiusPart(parts[0]);
+      newBorderRadius.topRight = parseBorderRadiusPart(parts[1] || parts[0]);
+      newBorderRadius.bottomRight = parseBorderRadiusPart(parts[2] || parts[0]);
+      newBorderRadius.bottomLeft = parseBorderRadiusPart(parts[3] || parts[0]);
+    }
+
+    setBorderRadiusState(newBorderRadius);
+    updateData({ borderRadius: newBorderRadius } as ComponentData);
+  };
+
+  // Hàm hỗ trợ phân tích một phần của border-radius
+  const parseBorderRadiusPart = (
+    part: string,
+    vertical?: string,
+  ): BorderRadiusValue => {
+    if (part.endsWith("px")) {
+      const num = parseInt(part);
+      return {
+        value: isNaN(num) ? 0 : Math.min(num, MAX_BORDER_RADIUS_PX),
+        unit: "px",
+      };
+    } else if (part.endsWith("%")) {
+      const num = parseInt(part);
+      return {
+        value: isNaN(num) ? 0 : Math.min(num, MAX_BORDER_RADIUS_PERCENT),
+        unit: "%",
+      };
+    }
+    return { value: 0, unit: "px" };
+  };
+
+  // Hàm xử lý thay đổi border-radius thủ công
+  const handleCustomBorderRadiusChange = (
+    corner: BorderRadiusCorner,
+    value: string,
+    unit: "px" | "%",
+  ) => {
+    let numericValue = parseInt(value);
+    if (isNaN(numericValue) || numericValue < 0) numericValue = 0;
+
+    if (unit === "px") {
+      numericValue = Math.min(numericValue, MAX_BORDER_RADIUS_PX);
+    } else if (unit === "%") {
+      numericValue = Math.min(numericValue, MAX_BORDER_RADIUS_PERCENT);
+    }
+
+    const newBorderRadius = {
+      ...borderRadiusState,
+      [corner]: { value: numericValue, unit },
+    };
+    setBorderRadiusState(newBorderRadius);
+    updateData({ borderRadius: newBorderRadius } as ComponentData);
+  };
+
+  return (
+    <div className="space-y-6">
       {/* Màu nền */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
@@ -81,29 +179,185 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           onChange={(e) => {
             debouncedEditBackgroundColor(e.target.value);
           }}
-          className="mt-1 block w-full"
+          className="mt-1 block w-full h-10 p-0 border-0 rounded-md"
         />
       </div>
 
-      {/* Nếu không phải hình tròn, hiển thị Border Radius */}
-      {shapeType !== "circle" && (
-        <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Bo Góc (px):
-          </label>
-          <input
-            type="number"
-            name="borderRadius"
-            value={borderRadius || 0}
-            onChange={(e) => {
-              const value = parseInt(e.target.value) || 0;
-              updateData({ borderRadius: value });
-            }}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-            min={0}
-          />
+      {/* Border Radius */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Bo Góc:
+        </label>
+        <div className="mt-2">
+          {/* Lựa chọn nhanh */}
+          <select
+            name="borderRadiusPreset"
+            value={selectedBorderRadiusPreset}
+            onChange={(e) => handlePresetSelect(e.target.value)}
+            className="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          >
+            <option value="custom">Tùy chỉnh</option>
+            {borderRadiusPresets.map((preset) => (
+              <option key={preset.value} value={preset.value}>
+                {preset.label}
+              </option>
+            ))}
+          </select>
+
+          {/* Nhập thủ công */}
+          {selectedBorderRadiusPreset === "custom" && (
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              {/* Góc trên bên trái */}
+              <div>
+                <label className="block text-xs text-gray-600">
+                  Trên trái:
+                </label>
+                <div className="flex space-x-2">
+                  <input
+                    type="number"
+                    name="topLeftValue"
+                    value={borderRadiusState.topLeft.value}
+                    onChange={(e) =>
+                      handleCustomBorderRadiusChange(
+                        "topLeft",
+                        e.target.value,
+                        borderRadiusState.topLeft.unit,
+                      )
+                    }
+                    className="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    min={0}
+                  />
+                  <select
+                    value={borderRadiusState.topLeft.unit}
+                    onChange={(e) =>
+                      handleCustomBorderRadiusChange(
+                        "topLeft",
+                        String(borderRadiusState.topLeft.value),
+                        e.target.value as "px" | "%",
+                      )
+                    }
+                    className="block w-16 border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="px">px</option>
+                    <option value="%">%</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Góc trên bên phải */}
+              <div>
+                <label className="block text-xs text-gray-600">
+                  Trên phải:
+                </label>
+                <div className="flex space-x-2">
+                  <input
+                    type="number"
+                    name="topRightValue"
+                    value={borderRadiusState.topRight.value}
+                    onChange={(e) =>
+                      handleCustomBorderRadiusChange(
+                        "topRight",
+                        e.target.value,
+                        borderRadiusState.topRight.unit,
+                      )
+                    }
+                    className="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    min={0}
+                  />
+                  <select
+                    value={borderRadiusState.topRight.unit}
+                    onChange={(e) =>
+                      handleCustomBorderRadiusChange(
+                        "topRight",
+                        String(borderRadiusState.topRight.value),
+                        e.target.value as "px" | "%",
+                      )
+                    }
+                    className="block w-16 border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="px">px</option>
+                    <option value="%">%</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Góc dưới bên phải */}
+              <div>
+                <label className="block text-xs text-gray-600">
+                  Dưới phải:
+                </label>
+                <div className="flex space-x-2">
+                  <input
+                    type="number"
+                    name="bottomRightValue"
+                    value={borderRadiusState.bottomRight.value}
+                    onChange={(e) =>
+                      handleCustomBorderRadiusChange(
+                        "bottomRight",
+                        e.target.value,
+                        borderRadiusState.bottomRight.unit,
+                      )
+                    }
+                    className="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    min={0}
+                  />
+                  <select
+                    value={borderRadiusState.bottomRight.unit}
+                    onChange={(e) =>
+                      handleCustomBorderRadiusChange(
+                        "bottomRight",
+                        String(borderRadiusState.bottomRight.value),
+                        e.target.value as "px" | "%",
+                      )
+                    }
+                    className="block w-16 border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="px">px</option>
+                    <option value="%">%</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Góc dưới bên trái */}
+              <div>
+                <label className="block text-xs text-gray-600">
+                  Dưới trái:
+                </label>
+                <div className="flex space-x-2">
+                  <input
+                    type="number"
+                    name="bottomLeftValue"
+                    value={borderRadiusState.bottomLeft.value}
+                    onChange={(e) =>
+                      handleCustomBorderRadiusChange(
+                        "bottomLeft",
+                        e.target.value,
+                        borderRadiusState.bottomLeft.unit,
+                      )
+                    }
+                    className="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    min={0}
+                  />
+                  <select
+                    value={borderRadiusState.bottomLeft.unit}
+                    onChange={(e) =>
+                      handleCustomBorderRadiusChange(
+                        "bottomLeft",
+                        String(borderRadiusState.bottomLeft.value),
+                        e.target.value as "px" | "%",
+                      )
+                    }
+                    className="block w-16 border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="px">px</option>
+                    <option value="%">%</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       {/* Chiều Rộng */}
       <div>
@@ -132,7 +386,7 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           <input
             type="number"
             name="customWidth"
-            value={isWidthAuto ? "" : customWidth || 100}
+            value={isWidthAuto ? "" : (customWidth as number) || 100}
             onChange={(e) => {
               handleWidthChange(e.target.value);
             }}
@@ -170,7 +424,7 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           <input
             type="number"
             name="customHeight"
-            value={isHeightAuto ? "" : customHeight || 100}
+            value={isHeightAuto ? "" : (customHeight as number) || 100}
             onChange={(e) => {
               handleHeightChange(e.target.value);
             }}
@@ -181,22 +435,9 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         </div>
       </div>
 
-      {/*/!* Màu Viền (nếu cần) *!/*/}
-      {/*{component.shapeType !== 'circle' && (*/}
-      {/*    <div>*/}
-      {/*        <label className="block text-sm font-medium text-gray-700">Màu Viền:</label>*/}
-      {/*        <input*/}
-      {/*            type="color"*/}
-      {/*            name="borderColor"*/}
-      {/*            value={component.borderColor || '#000000'}*/}
-      {/*            onChange={(e) => {*/}
-      {/*                debouncedEditBorderColor(e.target.value);*/}
-      {/*            }}*/}
-      {/*            className="mt-1 block w-full"*/}
-      {/*        />*/}
-      {/*    </div>*/}
-      {/*)}*/}
+      {/* Nếu cần thêm các trường khác như Màu Viền, bạn có thể thêm ở đây */}
     </div>
   );
 };
+
 export default ShapeEditor;
