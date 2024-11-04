@@ -9,7 +9,7 @@ import { createPage } from "@/services/pageServices";
 
 import { generateRandomString, isValidSubdomain } from "@/utils/projectUltils";
 import isEmpty from "lodash/isEmpty";
-import { DEFAULT_CONFIG } from "@/utils/constant";
+import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { getUser, getUserParams } from "@/services/userServices";
 import { deleteFileStrapi, uploadFileStrapi } from "@/services/uploadService";
 import _truncate from "lodash/truncate";
@@ -17,8 +17,6 @@ import strapiApi from "@/lib/strapiApi";
 import { ListProject, Project } from "@/types/project";
 import _isEmpty from "lodash/isEmpty";
 import { getKey, setKey } from "@/lib/redis";
-
-// Đảm bảo rằng bạn đã import các hàm getKey và setKey từ module Redis của bạn
 
 async function getThumbnail(thumbnailName: string): Promise<string> {
   if (_isEmpty(thumbnailName)) return "";
@@ -140,12 +138,9 @@ export async function createProjectAction({
   const { documentId: projectId } = project.data;
 
   const page = await createPage({
-    title: "Homepage",
-    path: "homepage",
     project: projectId,
-    config: DEFAULT_CONFIG,
+    config: DEFAULT_PAGE_CONFIG,
     data: { lg: [], sm: [], xs: [] },
-    description: "",
   });
   const { documentId: pageId } = page.data;
 

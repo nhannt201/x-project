@@ -1,16 +1,6 @@
-import { Page } from "@/types/page";
-import {  Settings } from "@/types/settings";
 import { useState, useCallback } from "react";
 
-const useGridSettings = (page: Page) => {
-  const { title, description, path } = page;
-  const {  layoutSettings } = page.config;
-  const settings = {
-    ...layoutSettings,
-    title,
-    description,
-    path,
-  } as Settings;
+const useGridSettings = () => {
   const [zoom, setZoom] = useState<number>(1);
 
   const zoomIn = useCallback(() => {
@@ -26,7 +16,6 @@ const useGridSettings = (page: Page) => {
   }, []);
 
   return {
-    settings,
     zoom,
     setZoom,
     zoomIn,

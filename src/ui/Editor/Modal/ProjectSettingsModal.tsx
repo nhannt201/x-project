@@ -10,6 +10,7 @@ import React, { FC, useState, useEffect, useRef, useCallback } from "react";
 import { FiCheckCircle, FiAlertCircle, FiChevronRight } from "react-icons/fi";
 import debounce from "lodash.debounce";
 import { useRouter } from "next/navigation";
+import { NOT_ALLOWED_DOMAINS } from "@/utils/constant";
 
 // Chuỗi ngôn ngữ được giữ trong cùng file
 const strings = {
@@ -71,39 +72,6 @@ interface ProjectSettingsModalProps {
   };
 }
 
-const disallowedDomains: string[] = [
-  ".tk",
-  ".ml",
-  ".ga",
-  ".cf",
-  ".gq",
-  ".cc",
-  ".cu.cc",
-  ".co.nf",
-  ".com.co",
-  ".com.nf",
-  ".com.af",
-  ".org.co",
-  ".org.nf",
-  ".net.co",
-  ".net.nf",
-  ".eu.org",
-  ".uk.to",
-  ".rocks",
-  ".site",
-  ".xyz",
-  ".top",
-  ".club",
-  ".online",
-  ".space",
-  ".store",
-  ".fun",
-  ".vip",
-  ".work",
-  ".win",
-  ".icu",
-];
-
 interface State {
   projectName: string;
   customSubdomain: string;
@@ -125,7 +93,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
   initialSettings,
 }) => {
   const { projectId } = useParams<{ projectId: string }>();
-  const [activeTab, setActiveTab] = useState<"chung" | "nangcao">("chung");
+  const [activeTab, setActiveTab] = useState<"general" | "advanced">("general");
   const [state, setState] = useState<State>({
     projectName: initialSettings?.projectName || "",
     customSubdomain: initialSettings?.customSubdomain || "",
@@ -180,7 +148,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     // Kiểm tra định dạng
     const regex = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/;
     const isValidFormat = regex.test(value);
-    const isAllowed = !disallowedDomains.some((disallowed) =>
+    const isAllowed = !NOT_ALLOWED_DOMAINS.some((disallowed) =>
       value.endsWith(disallowed),
     );
     return isValidFormat && isAllowed;
@@ -434,9 +402,9 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
         <div className="mb-4 border-b border-gray-200">
           <nav className="-mb-px flex space-x-8" aria-label="Tabs">
             <button
-              onClick={() => setActiveTab("chung")}
+              onClick={() => setActiveTab("general")}
               className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm ${
-                activeTab === "chung"
+                activeTab === "general"
                   ? "border-blue-600 text-blue-600"
                   : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
               }`}
@@ -444,9 +412,9 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
               Chung
             </button>
             <button
-              onClick={() => setActiveTab("nangcao")}
+              onClick={() => setActiveTab("advanced")}
               className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm ${
-                activeTab === "nangcao"
+                activeTab === "advanced"
                   ? "border-blue-600 text-blue-600"
                   : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
               }`}
@@ -458,7 +426,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
 
         {/* Nội Dung Form với cuộn nếu cần */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
-          {activeTab === "chung" && (
+          {activeTab === "general" && (
             <div className="space-y-4">
               {/* Tên Dự Án */}
               <div className="mb-4">
@@ -597,7 +565,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
             </div>
           )}
 
-          {activeTab === "nangcao" && (
+          {activeTab === "advanced" && (
             <div className="space-y-4">
               {/* Tên Miền Tùy Chỉnh */}
               <div className="mb-4">

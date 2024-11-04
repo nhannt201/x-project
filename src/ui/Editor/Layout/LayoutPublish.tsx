@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import GridLayout from "react-grid-layout";
 import { LayoutResponsive } from "@/types/layout";
-import useGridSettings from "@/hooks/useGridSettings";
 import { Page } from "@/types/page";
 import ComponentRenderer from "../Components/ComponentRenderer";
 import "react-resizable/css/styles.css";
@@ -28,8 +27,11 @@ type PreviewProps = {
 };
 
 const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
-  const { settings } = useGridSettings(pageData);
-  const { layoutHeight, layoutColor, layoutFont } = settings;
+  const {
+    height: layoutHeight,
+    backgroundColor: layoutColor,
+    font: layoutFont,
+  } = pageData.config;
 
   // State để xác định khi nào component đã mount
   const [isMounted, setIsMounted] = useState(false);

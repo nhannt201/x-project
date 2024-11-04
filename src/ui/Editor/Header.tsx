@@ -46,10 +46,10 @@ const Header: FC<HeaderProps> = ({
 
   const pageListOptions = projectData.page_layouts.map((page) => ({
     value: page.documentId,
-    name: page.title,
+    name: page.config.title,
   }));
   const defaultPage = {
-    name: projectData.default_page?.title ?? "",
+    name: projectData.default_page?.config.title ?? "",
     value: projectData.default_page?.documentId ?? "",
   };
 

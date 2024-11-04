@@ -1,12 +1,9 @@
-import { LayoutSetting } from "@/types/settings";
-
-export const DEFAULT_CONFIG: {
-  layoutSettings: LayoutSetting;
-} = {
-  layoutSettings: {
-    layoutColor: "#ffffff",
-    layoutHeight: 1811,
-  },
+export const DEFAULT_PAGE_CONFIG = {
+  title: "Trang chủ",
+  description: "",
+  path: "trang-chu",
+  backgroundColor: "#ffffff",
+  height: 1811,
 };
 
 export const DEFAULT_LG_WIDTH = 1280;
@@ -36,4 +33,37 @@ export const LIST_FONTS = [
   { label: "Roboto Condensed", value: "Roboto_Condensed" },
   { label: "Roboto Mono", value: "Roboto_Mono" },
   { label: "Source Code Pro", value: "Source_Code_Pro" },
+];
+
+export const NOT_ALLOWED_DOMAINS: string[] = [
+  ".tk",
+  ".ml",
+  ".ga",
+  ".cf",
+  ".gq",
+  ".cc",
+  ".cu.cc",
+  ".co.nf",
+  ".com.co",
+  ".com.nf",
+  ".com.af",
+  ".org.co",
+  ".org.nf",
+  ".net.co",
+  ".net.nf",
+  ".eu.org",
+  ".uk.to",
+  ".rocks",
+  ".site",
+  ".xyz",
+  ".top",
+  ".club",
+  ".online",
+  ".space",
+  ".store",
+  ".fun",
+  ".vip",
+  ".work",
+  ".win",
+  ".icu",
 ];

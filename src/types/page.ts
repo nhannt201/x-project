@@ -1,20 +1,13 @@
 import { LayoutResponsive } from "./layout";
 import { Project } from "./project";
-import { LayoutSetting } from "./settings";
+import { PageSettings } from "./settings";
 
 export interface Page {
   id: number;
   documentId: string;
-  title: string;
-  path: string | null;
-  alignment: string;
-  description: string;
-  config: {
-    layoutSettings: LayoutSetting;
-  };
+  config: PageSettings;
   data: LayoutResponsive;
   project: Project | null;
-  category: object | null;
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
@@ -26,8 +19,10 @@ export interface PageParams {
     title?: {
       $contains?: string;
     };
-    path?: {
-      $eq: string;
+    config?: {
+      path?: {
+        $eq?: string;
+      };
     };
     project?: {
       documentId: string;

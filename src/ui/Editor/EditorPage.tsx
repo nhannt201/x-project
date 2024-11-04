@@ -217,7 +217,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
         handleEdit={handleEdit}
         handleSave={handleSave}
         handlePublish={handleEdit}
-        pageName={currentPage.title}
+        pageName={currentPage.config.title}
         webName={projectData.name}
         projectData={projectData}
         isSettingsOpen={isProjectSettingsOpen}
@@ -269,7 +269,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
           setActiveView={handleSetActiveView}
           onSyncClick={handleSyncClick}
           isPreview={showPreview}
-          font={currentPage.config.layoutSettings.layoutFont}
+          font={currentPage.config.font}
         />
       </div>
 

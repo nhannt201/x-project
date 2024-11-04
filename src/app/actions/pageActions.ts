@@ -13,7 +13,8 @@ import { LayoutResponsive } from "@/types/layout";
 import { updateProject, getProject } from "@/services/projectService";
 import { Page } from "@/types/page";
 import { generateRandomString, toSlug } from "@/utils/projectUltils";
-import { DEFAULT_CONFIG } from "@/utils/constant";
+import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
+import { PageSettings } from "@/types/settings";
 
 export async function duplicatePageAction({
   projectId,
@@ -25,13 +26,14 @@ export async function duplicatePageAction({
   pageId: string;
 }) {
   const currentPage = await getPage(pageId);
-  const { description, data, config } = currentPage.data;
+  const { data, config } = currentPage.data;
   const page = await createPage({
-    title,
-    description,
-    path: toSlug(title) + "-" + generateRandomString(),
     project: projectId,
-    config,
+    config: {
+      ...config,
+      title,
+      path: toSlug(title) + "-" + generateRandomString(),
+    },
     data,
   });
 
@@ -60,16 +62,17 @@ export async function createPageAction({
   title: string;
 }) {
   const page = await createPage({
-    title,
-    path: toSlug(title) + "-" + generateRandomString(),
     project: projectId,
-    config: DEFAULT_CONFIG,
+    config: {
+      title,
+      path: toSlug(title) + "-" + generateRandomString(),
+      ...DEFAULT_PAGE_CONFIG,
+    },
     data: {
       lg: [],
       sm: [],
       xs: [],
     },
-    description: "",
   });
 
   const projectData = await getProject(projectId, { populate: "page_layouts" });
@@ -92,7 +95,7 @@ export async function createPageAction({
 export async function savePageConfigAction(
   pageId: string,
   projectId: string,
-  data: { title: string; description: string; path: string; config: object },
+  data: { config: PageSettings },
 ) {
   await updatePage(pageId, projectId, data);
   return { status: true, message: "Cập nhật cấu hình trang hoàn tất!" };
@@ -138,8 +141,10 @@ export async function checkCustomPathAction(
 
   const page = await getPages({
     filters: {
-      path: {
-        $eq: customPath,
+      config: {
+        path: {
+          $eq: customPath,
+        },
       },
       project: {
         documentId: projectId,

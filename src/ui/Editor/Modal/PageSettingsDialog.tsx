@@ -6,14 +6,14 @@ import {
   checkCustomPathAction,
   savePageConfigAction,
 } from "@/app/actions/pageActions";
-import { LayoutSetting, Settings, PageSEOConfig } from "@/types/settings";
+import { PageSettings } from "@/types/settings";
 import { isValidCustomPath } from "@/utils/layoutUtils";
 import { LIST_FONTS } from "@/utils/constant";
 
 interface PageSettingsDialogProps {
   open: boolean;
   onClose: () => void;
-  currentSettings: Settings;
+  currentSettings: PageSettings;
 }
 
 const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
@@ -27,19 +27,10 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     pageId: string;
   }>();
 
-  const [layoutSettings, setLayoutSettings] = useState<LayoutSetting>({
-    layoutHeight: currentSettings.layoutHeight,
-    layoutColor: currentSettings.layoutColor,
-    layoutFont: currentSettings.layoutFont,
-  });
+  const [settings, setSettings] = useState<PageSettings>(currentSettings);
 
-  const [pageSEOConfig, setPageSEOConfig] = useState<PageSEOConfig>({
-    title: currentSettings.title,
-    description: currentSettings.description,
-    path: currentSettings.path,
-  });
-
-  const [activeTab, setActiveTab] = useState<"Layout" | "Page">("Page");
+  // Sử dụng giá trị tiếng Anh cho activeTab
+  const [activeTab, setActiveTab] = useState<"general" | "advanced">("general");
 
   const [customPathValid, setCustomPathValid] = useState<boolean>(true);
   const [customPathError, setCustomPathError] = useState<string>("");
@@ -49,17 +40,8 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
   useEffect(() => {
     if (open) {
-      setLayoutSettings({
-        layoutHeight: currentSettings.layoutHeight,
-        layoutColor: currentSettings.layoutColor,
-        layoutFont: currentSettings.layoutFont,
-      });
-      setPageSEOConfig({
-        title: currentSettings.title,
-        description: currentSettings.description,
-        path: currentSettings.path,
-      });
-      setActiveTab("Page");
+      setSettings(currentSettings);
+      setActiveTab("general");
 
       // Reset các trạng thái liên quan đến đường dẫn tùy chỉnh
       setCustomPathValid(true);
@@ -113,19 +95,19 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     [projectId, currentSettings.path],
   );
 
-  // Gọi hàm validateCustomPath khi pageSEOConfig.path thay đổi
+  // Gọi hàm validateCustomPath khi settings.customPath thay đổi
   useEffect(() => {
     if (!open)
       return () => {
         validateCustomPath.cancel();
       };
 
-    validateCustomPath(pageSEOConfig.path.trim());
+    validateCustomPath(settings.path.trim());
     // Hủy debounce khi component unmount
     return () => {
       validateCustomPath.cancel();
     };
-  }, [pageSEOConfig.path, validateCustomPath, open]);
+  }, [settings.path, validateCustomPath, open]);
 
   const handleSave = async () => {
     if (isCheckingPath) {
@@ -142,12 +124,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
     try {
       await savePageConfigAction(pageId, projectId, {
-        title: pageSEOConfig.title,
-        description: pageSEOConfig.description,
-        path: pageSEOConfig.path,
-        config: {
-          layoutSettings,
-        },
+        config: settings,
       });
       router.refresh();
       onClose();
@@ -180,9 +157,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
             <div className="border-b border-gray-200 mb-4">
               <nav className="-mb-px flex space-x-8">
                 <button
-                  onClick={() => setActiveTab("Page")}
+                  onClick={() => setActiveTab("general")}
                   className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${
-                    activeTab === "Page"
+                    activeTab === "general"
                       ? "border-blue-500 text-blue-600"
                       : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                   }`}
@@ -190,9 +167,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                   Chung
                 </button>
                 <button
-                  onClick={() => setActiveTab("Layout")}
+                  onClick={() => setActiveTab("advanced")}
                   className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${
-                    activeTab === "Layout"
+                    activeTab === "advanced"
                       ? "border-blue-500 text-blue-600"
                       : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                   }`}
@@ -203,7 +180,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
             </div>
 
             <div className="flex-1 overflow-y-auto space-y-6">
-              {activeTab === "Layout" && (
+              {activeTab === "advanced" && (
                 <>
                   <div>
                     <label htmlFor="pageFont" className="block text-gray-700">
@@ -211,11 +188,11 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                     </label>
                     <select
                       id="pageFont"
-                      value={layoutSettings.layoutFont || ""}
+                      value={settings.font || ""}
                       onChange={(e) =>
-                        setLayoutSettings((prev) => ({
+                        setSettings((prev) => ({
                           ...prev,
-                          layoutFont: e.target.value,
+                          font: e.target.value,
                         }))
                       }
                       className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
@@ -242,7 +219,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                     <input
                       type="number"
                       id="layoutHeight"
-                      value={layoutSettings.layoutHeight}
+                      value={settings.height}
                       onChange={(e) => {
                         let value = parseInt(e.target.value, 10);
                         if (!isNaN(value)) {
@@ -254,9 +231,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                             value = 0;
                           }
 
-                          setLayoutSettings((prev) => ({
+                          setSettings((prev) => ({
                             ...prev,
-                            layoutHeight: value,
+                            height: value,
                           }));
                         }
                       }}
@@ -276,11 +253,11 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                     <input
                       type="color"
                       id="layoutColor"
-                      value={layoutSettings.layoutColor}
+                      value={settings.backgroundColor}
                       onChange={(e) =>
-                        setLayoutSettings((prev) => ({
+                        setSettings((prev) => ({
                           ...prev,
-                          layoutColor: e.target.value,
+                          backgroundColor: e.target.value,
                         }))
                       }
                       className="mt-1 w-16 h-10 border-none p-0"
@@ -295,11 +272,11 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                       <input
                         type="text"
                         id="customPath"
-                        value={pageSEOConfig.path}
+                        value={settings.path}
                         onChange={(e) =>
-                          setPageSEOConfig((prev) => ({
+                          setSettings((prev) => ({
                             ...prev,
-                            path: e.target.value,
+                            customPath: e.target.value,
                           }))
                         }
                         className={`mt-1 w-full px-3 py-2 border ${
@@ -319,19 +296,16 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                         {customPathError}
                       </p>
                     )}
-                    {!isCheckingPath &&
-                      customPathValid &&
-                      pageSEOConfig.path && (
-                        <p className="text-sm text-gray-500 mt-1">
-                          Đường dẫn sẽ có dạng:{" "}
-                          <strong>/{pageSEOConfig.path}</strong>
-                        </p>
-                      )}
+                    {!isCheckingPath && customPathValid && settings.path && (
+                      <p className="text-sm text-gray-500 mt-1">
+                        Đường dẫn sẽ có dạng: <strong>/{settings.path}</strong>
+                      </p>
+                    )}
                   </div>
                 </>
               )}
 
-              {activeTab === "Page" && (
+              {activeTab === "general" && (
                 <>
                   <div>
                     <label htmlFor="pageTitle" className="block text-gray-700">
@@ -340,9 +314,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                     <input
                       type="text"
                       id="pageTitle"
-                      value={pageSEOConfig.title}
+                      value={settings.title}
                       onChange={(e) =>
-                        setPageSEOConfig((prev) => ({
+                        setSettings((prev) => ({
                           ...prev,
                           title: e.target.value,
                         }))
@@ -361,9 +335,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                     </label>
                     <textarea
                       id="pageDescription"
-                      value={pageSEOConfig.description}
+                      value={settings.description}
                       onChange={(e) =>
-                        setPageSEOConfig((prev) => ({
+                        setSettings((prev) => ({
                           ...prev,
                           description: e.target.value,
                         }))
@@ -372,6 +346,29 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                       rows={3}
                       placeholder="Mô Tả Trang"
                     ></textarea>
+                  </div>
+
+                  {/* Trường Keywords được thêm vào đây */}
+                  <div>
+                    <label
+                      htmlFor="pageKeywords"
+                      className="block text-gray-700"
+                    >
+                      Từ Khóa Tìm Kiếm Trang:
+                    </label>
+                    <input
+                      type="text"
+                      id="pageKeywords"
+                      value={settings.keywords || ""}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          keywords: e.target.value,
+                        }))
+                      }
+                      className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
+                      placeholder="Nhập từ khóa, ngăn cách bằng dấu phẩy"
+                    />
                   </div>
                 </>
               )}

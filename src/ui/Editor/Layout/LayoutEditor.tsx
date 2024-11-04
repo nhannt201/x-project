@@ -101,9 +101,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   // Kiểm tra đã click vào component để thực hiện được event key.
   const [clickComp, setClickComp] = useState<string | null>(null);
-  const { settings, zoom, setZoom, zoomIn, zoomOut, resetZoom } =
-    useGridSettings(pageData);
-  const { layoutHeight, layoutColor } = settings;
+  const { zoom, setZoom, zoomIn, zoomOut, resetZoom } = useGridSettings();
+  const { height: layoutHeight, backgroundColor: layoutColor } =
+    pageData.config;
 
   const layoutWidthComputed =
     activeView === "desktop"
@@ -613,7 +613,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       <PageSettingsDialog
         open={openSettings}
         onClose={handleCloseSettings}
-        currentSettings={settings}
+        currentSettings={pageData.config}
       />
 
       <MenuItems

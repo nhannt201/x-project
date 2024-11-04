@@ -2,6 +2,7 @@ import { PageParams } from "@/types/page";
 import strapiApi from "../lib/strapiApi";
 import { LayoutResponsive } from "@/types/layout";
 import { delKey } from "@/lib/redis";
+import { PageSettings } from "@/types/settings";
 
 export const getPages = async (params?: PageParams) => {
   const response = await strapiApi.get("/page-layouts", { params });
@@ -14,11 +15,8 @@ export const getPage = async (pageId: string) => {
 };
 
 export const createPage = async (post: {
-  title: string;
-  path: string;
-  description: string;
   project: string;
-  config: object;
+  config: PageSettings;
   data: LayoutResponsive;
 }) => {
   const key = `projects:${post.project}`;
@@ -31,9 +29,7 @@ export const updatePage = async (
   id: string,
   projectId: string,
   post: {
-    title?: string;
-    description?: string;
-    config?: object;
+    config?: PageSettings;
     data?: LayoutResponsive;
     is_deleted?: boolean;
   },

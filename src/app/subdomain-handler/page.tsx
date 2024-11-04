@@ -109,26 +109,27 @@ export async function generateMetadata({
   );
 
   const project = await fetchProject(displayName, isSubdomain);
-  const { page_layouts, default_page } = project;
+  const { page_layouts, default_page, name: siteName } = project;
 
   const getPage = () => {
     if (path === "/") return default_page;
     const pageByPath = page_layouts.find(
-      (p) => p.path === _trimStart(path, "/"),
+      (p) => p.config.path === _trimStart(path, "/"),
     );
     if (_isEmpty(pageByPath)) return notFound();
     return pageByPath;
   };
-  const pageData = getPage();
+  const { config } = getPage();
 
   return {
-    title: pageData.title,
-    description: pageData.description,
+    title: config.title,
+    description: config.description,
+    keywords: config.keywords,
     openGraph: {
-      title: pageData.title,
-      description: pageData.description,
+      title: config.title,
+      description: config.description,
       url: `https://${hostWithoutPort}/${path || ""}`,
-      // siteName: 'Tên Trang Web Của Bạn',
+      siteName: siteName,
       // images: [
       //     {
       //         url: 'https://example.com/image.jpg',
@@ -172,7 +173,7 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
   const getPage = () => {
     if (path === "/") return default_page;
     const pageByPath = page_layouts.find(
-      (p) => p.path === _trimStart(path, "/"),
+      (p) => p.config.path === _trimStart(path, "/"),
     );
     if (_isEmpty(pageByPath)) return notFound();
     return pageByPath;
