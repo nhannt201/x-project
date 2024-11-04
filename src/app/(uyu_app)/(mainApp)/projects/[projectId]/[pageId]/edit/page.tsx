@@ -4,6 +4,7 @@ import EditorPage from "@/ui/Editor/EditorPage";
 import EditorPageSkeleton from "@/ui/Editor/EditorPageSkeleton";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { getUserBasics } from "@/services/userServices";
 
 export const experimental_ppr = true;
 
@@ -13,6 +14,7 @@ async function Editor({
   params: { pageId: string; projectId: string };
 }) {
   const { pageId, projectId } = await params;
+  await getUserBasics();
   const project = await getProject(projectId, {
     populate: ["page_layouts", "default_page", "cover"],
   });
