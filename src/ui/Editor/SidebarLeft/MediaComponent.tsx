@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Image from "next/image";
-import { DropImageType } from "@/types/layout";
+import { ComponentInitType } from "@/types/layout";
 
 type ImageFile = {
   id: number; // Sử dụng photo.id từ Pexels làm id duy nhất
@@ -110,14 +110,14 @@ const MediaComponent: React.FC = () => {
 
   const handleDragStart = (
     event: React.DragEvent<HTMLDivElement>,
-    component: DropImageType,
+    component: ComponentInitType,
   ) => {
-    const { type, src } = component;
+    const { type, data } = component;
     event.dataTransfer.setData(
       "componentData",
       JSON.stringify({
         type,
-        data: { src, objectFit: "contain" },
+        data,
         height: 12,
         width: 3,
       }),
@@ -193,7 +193,10 @@ const MediaComponent: React.FC = () => {
                 onDragStart={(e) =>
                   handleDragStart(e, {
                     type: "image",
-                    src: img.full,
+                    data: {
+                      src: img.full,
+                      objectFit: "contain",
+                    },
                     height: img.height,
                     width: img.width,
                   })

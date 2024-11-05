@@ -1,10 +1,32 @@
+import Image from "next/image";
+import React from "react";
+import Link from "next/link";
+import { Tooltip } from "@mui/material";
+import { FiArrowLeft } from "react-icons/fi";
+
 const EditorPageSkeleton: React.FC = () => {
   return (
     <div className="flex flex-col h-screen overflow-hidden">
       {/* Header */}
       <header className="relative flex justify-between items-center bg-gray-900 text-white px-4 py-2">
-        <h1 className="text-lg font-bold">UYU</h1>
-
+        <div className="flex items-center space-x-2">
+          <Link
+            href="/projects"
+            prefetch
+            className="flex items-center space-x-2"
+          >
+            <Tooltip title="Quay về danh sách web">
+              <FiArrowLeft className="text-lg" />
+            </Tooltip>
+          </Link>
+          <Image
+            src="/images/logo.png"
+            alt="Logo UYU"
+            width={50}
+            height={32}
+            className="object-contain"
+          />
+        </div>
         <div className="h-8 w-32 bg-gray-700 rounded-md animate-pulse"></div>
 
         <div className="flex items-center space-x-4">

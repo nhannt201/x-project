@@ -94,7 +94,7 @@ function ListComponent() {
 
   const filteredComponents = useMemo(() => {
     return components.filter((comp) =>
-      comp.name.toLowerCase().includes(searchQuery.toLowerCase()),
+      (comp.name ?? "").toLowerCase().includes(searchQuery.toLowerCase()),
     );
   }, [searchQuery]);
 
@@ -128,7 +128,7 @@ function ListComponent() {
                 <div className="flex items-center space-x-3 w-full">
                   {/* Hiển thị icon */}
                   <div className="flex items-center justify-center w-6 h-6 text-gray-600 group-hover:text-gray-800 flex-shrink-0">
-                    <ComponentIcon />
+                    {ComponentIcon && <ComponentIcon />}
                   </div>
                   {/* Nội dung component */}
                   <span

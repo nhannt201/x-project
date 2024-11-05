@@ -22,7 +22,6 @@ interface HeaderProps {
   handleSave: () => void;
   handlePublish: () => void;
   pageName: string;
-  webName: string;
   projectData: Project;
   setIsSettingsOpen: (bool: boolean) => void;
   isSettingsOpen: boolean;
@@ -35,7 +34,6 @@ const Header: FC<HeaderProps> = ({
   handleSave,
   handlePublish,
   pageName,
-  webName,
   projectData,
   setIsSettingsOpen,
   isSettingsOpen,
@@ -56,10 +54,10 @@ const Header: FC<HeaderProps> = ({
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey) {
+        if (showPreview || isSettingsOpen) return;
+
         switch (event.key) {
           case "s":
-            if (showPreview) return;
-
             handleSave();
             event.preventDefault();
             break;

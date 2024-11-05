@@ -19,11 +19,11 @@ export type ComponentData =
 
 export type ComponentInitType = {
   type: string;
-  name: string;
+  name?: string;
   data: ComponentData;
   width: number;
   height: number;
-  icon: IconType;
+  icon?: IconType;
 };
 
 export type ComponentType = {

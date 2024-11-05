@@ -7,7 +7,7 @@ import Collapsed from "./Collapsed";
 import PageList from "./SidebarLeft/PageList";
 import ListComponent from "./SidebarLeft/ListComponent";
 import LayoutEditor from "./Layout/LayoutEditor";
-import { ComponentData, ComponentType, LayoutResponsive } from "@/types/layout";
+import { ComponentType, LayoutResponsive } from "@/types/layout";
 import { Project } from "@/types/project";
 import { useParams, useRouter } from "next/navigation";
 import { saveComponentsAction } from "@/app/actions/pageActions";
@@ -16,14 +16,6 @@ import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/app/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
 import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
-import { v4 as uuid } from "uuid";
-
-// Mapping giữa ViewType và key trong LayoutResponsive
-const viewToLayoutKeyMap: Record<ViewType, keyof LayoutResponsive> = {
-  desktop: "lg",
-  tablet: "sm",
-  mobile: "xs",
-};
 
 // Hàm khởi tạo các components, đảm bảo các key luôn là mảng
 const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
@@ -82,35 +74,6 @@ function EditorPage({ projectData }: { projectData: Project }) {
         }
       }, "image/png");
     }
-  };
-
-  // Hàm thêm một component mới
-  const addComponent = (component: { type: string; data: ComponentData }) => {
-    const id = uuid();
-    const defaultLayout = {
-      i: id,
-      x: 0,
-      y: Infinity,
-      w: 3,
-      h: 2,
-      minH: 3,
-      minW: 2,
-    };
-    const newComponent: ComponentType = {
-      id,
-      type: component.type,
-      layout: defaultLayout,
-      data: component.data,
-    };
-
-    const setComponents =
-      viewToLayoutKeyMap[activeView] === "lg"
-        ? setLgComponents
-        : viewToLayoutKeyMap[activeView] === "sm"
-          ? setSmComponents
-          : setXsComponents;
-
-    setComponents((prev) => [...prev, newComponent]);
   };
 
   const handlePreview = () => {
@@ -218,7 +181,6 @@ function EditorPage({ projectData }: { projectData: Project }) {
         handleSave={handleSave}
         handlePublish={handleEdit}
         pageName={currentPage.config.title}
-        webName={projectData.name}
         projectData={projectData}
         isSettingsOpen={isProjectSettingsOpen}
         setIsSettingsOpen={setIsProjectSettingsOpen}
