@@ -88,6 +88,8 @@ export type TextType = {
   textColor?: string;
   backgroundColor?: string;
   textStyles?: ToggleableFormattingStyle[];
+  textAlignment?: "left" | "center" | "right" | "justify"; // Thêm thuộc tính căn lề
+  paragraphSpacing?: "none" | "small" | "medium" | "large"; // Thêm thuộc tính khoảng cách đoạn văn
 };
 
 export type ButtonType = {

@@ -1,5 +1,4 @@
-// src/components/editors/TextEditor.tsx
-
+// components/TextEditor.tsx
 import React, { useCallback, useEffect } from "react";
 import { TextType, ToggleableFormattingStyle } from "@/types/layout";
 import debounce from "lodash/debounce";
@@ -14,6 +13,8 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     headingLevel,
     textColor,
     backgroundColor,
+    textAlignment,
+    paragraphSpacing,
   } = data as TextType;
 
   const debouncedEditColor = useCallback(
@@ -57,6 +58,12 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     }
   };
 
+  const handleContentChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
+  ) => {
+    updateData({ content: e.target.value });
+  };
+
   return (
     <div className="space-y-4">
       {/* Chọn kiểu Văn Bản */}
@@ -88,21 +95,19 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           <textarea
             name="content"
             value={content || ""}
-            onChange={(e) => {
-              updateData({ content: e.target.value });
-            }}
+            onChange={handleContentChange}
             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 resize-y"
             rows={5}
+            placeholder="Nhập nội dung, sử dụng Enter hai lần để xuống đoạn..."
           />
         ) : (
           <input
             type="text"
             name="content"
             value={content || ""}
-            onChange={(e) => {
-              updateData({ content: e.target.value });
-            }}
+            onChange={handleContentChange}
             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            placeholder="Nhập nội dung tiêu đề..."
           />
         )}
       </div>
@@ -170,33 +175,157 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           Kiểu Chữ:
         </label>
         <div className="mt-2 flex space-x-2">
+          {textType === "paragraph" && (
+            <button
+              type="button"
+              className={`px-4 py-2 border rounded-md focus:outline-none ${
+                textStyles?.includes("bold")
+                  ? "bg-indigo-500 text-white"
+                  : "bg-white text-gray-700"
+              }`}
+              onClick={() => toggleStyle("bold")}
+            >
+              Đậm
+            </button>
+          )}
           <button
             type="button"
-            className={`px-4 py-2 border rounded-md focus:outline-none ${textStyles?.includes("bold") ? "bg-indigo-500 text-white" : "bg-white text-gray-700"}`}
-            onClick={() => toggleStyle("bold")}
-          >
-            Đậm
-          </button>
-          <button
-            type="button"
-            className={`px-4 py-2 border rounded-md focus:outline-none ${textStyles?.includes("italic") ? "bg-indigo-500 text-white" : "bg-white text-gray-700"}`}
+            className={`px-4 py-2 border rounded-md focus:outline-none ${
+              textStyles?.includes("italic")
+                ? "bg-indigo-500 text-white"
+                : "bg-white text-gray-700"
+            }`}
             onClick={() => toggleStyle("italic")}
           >
             Nghiêng
           </button>
           <button
             type="button"
-            className={`px-4 py-2 border rounded-md focus:outline-none ${textStyles?.includes("underline") ? "bg-indigo-500 text-white" : "bg-white text-gray-700"}`}
+            className={`px-4 py-2 border rounded-md focus:outline-none ${
+              textStyles?.includes("underline")
+                ? "bg-indigo-500 text-white"
+                : "bg-white text-gray-700"
+            }`}
             onClick={() => toggleStyle("underline")}
           >
             Gạch Dưới
           </button>
           <button
             type="button"
-            className={`px-4 py-2 border rounded-md focus:outline-none ${textStyles?.includes("lineThrough") ? "bg-indigo-500 text-white" : "bg-white text-gray-700"}`}
+            className={`px-4 py-2 border rounded-md focus:outline-none ${
+              textStyles?.includes("lineThrough")
+                ? "bg-indigo-500 text-white"
+                : "bg-white text-gray-700"
+            }`}
             onClick={() => toggleStyle("lineThrough")}
           >
             Gạch Ngang
+          </button>
+        </div>
+      </div>
+
+      {/* Căn lề Văn Bản */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Căn Lề Văn Bản:
+        </label>
+        <div className="mt-2 flex space-x-2">
+          <button
+            type="button"
+            className={`px-4 py-2 border rounded-md focus:outline-none ${
+              textAlignment === "left"
+                ? "bg-indigo-500 text-white"
+                : "bg-white text-gray-700"
+            }`}
+            onClick={() => updateData({ textAlignment: "left" })}
+          >
+            Trái
+          </button>
+          <button
+            type="button"
+            className={`px-4 py-2 border rounded-md focus:outline-none ${
+              textAlignment === "center"
+                ? "bg-indigo-500 text-white"
+                : "bg-white text-gray-700"
+            }`}
+            onClick={() => updateData({ textAlignment: "center" })}
+          >
+            Giữa
+          </button>
+          <button
+            type="button"
+            className={`px-4 py-2 border rounded-md focus:outline-none ${
+              textAlignment === "right"
+                ? "bg-indigo-500 text-white"
+                : "bg-white text-gray-700"
+            }`}
+            onClick={() => updateData({ textAlignment: "right" })}
+          >
+            Phải
+          </button>
+          <button
+            type="button"
+            className={`px-4 py-2 border rounded-md focus:outline-none ${
+              textAlignment === "justify"
+                ? "bg-indigo-500 text-white"
+                : "bg-white text-gray-700"
+            }`}
+            onClick={() => updateData({ textAlignment: "justify" })}
+          >
+            Căn Đều
+          </button>
+        </div>
+      </div>
+
+      {/* Khoảng Cách Đoạn Văn */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Khoảng Cách Đoạn Văn:
+        </label>
+        <div className="mt-2 flex space-x-2">
+          <button
+            type="button"
+            className={`px-4 py-2 border rounded-md focus:outline-none ${
+              paragraphSpacing === "none"
+                ? "bg-indigo-500 text-white"
+                : "bg-white text-gray-700"
+            }`}
+            onClick={() => updateData({ paragraphSpacing: "none" })}
+          >
+            Không
+          </button>
+          <button
+            type="button"
+            className={`px-4 py-2 border rounded-md focus:outline-none ${
+              paragraphSpacing === "small"
+                ? "bg-indigo-500 text-white"
+                : "bg-white text-gray-700"
+            }`}
+            onClick={() => updateData({ paragraphSpacing: "small" })}
+          >
+            Nhỏ
+          </button>
+          <button
+            type="button"
+            className={`px-4 py-2 border rounded-md focus:outline-none ${
+              paragraphSpacing === "medium"
+                ? "bg-indigo-500 text-white"
+                : "bg-white text-gray-700"
+            }`}
+            onClick={() => updateData({ paragraphSpacing: "medium" })}
+          >
+            Trung Bình
+          </button>
+          <button
+            type="button"
+            className={`px-4 py-2 border rounded-md focus:outline-none ${
+              paragraphSpacing === "large"
+                ? "bg-indigo-500 text-white"
+                : "bg-white text-gray-700"
+            }`}
+            onClick={() => updateData({ paragraphSpacing: "large" })}
+          >
+            Lớn
           </button>
         </div>
       </div>

@@ -555,6 +555,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         }}
         key={`componentEditor${selectedComp?.id}`}
         containerWidth={layoutWidthComputed}
+        font={font}
       />
 
       <LayoutToolbar

@@ -8,7 +8,7 @@ import {
 } from "react-icons/md";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ComponentEditor from "../Components/ComponentEditor";
-import { ComponentData, ComponentType } from "@/types/layout";
+import { ComponentData, ComponentType, FlowType } from "@/types/layout";
 import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import FlowEditor from "@/ui/Editor/Components/Editors/FlowEditor";
 import EffectEditor from "@/ui/Editor/Components/Editors/EffectEditor";
@@ -20,6 +20,7 @@ interface PopupProps {
   setComponents: (component: ComponentType[]) => void;
   containerWidth: number;
   components: ComponentType[];
+  font: string | undefined;
 }
 
 const Popup: React.FC<PopupProps> = ({
@@ -29,6 +30,7 @@ const Popup: React.FC<PopupProps> = ({
   setComponents,
   containerWidth,
   components,
+  font,
 }) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const [selectedCompTemp, setComponentTemp] = useState<
@@ -84,7 +86,7 @@ const Popup: React.FC<PopupProps> = ({
     bg-white rounded-lg shadow-lg z-50 overflow-hidden
   `;
 
-  const generateFlowDescription = (component: ComponentData) => {
+  const generateFlowDescription = (component: FlowType) => {
     const { triggerType, actionType } = component;
     let description = "";
 
@@ -114,6 +116,8 @@ const Popup: React.FC<PopupProps> = ({
 
     return description;
   };
+
+  const componentData = selectedCompTemp.data as FlowType;
 
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50">
@@ -183,7 +187,9 @@ const Popup: React.FC<PopupProps> = ({
                 !isVerticalLayout ? "min-h-[70vh]" : ""
               }`}
             >
-              <div className="p-4 h-full overflow-y-auto">
+              <div
+                className={`p-4 h-full overflow-y-auto  font-${font || " sans"}`}
+              >
                 <ComponentRenderer
                   component={selectedCompTemp}
                   isEditPopup={true}
@@ -299,11 +305,11 @@ const Popup: React.FC<PopupProps> = ({
         </div>
 
         <div className="sticky bottom-0 p-4 border-t border-gray-200 bg-white z-10">
-          {selectedCompTemp.data.actionType !== "none" &&
-            selectedCompTemp.data.actionType &&
-            generateFlowDescription(selectedCompTemp) && (
+          {componentData.actionType !== "none" &&
+            componentData.actionType &&
+            generateFlowDescription(selectedCompTemp as FlowType) && (
               <div className="text-sm text-gray-600 mb-2">
-                {generateFlowDescription(selectedCompTemp)}
+                {generateFlowDescription(selectedCompTemp as FlowType)}
               </div>
             )}
           <div className="flex justify-end">
