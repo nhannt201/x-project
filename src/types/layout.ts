@@ -29,6 +29,7 @@ export type ComponentInitType = {
 export type ComponentType = {
   id: string;
   type: string;
+  name?: string;
   layout: Layout;
   data: ComponentData;
 };

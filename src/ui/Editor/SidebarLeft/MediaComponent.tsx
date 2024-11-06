@@ -123,6 +123,7 @@ const MediaComponent: React.FC = () => {
       JSON.stringify({
         type,
         data,
+        name: "Hình ảnh",
         height: 12,
         width: 3,
       }),

@@ -32,6 +32,7 @@ import Selecto from "react-selecto";
 import debounce from "lodash.debounce";
 import { v4 as uuid } from "uuid";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
+import _upperFirst from "lodash/upperFirst";
 
 const PADDING = 20;
 
@@ -204,19 +205,25 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     ) as ComponentInitType;
     if (_isEmpty(componentInitType)) return;
 
+    const { type, data, width, height, name } = componentInitType;
+
     const id = uuid();
+    const countTypeIndex = components.filter(
+      (item) => item.type === type,
+    ).length;
     const newComponent: ComponentType = {
       id,
-      type: componentInitType.type,
-      data: componentInitType.data,
+      type,
+      name: `${_upperFirst(name || type)} ${countTypeIndex + 1}`,
+      data,
       layout: {
         i: id,
         x: layoutItem.x,
         y: layoutItem.y,
         minH: 2,
         minW: 3,
-        w: componentInitType.width,
-        h: componentInitType.height,
+        w: width,
+        h: height,
       },
     };
     debouncedUpdateComponents([...components, newComponent]);
@@ -279,6 +286,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         return {
           id: newId,
           type: copiedComp.type,
+          name: `Bản sao của ${copiedComp.name}`,
           layout: {
             ...copiedComp.layout,
             x: copiedComp.layout.x + totalOffset,
@@ -318,6 +326,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       const newComponent: ComponentType = {
         id: newId,
         type: copiedComponent.type,
+        name: `Bản sao của ${copiedComponent.name}`,
         layout: {
           ...copiedComponent.layout,
           x: newX,

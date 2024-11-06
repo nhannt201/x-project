@@ -8,10 +8,11 @@ import {
 } from "react-icons/md";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ComponentEditor from "../Components/ComponentEditor";
-import { ComponentData, ComponentType, FlowType } from "@/types/layout";
+import { ComponentType } from "@/types/layout";
 import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import FlowEditor from "@/ui/Editor/Components/Editors/FlowEditor";
 import EffectEditor from "@/ui/Editor/Components/Editors/EffectEditor";
+import AdvancedEditor from "@/ui/Editor/Components/Editors/AdvancedEditor";
 
 interface PopupProps {
   isPopupOpen: boolean;
@@ -40,9 +41,9 @@ const Popup: React.FC<PopupProps> = ({
   const [isVerticalLayout, setIsVerticalLayout] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<"general" | "flow" | "effect">(
-    "general",
-  );
+  const [activeTab, setActiveTab] = useState<
+    "general" | "flow" | "effect" | "advanced"
+  >("general");
 
   // Reset state when popup opens
   useEffect(() => {
@@ -70,7 +71,6 @@ const Popup: React.FC<PopupProps> = ({
     };
   }, [setSelectedComponent]);
 
-  // Update temp component when selectedComp changes
   useEffect(() => {
     setComponentTemp(selectedComp);
   }, [selectedComp]);
@@ -85,39 +85,6 @@ const Popup: React.FC<PopupProps> = ({
     }
     bg-white rounded-lg shadow-lg z-50 overflow-hidden
   `;
-
-  const generateFlowDescription = (component: FlowType) => {
-    const { triggerType, actionType } = component;
-    let description = "";
-
-    if (triggerType === "onClick") {
-      description += "Khi nhấn vào thành phần, ";
-    } else if (triggerType === "onDoubleClick") {
-      description += "Khi double click vào thành phần, ";
-    } else {
-      return null;
-    }
-
-    switch (actionType) {
-      case "openPage":
-        description += `sẽ mở trang "${component.url}"`;
-        description += component.openInNewTab ? " trong tab mới." : ".";
-        break;
-      case "sendEmail":
-        description += `sẽ mở trình gửi email đến "${component.emailAddress}".`;
-        break;
-      case "makeCall":
-        description += `sẽ gọi điện đến số "${component.phoneNumber}".`;
-        break;
-      default:
-        description = "";
-        break;
-    }
-
-    return description;
-  };
-
-  const componentData = selectedCompTemp.data as FlowType;
 
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50">
@@ -248,6 +215,16 @@ const Popup: React.FC<PopupProps> = ({
                     >
                       Hiệu ứng
                     </button>
+                    <button
+                      className={`px-3 py-2 font-medium text-sm ${
+                        activeTab === "advanced"
+                          ? "border-b-2 border-blue-500 text-blue-600"
+                          : "text-gray-500 hover:text-gray-700"
+                      }`}
+                      onClick={() => setActiveTab("advanced")}
+                    >
+                      Nâng cao
+                    </button>
                   </nav>
                 </div>
 
@@ -298,6 +275,19 @@ const Popup: React.FC<PopupProps> = ({
                       }}
                     />
                   )}
+                  {activeTab === "advanced" && (
+                    <AdvancedEditor
+                      data={selectedCompTemp}
+                      updateData={(newProps) => {
+                        if (selectedCompTemp) {
+                          setComponentTemp({
+                            ...selectedCompTemp,
+                            ...newProps,
+                          });
+                        }
+                      }}
+                    />
+                  )}
                 </div>
               </div>
             </Panel>
@@ -305,13 +295,6 @@ const Popup: React.FC<PopupProps> = ({
         </div>
 
         <div className="sticky bottom-0 p-4 border-t border-gray-200 bg-white z-10">
-          {componentData.actionType !== "none" &&
-            componentData.actionType &&
-            generateFlowDescription(selectedCompTemp as FlowType) && (
-              <div className="text-sm text-gray-600 mb-2">
-                {generateFlowDescription(selectedCompTemp as FlowType)}
-              </div>
-            )}
           <div className="flex justify-end">
             <button
               className="text-gray-500 hover:text-gray-700 px-4 py-2 rounded mr-2 focus:outline-none"

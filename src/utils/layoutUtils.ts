@@ -57,7 +57,7 @@ export const getDropComponent = (
   const componentData = _event.dataTransfer?.getData("componentData");
   if (!componentData) return {};
 
-  const { type, data, height, width } = JSON.parse(componentData);
+  const { type, data, height, width, name } = JSON.parse(componentData);
   if (layoutItem.y + height * LAYOUT_STEP_SCALE > maxRows) {
     layoutItem.y = maxRows - height * LAYOUT_STEP_SCALE;
   }
@@ -66,6 +66,7 @@ export const getDropComponent = (
     data,
     height,
     width,
+    name,
   };
 };
 

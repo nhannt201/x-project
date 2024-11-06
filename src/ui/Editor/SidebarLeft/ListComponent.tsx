@@ -79,11 +79,12 @@ function ListComponent() {
     event: React.DragEvent<HTMLLIElement>,
     component: ComponentInitType,
   ) => {
-    const { type, data, height, width } = component;
+    const { type, data, name, height, width } = component;
     event.dataTransfer.setData(
       "componentData",
       JSON.stringify({
         type,
+        name,
         data,
         height,
         width,
