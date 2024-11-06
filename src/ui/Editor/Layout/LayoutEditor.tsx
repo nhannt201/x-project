@@ -1,7 +1,12 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Layout } from "react-grid-layout";
 import { ComponentInitType, ComponentType } from "@/types/layout";
-import { isLayoutEqual } from "@/utils/layoutUtils";
+import {
+  convertLayouts,
+  getDropComponent,
+  isLayoutEqual,
+  LAYOUT_STEP_SCALE,
+} from "@/utils/layoutUtils";
 import useGridSettings from "@/hooks/useGridSettings";
 import "../Styles/gridLayout.css";
 import "../Styles/effect.css";
@@ -26,6 +31,7 @@ import GridContainer from "@/ui/Editor/Layout/GridContainer";
 import Selecto from "react-selecto";
 import debounce from "lodash.debounce";
 import { v4 as uuid } from "uuid";
+import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 
 const PADDING = 20;
 
@@ -67,41 +73,57 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   >([]);
   const [isSelecting, setIsSelecting] = useState(false);
 
-  // State để lưu trữ chiều rộng của gridRef
   const [gridWidth, setGridWidth] = useState<number>(
     gridRef.current?.clientWidth ?? DEFAULT_LG_WIDTH,
   );
 
-  // Sử dụng ResizeObserver để theo dõi thay đổi kích thước của gridRef
   useEffect(() => {
     if (!gridRef.current) return;
 
-    // Hàm cập nhật chiều rộng
     const updateWidth = () => {
       if (gridRef.current) {
         setGridWidth(gridRef.current.clientWidth);
       }
     };
 
-    // Khởi tạo ResizeObserver
     const resizeObserver = new ResizeObserver(() => {
       updateWidth();
     });
 
     resizeObserver.observe(gridRef.current);
 
-    // Cập nhật chiều rộng ban đầu
     updateWidth();
 
-    // Dọn dẹp khi component unmount
     return () => {
       resizeObserver.disconnect();
     };
   }, []);
 
-  // Kiểm tra đã click vào component để thực hiện được event key.
+  // Kiểm tra đã click vào component để thực hiện event key.
   const [clickComp, setClickComp] = useState<string | null>(null);
   const { zoom, setZoom, zoomIn, zoomOut, resetZoom } = useGridSettings();
+  const handleFit = () => {
+    if (gridRef.current) {
+      const containerWidth = gridRef.current.clientWidth;
+
+      const zoomWidth = (containerWidth - PADDING * 4) / DEFAULT_LG_WIDTH;
+      const newZoom = Math.min(zoomWidth, 2);
+      setZoom(newZoom);
+
+      setTimeout(() => {
+        const container = gridRef.current;
+        if (container) {
+          if (container.scrollWidth > container.clientWidth) {
+            container.scrollLeft =
+              (container.scrollWidth - container.clientWidth) / 2;
+          }
+
+          container.scrollTop = 0;
+        }
+      }, 0);
+    }
+  };
+
   const { height: layoutHeight, backgroundColor: layoutColor } =
     pageData.config;
 
@@ -112,7 +134,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         ? DEFAULT_SM_WIDTH
         : DEFAULT_XS_WIDTH;
 
-  // Custom hooks for context menu and popover position
   const {
     contextMenu,
     backgroundContextMenu,
@@ -120,7 +141,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleCloseContextMenu,
   } = useContextMenu();
 
-  // Undo/Redo custom hook
   const {
     actionHistory,
     redoHistory,
@@ -128,7 +148,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleUndo,
     handleRedo,
   } = useUndoRedo(components, setComponents);
-
   const debouncedUpdateComponents = useCallback(
     debounce((newComponents: ComponentType[]) => {
       updateComponents(newComponents);
@@ -136,75 +155,20 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     [updateComponents],
   );
 
-  const handleDesktopClick = () => {
-    setActiveView("desktop");
-    setZoom(1);
-  };
-  const handleMobileClick = () => {
-    setActiveView("mobile");
-    setZoom(1);
-  };
-  const handleTabletClick = () => {
-    setActiveView("tablet");
-    setZoom(1);
-  };
-
   const [copiedComponent, setCopiedComponent] = useState<ComponentType | null>(
     null,
   );
-
   const [copiedMultiComponent, setCopiedMultiComponent] = useState<
     ComponentType[] | null
   >(null);
-
   const [pasteCount, setPasteCount] = useState(0);
 
-  // Adjust zoom based on settings
-  const handleFit = () => {
-    if (gridRef.current) {
-      const containerWidth = gridRef.current.clientWidth;
-
-      const zoomWidth = (containerWidth - PADDING * 4) / DEFAULT_LG_WIDTH;
-      const newZoom = Math.min(zoomWidth, 2);
-      setZoom(newZoom);
-
-      // Sử dụng setTimeout để đảm bảo DOM đã được cập nhật trước khi điều chỉnh cuộn
-      setTimeout(() => {
-        const container = gridRef.current;
-        if (container) {
-          // Kiểm tra và điều chỉnh cuộn ngang
-          if (container.scrollWidth > container.clientWidth) {
-            container.scrollLeft =
-              (container.scrollWidth - container.clientWidth) / 2;
-          }
-
-          // Đặt thanh cuộn dọc ở top
-          container.scrollTop = 0;
-        }
-      }, 0);
-    }
-  };
-
-  // Open SettingsDialog
-  const [openSettings, setOpenSettings] = useState<boolean>(false);
-  const handleOpenSettings = () => setOpenSettings(true);
-  const handleCloseSettings = () => setOpenSettings(false);
-
-  // Set zoom to 100% when component mounts
   useEffect(() => {
     setZoom(1);
   }, [setZoom]);
 
-  const layout: Layout[] = components.map((comp) => ({
-    i: comp.id,
-    x: comp.layout.x,
-    y: comp.layout.y,
-    w: Math.round(comp.layout.w * 10), // Multiply by 10 to simulate 0.1 step
-    h: Math.round(comp.layout.h * 10), // Multiply by 10 to simulate 0.1 step
-    minW: 3,
-    minH: 2,
-  }));
-
+  const layout: Layout[] = convertLayouts(components);
+  const maxRows = layoutHeight / 3;
   const onLayoutChange = (newLayout: Layout[]) => {
     if (isLayoutEqual(newLayout, components)) {
       return;
@@ -221,8 +185,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             ...comp.layout,
             x: layoutItem.x,
             y: layoutItem.y,
-            w: layoutItem.w / 10, // Divide back to restore original size
-            h: layoutItem.h / 10, // Divide back to restore original size
+            w: layoutItem.w / LAYOUT_STEP_SCALE, // Divide back to restore original size
+            h: layoutItem.h / LAYOUT_STEP_SCALE, // Divide back to restore original size
             i: comp.id,
           },
           data: comp.data,
@@ -232,31 +196,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     });
     debouncedUpdateComponents(updatedComponents);
   };
-
-  const maxRows = layoutHeight / 3;
-
-  const getDropComponent = (_event: DragEvent, layoutItem: Layout): unknown => {
-    const componentData = _event.dataTransfer?.getData("componentData");
-    if (componentData) {
-      const { type, data, height, width } = JSON.parse(componentData);
-      if (layoutItem.y + height * 10 > maxRows) {
-        layoutItem.y = maxRows - height * 10;
-      }
-      return {
-        type,
-        data,
-        height,
-        width,
-      };
-    }
-
-    return {};
-  };
-
   const onDrop = (layout: Layout[], layoutItem: Layout, _event: DragEvent) => {
     const componentInitType = getDropComponent(
       _event,
       layoutItem,
+      maxRows,
     ) as ComponentInitType;
     if (_isEmpty(componentInitType)) return;
 
@@ -278,18 +222,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     debouncedUpdateComponents([...components, newComponent]);
   };
 
-  useEffect(() => {
-    if (isOpenProjectSetting || openSettings) {
-      setSelectedComponent(null);
-      handleCloseContextMenu();
-    }
-  }, [
-    handleCloseContextMenu,
-    isOpenProjectSetting,
-    setSelectedComponent,
-    openSettings,
-  ]);
-
   const handleBackgroundClick = (e: React.MouseEvent) => {
     if (isPreview) return;
 
@@ -308,7 +240,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     }
     handleCloseContextMenu();
   };
-
   const handleEdit = () => {
     if (contextMenu?.componentId != null) {
       const component = components.find(
@@ -321,7 +252,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     }
     handleCloseContextMenu();
   };
-
   const handleCopy = () => {
     if (multiSelectedComponents.length > 0) {
       const componentsToCopy = components.filter((comp) =>
@@ -339,7 +269,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     }
     handleCloseContextMenu();
   };
-
   const handlePaste = () => {
     if (copiedMultiComponent && copiedMultiComponent.length > 0) {
       const offsetIncrement = 5; // Khoảng cách mỗi lần dán
@@ -365,8 +294,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       setPasteCount(pasteCount + 1);
     } else if (copiedComponent) {
       const newId = uuid();
-      const componentWidth = Math.round(copiedComponent.layout.w * 10);
-      const componentHeight = Math.round(copiedComponent.layout.h * 10);
+      const componentWidth = Math.round(
+        copiedComponent.layout.w * LAYOUT_STEP_SCALE,
+      );
+      const componentHeight = Math.round(
+        copiedComponent.layout.h * LAYOUT_STEP_SCALE,
+      );
 
       const offsetIncrement = 5; // Grid units per paste
       const totalOffset = offsetIncrement * (pasteCount + 1);
@@ -399,7 +332,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     }
     handleCloseContextMenu();
   };
-
   const handleDelete = () => {
     if (multiSelectedComponents.length > 0) {
       const updatedComponents = components.filter(
@@ -421,12 +353,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     }
     handleCloseContextMenu();
   };
-
   const handleSelectAll = () => {
     const listCompIds = components.map((comp) => comp.id);
     setMultiSelectedComponents(listCompIds);
   };
-
   const bringToFront = () => {
     if (contextMenu?.componentId != null) {
       const index = components.findIndex(
@@ -441,7 +371,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     }
     handleCloseContextMenu();
   };
-
   const sendBackward = () => {
     if (contextMenu?.componentId != null) {
       const index = components.findIndex(
@@ -457,69 +386,32 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleCloseContextMenu();
   };
 
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (
-        selectedComponent !== null ||
-        openSettings ||
-        isOpenProjectSetting ||
-        isPreview
-      )
-        return;
-
-      if (event.ctrlKey && event.key === "c") {
-        event.preventDefault();
-        handleCopy();
-      } else if (event.ctrlKey && event.key === "v") {
-        // Ctrl + V
-        event.preventDefault();
-        setSelectedComponent(null);
-        handlePaste();
-      } else if (event.key === "Delete") {
-        event.preventDefault();
-        handleDelete();
-      } else if (event.ctrlKey && event.key === "z") {
-        // Ctrl + Z
-        event.preventDefault();
-        setSelectedComponent(null);
-        handleUndo();
-      }
-      if (event.ctrlKey && event.key === "a") {
-        event.preventDefault();
-        handleSelectAll();
-      } else if (
-        (event.ctrlKey && event.key === "y") ||
-        (event.ctrlKey && event.shiftKey && event.key === "Z")
-      ) {
-        // Ctrl + Y hoặc Ctrl + Shift + Z
-        event.preventDefault();
-        setSelectedComponent(null);
-        handleRedo();
-      }
-    },
-    [
-      components,
-      copiedComponent,
-      selectedComponent,
-      clickComp,
-      handleUndo,
-      handleRedo,
-      handlePaste,
-    ],
-  );
-
+  const [openSettings, setOpenSettings] = useState<boolean>(false);
   useEffect(() => {
-    if (isPreview) return;
+    if (isOpenProjectSetting || openSettings) {
+      setSelectedComponent(null);
+      handleCloseContextMenu();
+    }
+  }, [
+    handleCloseContextMenu,
+    isOpenProjectSetting,
+    setSelectedComponent,
+    openSettings,
+  ]);
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [handleKeyDown]);
-
-  const selectedComp = components.find((comp) => comp.id === selectedComponent);
-
-  const transformScale = isPreview ? (gridWidth ?? 1) / DEFAULT_LG_WIDTH : zoom;
+  useKeyboardShortcuts({
+    selectedComponent,
+    openSettings,
+    isOpenProjectSetting,
+    isPreview,
+    handleCopy,
+    handlePaste,
+    handleDelete,
+    handleUndo,
+    handleRedo,
+    handleSelectAll,
+    setSelectedComponent,
+  });
 
   const handleBgContext = (e: React.MouseEvent) => {
     if (isPreview) return;
@@ -532,12 +424,69 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleCloseContextMenu();
     setIsDragging(true);
   };
-
   const onDragStop = (currentLayout: Layout[]) => {
     if (isPreview) return;
     setIsDragging(false);
     onLayoutChange(currentLayout);
   };
+
+  const handleChangeViewType = (activeType: ViewType) => {
+    setActiveView(activeType);
+    setZoom(1);
+  };
+
+  const gridItems = components.map((comp) => (
+    <div
+      key={comp.id}
+      id={`grid-item-${comp.id}`}
+      className={
+        isPreview
+          ? ""
+          : `grid-item border-b hover:bg-gray-100 cursor-pointer bg-transparent ${
+              comp.id === clickComp || multiSelectedComponents.includes(comp.id)
+                ? "border border-gray-800"
+                : "border border-gray-300"
+            }`
+      }
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        if (isPreview) return;
+        if (!isDragging) {
+          setSelectedComponent(comp.id);
+          setClickComp(comp.id);
+        }
+      }}
+      onContextMenu={(e) => {
+        e.stopPropagation();
+        if (isPreview) return;
+        handleContextMenu(e, comp.id);
+        setClickComp(comp.id);
+        if (
+          !multiSelectedComponents.includes(comp.id) ||
+          multiSelectedComponents.length === 1
+        ) {
+          setMultiSelectedComponents([]);
+        }
+        setSelectedComponent(null);
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (isPreview) return;
+        if (!isDragging) {
+          handleCloseContextMenu();
+          setClickComp(comp.id);
+          setMultiSelectedComponents([]);
+          if (isOpenTab) setSelectedComponent(null);
+        }
+      }}
+    >
+      <ComponentRenderer component={comp} isEditMode={!isPreview} />
+    </div>
+  ));
+
+  const transformScale = isPreview ? (gridWidth ?? 1) / DEFAULT_LG_WIDTH : zoom;
+
+  const selectedComp = components.find((comp) => comp.id === selectedComponent);
 
   return (
     <div className={`flex flex-col flex-1 overflow-hidden`}>
@@ -559,60 +508,14 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         zoom={zoom}
         onDragStart={onDragStart}
         onDragStop={onDragStop}
-        children={components.map((comp) => (
-          <div
-            key={comp.id}
-            id={`grid-item-${comp.id}`}
-            className={
-              isPreview
-                ? ""
-                : `grid-item border-b hover:bg-gray-100 cursor-pointer bg-transparent ${
-                    comp.id === clickComp ||
-                    multiSelectedComponents.includes(comp.id)
-                      ? "border border-gray-800"
-                      : "border border-gray-300"
-                  }`
-            }
-            onDoubleClick={(e) => {
-              e.stopPropagation();
-              if (isPreview) return;
-              if (!isDragging) {
-                setSelectedComponent(comp.id);
-                setClickComp(comp.id);
-              }
-            }}
-            onContextMenu={(e) => {
-              e.stopPropagation();
-              if (isPreview) return;
-              handleContextMenu(e, comp.id);
-              setClickComp(comp.id);
-              if (
-                !multiSelectedComponents.includes(comp.id) ||
-                multiSelectedComponents.length === 1
-              ) {
-                setMultiSelectedComponents([]);
-              }
-              setSelectedComponent(null);
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (isPreview) return;
-              if (!isDragging) {
-                handleCloseContextMenu();
-                setClickComp(comp.id);
-                setMultiSelectedComponents([]);
-                if (isOpenTab) setSelectedComponent(null);
-              }
-            }}
-          >
-            <ComponentRenderer component={comp} isEditMode={!isPreview} />
-          </div>
-        ))}
+        children={gridItems}
       />
 
       <PageSettingsDialog
         open={openSettings}
-        onClose={handleCloseSettings}
+        onClose={() => {
+          setOpenSettings(false);
+        }}
         currentSettings={pageData.config}
       />
 
@@ -659,10 +562,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         onZoomOut={zoomOut}
         onFit={handleFit}
         onReset={resetZoom}
-        onOpenSettings={handleOpenSettings}
-        onDesktopClick={handleDesktopClick}
-        onTabletClick={handleTabletClick}
-        onMobileClick={handleMobileClick}
+        onOpenSettings={() => {
+          setOpenSettings(true);
+        }}
+        onChangeViewType={handleChangeViewType}
         onSyncClick={onSyncClick}
         onRedo={() => {
           if (
@@ -725,9 +628,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
               if (e.isDragStart) {
                 e.inputEvent.preventDefault();
               }
-              // Đặt trạng thái isSelecting thành true khi kết thúc việc chọn
               if (e.selected.length > 0) {
-                setIsSelecting(true); // <--- Thêm dòng này
+                setIsSelecting(true);
               }
             }}
           />

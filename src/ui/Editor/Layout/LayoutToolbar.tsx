@@ -23,9 +23,7 @@ interface LayoutToolbarProps {
   onReset: () => void;
   onFit: () => void;
   onOpenSettings: () => void;
-  onDesktopClick: () => void;
-  onTabletClick: () => void;
-  onMobileClick: () => void;
+  onChangeViewType: (viewType: ViewType) => void;
   onSyncClick: () => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -42,9 +40,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   onFit,
   onReset,
   onOpenSettings,
-  onDesktopClick,
-  onTabletClick,
-  onMobileClick,
+  onChangeViewType,
   onSyncClick,
   onUndo,
   onRedo,
@@ -244,7 +240,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
         {/* View Mode Buttons */}
         <Tooltip title="Chế độ Desktop" placement="left" disableInteractive>
           <button
-            onClick={onDesktopClick}
+            onClick={() => onChangeViewType("desktop")}
             className={getDeviceClass("desktop")}
             aria-label="Desktop View"
           >
@@ -254,7 +250,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
 
         <Tooltip title="Chế độ Tablet" placement="left" disableInteractive>
           <button
-            onClick={onTabletClick}
+            onClick={() => onChangeViewType("tablet")}
             className={getDeviceClass("tablet")}
             aria-label="Tablet View"
           >
@@ -264,7 +260,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
 
         <Tooltip title="Chế độ Mobile" placement="left" disableInteractive>
           <button
-            onClick={onMobileClick}
+            onClick={() => onChangeViewType("mobile")}
             className={getDeviceClass("mobile")}
             aria-label="Mobile View"
           >

@@ -1,5 +1,7 @@
-import { ComponentType } from "@/types/layout";
+import { ComponentInitType, ComponentType } from "@/types/layout";
 import { Layout } from "react-grid-layout";
+
+export const LAYOUT_STEP_SCALE = 10;
 
 export const isLayoutEqual = (
   newLayout: Layout[],
@@ -15,8 +17,8 @@ export const isLayoutEqual = (
     return (
       layout.x === layoutItem.x &&
       layout.y === layoutItem.y &&
-      layout.w === layoutItem.w / 10 && // Chia lại để khôi phục kích thước ban đầu
-      layout.h === layoutItem.h / 10 // Chia lại để khôi phục kích thước ban đầu
+      layout.w === layoutItem.w / LAYOUT_STEP_SCALE && // Chia lại để khôi phục kích thước ban đầu
+      layout.h === layoutItem.h / LAYOUT_STEP_SCALE // Chia lại để khôi phục kích thước ban đầu
     );
   });
 };
@@ -45,4 +47,36 @@ export const isValidCustomPath = (input: string): boolean => {
   }
 
   return true;
+};
+
+export const getDropComponent = (
+  _event: DragEvent,
+  layoutItem: Layout,
+  maxRows: number,
+): ComponentInitType | object => {
+  const componentData = _event.dataTransfer?.getData("componentData");
+  if (!componentData) return {};
+
+  const { type, data, height, width } = JSON.parse(componentData);
+  if (layoutItem.y + height * LAYOUT_STEP_SCALE > maxRows) {
+    layoutItem.y = maxRows - height * LAYOUT_STEP_SCALE;
+  }
+  return {
+    type,
+    data,
+    height,
+    width,
+  };
+};
+
+export const convertLayouts = (components: ComponentType[]) => {
+  return components.map((comp) => ({
+    i: comp.id,
+    x: comp.layout.x,
+    y: comp.layout.y,
+    w: Math.round(comp.layout.w * LAYOUT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
+    h: Math.round(comp.layout.h * LAYOUT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
+    minW: 3,
+    minH: 2,
+  }));
 };
