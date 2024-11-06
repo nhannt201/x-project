@@ -30,7 +30,6 @@ const SidebarLeft: React.FC = () => {
       href: "/projects",
       comingSoon: false,
     },
-    // { name: "Studio", icon: <FaFlask />, href: "/studio", comingSoon: true },
     // { name: 'E-commerce Solutions', icon: <FaShoppingCart />, href: '/ecommerce-solutions', comingSoon: true },
     {
       name: "Nâng cấp dịch vụ",

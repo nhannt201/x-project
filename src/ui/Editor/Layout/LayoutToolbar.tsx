@@ -156,7 +156,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
     title: string;
     children: React.ReactNode;
     disabled?: boolean;
-    [key: string]: any;
+    [key: string]: unknown;
   }) => {
     if (disabled) {
       return (

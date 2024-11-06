@@ -103,7 +103,6 @@ export async function middleware(request: NextRequest) {
       "/settings",
       "/history",
       "/services",
-      "/studio",
       "/einvoice",
     ];
 

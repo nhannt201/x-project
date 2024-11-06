@@ -2,7 +2,7 @@
 import { useEffect, useCallback } from "react";
 
 interface UseKeyboardShortcutsProps {
-  selectedComponent: any;
+  selectedComponent: string | null;
   openSettings: boolean;
   isOpenProjectSetting: boolean;
   isPreview: boolean;

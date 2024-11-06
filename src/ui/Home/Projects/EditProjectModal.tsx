@@ -1,4 +1,3 @@
-// components/EditProjectModal.tsx
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -97,7 +96,7 @@ const EditProjectModal: React.FC<EditProjectModalProps> = ({
   } = state;
   const router = useRouter();
 
-  const setField = useCallback((field: keyof State, value: any) => {
+  const setField = useCallback((field: keyof State, value: unknown) => {
     setState((prev) => ({ ...prev, [field]: value }));
   }, []);
 

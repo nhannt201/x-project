@@ -85,7 +85,7 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
   } = state;
   const router = useRouter();
 
-  const setField = useCallback((field: keyof State, value: any) => {
+  const setField = useCallback((field: keyof State, value: unknown) => {
     setState((prev) => ({ ...prev, [field]: value }));
   }, []);
 

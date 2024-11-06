@@ -1,15 +1,18 @@
 // hooks/useWindowSize.ts
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { debounce } from "lodash";
 
 const useWindowSize = () => {
   const isClient = typeof window === "object";
 
-  const getSize = () => ({
-    width: isClient ? window.innerWidth : 0,
-    height: isClient ? window.innerHeight : 0,
-    devicePixelRatio: isClient ? window.devicePixelRatio : 1,
-  });
+  const getSize = useCallback(
+    () => ({
+      width: isClient ? window.innerWidth : 0,
+      height: isClient ? window.innerHeight : 0,
+      devicePixelRatio: isClient ? window.devicePixelRatio : 1,
+    }),
+    [isClient],
+  );
 
   const [windowSize, setWindowSize] = useState(getSize);
 
@@ -18,14 +21,17 @@ const useWindowSize = () => {
       return;
     }
 
-    // Debounce để tối ưu hiệu suất khi resize liên tục
     const handleResize = debounce(() => {
       setWindowSize(getSize());
-    }, 100); // Điều chỉnh thời gian debounce nếu cần
+    }, 100);
 
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [isClient]);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      handleResize.cancel();
+    };
+  }, [isClient, getSize]);
 
   return windowSize;
 };

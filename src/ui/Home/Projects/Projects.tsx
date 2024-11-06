@@ -17,7 +17,6 @@ import Image from "next/image";
 import { deleteProjectAction } from "@/app/actions/projectActions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import defaultThumb from "../../../../public/images/default_web_thumbnail.png";
 import _isEmpty from "lodash/isEmpty";
 import useLocalStorage from "@/hooks/useLocalStorage"; // Import custom hook
 
@@ -57,6 +56,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
   const filterMenuRef = useRef<HTMLDivElement | null>(null);
   const sortMenuRef = useRef<HTMLDivElement | null>(null);
 
+  const defaultThumb = "/images/thumbnail-default.png";
   const router = useRouter();
 
   const handleClickOutside = (event: MouseEvent) => {
@@ -357,7 +357,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                       height={400}
                       priority
                       placeholder="blur"
-                      blurDataURL={defaultThumb.blurDataURL}
+                      blurDataURL={defaultThumb}
                     />
                   </Link>
                   <div className="mt-2 flex justify-between items-center">

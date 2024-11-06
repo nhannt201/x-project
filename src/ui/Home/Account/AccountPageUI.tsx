@@ -35,8 +35,7 @@ function AccountPageUI({ accountConfig }: { accountConfig: AccountParams }) {
   const [successMessage, setSuccessMessage] = useState("");
 
   const validate = () => {
-    let valid = true;
-    let newErrors = {
+    const newErrors = {
       fullName: "",
       personalAddress: "",
       phoneNumber: "",
@@ -49,47 +48,39 @@ function AccountPageUI({ accountConfig }: { accountConfig: AccountParams }) {
     // Validation cho thông tin cá nhân
     if (!formData.fullName) {
       newErrors.fullName = "Họ và tên là bắt buộc";
-      valid = false;
     }
 
     if (!formData.personalAddress) {
       newErrors.personalAddress = "Địa chỉ là bắt buộc";
-      valid = false;
     }
 
     if (!formData.phoneNumber) {
       newErrors.phoneNumber = "Số điện thoại là bắt buộc";
-      valid = false;
     } else if (!/^\d{10,11}$/.test(formData.phoneNumber)) {
       newErrors.phoneNumber = "Số điện thoại không hợp lệ";
-      valid = false;
     }
 
     // Nếu chọn thông tin công ty, các trường công ty là bắt buộc
     if (formData.defaultInvoiceInfo === "company") {
       if (!formData.companyName) {
         newErrors.companyName = "Tên công ty là bắt buộc";
-        valid = false;
       }
       if (!formData.taxCode) {
         newErrors.taxCode = "Mã số thuế là bắt buộc";
-        valid = false;
       }
       if (!formData.companyAddress) {
         newErrors.companyAddress = "Địa chỉ công ty là bắt buộc";
-        valid = false;
       }
       if (!formData.companyEmail) {
         newErrors.companyEmail = "Email công ty là bắt buộc";
-        valid = false;
       } else if (!/\S+@\S+\.\S+/.test(formData.companyEmail)) {
         newErrors.companyEmail = "Email công ty không hợp lệ";
-        valid = false;
       }
     }
 
+    const isValid = Object.values(newErrors).every((error) => error === "");
     setErrors(newErrors);
-    return valid;
+    return isValid;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

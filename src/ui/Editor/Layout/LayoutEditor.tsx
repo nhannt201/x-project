@@ -508,8 +508,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         zoom={zoom}
         onDragStart={onDragStart}
         onDragStop={onDragStop}
-        children={gridItems}
-      />
+      >
+        {gridItems}
+      </GridContainer>
 
       <PageSettingsDialog
         open={openSettings}

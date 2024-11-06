@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getInvoice, paidInvoice } from "@/app/actions/paymentActions";
-import { cookies } from "next/headers";
 
 interface TransactionData {
   gateway: string;

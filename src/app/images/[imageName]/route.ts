@@ -44,7 +44,7 @@ export async function GET(
       process.cwd(),
       "public",
       "images",
-      "default_web_thumbnail.png",
+      "thumbnail-default.png",
     );
     console.error("Error while get image from strapi:", error);
     const imageBuffer = fs.readFileSync(imagePath);

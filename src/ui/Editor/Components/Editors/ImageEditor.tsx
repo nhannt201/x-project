@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ComponentData, ImageType } from "@/types/layout";
+import { ImageType } from "@/types/layout";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
 

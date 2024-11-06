@@ -87,27 +87,18 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
 
     if (value.includes("/")) {
       // Nếu có dấu "/"
-      const [horizontal, vertical] = value
-        .split("/")
-        .map((part) => part.trim());
+      const [horizontal] = value.split("/").map((part) => part.trim());
       const horizontalParts = horizontal.split(" ");
-      const verticalParts = vertical.split(" ");
 
-      newBorderRadius.topLeft = parseBorderRadiusPart(
-        horizontalParts[0],
-        verticalParts[0],
-      );
+      newBorderRadius.topLeft = parseBorderRadiusPart(horizontalParts[0]);
       newBorderRadius.topRight = parseBorderRadiusPart(
         horizontalParts[1] || horizontalParts[0],
-        verticalParts[1] || verticalParts[0],
       );
       newBorderRadius.bottomRight = parseBorderRadiusPart(
         horizontalParts[2] || horizontalParts[0],
-        verticalParts[2] || verticalParts[0],
       );
       newBorderRadius.bottomLeft = parseBorderRadiusPart(
         horizontalParts[3] || horizontalParts[0],
-        verticalParts[3] || verticalParts[0],
       );
     } else {
       // Không có dấu "/"
@@ -122,10 +113,7 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   };
 
   // Hàm hỗ trợ phân tích một phần của border-radius
-  const parseBorderRadiusPart = (
-    part: string,
-    vertical?: string,
-  ): BorderRadiusValue => {
+  const parseBorderRadiusPart = (part: string): BorderRadiusValue => {
     if (part.endsWith("px")) {
       const num = parseInt(part);
       return {

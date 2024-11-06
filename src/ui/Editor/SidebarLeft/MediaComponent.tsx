@@ -54,7 +54,12 @@ const MediaComponent: React.FC = () => {
       }
 
       const fetchedImages: ImageFile[] = response.data.photos.map(
-        (photo: any) => ({
+        (photo: {
+          id: number | string;
+          src: { [key: string]: unknown };
+          width: number;
+          height: number;
+        }) => ({
           id: photo.id,
           preview: photo.src.medium,
           full: photo.src.large2x,

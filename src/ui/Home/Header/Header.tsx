@@ -8,6 +8,7 @@ import BalanceSkeleton from "./BalanceSkeleton";
 import ProfileSkeleton from "./ProfileSkeleton";
 import { HeaderHomeProps } from "@/types/header";
 import Image from "next/image";
+import Link from "next/link";
 
 interface HeaderProps {
   userProfile: HeaderHomeProps;
@@ -18,7 +19,7 @@ const Header: React.FC<HeaderProps> = ({ userProfile }) => {
     <header className="relative flex justify-between items-center bg-gray-900 text-white px-4 py-2">
       {/* Tiêu đề và số dư */}
       <div className="flex items-center space-x-6">
-        <a href="/">
+        <Link href="/">
           <Image
             src="/images/logo.png"
             alt="Logo UYU"
@@ -26,7 +27,7 @@ const Header: React.FC<HeaderProps> = ({ userProfile }) => {
             height={32}
             className="object-contain"
           />
-        </a>
+        </Link>
         {/* Sử dụng Suspense cho Balance */}
         <Suspense fallback={<BalanceSkeleton />}>
           <Balance balance={userProfile.balance} />
