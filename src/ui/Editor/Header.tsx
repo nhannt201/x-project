@@ -30,6 +30,12 @@ interface HeaderProps {
   projectData: Project;
   setIsSettingsOpen: (bool: boolean) => void;
   isSettingsOpen: boolean;
+  setShowMessage: (props: {
+    shown?: boolean;
+    shownBackdrop?: boolean;
+    message?: string;
+    severity?: "success" | "info" | "warning" | "error";
+  }) => void;
 }
 
 const Header: FC<HeaderProps> = ({
@@ -41,6 +47,7 @@ const Header: FC<HeaderProps> = ({
   projectData,
   setIsSettingsOpen,
   isSettingsOpen,
+  setShowMessage,
 }) => {
   const router = useRouter();
   const { pageId, projectId } = useParams<{
@@ -69,7 +76,6 @@ const Header: FC<HeaderProps> = ({
     value: projectData.default_page?.documentId ?? "",
   };
 
-  const isDefaultPage = defaultPage.value === pageId;
   const currentPage = projectData.page_layouts.find(
     (page) => page.documentId === pageId,
   );
@@ -107,23 +113,50 @@ const Header: FC<HeaderProps> = ({
   const handleMenuItemClick = async (action: string) => {
     if (openMenu) {
       try {
+        setShowMessage({ shownBackdrop: true });
+
+        const publishAction = async (
+          id: string,
+          publish: boolean,
+          type: "web" | "page",
+        ) => {
+          if (type === "web") {
+            await publishProjectAction(id, publish);
+            setShowMessage({
+              shown: true,
+              shownBackdrop: false,
+              message: publish ? "Đã xuất bản web!" : "Đã hủy xuất bản web!",
+              severity: "success",
+            });
+          } else if (type === "page") {
+            await publishPageAction(id, projectId, publish);
+            setShowMessage({
+              shown: true,
+              shownBackdrop: false,
+              message: publish
+                ? "Đã xuất bản trang mới nhất!"
+                : "Đã hủy xuất bản trang!",
+              severity: "success",
+            });
+          }
+        };
+
         if (openMenu === "web") {
-          if (action === "publish") {
-            await publishProjectAction(projectId, true);
-          } else if (action === "unpublish") {
-            await publishProjectAction(projectId, false);
-          }
+          await publishAction(projectId, action === "publish", "web");
         } else if (openMenu === "page") {
-          if (action === "publish") {
-            await publishPageAction(pageId, projectId, true);
-          } else if (action === "unpublish") {
-            await publishPageAction(pageId, projectId, false);
-          }
+          await publishAction(pageId, action === "publish", "page");
         }
+
         router.refresh();
       } catch (error) {
         console.error("Error performing action:", error);
-        // Bạn có thể thêm thông báo lỗi ở đây
+        setShowMessage({
+          shown: true,
+          shownBackdrop: false,
+          message:
+            "Không thể thực hiện yêu cầu của bạn vào lúc này. Vui lòng thử lại sau!",
+          severity: "error",
+        });
       } finally {
         handleMenuClose();
       }
@@ -325,28 +358,26 @@ const Header: FC<HeaderProps> = ({
                     onMouseLeave={handleMenuClose}
                   >
                     <ul className="py-1">
-                      {!isDefaultPage && (
-                        <>
-                          <li>
-                            <button
-                              onClick={() => handleMenuItemClick("publish")}
-                              className={`flex items-center w-full text-left px-4 py-2 hover:bg-blue-600 text-sm whitespace-nowrap`}
-                            >
-                              <FiSend className="mr-2" />
-                              Xuất bản trang mới
-                            </button>
-                          </li>
-                          <li>
-                            <button
-                              onClick={() => handleMenuItemClick("unpublish")}
-                              className={`flex items-center w-full text-left px-4 py-2 hover:bg-red-600 text-sm whitespace-nowrap `}
-                            >
-                              <FiX className="mr-2" />
-                              Hủy xuất bản trang
-                            </button>
-                          </li>
-                        </>
+                      {!isPublishedPage && (
+                        <li>
+                          <button
+                            onClick={() => handleMenuItemClick("publish")}
+                            className={`flex items-center w-full text-left px-4 py-2 hover:bg-blue-600 text-sm whitespace-nowrap`}
+                          >
+                            <FiSend className="mr-2" />
+                            Xuất bản trang mới
+                          </button>
+                        </li>
                       )}
+                      <li>
+                        <button
+                          onClick={() => handleMenuItemClick("unpublish")}
+                          className={`flex items-center w-full text-left px-4 py-2 hover:bg-red-600 text-sm whitespace-nowrap `}
+                        >
+                          <FiX className="mr-2" />
+                          Hủy xuất bản trang
+                        </button>
+                      </li>
                     </ul>
                   </div>
                 )}

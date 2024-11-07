@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import Footer from "@/ui/Secured/Footer";
+import logo from "../../public/images/logo.png";
 
 export default function NotFound({
   message = "Trang bạn đang tìm kiếm không tồn tại hoặc đã bị di chuyển.",
@@ -16,7 +17,7 @@ export default function NotFound({
   return (
     <div className="flex flex-col items-center justify-center min-h-screen w-full bg-gray-900 text-white">
       <Image
-        src="/images/logo.png"
+        src={logo}
         alt="Logo UYU"
         width={300} // Tăng kích thước logo
         height={70}

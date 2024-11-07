@@ -61,6 +61,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
     shown?: boolean;
     shownBackdrop?: boolean;
     message?: string;
+    severity?: "success" | "info" | "warning" | "error";
   }>({ shown: false, shownBackdrop: false, message: "" });
 
   const gridRef = useRef<HTMLDivElement>(null);
@@ -128,7 +129,8 @@ function EditorPage({ projectData }: { projectData: Project }) {
       setShowMessage({
         shown: true,
         shownBackdrop: false,
-        message: "Đã lưu thành công!",
+        message: "Đã lưu bản nháp của trang!",
+        severity: "success",
       });
     } catch (error) {
       console.error("Error saving components:", error);
@@ -136,6 +138,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
         shown: true,
         shownBackdrop: false,
         message: "Lưu thất bại!",
+        severity: "error",
       });
     }
   };
@@ -184,6 +187,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
         projectData={projectData}
         isSettingsOpen={isProjectSettingsOpen}
         setIsSettingsOpen={setIsProjectSettingsOpen}
+        setShowMessage={setShowMessage}
       />
 
       {/* Nội dung chính */}
@@ -246,7 +250,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
         >
           <Alert
             onClose={handleCloseMessage}
-            severity="info"
+            severity={showMessage.severity}
             sx={{ width: "100%" }}
           >
             {showMessage.message}
