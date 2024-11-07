@@ -8,7 +8,6 @@ import {
 } from "@/services/pageServices";
 
 import isEmpty from "lodash/isEmpty";
-import { isValidCustomPath } from "@/utils/layoutUtils";
 import { LayoutResponsive } from "@/types/layout";
 import { updateProject, getProject } from "@/services/projectService";
 import { Page } from "@/types/page";
@@ -64,9 +63,9 @@ export async function createPageAction({
   const page = await createPage({
     project: projectId,
     config: {
+      ...DEFAULT_PAGE_CONFIG,
       title,
       path: toSlug(title) + "-" + generateRandomString(),
-      ...DEFAULT_PAGE_CONFIG,
     },
     data: {
       lg: [],
@@ -131,27 +130,18 @@ export async function saveComponentsAction(
   return { status: true, message: "Đã lưu các components!" };
 }
 
-export async function checkCustomPathAction(
-  projectId: string,
-  customPath: string,
-) {
-  if (!isValidCustomPath(customPath)) {
-    return { exists: false, customPath };
-  }
-
+export async function getPagePath(pageId: string) {
   const page = await getPages({
     filters: {
-      config: {
-        path: {
-          $eq: customPath,
-        },
-      },
+      fields: "config",
       project: {
-        documentId: projectId,
+        documentId: pageId,
       },
     },
   });
+  if (isEmpty(page.data)) {
+    return { path: "/" };
+  }
 
-  const exists = !isEmpty(page.data);
-  return { exists, customPath };
+  return { path: `/${page.data.config.path}` };
 }

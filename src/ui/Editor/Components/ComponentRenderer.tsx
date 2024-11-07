@@ -6,13 +6,15 @@ import ShapeRenderer from "./Renders/ShapeRenderer";
 import ImageRenderer from "./Renders/ImageRenderer";
 import LineRenderer from "./Renders/LineRenderer";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
-import AnimatedComponent from "./AnimatedComponent";
+import AnimatedFlowRender from "./AnimatedFlowRender";
+import { PageOption } from "@/types/page";
 
 type ComponentRendererProps = {
   component: ComponentType;
   isEditMode?: boolean;
   isEditPopup?: boolean;
   containerWidth?: number;
+  pageOptions: PageOption[];
 };
 
 const ComponentRenderer: React.FC<ComponentRendererProps> = ({
@@ -20,6 +22,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   isEditMode = false,
   isEditPopup = false,
   containerWidth = 0,
+  pageOptions,
 }) => {
   const { data, layout, type } = component;
   const renderComponent = () => {
@@ -44,7 +47,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     const width = (containerWidth / DEFAULT_COLS) * layout.w * 10;
     const height = DEFAULT_ROWS_HEIGHT * layout.h * 10;
     return (
-      <AnimatedComponent data={data}>
+      <AnimatedFlowRender data={data} pageOptions={pageOptions} modeEdit>
         <div
           style={{
             width: `${width}px`,
@@ -55,7 +58,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         >
           {renderComponent()}
         </div>
-      </AnimatedComponent>
+      </AnimatedFlowRender>
     );
   }
 
@@ -69,9 +72,9 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     );
   }
   return (
-    <AnimatedComponent data={data}>
+    <AnimatedFlowRender data={data} pageOptions={pageOptions}>
       <div className={`w-full h-full overflow-hidden`}>{renderComponent()}</div>
-    </AnimatedComponent>
+    </AnimatedFlowRender>
   );
 };
 

@@ -2,24 +2,24 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import debounce from "lodash/debounce";
 import { FaTimes } from "react-icons/fa";
-import {
-  checkCustomPathAction,
-  savePageConfigAction,
-} from "@/app/actions/pageActions";
+import { savePageConfigAction } from "@/app/actions/pageActions";
 import { PageSettings } from "@/types/settings";
 import { isValidCustomPath } from "@/utils/layoutUtils";
 import { LIST_FONTS } from "@/utils/constant";
+import { PageOption } from "@/types/page";
 
 interface PageSettingsDialogProps {
   open: boolean;
   onClose: () => void;
   currentSettings: PageSettings;
+  pageOptions: PageOption[];
 }
 
 const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   open,
   onClose,
   currentSettings,
+  pageOptions,
 }) => {
   const router = useRouter();
   const { projectId, pageId } = useParams<{
@@ -36,6 +36,10 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   const [customPathError, setCustomPathError] = useState<string>("");
   const [isCheckingPath, setIsCheckingPath] = useState<boolean>(false);
 
+  // Thêm trạng thái cho Tiêu Đề Trang
+  const [titleValid, setTitleValid] = useState<boolean>(true);
+  const [titleError, setTitleError] = useState<string>("");
+
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
   useEffect(() => {
@@ -43,10 +47,12 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       setSettings(currentSettings);
       setActiveTab("general");
 
-      // Reset các trạng thái liên quan đến đường dẫn tùy chỉnh
+      // Reset các trạng thái liên quan đến đường dẫn tùy chỉnh và tiêu đề
       setCustomPathValid(true);
       setCustomPathError("");
       setIsCheckingPath(false);
+      setTitleValid(true);
+      setTitleError("");
       setIsSaving(false);
     }
   }, [open, currentSettings]);
@@ -75,8 +81,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
       setIsCheckingPath(true);
       try {
-        const response = await checkCustomPathAction(projectId, trimmedPath);
-        if (response.exists && currentSettings.path !== response.customPath) {
+        // const response = await checkCustomPathAction(projectId, trimmedPath);
+        const exists = pageOptions.find((page) => page.path === trimmedPath);
+        if (exists && currentSettings.path !== trimmedPath) {
           setCustomPathValid(false);
           setCustomPathError(
             "Đường dẫn đã tồn tại, vui lòng nhập một đường dẫn khác.",
@@ -95,7 +102,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     [projectId, currentSettings.path],
   );
 
-  // Gọi hàm validateCustomPath khi settings.customPath thay đổi
+  // Gọi hàm validateCustomPath khi settings.path thay đổi
   useEffect(() => {
     if (!open)
       return () => {
@@ -109,7 +116,35 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     };
   }, [settings.path, validateCustomPath, open]);
 
+  // Thêm hàm kiểm tra Tiêu Đề Trang
+  const validateTitle = useCallback(() => {
+    const trimmedTitle = settings.title.trim();
+    if (trimmedTitle === "") {
+      setTitleValid(false);
+      setTitleError("Tiêu đề trang không được để trống.");
+      return false;
+    } else {
+      setTitleValid(true);
+      setTitleError("");
+      return true;
+    }
+  }, [settings.title]);
+
+  // Gọi hàm validateTitle khi settings.title thay đổi
+  useEffect(() => {
+    if (!open) return;
+
+    validateTitle();
+  }, [settings.title, validateTitle, open]);
+
   const handleSave = async () => {
+    // Kiểm tra đường dẫn tùy chỉnh và tiêu đề trước khi lưu
+    const isTitleOkay = validateTitle();
+    if (!customPathValid || !isTitleOkay) {
+      // Không hiển thị alert nếu đã có thông báo lỗi ở giao diện
+      return;
+    }
+
     if (isCheckingPath) {
       alert("Vui lòng đợi kết quả kiểm tra đường dẫn.");
       return;
@@ -138,6 +173,15 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   const handleCancel = () => {
     onClose();
   };
+
+  // Xác định xem có thể lưu hay không
+  const canSave =
+    !isSaving &&
+    customPathValid &&
+    titleValid &&
+    settings.title.trim() !== "" &&
+    settings.path.trim() !== "" &&
+    !isCheckingPath;
 
   return (
     <>
@@ -184,7 +228,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                 <>
                   <div>
                     <label htmlFor="pageFont" className="block text-gray-700">
-                      Chọn Phông Chữ:
+                      Phông Chữ:
                     </label>
                     <select
                       id="pageFont"
@@ -197,7 +241,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                       }
                       className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
                     >
-                      <option value="">Chọn font</option>
+                      <option value="" className={`font-sans`}>
+                        Mặc định
+                      </option>
                       {LIST_FONTS.map((font) => (
                         <option
                           key={font.value}
@@ -276,7 +322,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                         onChange={(e) =>
                           setSettings((prev) => ({
                             ...prev,
-                            customPath: e.target.value,
+                            path: e.target.value, // Sửa từ customPath thành path
                           }))
                         }
                         className={`mt-1 w-full px-3 py-2 border ${
@@ -321,9 +367,14 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                           title: e.target.value,
                         }))
                       }
-                      className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-blue-200"
+                      className={`mt-1 w-full px-3 py-2 border ${
+                        titleValid ? "border-gray-300" : "border-red-500"
+                      } rounded-md focus:outline-none focus:ring focus:ring-blue-200`}
                       placeholder="Tiêu Đề Trang"
                     />
+                    {!titleValid && (
+                      <p className="text-sm text-red-500 mt-1">{titleError}</p>
+                    )}
                   </div>
 
                   <div>
@@ -388,9 +439,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
               </button>
               <button
                 onClick={handleSave}
-                disabled={isSaving}
+                disabled={!canSave}
                 className={`px-4 py-2 rounded transition-colors duration-200 ${
-                  isSaving
+                  !canSave || isSaving
                     ? "bg-blue-300 text-white cursor-not-allowed"
                     : "bg-blue-500 text-white hover:bg-blue-600"
                 }`}

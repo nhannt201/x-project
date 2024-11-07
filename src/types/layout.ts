@@ -105,14 +105,16 @@ export type ButtonType = {
   hoverBackgroundColor?: string; // Thêm thuộc tính màu nền khi hover
 };
 
+export type FlowActionType = "none" | "openPage" | "sendEmail" | "makeCall";
+export type FlowTriggerType = "onClick" | "onDoubleClick" | "none";
 export type FlowType = {
-  actionType?: string;
-  triggerType?: string;
-  targetPage?: string;
+  actionType?: FlowActionType;
+  triggerType?: FlowTriggerType;
   emailAddress?: string;
   phoneNumber?: string | number;
   openInNewTab?: boolean;
   url?: string;
+  pageId?: string;
 };
 
 export type EffectList =

@@ -28,10 +28,18 @@ export interface PageParams {
       documentId: string;
     };
     populate?: object | object[] | string | string[];
+    fields?: string | string[];
   };
   sort?: string;
   pagination?: {
     page?: number;
     pageSize?: number;
   };
+}
+
+export interface PageOption {
+  id: string;
+  title: string;
+  keywords?: string;
+  path: string;
 }

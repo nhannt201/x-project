@@ -1,6 +1,4 @@
-// src/app/subdomain-handler/page.tsx
-
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import { getProjects } from "@/services/projectService";
@@ -11,6 +9,7 @@ import _isEmpty from "lodash/isEmpty";
 
 import LayoutPublish from "../../../ui/Editor/Layout/LayoutPublish";
 import { Project } from "@/types/project";
+import { convertPageOptions } from "@/utils/projectUltils";
 
 interface SubdomainHandlerProps {
   searchParams: { path?: string };
@@ -37,7 +36,7 @@ const fetchProject = async (
 
   // Không tìm thấy project.
   if (_isEmpty(res.data)) {
-    notFound();
+    redirect(process.env.UYU_URL ?? "https://uyu.vn");
   }
 
   return _head(res.data) as Project;
@@ -180,7 +179,15 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
   };
   const pageData = getPage();
 
-  return <LayoutPublish components={pageData.data} pageData={pageData} />;
+  const pageOptions = convertPageOptions(page_layouts);
+
+  return (
+    <LayoutPublish
+      components={pageData.data}
+      pageData={pageData}
+      pageOptions={pageOptions}
+    />
+  );
 };
 
 export default SubdomainHandler;

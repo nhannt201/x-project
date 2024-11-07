@@ -16,6 +16,7 @@ import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/app/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
 import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
+import { convertPageOptions } from "@/utils/projectUltils";
 
 // Hàm khởi tạo các components, đảm bảo các key luôn là mảng
 const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
@@ -232,6 +233,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
           onSyncClick={handleSyncClick}
           isPreview={showPreview}
           font={currentPage.config.font}
+          pageOptions={convertPageOptions(page_layouts || [])}
         />
       </div>
 

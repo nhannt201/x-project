@@ -1,3 +1,5 @@
+import { Page, PageOption } from "@/types/page";
+
 export const MAIN_DOMAIN = "uyu.vn";
 
 export const MAX_SUBDOMAIN_LENGTH = 63; // Theo tiêu chuẩn DNS, subdomain tối đa 63 ký tự
@@ -32,3 +34,12 @@ export const generateRandomString = (length: number = 4): string => {
     () => chars[Math.floor(Math.random() * chars.length)],
   ).join("");
 };
+
+export function convertPageOptions(pages: Page[]): PageOption[] {
+  return pages.map((page) => ({
+    id: page.documentId,
+    title: page.config.title,
+    keywords: page.config.keywords,
+    path: page.config.path,
+  }));
+}

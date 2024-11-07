@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import GridLayout from "react-grid-layout";
 import { LayoutResponsive } from "@/types/layout";
-import { Page } from "@/types/page";
+import { Page, PageOption } from "@/types/page";
 import ComponentRenderer from "../Components/ComponentRenderer";
 import "react-resizable/css/styles.css";
 import "../Styles/gridLayout.css";
@@ -24,9 +24,14 @@ const DEFAULT_XS_WIDTH_DETECT = 600;
 type PreviewProps = {
   components: LayoutResponsive;
   pageData: Page;
+  pageOptions: PageOption[];
 };
 
-const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
+const LayoutPublish: React.FC<PreviewProps> = ({
+  components,
+  pageData,
+  pageOptions,
+}) => {
   const {
     height: layoutHeight,
     backgroundColor: layoutColor,
@@ -115,7 +120,7 @@ const LayoutPublish: React.FC<PreviewProps> = ({ components, pageData }) => {
           >
             {currentLayout.map((comp) => (
               <div key={comp.id}>
-                <ComponentRenderer component={comp} />
+                <ComponentRenderer component={comp} pageOptions={pageOptions} />
               </div>
             ))}
           </GridLayout>

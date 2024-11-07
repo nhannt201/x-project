@@ -13,6 +13,7 @@ import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import FlowEditor from "@/ui/Editor/Components/Editors/FlowEditor";
 import EffectEditor from "@/ui/Editor/Components/Editors/EffectEditor";
 import AdvancedEditor from "@/ui/Editor/Components/Editors/AdvancedEditor";
+import { PageOption } from "@/types/page";
 
 interface PopupProps {
   isPopupOpen: boolean;
@@ -22,6 +23,7 @@ interface PopupProps {
   containerWidth: number;
   components: ComponentType[];
   font: string | undefined;
+  pageOptions: PageOption[];
 }
 
 const Popup: React.FC<PopupProps> = ({
@@ -32,6 +34,7 @@ const Popup: React.FC<PopupProps> = ({
   containerWidth,
   components,
   font,
+  pageOptions,
 }) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const [selectedCompTemp, setComponentTemp] = useState<
@@ -161,6 +164,7 @@ const Popup: React.FC<PopupProps> = ({
                   component={selectedCompTemp}
                   isEditPopup={true}
                   containerWidth={containerWidth}
+                  pageOptions={pageOptions}
                 />
               </div>
             </Panel>
@@ -245,6 +249,7 @@ const Popup: React.FC<PopupProps> = ({
                   )}
                   {activeTab === "flow" && (
                     <FlowEditor
+                      pageOptions={pageOptions}
                       data={selectedCompTemp.data}
                       updateData={(newProps) => {
                         if (selectedCompTemp) {

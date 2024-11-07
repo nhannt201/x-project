@@ -11,7 +11,7 @@ import useGridSettings from "@/hooks/useGridSettings";
 import "../Styles/gridLayout.css";
 import "../Styles/effect.css";
 import "react-resizable/css/styles.css";
-import { Page } from "@/types/page";
+import { Page, PageOption } from "@/types/page";
 import PageSettingsDialog from "../Modal/PageSettingsDialog";
 import LayoutToolbar from "./LayoutToolbar";
 import ComponentRenderer from "../Components/ComponentRenderer";
@@ -50,6 +50,7 @@ type LayoutProps = {
   onSyncClick: () => void;
   isPreview: boolean;
   font?: string;
+  pageOptions: PageOption[];
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -66,6 +67,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   onSyncClick,
   isPreview = false,
   font,
+  pageOptions,
 }) => {
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -489,7 +491,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         }
       }}
     >
-      <ComponentRenderer component={comp} isEditMode={!isPreview} />
+      <ComponentRenderer
+        component={comp}
+        isEditMode={!isPreview}
+        pageOptions={pageOptions}
+      />
     </div>
   ));
 
@@ -527,6 +533,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
           setOpenSettings(false);
         }}
         currentSettings={pageData.config}
+        pageOptions={pageOptions}
       />
 
       <MenuItems
@@ -565,6 +572,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         key={`componentEditor${selectedComp?.id}`}
         containerWidth={layoutWidthComputed}
         font={font}
+        pageOptions={pageOptions}
       />
 
       <LayoutToolbar
