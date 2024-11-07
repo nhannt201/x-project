@@ -81,7 +81,7 @@ export const updateProject = async (
     subdomain?: string;
     domain?: string;
     page_layouts?: string[];
-    default_page?: string;
+    default_page?: { connect?: string };
     cover?: number | string | null;
     is_deleted?: boolean;
     is_published?: boolean;

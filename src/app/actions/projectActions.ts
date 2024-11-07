@@ -147,7 +147,7 @@ export async function createProjectAction({
 
   await updateProject(projectId, {
     page_layouts: [pageId],
-    default_page: pageId,
+    default_page: { connect: pageId },
   });
 
   return {
@@ -216,6 +216,9 @@ export async function updateProjectAction(
     ...data,
     name: _truncate(data.name, { length: 25 }), // Đảm bảo tên ko vượt quá 25 kí tự.
     subdomain,
+    default_page: {
+      connect: data.default_page,
+    },
   });
 
   return {

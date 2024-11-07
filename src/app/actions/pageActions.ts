@@ -7,7 +7,6 @@ import {
   updatePage,
 } from "@/services/pageServices";
 
-import isEmpty from "lodash/isEmpty";
 import { LayoutResponsive } from "@/types/layout";
 import { updateProject, getProject } from "@/services/projectService";
 import { Page } from "@/types/page";

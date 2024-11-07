@@ -118,7 +118,11 @@ export async function generateMetadata({
     if (_isEmpty(pageByPath)) return notFound();
     return pageByPath;
   };
-  const { config } = getPage();
+  const { config, is_published } = getPage();
+
+  if (!is_published) {
+    return notFound();
+  }
 
   return {
     title: config.title,
@@ -178,9 +182,6 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
     return pageByPath;
   };
   const pageData = getPage();
-  if (!pageData.is_published) {
-    return notFound();
-  }
 
   const pageOptions = convertPageOptions(page_layouts);
 
