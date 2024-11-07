@@ -9,11 +9,12 @@ export interface Project {
   domain: string | null;
   createdAt: string;
   updatedAt: string;
-  publishedAt: string;
+  publishedAt: string | null;
   page_layouts: Page[];
   default_page: Page;
   locale: null | string;
   cover: ImageData | null;
+  is_published: boolean;
 }
 
 export interface ProjectParams {
@@ -39,12 +40,12 @@ export type ListProject = {
   domain?: string | null;
   name: string;
   createdAt: string;
-  publishedAt: string;
+  publishedAt: string | null;
   subdomain: string;
   updatedAt: string;
   default_page: {
     documentId: string;
   };
   cover: string;
-  isPublished?: boolean;
+  is_published?: boolean;
 };

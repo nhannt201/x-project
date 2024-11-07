@@ -180,7 +180,6 @@ function EditorPage({ projectData }: { projectData: Project }) {
         handlePreview={handlePreview}
         handleEdit={handleEdit}
         handleSave={handleSave}
-        handlePublish={handleEdit}
         pageName={currentPage.config.title}
         projectData={projectData}
         isSettingsOpen={isProjectSettingsOpen}

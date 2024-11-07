@@ -108,9 +108,9 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
   const filterProjects = (projects: ListProject[]) => {
     return projects.filter((project) => {
       if (filterBy === "published") {
-        return project.isPublished;
+        return project.is_published;
       } else if (filterBy === "unpublished") {
-        return !project.isPublished;
+        return !project.is_published;
       } else {
         return true; // "all"
       }
@@ -372,7 +372,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                         </h3>
 
                         <p className="text-sm text-gray-500 mt-1">
-                          {project.isPublished
+                          {project.is_published
                             ? "Đã xuất bản"
                             : "Chưa xuất bản"}
                         </p>
@@ -418,7 +418,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                         {project.name}
                       </h3>
                       <p className="text-sm text-gray-500">
-                        {project.isPublished ? "Đã xuất bản" : "Chưa xuất bản"}
+                        {project.is_published ? "Đã xuất bản" : "Chưa xuất bản"}
                       </p>
                     </div>
                   </Link>

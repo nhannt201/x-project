@@ -130,18 +130,18 @@ export async function saveComponentsAction(
   return { status: true, message: "Đã lưu các components!" };
 }
 
-export async function getPagePath(pageId: string) {
-  const page = await getPages({
-    filters: {
-      fields: "config",
-      project: {
-        documentId: pageId,
-      },
-    },
-  });
-  if (isEmpty(page.data)) {
-    return { path: "/" };
+export async function publishPageAction(
+  pageId: string,
+  projectId: string,
+  status: boolean,
+) {
+  if (status) {
+    await updatePage(pageId, projectId, { is_published: true }, "published");
+  } else {
+    await updatePage(pageId, projectId, { is_published: false }, "published");
+    await updatePage(pageId, projectId, { is_published: false }, "draft");
   }
+  await updateProject(projectId, { is_published: true });
 
-  return { path: `/${page.data.config.path}` };
+  return { status: true, message: "Đã cập nhật trang!" };
 }

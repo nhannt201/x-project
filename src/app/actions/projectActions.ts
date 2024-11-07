@@ -83,6 +83,7 @@ function convertProjectClient(projects: Project[]) {
         documentId: project.default_page.documentId,
       },
       cover,
+      is_published: project.is_published,
     };
   });
 }
@@ -220,6 +221,17 @@ export async function updateProjectAction(
   return {
     status: true,
     message: "Đã cập nhật project thành công!",
+  };
+}
+
+export async function publishProjectAction(projectId: string, status: boolean) {
+  await updateProject(projectId, {
+    is_published: status,
+  });
+
+  return {
+    status: true,
+    message: "Đã cập nhật web thành công!",
   };
 }
 

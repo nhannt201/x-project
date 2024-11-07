@@ -10,8 +10,9 @@ export interface Page {
   project: Project | null;
   createdAt: string;
   updatedAt: string;
-  publishedAt: string;
+  publishedAt: string | null;
   locale: null | string;
+  is_published: boolean;
 }
 
 export interface PageParams {

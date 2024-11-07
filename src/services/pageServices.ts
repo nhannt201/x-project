@@ -32,11 +32,16 @@ export const updatePage = async (
     config?: PageSettings;
     data?: LayoutResponsive;
     is_deleted?: boolean;
+    is_published?: boolean;
   },
+  status: "published" | "draft" = "draft",
 ) => {
   const key = `projects:${projectId}`;
-  const response = await strapiApi.put(`/page-layouts/${id}`, {
-    data: post,
+  const response = await strapiApi.put(`/page-layouts/${id}?status=${status}`, {
+    data: {
+      is_published: status === "published",
+      ...post,
+    },
   });
   await delKey(key);
   return response.data;

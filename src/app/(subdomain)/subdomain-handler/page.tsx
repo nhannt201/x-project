@@ -178,6 +178,9 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
     return pageByPath;
   };
   const pageData = getPage();
+  if (!pageData.is_published) {
+    return notFound();
+  }
 
   const pageOptions = convertPageOptions(page_layouts);
 

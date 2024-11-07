@@ -12,8 +12,7 @@ import {
   FaLink,
   FaSearch,
 } from "react-icons/fa";
-
-import { CursorArrowRaysIcon } from "@heroicons/react/24/outline";
+import { BiPointer } from "react-icons/bi";
 
 import { Rnd } from "react-rnd";
 import Link from "next/link";
@@ -632,37 +631,37 @@ export default function LandingPageUI() {
                     <div
                       className="fixed z-50 pointer-events-none"
                       style={{
-                        left: mousePosition.x,
-                        top: mousePosition.y,
+                        left: mousePosition.x + 35,
+                        top: mousePosition.y + 25,
                         transform: "translate(-50%, -50%)",
                       }}
                     >
                       {/* Sử dụng Heroicons - HandIcon đại diện cho việc nắm kéo */}
-                      <CursorArrowRaysIcon className="h-8 w-8 text-blue-600 animate-pulse" />
+                      <BiPointer className="h-8 w-8" />
                     </div>
                     {draggedComponent && (
                       <div
                         className="fixed z-40 pointer-events-none"
                         style={{
                           left: mousePosition.x,
-                          top: mousePosition.y + 40,
+                          top: mousePosition.y,
                           transform: "translate(-50%, -50%)",
                         }}
                       >
                         {draggedComponent === "heading" && (
-                          <h2 className="text-xl font-bold text-black bg-white p-2 rounded shadow-lg scale-110 transition-transform">
-                            Tiêu đề
-                          </h2>
+                          <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm shadow-lg scale-110 transition-transform">
+                            Tiêu Đề
+                          </button>
                         )}
                         {draggedComponent === "image" && (
-                          <div className="w-32 h-20 bg-gray-200 rounded flex items-center justify-center shadow-lg scale-110 transition-transform">
-                            <span className="text-gray-500">Hình ảnh</span>
-                          </div>
+                          <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm shadow-lg scale-110 transition-transform">
+                            Hình Ảnh
+                          </button>
                         )}
                         {draggedComponent === "paragraph" && (
-                          <p className="text-gray-700 bg-white p-2 rounded shadow-lg scale-110 transition-transform">
-                            Nội dung
-                          </p>
+                          <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm shadow-lg scale-110 transition-transform">
+                            Nội Dung
+                          </button>
                         )}
                         {draggedComponent === "button" && (
                           <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm shadow-lg scale-110 transition-transform">

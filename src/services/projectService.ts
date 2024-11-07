@@ -35,7 +35,9 @@ export const getProject = async (
       return JSON.parse(cachedData);
     }
 
-    const response = await strapiApi.get(`/projects/${id}`, { params });
+    const response = await strapiApi.get(`/projects/${id}?status=draft`, {
+      params,
+    });
     const data = response.data;
     await setKey(key, data);
     return data;
@@ -65,7 +67,9 @@ export const createProject = async (post: {
   }
 
   const pattern = `user:${token}:*`;
-  const response = await strapiApi.post("/projects", { data: post });
+  const response = await strapiApi.post("/projects", {
+    data: post,
+  });
   await delAll(pattern);
   return response.data;
 };
@@ -80,6 +84,7 @@ export const updateProject = async (
     default_page?: string;
     cover?: number | string | null;
     is_deleted?: boolean;
+    is_published?: boolean;
   },
 ) => {
   const cookieStore = await cookies();
@@ -91,7 +96,9 @@ export const updateProject = async (
 
   const keyProject = `projects:${id}`;
   const pattern = `user:${token}:*`;
-  const response = await strapiApi.put(`/projects/${id}`, { data: post });
+  const response = await strapiApi.put(`/projects/${id}`, {
+    data: post,
+  });
   const {
     data: { subdomain, domain },
   } = response.data;
