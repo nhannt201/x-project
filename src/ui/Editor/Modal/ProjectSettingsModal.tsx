@@ -14,7 +14,7 @@ import { NOT_ALLOWED_DOMAINS } from "@/utils/constant";
 
 // Chuỗi ngôn ngữ được giữ trong cùng file
 const strings = {
-  projectSettings: "Cài Đặt Dự Án",
+  projectSettings: "Cài Đặt Web",
   close: "Đóng",
   projectName: "Tên trang web",
   enterProjectName: "Nhập tên trang web",

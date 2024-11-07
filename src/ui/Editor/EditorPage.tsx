@@ -129,7 +129,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
       setShowMessage({
         shown: true,
         shownBackdrop: false,
-        message: "Đã lưu bản nháp của trang!",
+        message: "Đã lưu bản nháp mới!",
         severity: "success",
       });
     } catch (error) {

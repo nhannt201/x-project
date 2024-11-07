@@ -248,7 +248,7 @@ const Header: FC<HeaderProps> = ({
                     ? "bg-blue-500 text-white"
                     : "bg-gray-700 text-white hover:bg-gray-600"
                 } flex items-center justify-center`}
-                aria-label="Cài đặt dự án web"
+                aria-label="Cài đặt web"
               >
                 <FiSettings size={16} />
               </button>
