@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useEffect, useRef, useState } from "react";
+import React, { FC, useCallback, useEffect, useState } from "react";
 import {
   FiSave,
   FiEye,
@@ -7,8 +7,6 @@ import {
   FiArrowLeft,
   FiGlobe,
   FiFileText,
-  FiCheck,
-  FiX,
   FiSend,
 } from "react-icons/fi";
 
@@ -19,7 +17,7 @@ import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { publishProjectAction } from "@/app/actions/projectActions";
 import { publishPageAction } from "@/app/actions/pageActions";
-import Tooltip from "@mui/material/Tooltip"; // Import Tooltip từ MUI
+import Tooltip from "@mui/material/Tooltip";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -55,18 +53,10 @@ const Header: FC<HeaderProps> = ({
     projectId: string;
   }>();
 
-  // State để quản lý menu popover mở nào và anchor element
-  const [openMenu, setOpenMenu] = useState<"web" | "page" | null>(null);
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-
-  // Refs để quản lý timeout khi đóng menu
-  const closeMenuTimeout = useRef<NodeJS.Timeout | null>(null);
-
   const toggleSettings = () => {
     setIsSettingsOpen(!isSettingsOpen);
   };
 
-  // Định nghĩa pageListOptions và defaultPage
   const pageListOptions = projectData.page_layouts.map((page) => ({
     value: page.documentId,
     name: page.config.title,
@@ -80,7 +70,7 @@ const Header: FC<HeaderProps> = ({
     (page) => page.documentId === pageId,
   );
   const isPublishedPage = Boolean(currentPage?.is_published);
-
+  const isDraftPage = Boolean(currentPage?.is_draft); // Thêm dòng này
   const isPublishedWeb = projectData.is_published;
 
   const handleKeyDown = useCallback(
@@ -110,97 +100,89 @@ const Header: FC<HeaderProps> = ({
     };
   }, [handleKeyDown, showPreview]);
 
-  const handleMenuItemClick = async (action: string) => {
-    if (openMenu) {
-      try {
-        setShowMessage({ shownBackdrop: true });
+  const [isProcessing, setIsProcessing] = useState(false);
 
-        const publishAction = async (
-          id: string,
-          publish: boolean,
-          type: "web" | "page",
-        ) => {
-          if (type === "web") {
-            await publishProjectAction(id, publish);
-            setShowMessage({
-              shown: true,
-              shownBackdrop: false,
-              message: publish ? "Đã xuất bản web!" : "Đã hủy xuất bản web!",
-              severity: "success",
-            });
-          } else if (type === "page") {
-            await publishPageAction(id, projectId, publish);
-            setShowMessage({
-              shown: true,
-              shownBackdrop: false,
-              message: publish
-                ? "Đã xuất bản trang mới nhất!"
-                : "Đã hủy xuất bản trang!",
-              severity: "success",
-            });
-          }
-        };
+  const handleAction = async (
+    action: "publish" | "unpublish",
+    type: "web" | "page",
+  ) => {
+    if (isProcessing) return; // Ngăn chặn nhiều lần click liên tiếp
+    setIsProcessing(true);
+    try {
+      setShowMessage({ shownBackdrop: true });
 
-        if (openMenu === "web") {
-          await publishAction(projectId, action === "publish", "web");
-        } else if (openMenu === "page") {
-          await publishAction(pageId, action === "publish", "page");
-        }
-
-        router.refresh();
-      } catch (error) {
-        console.error("Error performing action:", error);
+      if (type === "web") {
+        await publishProjectAction(projectId, action === "publish");
         setShowMessage({
           shown: true,
           shownBackdrop: false,
           message:
-            "Không thể thực hiện yêu cầu của bạn vào lúc này. Vui lòng thử lại sau!",
-          severity: "error",
+            action === "publish" ? "Đã xuất bản web!" : "Đã hủy xuất bản web!",
+          severity: "success",
         });
-      } finally {
-        handleMenuClose();
+      } else if (type === "page") {
+        await publishPageAction(pageId, projectId, action === "publish");
+        setShowMessage({
+          shown: true,
+          shownBackdrop: false,
+          message:
+            action === "publish"
+              ? "Đã xuất bản trang mới nhất!"
+              : "Đã hủy xuất bản trang!",
+          severity: "success",
+        });
       }
+
+      router.refresh();
+    } catch (error) {
+      console.error("Error performing action:", error);
+      setShowMessage({
+        shown: true,
+        shownBackdrop: false,
+        message:
+          "Không thể thực hiện yêu cầu của bạn vào lúc này. Vui lòng thử lại sau!",
+        severity: "error",
+      });
+    } finally {
+      setIsProcessing(false);
     }
   };
 
-  // Hàm mở menu khi di chuột vào
-  const handleMenuOpen = (menu: "web" | "page") => () => {
-    // Nếu có timeout đang chờ đóng menu, hủy bỏ nó
-    if (closeMenuTimeout.current) {
-      clearTimeout(closeMenuTimeout.current);
-      closeMenuTimeout.current = null;
+  // Thêm hàm xử lý cho "Xuất bản phiên bản mới nhất"
+  const handlePublishLatestVersion = async () => {
+    if (isProcessing || !isDraftPage) return; // Chỉ thực hiện nếu đang xử lý và trang là nháp
+    setIsProcessing(true);
+    try {
+      setShowMessage({ shownBackdrop: true });
+      // Giả sử publishPageAction được sử dụng để xuất bản phiên bản mới nhất
+      await publishPageAction(pageId, projectId, true); // Tham số 'true' để chỉ xuất bản
+      setShowMessage({
+        shown: true,
+        shownBackdrop: false,
+        message: "Đã xuất bản phiên bản mới nhất!",
+        severity: "success",
+      });
+      router.refresh();
+    } catch (error) {
+      console.error("Error publishing latest version:", error);
+      setShowMessage({
+        shown: true,
+        shownBackdrop: false,
+        message:
+          "Không thể thực hiện yêu cầu của bạn vào lúc này. Vui lòng thử lại sau!",
+        severity: "error",
+      });
+    } finally {
+      setIsProcessing(false);
     }
-    setOpenMenu(menu);
   };
 
-  // Hàm đóng menu với timeout
-  const handleMenuClose = () => {
-    // Thiết lập timeout để đóng menu sau 200ms
-    closeMenuTimeout.current = setTimeout(() => {
-      setOpenMenu(null);
-      setAnchorEl(null);
-      closeMenuTimeout.current = null;
-    }, 200); // 200ms delay
-  };
-
-  // Thêm useEffect để đóng menu khi nhấp ra ngoài
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (anchorEl && !anchorEl.contains(event.target as Node) && openMenu) {
-        handleMenuClose();
-      }
-    };
-
-    if (openMenu) {
-      document.addEventListener("mousedown", handleClickOutside);
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside);
+  // Hàm xử lý cho nút "Xuất bản phiên bản mới nhất"
+  const handlePublishButtonClick = () => {
+    if (isDraftPage) {
+      handlePublishLatestVersion();
     }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [openMenu, anchorEl]);
+  };
 
   return (
     <>
@@ -213,7 +195,7 @@ const Header: FC<HeaderProps> = ({
             className="flex items-center space-x-2"
           >
             <Tooltip title="Quay về danh sách web">
-              <FiArrowLeft className="text-lg" />
+              <FiArrowLeft className="text-lg cursor-pointer" />
             </Tooltip>
           </Link>
           <Image
@@ -233,7 +215,7 @@ const Header: FC<HeaderProps> = ({
         </div>
 
         {/* Các nút nằm bên phải */}
-        <div className="flex items-center space-x-2 relative">
+        <div className="flex items-center space-x-2">
           <div
             className={`flex items-center space-x-2 ${
               showPreview && "invisible"
@@ -255,141 +237,102 @@ const Header: FC<HeaderProps> = ({
             </Tooltip>
 
             {/* Nút Xuất bản/Hủy xuất bản Web */}
-            <div
-              className="relative"
-              onMouseEnter={handleMenuOpen("web")}
-              onMouseLeave={handleMenuClose}
+            <Tooltip
+              title={isPublishedWeb ? "Hủy xuất bản web" : "Xuất bản web"}
+              placement="bottom"
             >
-              {/* Bỏ Tooltip ở đây */}
               <button
+                onClick={() =>
+                  handleAction(isPublishedWeb ? "unpublish" : "publish", "web")
+                }
                 className={`w-7 h-7 rounded flex items-center justify-center ${
                   isPublishedWeb
-                    ? "bg-gray-700 text-white hover:bg-gray-600"
-                    : "bg-gray-300 text-gray-700 hover:bg-gray-400"
-                }`}
+                    ? "bg-blue-500 text-white hover:bg-blue-600"
+                    : "bg-gray-700 text-white hover:bg-gray-600"
+                } transition-colors duration-200`}
                 aria-label={
                   isPublishedWeb ? "Hủy xuất bản web" : "Xuất bản web"
                 }
+                disabled={isProcessing} // Vô hiệu hóa khi đang xử lý
               >
-                <FiGlobe
-                  size={16}
-                  className={isPublishedWeb ? "text-white" : "text-gray-700"}
-                />
+                <FiGlobe size={16} />
               </button>
-
-              {/* Popover Menu cho Web */}
-              {openMenu === "web" && (
-                <div
-                  className="absolute top-full right-0 mt-1 w-48 bg-gray-800 text-white rounded shadow-lg z-50 transition ease-out duration-200"
-                  onMouseEnter={() => {
-                    // Khi chuột vào menu, hủy bỏ timeout đóng menu
-                    if (closeMenuTimeout.current) {
-                      clearTimeout(closeMenuTimeout.current);
-                      closeMenuTimeout.current = null;
-                    }
-                  }}
-                  onMouseLeave={handleMenuClose}
-                >
-                  <ul className="py-1">
-                    {isPublishedWeb ? (
-                      <li>
-                        <button
-                          onClick={() => handleMenuItemClick("unpublish")}
-                          className={`flex items-center w-full text-left px-4 py-2 hover:bg-red-600 text-sm whitespace-nowrap`}
-                        >
-                          <FiX className="mr-2" />
-                          Hủy xuất bản web
-                        </button>
-                      </li>
-                    ) : (
-                      <li>
-                        <button
-                          onClick={() => handleMenuItemClick("publish")}
-                          disabled={isPublishedWeb}
-                          className={`flex items-center w-full text-left px-4 py-2 hover:bg-blue-600 text-sm whitespace-nowrap`}
-                        >
-                          <FiCheck className="mr-2" />
-                          Xuất bản web
-                        </button>
-                      </li>
-                    )}
-                  </ul>
-                </div>
-              )}
-            </div>
-
-            <div className="w-px h-6 bg-gray-500 mx-2"></div>
+            </Tooltip>
 
             {/* Nút Xuất bản/Hủy xuất bản Trang */}
             {isPublishedWeb && (
-              <div
-                className="relative"
-                onMouseEnter={handleMenuOpen("page")}
-                onMouseLeave={handleMenuClose}
-              >
-                {/* Bỏ Tooltip ở đây */}
-                <button
-                  className={`w-7 h-7 rounded flex items-center justify-center ${
-                    isPublishedPage
-                      ? "bg-gray-700 text-white hover:bg-gray-600"
-                      : "bg-gray-300 text-gray-700 hover:bg-gray-400"
-                  }`}
-                  aria-label={
+              <>
+                <Tooltip
+                  title={
                     isPublishedPage ? "Hủy xuất bản trang" : "Xuất bản trang"
                   }
+                  placement="bottom"
                 >
-                  <FiFileText
-                    size={16}
-                    className={isPublishedPage ? "text-white" : "text-gray-700"}
-                  />
-                </button>
-
-                {/* Popover Menu cho Page */}
-                {openMenu === "page" && (
-                  <div
-                    className="absolute top-full right-0 mt-1 w-48 bg-gray-800 text-white rounded shadow-lg z-50 transition ease-out duration-200"
-                    onMouseEnter={() => {
-                      // Khi chuột vào menu, hủy bỏ timeout đóng menu
-                      if (closeMenuTimeout.current) {
-                        clearTimeout(closeMenuTimeout.current);
-                        closeMenuTimeout.current = null;
-                      }
-                    }}
-                    onMouseLeave={handleMenuClose}
+                  <button
+                    onClick={() =>
+                      handleAction(
+                        isPublishedPage ? "unpublish" : "publish",
+                        "page",
+                      )
+                    }
+                    className={`w-7 h-7 rounded flex items-center justify-center ${
+                      isPublishedPage
+                        ? "bg-blue-500 text-white hover:bg-blue-600"
+                        : "bg-gray-700 text-white hover:bg-gray-600"
+                    } transition-colors duration-200`}
+                    aria-label={
+                      isPublishedPage ? "Hủy xuất bản trang" : "Xuất bản trang"
+                    }
+                    disabled={isProcessing} // Vô hiệu hóa khi đang xử lý
                   >
-                    <ul className="py-1">
-                      {!isPublishedPage && (
-                        <li>
-                          <button
-                            onClick={() => handleMenuItemClick("publish")}
-                            className={`flex items-center w-full text-left px-4 py-2 hover:bg-blue-600 text-sm whitespace-nowrap`}
-                          >
-                            <FiSend className="mr-2" />
-                            Xuất bản trang mới
-                          </button>
-                        </li>
-                      )}
-                      <li>
-                        <button
-                          onClick={() => handleMenuItemClick("unpublish")}
-                          className={`flex items-center w-full text-left px-4 py-2 hover:bg-red-600 text-sm whitespace-nowrap `}
-                        >
-                          <FiX className="mr-2" />
-                          Hủy xuất bản trang
-                        </button>
-                      </li>
-                    </ul>
-                  </div>
-                )}
-              </div>
+                    <FiFileText size={16} />
+                  </button>
+                </Tooltip>
+
+                {/* Nút "Xuất bản phiên bản mới nhất" */}
+                <Tooltip
+                  title={
+                    !isPublishedPage
+                      ? "Trang chưa được xuất bản!"
+                      : isDraftPage
+                        ? "Xuất bản mới nhất"
+                        : "Trang đã ở bản mới nhất!"
+                  }
+                  placement="bottom"
+                >
+                  <span className="inline-block">
+                    <button
+                      onClick={handlePublishButtonClick}
+                      className={`w-7 h-7 rounded flex items-center justify-center ${
+                        isDraftPage && isPublishedPage
+                          ? "bg-gray-700 text-white hover:bg-gray-600"
+                          : "bg-gray-500 text-gray-300 cursor-not-allowed"
+                      } transition-colors duration-200`}
+                      aria-label={
+                        !isPublishedPage
+                          ? "Trang chưa được xuất bản!"
+                          : isDraftPage
+                            ? "Xuất bản mới nhất"
+                            : "Trang đã ở bản mới nhất!"
+                      }
+                      disabled={
+                        !isDraftPage || !isPublishedPage || isProcessing
+                      } // Vô hiệu hóa nếu không phải là nháp hoặc đang xử lý
+                    >
+                      <FiSend size={16} />
+                    </button>
+                  </span>
+                </Tooltip>
+              </>
             )}
 
             {/* Nút Lưu */}
             <Tooltip title="Lưu (Ctrl/Cmd + S)" placement="bottom">
               <button
                 onClick={handleSave}
-                className="w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center"
+                className="w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center transition-colors duration-200"
                 aria-label="Lưu"
+                disabled={isProcessing}
               >
                 <FiSave size={16} />
               </button>
@@ -412,7 +355,7 @@ const Header: FC<HeaderProps> = ({
               <Tooltip title="Xem trước" placement="bottom">
                 <button
                   onClick={handlePreview}
-                  className="w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center"
+                  className="w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center transition-colors duration-200"
                   aria-label="Xem trước"
                 >
                   <FiEye size={16} />

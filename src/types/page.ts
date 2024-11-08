@@ -13,6 +13,7 @@ export interface Page {
   publishedAt: string | null;
   locale: null | string;
   is_published: boolean;
+  is_draft: boolean;
 }
 
 export interface PageParams {

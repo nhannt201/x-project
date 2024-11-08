@@ -1,11 +1,6 @@
 "use server";
 
-import {
-  createPage,
-  getPage,
-  getPages,
-  updatePage,
-} from "@/services/pageServices";
+import { createPage, getPage, updatePage } from "@/services/pageServices";
 
 import { LayoutResponsive } from "@/types/layout";
 import { updateProject, getProject } from "@/services/projectService";
@@ -42,7 +37,9 @@ export async function duplicatePageAction({
   const { documentId: newPageId } = page.data;
 
   await updateProject(projectId, {
-    page_layouts: [newPageId, ...listPageId],
+    page_layouts: {
+      connect: [newPageId, ...listPageId],
+    },
   });
 
   return {
@@ -80,7 +77,9 @@ export async function createPageAction({
   const { documentId: newPageId } = page.data;
 
   await updateProject(projectId, {
-    page_layouts: [newPageId, ...listPageId],
+    page_layouts: {
+      connect: [newPageId, ...listPageId],
+    },
   });
 
   return {
@@ -135,10 +134,16 @@ export async function publishPageAction(
   status: boolean,
 ) {
   if (status) {
-    await updatePage(pageId, projectId, { is_published: true }, "published");
+    await updatePage(
+      pageId,
+      projectId,
+      { is_published: true, is_draft: false },
+      "published",
+    );
   } else {
-    await updatePage(pageId, projectId, { is_published: false }, "published");
-    await updatePage(pageId, projectId, { is_published: false }, "draft");
+    const objectUpdate = { is_published: false, is_draft: true };
+    await updatePage(pageId, projectId, objectUpdate, "published");
+    await updatePage(pageId, projectId, objectUpdate, "draft");
   }
   await updateProject(projectId, { is_published: true });
 

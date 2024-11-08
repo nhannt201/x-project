@@ -33,13 +33,14 @@ export const updatePage = async (
     data?: LayoutResponsive;
     is_deleted?: boolean;
     is_published?: boolean;
+    is_draft?: boolean;
   },
   status: "published" | "draft" = "draft",
 ) => {
   const key = `projects:${projectId}`;
   const response = await strapiApi.put(`/page-layouts/${id}?status=${status}`, {
     data: {
-      is_published: status === "published",
+      is_draft: status === "draft",
       ...post,
     },
   });

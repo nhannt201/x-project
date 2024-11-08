@@ -146,7 +146,7 @@ export async function createProjectAction({
   const { documentId: pageId } = page.data;
 
   await updateProject(projectId, {
-    page_layouts: [pageId],
+    page_layouts: { connect: pageId },
     default_page: { connect: pageId },
   });
 

@@ -80,11 +80,12 @@ export const updateProject = async (
     name?: string;
     subdomain?: string;
     domain?: string;
-    page_layouts?: string[];
+    page_layouts?: { connect?: string | string[] };
     default_page?: { connect?: string };
     cover?: number | string | null;
     is_deleted?: boolean;
     is_published?: boolean;
+    is_draft?: boolean;
   },
 ) => {
   const cookieStore = await cookies();
