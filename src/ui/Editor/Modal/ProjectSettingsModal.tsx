@@ -95,7 +95,12 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
   // Debounced function to check subdomain
   const debouncedCheckSubdomain = useRef(
     debounce(async (value: string) => {
-      if (value && isValidSubdomain(value)) {
+      // **Thêm điều kiện kiểm tra xem giá trị có khác với ban đầu hay không**
+      if (
+        value &&
+        isValidSubdomain(value) &&
+        value !== initialSettings.customSubdomain
+      ) {
         setField("isCheckingSubdomain", true);
         try {
           const { exists } = await checkSubdomainAction(value);
@@ -125,7 +130,12 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
   // Debounced function to check domain
   const debouncedCheckDomain = useRef(
     debounce(async (value: string) => {
-      if (value && isValidDomain(value)) {
+      // **Thêm điều kiện kiểm tra xem giá trị có khác với ban đầu hay không**
+      if (
+        value &&
+        isValidDomain(value) &&
+        value !== initialSettings.customDomain
+      ) {
         setField("isCheckingDomain", true);
         try {
           const { exists } = await checkDomainAction(value);
@@ -165,6 +175,15 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setField("customSubdomain", value);
     setField("subdomainExists", false);
 
+    if (value === initialSettings.customSubdomain) {
+      // **Nếu giá trị không thay đổi so với ban đầu, bỏ qua kiểm tra trùng lặp**
+      setField("errors", {
+        ...state.errors,
+        subdomain: "",
+      });
+      return;
+    }
+
     if (!value) {
       setField("errors", {
         ...state.errors,
@@ -198,6 +217,15 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
   const handleDomainChange = (value: string) => {
     setField("customDomain", value);
     setField("domainExists", false);
+
+    if (value === initialSettings.customDomain) {
+      // **Nếu giá trị không thay đổi so với ban đầu, bỏ qua kiểm tra trùng lặp**
+      setField("errors", {
+        ...state.errors,
+        domain: "",
+      });
+      return;
+    }
 
     if (value && !isValidDomain(value)) {
       let errorMsg = "";
@@ -263,7 +291,11 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
             newErrors.subdomain = "Tên miền phụ không hợp lệ.";
           }
         }
-        if (subdomainExists) {
+        // **Chỉ kiểm tra sự tồn tại nếu subdomain đã thay đổi so với ban đầu**
+        if (
+          customSubdomain !== initialSettings.customSubdomain &&
+          subdomainExists
+        ) {
           valid = false;
           newErrors.subdomain = "Tên miền phụ đã tồn tại.";
         }
@@ -282,7 +314,8 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
           newErrors.domain = "Tên miền không hợp lệ.";
         }
       }
-      if (domainExists) {
+      // **Chỉ kiểm tra sự tồn tại nếu domain đã thay đổi so với ban đầu**
+      if (customDomain !== initialSettings.customDomain && domainExists) {
         valid = false;
         newErrors.domain = "Tên miền đã tồn tại.";
       }

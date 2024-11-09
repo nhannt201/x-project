@@ -1,93 +1,17 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { headers } from "next/headers";
-import { getProjects } from "@/services/projectService";
 
-import _head from "lodash/head";
 import _trimStart from "lodash/trimStart";
 import _isEmpty from "lodash/isEmpty";
 
 import LayoutPublish from "../../../ui/Editor/Layout/LayoutPublish";
-import { Project } from "@/types/project";
 import { convertPageOptions } from "@/utils/projectUltils";
+import { determineDomainInfo, fetchProject } from "@/utils/subdomainUltils";
 
 interface SubdomainHandlerProps {
   searchParams: { path?: string };
 }
-
-// Hàm chia sẻ để lấy project
-const fetchProject = async (
-  domain: string,
-  isSubdomain: boolean,
-): Promise<Project> => {
-  const params = {
-    populate: ["default_page", "page_layouts"],
-    fields: ["name", "subdomain", "domain", "restrict_to_custom_domain"],
-    filters: {
-      is_deleted: {
-        $ne: true,
-      },
-      ...(isSubdomain
-        ? { subdomain: { $eq: domain } }
-        : { domain: { $eq: domain } }),
-    },
-  };
-  const res = await getProjects(params);
-
-  // Không tìm thấy project.
-  if (_isEmpty(res.data)) {
-    redirect(process.env.UYU_URL ?? "https://uyu.vn");
-  }
-
-  // Chỉ cho truy cập thông qua custom domain.
-  const project = _head(res.data) as Project;
-  if (project.restrict_to_custom_domain && isSubdomain) {
-    return notFound();
-  }
-
-  return project;
-};
-
-// Hàm để xác định displayName và isSubdomain
-const determineDomainInfo = (
-  hostWithoutPort: string,
-  isDev: boolean,
-  mainDomain: string,
-): { displayName: string; isSubdomain: boolean } => {
-  let displayName = "";
-  let isSubdomain = true;
-
-  if (isDev) {
-    // Trường hợp 'demo.localhost'
-    const parts = hostWithoutPort.split(".");
-    if (parts.length >= 2 && parts[parts.length - 1] === "localhost") {
-      displayName = parts.slice(0, -1).join(".");
-      isSubdomain = true;
-    } else {
-      // Custom domain trong môi trường dev
-      displayName = hostWithoutPort;
-      isSubdomain = false;
-    }
-  } else {
-    // Môi trường production
-    const mainDomainParts = mainDomain.split(".");
-    const hostParts = hostWithoutPort.split(".");
-    if (
-      hostParts.length > mainDomainParts.length &&
-      hostParts.slice(-mainDomainParts.length).join(".") === mainDomain
-    ) {
-      // Subdomain của mainDomain
-      displayName = hostParts.slice(0, -mainDomainParts.length).join(".");
-      isSubdomain = true;
-    } else {
-      // Custom domain
-      displayName = hostParts[0];
-      isSubdomain = false;
-    }
-  }
-
-  return { displayName, isSubdomain };
-};
 
 // Hàm generateMetadata
 export async function generateMetadata({
@@ -113,7 +37,7 @@ export async function generateMetadata({
     mainDomain,
   );
 
-  const project = await fetchProject(displayName, isSubdomain);
+  const project = await fetchProject(displayName, isSubdomain, path);
   const {
     page_layouts,
     default_page,
@@ -186,6 +110,7 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
   const { page_layouts, default_page } = await fetchProject(
     displayName,
     isSubdomain,
+    path,
   );
 
   const getPage = () => {

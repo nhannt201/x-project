@@ -1,0 +1,96 @@
+import { NextResponse } from "next/server";
+import { headers } from "next/headers";
+import { determineDomainInfo, fetchProject } from "@/utils/subdomainUltils";
+import { escapeXml } from "@/utils/xmlUtils";
+
+export async function GET(request: Request) {
+  const headersList = await headers();
+  const host = headersList.get("host") || "";
+  const hostWithoutPort = host.split(":")[0].toLowerCase();
+
+  const isDev = process.env.NODE_ENV === "development";
+  const mainDomain = isDev ? "localhost" : "uyu.vn";
+
+  if (hostWithoutPort === mainDomain) {
+    const listPath = ["/sign-in", "/sign-up", "/terms", "/privacy"];
+    const emptySitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  ${listPath
+    .map(
+      (url) => `
+  <url>
+    <loc>${escapeXml(`https://${mainDomain}${url}`)}</loc>
+  </url>
+  `,
+    )
+    .join("")}</urlset>`;
+
+    return new NextResponse(emptySitemap, {
+      headers: {
+        "Content-Type": "application/xml",
+      },
+    });
+  }
+
+  // Xác định subdomain
+  const { displayName, isSubdomain } = determineDomainInfo(
+    hostWithoutPort,
+    isDev,
+    mainDomain,
+  );
+
+  // Lấy path từ URL của request
+  const url = new URL(request.url);
+  const path = url.pathname; // Lấy đường dẫn sau tên miền
+
+  // Lấy thông tin project dựa trên subdomain và path
+  const project = await fetchProject(displayName, isSubdomain, path);
+  const { page_layouts, default_page } = project;
+
+  // Lấy tất cả các đường dẫn từ project và thêm dấu "/" ở đầu
+  const paths = page_layouts
+    .filter((p) => p.is_published)
+    .map((page) => {
+      const pagePath = page.config.path.startsWith("/")
+        ? page.config.path
+        : `/${page.config.path}`;
+      return {
+        loc: `https://${hostWithoutPort}${pagePath}`,
+        lastmod: page.publishedAt
+          ? new Date(page.publishedAt).toISOString()
+          : undefined,
+      };
+    })
+    .filter(Boolean);
+
+  // Thêm trang chủ nếu có default_page
+  if (default_page) {
+    paths.push({
+      loc: `https://${hostWithoutPort}/`,
+      lastmod: default_page.publishedAt
+        ? new Date(default_page.publishedAt).toISOString()
+        : undefined,
+    });
+  }
+
+  // Tạo nội dung sitemap.xml với escaping các entity
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  ${paths
+    .map(
+      (url) => `
+  <url>
+    <loc>${escapeXml(url.loc)}</loc>
+    ${url.lastmod ? `<lastmod>${escapeXml(url.lastmod)}</lastmod>` : ""}
+  </url>
+  `,
+    )
+    .join("")}
+</urlset>`;
+
+  return new NextResponse(sitemap, {
+    headers: {
+      "Content-Type": "application/xml",
+    },
+  });
+}

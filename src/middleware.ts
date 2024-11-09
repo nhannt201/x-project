@@ -27,11 +27,18 @@ export async function middleware(request: NextRequest) {
   // Loại bỏ cổng nếu có, ví dụ: 'localhost:3000' -> 'localhost'
   const hostWithoutPort = host.split(":")[0].toLowerCase();
 
-  // Kiểm tra nếu host là domain chính
-  const isMainDomain = hostWithoutPort === mainDomain;
-
   // Lấy đường dẫn của yêu cầu
   const { pathname } = request.nextUrl;
+
+  // Kiểm tra nếu yêu cầu là /robots.txt hoặc /sitemap.xml
+  if (pathname === "/robots.txt" || pathname === "/sitemap.xml") {
+    const url = request.nextUrl.clone();
+    url.pathname = `/subdomain-handler${pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
+  // Kiểm tra nếu host là domain chính
+  const isMainDomain = hostWithoutPort === mainDomain;
 
   // Nếu không phải domain chính, xử lý subdomain
   if (!isMainDomain) {
