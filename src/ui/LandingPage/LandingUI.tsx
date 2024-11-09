@@ -333,7 +333,7 @@ export default function LandingPageUI() {
           }
         };
         animate();
-      }, index * 3000);
+      }, index * 2500);
     });
   }, []);
 

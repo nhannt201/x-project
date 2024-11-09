@@ -22,7 +22,7 @@ const fetchProject = async (
 ): Promise<Project> => {
   const params = {
     populate: ["default_page", "page_layouts"],
-    fields: ["name", "subdomain", "domain"],
+    fields: ["name", "subdomain", "domain", "restrict_to_custom_domain"],
     filters: {
       is_deleted: {
         $ne: true,
@@ -39,7 +39,13 @@ const fetchProject = async (
     redirect(process.env.UYU_URL ?? "https://uyu.vn");
   }
 
-  return _head(res.data) as Project;
+  // Chỉ cho truy cập thông qua custom domain.
+  const project = _head(res.data) as Project;
+  if (project.restrict_to_custom_domain && isSubdomain) {
+    return notFound();
+  }
+
+  return project;
 };
 
 // Hàm để xác định displayName và isSubdomain
@@ -108,7 +114,12 @@ export async function generateMetadata({
   );
 
   const project = await fetchProject(displayName, isSubdomain);
-  const { page_layouts, default_page, name: siteName } = project;
+  const {
+    page_layouts,
+    default_page,
+    name: siteName,
+    is_show_search_engine,
+  } = project;
 
   const getPage = () => {
     if (path === "/") return default_page;
@@ -128,10 +139,14 @@ export async function generateMetadata({
     title: config.title,
     description: config.description,
     keywords: config.keywords,
+    robots: {
+      index: is_show_search_engine,
+      follow: is_show_search_engine,
+    },
     openGraph: {
       title: config.title,
       description: config.description,
-      url: `https://${hostWithoutPort}/${path || ""}`,
+      url: `https://${hostWithoutPort}${path === "/" ? "" : (path ?? "")}`,
       siteName: siteName,
       // images: [
       //     {

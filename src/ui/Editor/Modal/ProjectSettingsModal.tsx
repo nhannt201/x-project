@@ -1,74 +1,29 @@
 "use client";
 
+import React, { FC, useState, useEffect, useRef, useCallback } from "react";
+import { useParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import GeneralTab from "./ProjectSetting/GeneralTab";
+import AdvancedTab from "./ProjectSetting/AdvancedTab";
+import ActionButtons from "./ProjectSetting/ActionButtons";
+import { isValidSubdomain, isValidDomain } from "@/utils/projectUltils";
 import {
   updateProjectAction,
   checkSubdomainAction,
   checkDomainAction,
 } from "@/app/actions/projectActions";
-import { useParams } from "next/navigation";
-import React, { FC, useState, useEffect, useRef, useCallback } from "react";
-import { FiCheckCircle, FiAlertCircle, FiChevronRight } from "react-icons/fi";
 import debounce from "lodash.debounce";
-import { useRouter } from "next/navigation";
-import { NOT_ALLOWED_DOMAINS } from "@/utils/constant";
-
-// Chuỗi ngôn ngữ được giữ trong cùng file
-const strings = {
-  projectSettings: "Cài Đặt Web",
-  close: "Đóng",
-  projectName: "Tên trang web",
-  enterProjectName: "Nhập tên trang web",
-  projectNameTooLong: "Tên trang web không được vượt quá 25 ký tự.",
-  projectNameRequired: "Tên trang web không được để trống.",
-  customSubdomain: "Tên miền phụ",
-  enterCustomSubdomain: "Nhập tên miền phụ",
-  customDomain: "Tên miền tùy chỉnh",
-  enterCustomDomain: "Nhập tên miền tùy chỉnh (ví dụ: example.com)",
-  defaultPage: "Trang mặc định",
-  dnsInstructions: "Hướng Dẫn Cài Đặt DNS",
-  saveChanges: "Lưu Thay Đổi",
-  cancel: "Hủy Bỏ",
-  validatingSubdomain: "Đang kiểm tra tên miền phụ...",
-  validatingDomain: "Đang kiểm tra tên miền...",
-  subdomainInvalid:
-    "Tên miền phụ không hợp lệ. Chỉ cho phép chữ thường, số và dấu gạch ngang mà không có dấu chấm.",
-  subdomainTooShort: "Tên miền phụ phải có ít nhất 5 ký tự.",
-  subdomainTooLong: "Tên miền phụ không được vượt quá 63 ký tự.",
-  subdomainExists: "Tên miền phụ đã tồn tại. Vui lòng chọn subdomain khác.",
-  subdomainValid: "Tên miền phụ hợp lệ.",
-  domainInvalid:
-    "Tên miền không hợp lệ. Vui lòng nhập tên miền gốc mà không có subdomain và không nằm trong danh sách bị cấm.",
-  domainTooShort: "Tên miền phải có ít nhất 3 ký tự.",
-  domainTooLong: "Tên miền không được vượt quá 253 ký tự.",
-  domainExists: "Tên miền đã tồn tại. Vui lòng chọn tên miền khác.",
-  domainValid: "Tên miền hợp lệ.",
-  dnsGuide: "Các bước cài đặt DNS:",
-  dnsStep1:
-    "Đăng nhập vào tài khoản quản lý DNS của bạn tại nhà cung cấp tên miền (ví dụ: GoDaddy, Namecheap, Cloudflare, v.v.).",
-  dnsStep2: "Đi tới phần quản lý DNS cho tên miền bạn muốn kết nối.",
-  dnsStep3: "Thêm một bản ghi CNAME mới:",
-  dnsStep3a: "Tên: @ hoặc tên subdomain bạn đã nhập.",
-  dnsStep3b: "Loại: CNAME",
-  dnsStep3c: "Giá trị: uyu.vn",
-  dnsStep3d: "TTL: Mặc định hoặc 1 giờ.",
-  dnsStep4:
-    "Lưu các thay đổi và chờ khoảng từ 5 phút đến 48 giờ để các thay đổi DNS được cập nhật toàn cầu.",
-  dnsStep5:
-    "Kiểm tra kết nối tên miền của bạn trong trang cài đặt của dự án này để xác nhận rằng tên miền đã được kết nối thành công.",
-  dnsNote:
-    "Lưu ý: Các bước cụ thể có thể khác nhau tùy thuộc vào nhà cung cấp dịch vụ tên miền của bạn. Nếu gặp khó khăn, vui lòng tham khảo tài liệu hỗ trợ của nhà cung cấp hoặc liên hệ với bộ phận hỗ trợ kỹ thuật của chúng tôi.",
-  errorCheckingSubdomain: "Đã xảy ra lỗi khi kiểm tra subdomain.",
-  errorCheckingDomain: "Đã xảy ra lỗi khi kiểm tra tên miền.",
-};
 
 interface ProjectSettingsModalProps {
   onClose: () => void;
-  initialSettings?: {
+  initialSettings: {
     projectName: string;
     customSubdomain: string;
     customDomain: string;
     defaultPage: { name: string; value: string };
     pageListOptions: { name: string; value: string }[];
+    restrictAccess: boolean;
+    isPublicWeb: boolean;
   };
 }
 
@@ -81,11 +36,14 @@ interface State {
     projectName?: string;
     subdomain: string;
     domain: string;
+    dns?: string;
   };
   isCheckingSubdomain: boolean;
   subdomainExists: boolean;
   isCheckingDomain: boolean;
   domainExists: boolean;
+  restrictAccess: boolean;
+  isPublicWeb: boolean;
 }
 
 const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
@@ -95,18 +53,20 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
   const { projectId } = useParams<{ projectId: string }>();
   const [activeTab, setActiveTab] = useState<"general" | "advanced">("general");
   const [state, setState] = useState<State>({
-    projectName: initialSettings?.projectName || "",
-    customSubdomain: initialSettings?.customSubdomain || "",
-    customDomain: initialSettings?.customDomain || "",
-    defaultPage: initialSettings?.defaultPage || {
+    projectName: initialSettings.projectName || "",
+    customSubdomain: initialSettings.customSubdomain || "",
+    customDomain: initialSettings.customDomain || "",
+    defaultPage: initialSettings.defaultPage || {
       name: "Không có",
       value: "",
     },
-    errors: { subdomain: "", domain: "", projectName: "" },
+    errors: { subdomain: "", domain: "", dns: "" },
     isCheckingSubdomain: false,
     subdomainExists: false,
     isCheckingDomain: false,
     domainExists: false,
+    restrictAccess: initialSettings.restrictAccess ?? false,
+    isPublicWeb: initialSettings.isPublicWeb,
   });
   const {
     projectName,
@@ -118,6 +78,8 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     subdomainExists,
     isCheckingDomain,
     domainExists,
+    restrictAccess,
+    isPublicWeb,
   } = state;
   const router = useRouter();
   const firstInputRef = useRef<HTMLInputElement>(null);
@@ -130,52 +92,22 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setState((prev) => ({ ...prev, [field]: value }));
   }, []);
 
-  const validateSubdomain = (value: string): boolean => {
-    // Kiểm tra độ dài
-    if (value.length < 5 || value.length > 63) {
-      return false;
-    }
-    // Kiểm tra định dạng
-    const regex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-    return regex.test(value);
-  };
-
-  const validateDomain = (value: string): boolean => {
-    // Kiểm tra độ dài
-    if (value.length < 3 || value.length > 253) {
-      return false;
-    }
-    // Kiểm tra định dạng
-    const regex = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/;
-    const isValidFormat = regex.test(value);
-    const isAllowed = !NOT_ALLOWED_DOMAINS.some((disallowed) =>
-      value.endsWith(disallowed),
-    );
-    return isValidFormat && isAllowed;
-  };
-
+  // Debounced function to check subdomain
   const debouncedCheckSubdomain = useRef(
     debounce(async (value: string) => {
-      if (value && validateSubdomain(value)) {
+      if (value && isValidSubdomain(value)) {
         setField("isCheckingSubdomain", true);
         try {
-          const response = await checkSubdomainAction(value);
-          setField("subdomainExists", response.exists);
-          if (response.exists) {
-            setField("errors", {
-              ...state.errors,
-              subdomain: strings.subdomainExists,
-            });
-          } else {
-            setField("errors", {
-              ...state.errors,
-              subdomain: "",
-            });
-          }
+          const { exists } = await checkSubdomainAction(value);
+          setField("subdomainExists", exists);
+          setField("errors", {
+            ...state.errors,
+            subdomain: exists ? "Tên miền phụ đã tồn tại." : "",
+          });
         } catch {
           setField("errors", {
             ...state.errors,
-            subdomain: strings.errorCheckingSubdomain,
+            subdomain: "Lỗi khi kiểm tra tên miền phụ.",
           });
         } finally {
           setField("isCheckingSubdomain", false);
@@ -190,28 +122,22 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     }, 500),
   ).current;
 
+  // Debounced function to check domain
   const debouncedCheckDomain = useRef(
     debounce(async (value: string) => {
-      if (value && validateDomain(value)) {
+      if (value && isValidDomain(value)) {
         setField("isCheckingDomain", true);
         try {
-          const response = await checkDomainAction(value);
-          setField("domainExists", response.exists);
-          if (response.exists) {
-            setField("errors", {
-              ...state.errors,
-              domain: strings.domainExists,
-            });
-          } else {
-            setField("errors", {
-              ...state.errors,
-              domain: "",
-            });
-          }
+          const { exists } = await checkDomainAction(value);
+          setField("domainExists", exists);
+          setField("errors", {
+            ...state.errors,
+            domain: exists ? "Tên miền đã tồn tại." : "",
+          });
         } catch {
           setField("errors", {
             ...state.errors,
-            domain: strings.errorCheckingDomain,
+            domain: "Lỗi khi kiểm tra tên miền.",
           });
         } finally {
           setField("isCheckingDomain", false);
@@ -226,36 +152,40 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     }, 500),
   ).current;
 
-  const handleSubdomainChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.toLowerCase();
+  // Handlers for changes
+  const handleProjectNameChange = (value: string) => {
+    setField("projectName", value);
+    setField("errors", {
+      ...state.errors,
+      projectName: "",
+    });
+  };
+
+  const handleSubdomainChange = (value: string) => {
     setField("customSubdomain", value);
     setField("subdomainExists", false);
 
     if (!value) {
       setField("errors", {
         ...state.errors,
-        subdomain: strings.customSubdomain + " " + strings.projectNameRequired,
+        subdomain: "Tên không được để trống.",
       });
       return;
     }
 
-    if (!validateSubdomain(value)) {
+    if (!isValidSubdomain(value)) {
+      let errorMsg = "";
       if (value.length < 5) {
-        setField("errors", {
-          ...state.errors,
-          subdomain: strings.subdomainTooShort,
-        });
+        errorMsg = "Tối thiểu 5 ký tự.";
       } else if (value.length > 63) {
-        setField("errors", {
-          ...state.errors,
-          subdomain: strings.subdomainTooLong,
-        });
+        errorMsg = "Tối đa 63 ký tự.";
       } else {
-        setField("errors", {
-          ...state.errors,
-          subdomain: strings.subdomainInvalid,
-        });
+        errorMsg = "Tên miền phụ không hợp lệ.";
       }
+      setField("errors", {
+        ...state.errors,
+        subdomain: errorMsg,
+      });
     } else {
       setField("errors", {
         ...state.errors,
@@ -265,28 +195,23 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     }
   };
 
-  const handleDomainChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.toLowerCase();
+  const handleDomainChange = (value: string) => {
     setField("customDomain", value);
     setField("domainExists", false);
 
-    if (value && !validateDomain(value)) {
+    if (value && !isValidDomain(value)) {
+      let errorMsg = "";
       if (value.length < 3) {
-        setField("errors", {
-          ...state.errors,
-          domain: strings.domainTooShort,
-        });
+        errorMsg = "Tối thiểu 3 ký tự.";
       } else if (value.length > 253) {
-        setField("errors", {
-          ...state.errors,
-          domain: strings.domainTooLong,
-        });
+        errorMsg = "Tối đa 253 ký tự.";
       } else {
-        setField("errors", {
-          ...state.errors,
-          domain: strings.domainInvalid,
-        });
+        errorMsg = "Tên miền không hợp lệ.";
       }
+      setField("errors", {
+        ...state.errors,
+        domain: errorMsg,
+      });
     } else {
       setField("errors", {
         ...state.errors,
@@ -296,58 +221,70 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRestrictAccessChange = (value: boolean) => {
+    setField("restrictAccess", value);
+  };
 
+  const handleDefaultPageChange = (value: { name: string; value: string }) => {
+    setField("defaultPage", value);
+  };
+
+  const handleVisibilityChange = (value: boolean) => {
+    setField("isPublicWeb", value);
+  };
+
+  // Handler to save changes
+  const handleSave = async () => {
     let valid = true;
-    const newErrors: State["errors"] = { ...state.errors };
+    const newErrors = { ...state.errors };
 
     // Kiểm tra tên dự án
     if (!projectName.trim()) {
       valid = false;
-      newErrors.projectName = strings.projectNameRequired;
+      newErrors.projectName = "Tên không được để trống.";
     } else if (projectName.length > 25) {
       valid = false;
-      newErrors.projectName = strings.projectNameTooLong;
+      newErrors.projectName = "Tên không quá 25 ký tự.";
     }
 
-    // Kiểm tra subdomain (bắt buộc)
-    if (!customSubdomain.trim()) {
-      valid = false;
-      newErrors.subdomain =
-        strings.customSubdomain + " " + strings.projectNameRequired;
-    } else {
-      if (!validateSubdomain(customSubdomain)) {
+    // Kiểm tra subdomain nếu không hạn chế truy cập qua tên miền tùy chỉnh
+    if (!restrictAccess) {
+      if (!customSubdomain.trim()) {
         valid = false;
-        if (customSubdomain.length < 5) {
-          newErrors.subdomain = strings.subdomainTooShort;
-        } else if (customSubdomain.length > 63) {
-          newErrors.subdomain = strings.subdomainTooLong;
-        } else {
-          newErrors.subdomain = strings.subdomainInvalid;
+        newErrors.subdomain = "Tên không được để trống.";
+      } else {
+        if (!isValidSubdomain(customSubdomain)) {
+          valid = false;
+          if (customSubdomain.length < 5) {
+            newErrors.subdomain = "Tối thiểu 5 ký tự.";
+          } else if (customSubdomain.length > 63) {
+            newErrors.subdomain = "Tối đa 63 ký tự.";
+          } else {
+            newErrors.subdomain = "Tên miền phụ không hợp lệ.";
+          }
+        }
+        if (subdomainExists) {
+          valid = false;
+          newErrors.subdomain = "Tên miền phụ đã tồn tại.";
         }
       }
-      if (subdomainExists) {
-        valid = false;
-        newErrors.subdomain = strings.subdomainExists;
-      }
     }
 
-    // Kiểm tra domain (chỉ nếu customDomain không trống)
+    // Kiểm tra domain
     if (customDomain) {
-      if (!validateDomain(customDomain)) {
+      if (!isValidDomain(customDomain)) {
         valid = false;
         if (customDomain.length < 3) {
-          newErrors.domain = strings.domainTooShort;
+          newErrors.domain = "Tối thiểu 3 ký tự.";
         } else if (customDomain.length > 253) {
-          newErrors.domain = strings.domainTooLong;
+          newErrors.domain = "Tối đa 253 ký tự.";
         } else {
-          newErrors.domain = strings.domainInvalid;
+          newErrors.domain = "Tên miền không hợp lệ.";
         }
       }
       if (domainExists) {
         valid = false;
-        newErrors.domain = strings.domainExists;
+        newErrors.domain = "Tên miền đã tồn tại.";
       }
     }
 
@@ -355,19 +292,38 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
 
     if (valid) {
       try {
-        await updateProjectAction(projectId, {
+        const payload = {
           name: projectName,
           subdomain: customSubdomain,
           domain: customDomain,
           default_page: defaultPage.value,
-        });
+          restrict_to_custom_domain: restrictAccess,
+          is_show_search_engine: isPublicWeb,
+        };
+        await updateProjectAction(projectId, payload);
         router.refresh();
         onClose();
       } catch (error) {
-        console.error("Đã xảy ra lỗi khi cập nhật dự án:", error);
+        console.error("Lỗi khi cập nhật dự án:", error);
+        // Bạn có thể thêm xử lý lỗi ở đây, ví dụ hiển thị thông báo lỗi cho người dùng
       }
     }
   };
+
+  const isSaveDisabled =
+    isCheckingSubdomain ||
+    isCheckingDomain ||
+    !!errors.subdomain ||
+    !!errors.domain ||
+    !!errors.dns ||
+    projectName.trim() === "" ||
+    (!restrictAccess && customSubdomain.trim() === "") ||
+    domainExists ||
+    subdomainExists ||
+    (customSubdomain.length > 0 &&
+      (customSubdomain.length < 5 || customSubdomain.length > 63)) ||
+    (customDomain.length > 0 &&
+      (customDomain.length < 3 || customDomain.length > 253));
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
@@ -376,7 +332,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 focus:outline-none"
-          aria-label={strings.close}
+          aria-label="Đóng"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -394,9 +350,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
           </svg>
         </button>
 
-        <h2 className="text-2xl font-bold mb-4 text-left">
-          {strings.projectSettings}
-        </h2>
+        <h2 className="text-2xl font-bold mb-4 text-left">Cài Đặt Web</h2>
 
         {/* Tabs */}
         <div className="mb-4 border-b border-gray-200">
@@ -425,294 +379,46 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
         </div>
 
         {/* Nội Dung Form với cuộn nếu cần */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          className="flex-1 overflow-y-auto"
+        >
           {activeTab === "general" && (
-            <div className="space-y-4">
-              {/* Tên Dự Án */}
-              <div className="mb-4">
-                <label
-                  htmlFor="projectName"
-                  className="block text-sm font-medium mb-1"
-                >
-                  {strings.projectName}
-                </label>
-                <input
-                  type="text"
-                  id="projectName"
-                  ref={firstInputRef}
-                  className={`w-full p-2 px-4 border ${
-                    errors.projectName ? "border-red-500" : "border-gray-300"
-                  } rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
-                  placeholder={strings.enterProjectName}
-                  value={projectName}
-                  onChange={(e) =>
-                    setState((prev) => ({
-                      ...prev,
-                      projectName: e.target.value.slice(0, 25), // Giới hạn 25 ký tự
-                      errors: {
-                        ...prev.errors,
-                        projectName: "", // Xóa lỗi khi người dùng nhập
-                      },
-                    }))
-                  }
-                  required
-                  maxLength={25} // Thêm thuộc tính maxLength
-                />
-                <div className="flex justify-between mt-1">
-                  {errors.projectName && (
-                    <p className="text-sm text-red-600 flex items-center">
-                      <FiAlertCircle className="mr-1" />
-                      {errors.projectName}
-                    </p>
-                  )}
-                  <p
-                    className={`text-sm ${
-                      projectName.length === 25
-                        ? "text-red-600"
-                        : "text-gray-500"
-                    }`}
-                  >
-                    {projectName.length}/25 ký tự
-                  </p>
-                </div>
-              </div>
-
-              {/* Subdomain Tùy Chỉnh (Bắt Buộc) */}
-              <div className="mb-4">
-                <label
-                  htmlFor="customSubdomain"
-                  className="block text-sm font-medium mb-1"
-                >
-                  {strings.customSubdomain}
-                </label>
-                <div className="flex">
-                  <input
-                    type="text"
-                    id="customSubdomain"
-                    className={`flex-1 p-2 px-4 border ${
-                      errors.subdomain ? "border-red-500" : "border-gray-300"
-                    } rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
-                    placeholder={strings.enterCustomSubdomain}
-                    value={customSubdomain}
-                    onChange={handleSubdomainChange}
-                    required // Thêm thuộc tính required
-                  />
-                  <span className="inline-flex items-center px-3 py-2 bg-gray-200 text-gray-700 border border-l-0 border-gray-300 rounded-r-md">
-                    .uyu.vn
-                  </span>
-                </div>
-                {isCheckingSubdomain && (
-                  <p className="mt-1 text-sm text-blue-600 flex items-center">
-                    {strings.validatingSubdomain}
-                  </p>
-                )}
-                {errors.subdomain ? (
-                  <p className="mt-1 text-sm text-red-600 flex items-center">
-                    <FiAlertCircle className="mr-1" />
-                    {errors.subdomain}
-                  </p>
-                ) : (
-                  customSubdomain &&
-                  !isCheckingSubdomain &&
-                  !subdomainExists && (
-                    <p className="mt-1 text-sm text-green-600 flex items-center">
-                      <FiCheckCircle className="mr-1" />
-                      {strings.subdomainValid}
-                    </p>
-                  )
-                )}
-              </div>
-
-              {/* Trang Mặc Định */}
-              <div className="mb-4">
-                <label
-                  htmlFor="defaultPage"
-                  className="block text-sm font-medium mb-1"
-                >
-                  {strings.defaultPage}
-                </label>
-                <select
-                  id="defaultPage"
-                  className="w-full p-2 px-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  value={defaultPage.value}
-                  onChange={(e) =>
-                    setState((prev) => ({
-                      ...prev,
-                      defaultPage: {
-                        name: e.target.options[e.target.selectedIndex].text,
-                        value: e.target.value,
-                      },
-                    }))
-                  }
-                  required // Thêm thuộc tính required
-                >
-                  <option value="" disabled>
-                    -- Chọn Trang Mặc Định --
-                  </option>
-                  {initialSettings?.pageListOptions.map((o) => (
-                    <option value={o.value} key={o.value}>
-                      {o.name}
-                    </option>
-                  ))}
-                </select>
-                {/*{errors.defaultPage && (*/}
-                {/*  <p className="mt-1 text-sm text-red-600 flex items-center">*/}
-                {/*    <FiAlertCircle className="mr-1" />*/}
-                {/*    {errors.defaultPage}*/}
-                {/*  </p>*/}
-                {/*)}*/}
-              </div>
-            </div>
+            <GeneralTab
+              projectName={projectName}
+              onProjectNameChange={handleProjectNameChange}
+              projectNameError={errors.projectName}
+              customSubdomain={customSubdomain}
+              onCustomSubdomainChange={handleSubdomainChange}
+              subdomainError={errors.subdomain}
+              isCheckingSubdomain={isCheckingSubdomain}
+              subdomainExists={subdomainExists}
+              defaultPage={defaultPage}
+              onDefaultPageChange={handleDefaultPageChange}
+              defaultPageOptions={initialSettings?.pageListOptions || []}
+            />
           )}
 
           {activeTab === "advanced" && (
-            <div className="space-y-4">
-              {/* Tên Miền Tùy Chỉnh */}
-              <div className="mb-4">
-                <label
-                  htmlFor="customDomain"
-                  className="block text-sm font-medium mb-1"
-                >
-                  {strings.customDomain}
-                </label>
-                <input
-                  type="text"
-                  id="customDomain"
-                  className={`w-full p-2 px-4 border ${
-                    errors.domain ? "border-red-500" : "border-gray-300"
-                  } rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
-                  placeholder={strings.enterCustomDomain}
-                  value={customDomain}
-                  onChange={handleDomainChange}
-                />
-                {isCheckingDomain && (
-                  <p className="mt-1 text-sm text-blue-600 flex items-center">
-                    {strings.validatingDomain}
-                  </p>
-                )}
-                {errors.domain ? (
-                  <p className="mt-1 text-sm text-red-600 flex items-center">
-                    <FiAlertCircle className="mr-1" />
-                    {errors.domain}
-                  </p>
-                ) : (
-                  customDomain &&
-                  !isCheckingDomain &&
-                  !domainExists && (
-                    <p className="mt-1 text-sm text-green-600 flex items-center">
-                      <FiCheckCircle className="mr-1" />
-                      {strings.domainValid}
-                    </p>
-                  )
-                )}
-              </div>
-
-              {/* Hướng Dẫn DNS */}
-              <div className="bg-gray-100 p-4 rounded-md">
-                <h4 className="text-lg font-semibold mb-2 flex items-center">
-                  <FiChevronRight className="mr-2 text-blue-600" />
-                  {strings.dnsInstructions}
-                </h4>
-                <ol className="list-decimal list-inside space-y-3 text-sm">
-                  <li>
-                    <span className="font-medium">Đăng nhập</span> vào tài khoản
-                    quản lý DNS của bạn tại nhà cung cấp tên miền (ví dụ:
-                    GoDaddy, Namecheap, Cloudflare, v.v.).
-                  </li>
-                  <li>
-                    <span className="font-medium">Đi tới phần quản lý DNS</span>{" "}
-                    cho tên miền bạn muốn kết nối.
-                  </li>
-                  <li>
-                    <span className="font-medium">
-                      Thêm một bản ghi CNAME mới:
-                    </span>
-                    <ul className="list-disc list-inside mt-2 ml-4 space-y-1">
-                      <li>
-                        <span className="font-semibold">Tên:</span>{" "}
-                        <code>@</code> hoặc tên subdomain bạn đã nhập.
-                      </li>
-                      <li>
-                        <span className="font-semibold">Loại:</span> CNAME
-                      </li>
-                      <li>
-                        <span className="font-semibold">Giá trị:</span>{" "}
-                        <code>uyu.vn</code>
-                      </li>
-                      <li>
-                        <span className="font-semibold">TTL:</span> Mặc định
-                        hoặc 1 giờ.
-                      </li>
-                    </ul>
-                  </li>
-                  <li>
-                    <span className="font-medium">Lưu các thay đổi</span> và chờ
-                    khoảng từ 5 phút đến 48 giờ để các thay đổi DNS được cập
-                    nhật toàn cầu.
-                  </li>
-                  <li>
-                    <span className="font-medium">Kiểm tra kết nối</span> tên
-                    miền của bạn trong trang cài đặt của dự án này để xác nhận
-                    rằng tên miền đã được kết nối thành công.
-                  </li>
-                </ol>
-                <p className="mt-3 text-sm text-gray-700">
-                  <strong>Lưu ý:</strong> Các bước cụ thể có thể khác nhau tùy
-                  thuộc vào nhà cung cấp dịch vụ tên miền của bạn. Nếu gặp khó
-                  khăn, vui lòng tham khảo tài liệu hỗ trợ của nhà cung cấp hoặc
-                  liên hệ với bộ phận hỗ trợ kỹ thuật của chúng tôi.
-                </p>
-              </div>
-            </div>
+            <AdvancedTab
+              customDomain={customDomain}
+              onCustomDomainChange={handleDomainChange}
+              domainError={errors.domain}
+              isCheckingDomain={isCheckingDomain}
+              domainExists={domainExists}
+              onRestrictAccessChange={handleRestrictAccessChange}
+              restrictAccess={restrictAccess}
+              onVisibilityChange={handleVisibilityChange}
+              isPublic={isPublicWeb}
+            />
           )}
 
           {/* Nút Hành Động */}
-          <div className="mt-6 flex justify-end space-x-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500"
-            >
-              {strings.cancel}
-            </button>
-            <button
-              type="submit"
-              className={`px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                isCheckingSubdomain ||
-                isCheckingDomain ||
-                !!errors.subdomain ||
-                !!errors.domain ||
-                projectName.trim() === "" ||
-                customSubdomain.trim() === "" ||
-                domainExists ||
-                subdomainExists ||
-                (customSubdomain.length > 0 &&
-                  (customSubdomain.length < 5 ||
-                    customSubdomain.length > 63)) ||
-                (customDomain.length > 0 &&
-                  (customDomain.length < 3 || customDomain.length > 253))
-                  ? "opacity-50 cursor-not-allowed"
-                  : ""
-              }`}
-              disabled={
-                isCheckingSubdomain ||
-                isCheckingDomain ||
-                !!errors.subdomain ||
-                !!errors.domain ||
-                projectName.trim() === "" ||
-                customSubdomain.trim() === "" || // Bắt buộc customSubdomain
-                domainExists ||
-                subdomainExists ||
-                (customSubdomain.length > 0 &&
-                  (customSubdomain.length < 5 ||
-                    customSubdomain.length > 63)) ||
-                (customDomain.length > 0 &&
-                  (customDomain.length < 3 || customDomain.length > 253))
-              }
-            >
-              {strings.saveChanges}
-            </button>
-          </div>
+          <ActionButtons
+            onCancel={onClose}
+            onSave={handleSave}
+            isDisabled={isSaveDisabled}
+          />
         </form>
       </div>
     </div>

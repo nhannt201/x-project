@@ -345,7 +345,7 @@ const Header: FC<HeaderProps> = ({
               <Tooltip title="Chỉnh sửa" placement="bottom">
                 <button
                   onClick={handleEdit}
-                  className="w-7 h-7 rounded bg-gray-200 text-gray-800 hover:bg-gray-300 transition duration-300 flex items-center justify-center"
+                  className="w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center transition-colors duration-200"
                   aria-label="Chỉnh sửa"
                 >
                   <FiEdit size={16} />
@@ -376,6 +376,8 @@ const Header: FC<HeaderProps> = ({
             customDomain: projectData.domain || "",
             defaultPage,
             pageListOptions,
+            restrictAccess: projectData.restrict_to_custom_domain,
+            isPublicWeb: projectData.is_show_search_engine,
           }}
         />
       )}

@@ -15,6 +15,8 @@ export interface Project {
   locale: null | string;
   cover: ImageData | null;
   is_published: boolean;
+  restrict_to_custom_domain: boolean;
+  is_show_search_engine: boolean;
 }
 
 export interface ProjectParams {

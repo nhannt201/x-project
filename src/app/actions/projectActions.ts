@@ -196,6 +196,8 @@ export async function updateProjectAction(
     subdomain: string;
     domain?: string;
     default_page?: string;
+    restrict_to_custom_domain?: boolean;
+    is_show_search_engine?: boolean;
   },
 ) {
   if (!isValidSubdomain(data.subdomain)) {
@@ -263,6 +265,7 @@ export async function checkDomainAction(domain: string) {
       },
     },
   });
+  console.log(projects, "projectszz");
 
   const exists = !isEmpty(projects.data);
   return { exists, domain };
