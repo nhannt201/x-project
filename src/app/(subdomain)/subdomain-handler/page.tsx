@@ -53,13 +53,32 @@ export async function generateMetadata({
     if (_isEmpty(pageByPath)) return notFound();
     return pageByPath;
   };
-  const { config, is_published } = getPage();
+  const { config, is_published, publishedAt } = getPage();
 
   if (!is_published) {
     return notFound();
   }
 
+  const images = [];
+
+  if (config.thumbnailUrl) {
+    images.push({
+      url: process.env.CDN_URL + config.thumbnailUrl,
+      width: 1200,
+      height: 630,
+    });
+  }
+
+  if (config.avatarUrl) {
+    images.push({
+      url: process.env.CDN_URL + config.avatarUrl,
+      width: 1200,
+      height: 1200,
+    });
+  }
+
   return {
+    metadataBase: new URL(`https://${hostWithoutPort}`),
     title: config.title,
     description: config.description,
     keywords: config.keywords,
@@ -67,19 +86,19 @@ export async function generateMetadata({
       index: is_show_search_engine,
       follow: is_show_search_engine,
     },
+    alternates: {
+      canonical: `https://${hostWithoutPort}${path === "/" ? "" : (path ?? "")}`,
+    },
     openGraph: {
       title: config.title,
       description: config.description,
       url: `https://${hostWithoutPort}${path === "/" ? "" : (path ?? "")}`,
       siteName: siteName,
-      // images: [
-      //     {
-      //         url: 'https://example.com/image.jpg',
-      //         width: 800,
-      //         height: 600,
-      //         alt: 'Mô tả hình ảnh',
-      //     },
-      // ],
+      images,
+      locale: "vi_VN",
+      type: "website",
+      ...(publishedAt && { publishedTime: publishedAt }),
+      // authors: ['Seb', 'Josh'],
       // Thêm các thuộc tính Open Graph khác nếu cần
     },
     // Thêm các trường metadata khác tại đây nếu cần

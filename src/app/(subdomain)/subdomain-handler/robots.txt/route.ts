@@ -39,11 +39,10 @@ Sitemap: https://${mainDomain}/sitemap.xml
   // Lấy thông tin project dựa trên subdomain và path
   const project = await fetchProject(displayName, isSubdomain, path);
   const { is_show_search_engine } = project;
-  console.log(project, "is_show_search_enginezz");
   // Tạo nội dung robots.txt dựa trên project
   const robotsContent = `
 User-agent: *
-Allow: /
+${is_show_search_engine ? "Allow" : "Disallow"}: /
 ${is_show_search_engine ? `Sitemap: https://${hostWithoutPort}/sitemap.xml` : ""}
     `.trim();
 

@@ -8,8 +8,8 @@ import { PageSettings } from "@/types/settings";
 import { isValidCustomPath } from "@/utils/layoutUtils";
 import { PageOption } from "@/types/page";
 
-import GeneralSettings from "./GeneralSettings";
-import AdvancedSettings from "./AdvancedSettings";
+import GeneralSettings from "./PageSetting/GeneralSettings";
+import AdvancedSettings from "./PageSetting/AdvancedSettings";
 
 interface PageSettingsDialogProps {
   open: boolean;

@@ -37,10 +37,24 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
+  // Kiểm tra xem yêu cầu có đến từ subdomain 'cdn' không
+  const isCdnSubdomain = (() => {
+    if (isDev) {
+      return hostWithoutPort === "cdn.localhost";
+    }
+    return hostWithoutPort === `cdn.${mainDomain}`;
+  })();
+
+  if (isCdnSubdomain) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/cdn-handler${pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
   // Kiểm tra nếu host là domain chính
   const isMainDomain = hostWithoutPort === mainDomain;
 
-  // Nếu không phải domain chính, xử lý subdomain
+  // Nếu không phải domain chính, xử lý subdomain khác
   if (!isMainDomain) {
     try {
       // Xử lý subdomain
@@ -111,6 +125,7 @@ export async function middleware(request: NextRequest) {
       "/history",
       "/services",
       "/einvoice",
+      "/uploads",
     ];
 
     const isProtectedRoute = protectedRoutes.some((route) =>
@@ -145,7 +160,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Áp dụng middleware cho tất cả các route trừ các tài nguyên tĩnh
+    // Áp dụng middleware cho tất cả các route trừ các tài nguyên tĩnh và subdomain 'cdn'
     "/((?!_next/static|_next/image|favicon.ico).*)",
   ],
 };
