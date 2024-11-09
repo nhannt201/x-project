@@ -1,4 +1,3 @@
-// Profile.tsx
 "use client";
 
 import React from "react";
@@ -79,7 +78,11 @@ const Profile: React.FC<ProfileProps> = ({ userProfile }) => {
     <div className="flex items-center space-x-3">
       {/* Nút cài đặt */}
       <Link href="/account" className="focus:outline-none" prefetch>
-        <FaCog className="text-xl hover:text-gray-400" />
+        <div
+          className={`flex items-center justify-center w-7 h-7 rounded bg-gray-700 hover:bg-gray-600`}
+        >
+          <FaCog size={16} />
+        </div>
       </Link>
 
       {/* Nút thông báo */}
@@ -91,7 +94,9 @@ const Profile: React.FC<ProfileProps> = ({ userProfile }) => {
           }
           className="relative focus:outline-none"
         >
-          <FaBell className="text-xl hover:text-gray-400" />
+          <div className="flex items-center justify-center w-7 h-7 rounded bg-gray-700 hover:bg-gray-600">
+            <FaBell size={16} />
+          </div>
           {/* Huy hiệu thông báo */}
           {notifications.length > 0 && (
             <span className="absolute top-0 right-0 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-bold leading-none text-white bg-red-600 rounded-full">
@@ -136,7 +141,7 @@ const Profile: React.FC<ProfileProps> = ({ userProfile }) => {
         <button
           ref={avatarRef}
           onClick={() => setIsAvatarPopoverOpen(!isAvatarPopoverOpen)}
-          className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center focus:outline-none hover:bg-blue-600"
+          className="w-7 h-7 bg-blue-500 rounded-full flex items-center justify-center focus:outline-none hover:bg-blue-600"
         >
           {avatarUrl ? (
             <Image
@@ -200,7 +205,7 @@ const Profile: React.FC<ProfileProps> = ({ userProfile }) => {
                 }}
                 className="flex items-center w-full px-3 py-2 text-sm hover:bg-gray-100 rounded"
               >
-                <FaArrowUp className="mr-2" />
+                <FaArrowUp className="mr-2" size={16} />
                 <span>Nâng cấp</span>
               </button>
               <button
@@ -212,7 +217,7 @@ const Profile: React.FC<ProfileProps> = ({ userProfile }) => {
                   <div className="w-5 h-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
                 ) : (
                   <>
-                    <FaSignOutAlt className="mr-2" />
+                    <FaSignOutAlt className="mr-2" size={16} />
                     <span>Đăng xuất</span>
                   </>
                 )}

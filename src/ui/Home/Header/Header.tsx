@@ -16,7 +16,7 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ userProfile }) => {
   return (
-    <header className="relative flex justify-between items-center bg-gray-900 text-white px-4 py-2">
+    <header className="flex justify-between items-center bg-gray-900 text-white px-3 py-2 relative">
       {/* Tiêu đề và số dư */}
       <div className="flex items-center space-x-6">
         <Link href="/">
