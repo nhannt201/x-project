@@ -373,6 +373,7 @@ const Header: FC<HeaderProps> = ({
             restrictAccess: projectData.restrict_to_custom_domain,
             isPublicWeb: projectData.is_show_search_engine,
             iconUrl: projectData.favicon?.url ?? "",
+            webType: projectData.type,
           }}
           projectIndex={projectData.id}
         />

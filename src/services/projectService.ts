@@ -58,6 +58,7 @@ export const createProject = async (post: {
   name: string;
   subdomain: string;
   users_permissions_user: string | null | number;
+  type: string;
 }) => {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
@@ -86,6 +87,7 @@ export const updateProject = async (
     is_deleted?: boolean;
     is_published?: boolean;
     is_draft?: boolean;
+    type?: string;
   },
 ) => {
   const cookieStore = await cookies();

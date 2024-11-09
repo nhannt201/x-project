@@ -1,5 +1,6 @@
 import { Page } from "./page";
 import { ImageData } from "@/types/strapi";
+import { OpenGraphType } from "next/dist/lib/metadata/types/opengraph-types";
 
 export interface Project {
   id: number;
@@ -18,6 +19,7 @@ export interface Project {
   restrict_to_custom_domain: boolean;
   is_show_search_engine: boolean;
   favicon: ImageData | null;
+  type: OpenGraphType;
 }
 
 export interface ProjectParams {

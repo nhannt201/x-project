@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { FiAlertCircle, FiCheckCircle } from "react-icons/fi";
 import Select from "react-select";
 import NextImage from "next/image";
+import { WEB_TYPES } from "@/utils/constant";
 
 interface GeneralTabProps {
   projectName: string;
@@ -15,8 +16,10 @@ interface GeneralTabProps {
   defaultPage: { name: string; value: string };
   onDefaultPageChange: (value: { name: string; value: string }) => void;
   defaultPageOptions: { name: string; value: string }[];
-  projectIconUrl?: string; // Thêm projectIconUrl vào props
-  setFaviconTemp: React.Dispatch<React.SetStateAction<{ file: File | null }>>; // Hàm cập nhật favicon tạm thời
+  projectIconUrl?: string;
+  setFaviconTemp: React.Dispatch<React.SetStateAction<{ file: File | null }>>;
+  webType: string;
+  onChangeWebType: (value: string) => void;
 }
 
 const GeneralTab: React.FC<GeneralTabProps> = ({
@@ -33,6 +36,8 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
   defaultPageOptions,
   projectIconUrl,
   setFaviconTemp,
+  webType,
+  onChangeWebType,
 }) => {
   const [faviconError, setFaviconError] = useState<string | null>(null);
   const [faviconPreview, setFaviconPreview] = useState<string | null>(
@@ -87,6 +92,25 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
   return (
     <div className="space-y-4 p-6">
       {/* Tên Trang */}
+
+      <div className="mb-4">
+        <label htmlFor="webType" className="block text-sm font-medium mb-1">
+          {WEB_TYPES.websiteType}
+        </label>
+        <select
+          className="w-full mt-1 p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          value={webType}
+          id="webType"
+          onChange={(e) => onChangeWebType(e.target.value)}
+          required
+        >
+          <option value="website">{WEB_TYPES.websiteTypes.website}</option>
+          <option value="article">{WEB_TYPES.websiteTypes.article}</option>
+          <option value="blog">{WEB_TYPES.websiteTypes.blog}</option>
+          <option value="profile">{WEB_TYPES.websiteTypes.profile}</option>
+        </select>
+      </div>
+
       <div className="mb-4">
         <label htmlFor="projectName" className="block text-sm font-medium mb-1">
           Tên Trang

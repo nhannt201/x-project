@@ -121,9 +121,11 @@ export async function getProjectsByUser(): Promise<ListProject[]> {
 export async function createProjectAction({
   name,
   subdomain,
+  type,
 }: {
   name: string;
   subdomain: string;
+  type: string;
 }) {
   if (!isValidSubdomain(subdomain)) {
     return {
@@ -139,6 +141,7 @@ export async function createProjectAction({
     name,
     subdomain,
     users_permissions_user: user?.id || null,
+    type,
   });
   const { documentId: projectId } = project.data;
 

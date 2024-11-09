@@ -1,3 +1,5 @@
+import { MAX_SUBDOMAIN_LENGTH } from "@/utils/projectUltils";
+
 export const DEFAULT_PAGE_CONFIG = {
   title: "Trang chủ",
   description: "",
@@ -67,3 +69,13 @@ export const NOT_ALLOWED_DOMAINS: string[] = [
   ".win",
   ".icu",
 ];
+
+export const WEB_TYPES = {
+  websiteType: "Kiểu trang",
+  websiteTypes: {
+    article: "Bài viết hoặc tin tức",
+    website: "Tổng quát",
+    blog: "Bài viết blog",
+    profile: "Cá nhân",
+  },
+};

@@ -8,6 +8,7 @@ import _isEmpty from "lodash/isEmpty";
 import LayoutPublish from "../../../ui/Editor/Layout/LayoutPublish";
 import { convertPageOptions } from "@/utils/projectUltils";
 import { determineDomainInfo, fetchProject } from "@/utils/subdomainUltils";
+import { OpenGraphType } from "next/dist/lib/metadata/types/opengraph-types";
 
 interface SubdomainHandlerProps {
   searchParams: { path?: string };
@@ -44,6 +45,7 @@ export async function generateMetadata({
     name: siteName,
     is_show_search_engine,
     favicon,
+    type = "website",
   } = project;
 
   const getPage = () => {
@@ -108,7 +110,7 @@ export async function generateMetadata({
       siteName,
       images,
       locale: "vi_VN",
-      type: "website",
+      type: type as OpenGraphType,
       ...(publishedAt && { publishedTime: publishedAt }),
       // authors: ['Seb', 'Josh'],
       // Thêm các thuộc tính Open Graph khác nếu cần

@@ -8,7 +8,6 @@ import AdvancedTab from "./ProjectSetting/AdvancedTab";
 import ActionButtons from "./ProjectSetting/ActionButtons";
 import { isValidSubdomain, isValidDomain } from "@/utils/projectUltils";
 import {
-  updateProjectAction,
   checkSubdomainAction,
   checkDomainAction,
   saveProjectAction,
@@ -26,6 +25,7 @@ interface ProjectSettingsModalProps {
     restrictAccess: boolean;
     isPublicWeb: boolean;
     iconUrl?: string;
+    webType: string;
   };
   projectIndex: number;
 }
@@ -48,6 +48,7 @@ interface State {
   restrictAccess: boolean;
   isPublicWeb: boolean;
   iconUrl?: string;
+  webType: string;
 }
 
 const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
@@ -76,6 +77,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     restrictAccess: initialSettings.restrictAccess ?? false,
     isPublicWeb: initialSettings.isPublicWeb,
     iconUrl: initialSettings.iconUrl,
+    webType: initialSettings.webType,
   });
   const {
     projectName,
@@ -90,6 +92,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     restrictAccess,
     isPublicWeb,
     iconUrl,
+    webType,
   } = state;
   const router = useRouter();
   const firstInputRef = useRef<HTMLInputElement>(null);
@@ -271,6 +274,10 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setField("isPublicWeb", value);
   };
 
+  const handleChangeWebType = (value: string) => {
+    setField("webType", value);
+  };
+
   // Handler to save changes
   const handleSave = async () => {
     let valid = true;
@@ -342,6 +349,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
           default_page: defaultPage.value,
           restrict_to_custom_domain: restrictAccess,
           is_show_search_engine: isPublicWeb,
+          type: webType,
         };
         await saveProjectAction({
           projectId,
@@ -446,6 +454,8 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
               defaultPageOptions={initialSettings?.pageListOptions || []}
               setFaviconTemp={setFaviconTemp}
               projectIconUrl={iconUrl}
+              webType={webType}
+              onChangeWebType={handleChangeWebType}
             />
           )}
 
