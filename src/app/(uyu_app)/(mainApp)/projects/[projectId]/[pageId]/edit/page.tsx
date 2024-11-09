@@ -23,6 +23,7 @@ async function Editor({
       // },
       default_page: true,
       cover: true,
+      favicon: true,
     },
   });
 

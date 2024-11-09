@@ -198,13 +198,7 @@ const Header: FC<HeaderProps> = ({
               <FiArrowLeft className="text-lg cursor-pointer" />
             </Tooltip>
           </Link>
-          <Image
-            src="/images/logo.png"
-            alt="Logo UYU"
-            width={50}
-            height={32}
-            className="object-contain"
-          />
+          <Image src="/images/logo.png" alt="Logo UYU" width={50} height={32} />
         </div>
 
         {/* Tên trang hiện tại không thay đổi màu */}
@@ -378,7 +372,9 @@ const Header: FC<HeaderProps> = ({
             pageListOptions,
             restrictAccess: projectData.restrict_to_custom_domain,
             isPublicWeb: projectData.is_show_search_engine,
+            iconUrl: projectData.favicon?.url ?? "",
           }}
+          projectIndex={projectData.id}
         />
       )}
     </>

@@ -11,6 +11,7 @@ import {
   updateProjectAction,
   checkSubdomainAction,
   checkDomainAction,
+  saveProjectAction,
 } from "@/app/actions/projectActions";
 import debounce from "lodash.debounce";
 
@@ -24,7 +25,9 @@ interface ProjectSettingsModalProps {
     pageListOptions: { name: string; value: string }[];
     restrictAccess: boolean;
     isPublicWeb: boolean;
+    iconUrl?: string;
   };
+  projectIndex: number;
 }
 
 interface State {
@@ -44,14 +47,19 @@ interface State {
   domainExists: boolean;
   restrictAccess: boolean;
   isPublicWeb: boolean;
+  iconUrl?: string;
 }
 
 const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
   onClose,
   initialSettings,
+  projectIndex,
 }) => {
   const { projectId } = useParams<{ projectId: string }>();
   const [activeTab, setActiveTab] = useState<"general" | "advanced">("general");
+  const [faviconTemp, setFaviconTemp] = useState<{ file: File | null }>({
+    file: null,
+  });
   const [state, setState] = useState<State>({
     projectName: initialSettings.projectName || "",
     customSubdomain: initialSettings.customSubdomain || "",
@@ -67,6 +75,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     domainExists: false,
     restrictAccess: initialSettings.restrictAccess ?? false,
     isPublicWeb: initialSettings.isPublicWeb,
+    iconUrl: initialSettings.iconUrl,
   });
   const {
     projectName,
@@ -80,6 +89,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     domainExists,
     restrictAccess,
     isPublicWeb,
+    iconUrl,
   } = state;
   const router = useRouter();
   const firstInputRef = useRef<HTMLInputElement>(null);
@@ -333,7 +343,12 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
           restrict_to_custom_domain: restrictAccess,
           is_show_search_engine: isPublicWeb,
         };
-        await updateProjectAction(projectId, payload);
+        await saveProjectAction({
+          projectId,
+          payload,
+          projectIndex,
+          fileIcon: faviconTemp?.file,
+        });
         router.refresh();
         onClose();
       } catch (error) {
@@ -429,6 +444,8 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
               defaultPage={defaultPage}
               onDefaultPageChange={handleDefaultPageChange}
               defaultPageOptions={initialSettings?.pageListOptions || []}
+              setFaviconTemp={setFaviconTemp}
+              projectIconUrl={iconUrl}
             />
           )}
 

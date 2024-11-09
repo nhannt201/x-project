@@ -17,6 +17,7 @@ export interface Project {
   is_published: boolean;
   restrict_to_custom_domain: boolean;
   is_show_search_engine: boolean;
+  favicon: ImageData | null;
 }
 
 export interface ProjectParams {

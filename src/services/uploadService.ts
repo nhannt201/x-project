@@ -32,7 +32,7 @@ export const uploadFileStrapi = async (
   file: File,
   ref: string,
   refId: string,
-  field: "thumbnail" | "avatar",
+  field: "thumbnail" | "avatar" | "favicon",
 ) => {
   const formData = new FormData();
   formData.append("files", file);

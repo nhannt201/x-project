@@ -14,6 +14,7 @@ import { getUser, getUserParams } from "@/services/userServices";
 import {
   deleteFileStrapi,
   uploadBlobFileStrapi,
+  uploadFileStrapi,
 } from "@/services/uploadService";
 import _truncate from "lodash/truncate";
 import strapiApi from "@/lib/strapiApi";
@@ -229,6 +230,35 @@ export async function updateProjectAction(
   return {
     status: true,
     message: "Đã cập nhật project thành công!",
+  };
+}
+
+export async function saveProjectAction({
+  projectId,
+  payload,
+  projectIndex,
+  fileIcon = null,
+}: {
+  projectId: string;
+  payload: {
+    name: string;
+    subdomain: string;
+    domain?: string;
+    default_page?: string;
+    restrict_to_custom_domain?: boolean;
+    is_show_search_engine?: boolean;
+  };
+  projectIndex: number;
+  fileIcon: File | null;
+}) {
+  if (fileIcon) {
+    const ref = "api::project.project";
+    await uploadFileStrapi(fileIcon, ref, projectIndex.toString(), "favicon");
+  }
+
+  await updateProjectAction(projectId, payload);
+  return {
+    status: true,
   };
 }
 

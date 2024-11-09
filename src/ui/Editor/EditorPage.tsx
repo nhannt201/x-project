@@ -31,7 +31,6 @@ function EditorPage({ projectData }: { projectData: Project }) {
     pageId: string;
     projectId: string;
   }>();
-
   const router = useRouter();
   const { default_page, page_layouts, cover, domain, subdomain } = projectData;
 

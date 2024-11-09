@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { FiAlertCircle, FiCheckCircle } from "react-icons/fi";
 import Select from "react-select";
+import NextImage from "next/image";
 
 interface GeneralTabProps {
   projectName: string;
@@ -14,6 +15,8 @@ interface GeneralTabProps {
   defaultPage: { name: string; value: string };
   onDefaultPageChange: (value: { name: string; value: string }) => void;
   defaultPageOptions: { name: string; value: string }[];
+  projectIconUrl?: string; // Thêm projectIconUrl vào props
+  setFaviconTemp: React.Dispatch<React.SetStateAction<{ file: File | null }>>; // Hàm cập nhật favicon tạm thời
 }
 
 const GeneralTab: React.FC<GeneralTabProps> = ({
@@ -28,8 +31,14 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
   defaultPage,
   onDefaultPageChange,
   defaultPageOptions,
+  projectIconUrl,
+  setFaviconTemp,
 }) => {
-  // Đảm bảo luôn có một giá trị được chọn
+  const [faviconError, setFaviconError] = useState<string | null>(null);
+  const [faviconPreview, setFaviconPreview] = useState<string | null>(
+    projectIconUrl || null,
+  );
+
   useEffect(() => {
     if (!defaultPage.name && defaultPageOptions.length > 0) {
       onDefaultPageChange({
@@ -38,6 +47,42 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
       });
     }
   }, [defaultPage, defaultPageOptions, onDefaultPageChange]);
+
+  const handleFaviconUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Kiểm tra kích thước file
+      if (file.size > 256 * 1024) {
+        setFaviconError("Kích thước tệp vượt quá 256KB.");
+        return;
+      }
+      // Kiểm tra định dạng file
+      if (!file.type.includes("ico") && !file.type.includes("png")) {
+        setFaviconError("Chỉ chấp nhận file .ico");
+        return;
+      }
+
+      // Kiểm tra kích thước ảnh 32x32
+      const image = new Image();
+      const objectUrl = URL.createObjectURL(file);
+      image.onload = () => {
+        if (image.width !== 32 || image.height !== 32) {
+          setFaviconError("Kích thước ảnh phải là 32x32.");
+          URL.revokeObjectURL(objectUrl);
+        } else {
+          // Ảnh hợp lệ, cập nhật favicon và hiển thị preview
+          setFaviconTemp({ file });
+          setFaviconPreview(objectUrl);
+          setFaviconError(null);
+        }
+      };
+      image.onerror = () => {
+        setFaviconError("Tệp không phải là ảnh hợp lệ.");
+        URL.revokeObjectURL(objectUrl);
+      };
+      image.src = objectUrl;
+    }
+  };
 
   return (
     <div className="space-y-4 p-6">
@@ -149,6 +194,32 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
           classNamePrefix="react-select"
           menuPlacement="top"
         />
+      </div>
+
+      <div className="mb-4">
+        <label className="block text-sm font-medium mb-1">
+          Biểu tượng trang web (favicon)
+        </label>
+        <div className="flex items-center space-x-4">
+          {faviconPreview && (
+            <NextImage
+              src={faviconPreview}
+              alt="Favicon Preview"
+              width={32}
+              height={32}
+              className="w-8 h-8 border border-gray-300 rounded"
+            />
+          )}
+          <input
+            type="file"
+            accept=".ico"
+            onChange={handleFaviconUpload}
+            className="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-gray-100 hover:file:bg-gray-200"
+          />
+        </div>
+        {faviconError && (
+          <p className="text-sm text-red-600 mt-2">{faviconError}</p>
+        )}
       </div>
     </div>
   );

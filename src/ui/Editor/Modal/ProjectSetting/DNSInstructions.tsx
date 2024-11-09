@@ -35,16 +35,16 @@ const DNSInstructions: React.FC = () => {
               <table className="min-w-full mt-2 text-sm border-collapse">
                 <thead>
                   <tr>
-                    <th className="px-2 py-1 border">Type</th>
-                    <th className="px-2 py-1 border">Name</th>
-                    <th className="px-2 py-1 border">Content</th>
+                    <th className="px-2 py-1 border">Loại</th>
+                    <th className="px-2 py-1 border">Tên</th>
+                    <th className="px-2 py-1 border">Nội dung</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td className="px-2 py-1 border">CNAME</td>
                     <td className="px-2 py-1 border">
-                      Tên subdomain đã nhập hoặc rỗng
+                      @ hoặc tên miền tùy chỉnh đã nhập
                     </td>
                     <td className="px-2 py-1 border">uyu.vn</td>
                   </tr>

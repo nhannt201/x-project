@@ -43,6 +43,7 @@ export async function generateMetadata({
     default_page,
     name: siteName,
     is_show_search_engine,
+    favicon,
   } = project;
 
   const getPage = () => {
@@ -77,6 +78,17 @@ export async function generateMetadata({
     });
   }
 
+  const url = `https://${hostWithoutPort}${path === "/" ? "" : (path ?? "")}`;
+
+  const icon = [];
+  if (favicon?.url) {
+    icon.push({
+      url: process.env.CDN_URL + favicon.url,
+      sizes: "32x32",
+      type: "image/x-icon",
+    });
+  }
+
   return {
     metadataBase: new URL(`https://${hostWithoutPort}`),
     title: config.title,
@@ -87,13 +99,13 @@ export async function generateMetadata({
       follow: is_show_search_engine,
     },
     alternates: {
-      canonical: `https://${hostWithoutPort}${path === "/" ? "" : (path ?? "")}`,
+      canonical: url,
     },
     openGraph: {
       title: config.title,
       description: config.description,
-      url: `https://${hostWithoutPort}${path === "/" ? "" : (path ?? "")}`,
-      siteName: siteName,
+      url,
+      siteName,
       images,
       locale: "vi_VN",
       type: "website",
@@ -101,7 +113,9 @@ export async function generateMetadata({
       // authors: ['Seb', 'Josh'],
       // Thêm các thuộc tính Open Graph khác nếu cần
     },
-    // Thêm các trường metadata khác tại đây nếu cần
+    icons: {
+      icon,
+    },
   };
 }
 

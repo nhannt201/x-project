@@ -11,7 +11,7 @@ export const fetchProject = async (
   path?: string | undefined,
 ): Promise<Project> => {
   const params = {
-    populate: ["default_page", "page_layouts"],
+    populate: ["default_page", "page_layouts", "favicon"],
     fields: [
       "name",
       "subdomain",
