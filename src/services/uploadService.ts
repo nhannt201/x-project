@@ -3,9 +3,42 @@
 import axios from "axios";
 import { delKey } from "@/lib/redis";
 
-export const uploadFileStrapi = async (blob: Blob) => {
+export const uploadBlobFileStrapi = async (
+  blob: Blob,
+  name: string = "thumbnail",
+) => {
   const formData = new FormData();
-  formData.append("files", blob, "thumbnail.png");
+  formData.append("files", blob, `${name}.png`);
+
+  try {
+    const response = await axios.post(
+      `${process.env.STRAPI_API_URL}/api/upload`,
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}`,
+          "Content-Type": "multipart/form-data",
+        },
+      },
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Upload thất bại.", error);
+  }
+};
+
+export const uploadFileStrapi = async (
+  file: File,
+  ref: string,
+  refId: string,
+  field: "thumbnail" | "avatar",
+) => {
+  const formData = new FormData();
+  formData.append("files", file);
+  formData.append("ref", ref);
+  formData.append("refId", refId);
+  formData.append("field", field);
 
   try {
     const response = await axios.post(

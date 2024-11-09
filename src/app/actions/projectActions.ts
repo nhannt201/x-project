@@ -11,7 +11,10 @@ import { generateRandomString, isValidSubdomain } from "@/utils/projectUltils";
 import isEmpty from "lodash/isEmpty";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { getUser, getUserParams } from "@/services/userServices";
-import { deleteFileStrapi, uploadFileStrapi } from "@/services/uploadService";
+import {
+  deleteFileStrapi,
+  uploadBlobFileStrapi,
+} from "@/services/uploadService";
 import _truncate from "lodash/truncate";
 import strapiApi from "@/lib/strapiApi";
 import { ListProject, Project } from "@/types/project";
@@ -166,7 +169,7 @@ export async function updateCoverAction(
   blob: Blob,
 ) {
   if (oldImageId) await deleteFileStrapi(oldImageId);
-  const data = await uploadFileStrapi(blob);
+  const data = await uploadBlobFileStrapi(blob);
   const imageData = data[0];
   await updateProject(projectId, { cover: imageData.id });
 
@@ -265,7 +268,6 @@ export async function checkDomainAction(domain: string) {
       },
     },
   });
-  console.log(projects, "projectszz");
 
   const exists = !isEmpty(projects.data);
   return { exists, domain };

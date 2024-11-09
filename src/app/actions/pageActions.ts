@@ -8,6 +8,9 @@ import { Page } from "@/types/page";
 import { generateRandomString, toSlug } from "@/utils/projectUltils";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { PageSettings } from "@/types/settings";
+import { uploadFileStrapi } from "@/services/uploadService";
+import _reduce from "lodash/reduce";
+import _isEmpty from "lodash/isEmpty";
 
 export async function duplicatePageAction({
   projectId,
@@ -89,7 +92,7 @@ export async function createPageAction({
   };
 }
 
-export async function savePageConfigAction(
+async function savePageConfigAction(
   pageId: string,
   projectId: string,
   data: { config: PageSettings },
@@ -148,4 +151,63 @@ export async function publishPageAction(
   await updateProject(projectId, { is_published: true });
 
   return { status: true, message: "Đã cập nhật trang!" };
+}
+
+async function saveThumbnailAction(
+  fileList: { file: File; type: "thumbnail" | "avatar" }[],
+  indexId: string | number,
+) {
+  const responses = await Promise.all(
+    fileList.map(async ({ file, type }) => {
+      const data = await uploadFileStrapi(
+        file,
+        "api::page-layout.page-layout",
+        indexId.toString(),
+        type,
+      );
+      return {
+        url: data[0].url,
+        type,
+      };
+    }),
+  );
+
+  const result = _reduce(
+    responses,
+    (acc, { type, url }) => {
+      acc[`${type}Url`] = url;
+      return acc;
+    },
+    {} as { [key: string]: string },
+  );
+
+  return { status: true, result };
+}
+
+export async function saveThumbnailAndConfigAction({
+  fileList,
+  indexId,
+  settings,
+  projectId,
+  pageId,
+}: {
+  fileList: { file: File; type: "thumbnail" | "avatar" }[];
+  indexId: number;
+  settings: PageSettings;
+  projectId: string;
+  pageId: string;
+}) {
+  if (_isEmpty(fileList)) {
+    await savePageConfigAction(pageId, projectId, {
+      config: settings,
+    });
+    return;
+  }
+  const data = await saveThumbnailAction(fileList, indexId);
+  await savePageConfigAction(pageId, projectId, {
+    config: {
+      ...settings,
+      ...data.result,
+    },
+  });
 }

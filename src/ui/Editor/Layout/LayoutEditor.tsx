@@ -534,6 +534,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         }}
         currentSettings={pageData.config}
         pageOptions={pageOptions}
+        indexId={pageData.id}
       />
 
       <MenuItems

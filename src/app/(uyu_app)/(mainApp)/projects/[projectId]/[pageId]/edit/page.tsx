@@ -16,7 +16,14 @@ async function Editor({
   const { pageId, projectId } = await params;
   await getUserBasics();
   const project = await getProject(projectId, {
-    populate: ["page_layouts", "default_page", "cover"],
+    populate: {
+      page_layouts: true,
+      // page_layouts: {
+      //   populate: ["avatar", "thumbnail"],
+      // },
+      default_page: true,
+      cover: true,
+    },
   });
 
   const { page_layouts } = project.data;
