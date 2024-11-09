@@ -40,7 +40,7 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
   }, [defaultPage, defaultPageOptions, onDefaultPageChange]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 p-6">
       {/* Tên Trang */}
       <div className="mb-4">
         <label htmlFor="projectName" className="block text-sm font-medium mb-1">

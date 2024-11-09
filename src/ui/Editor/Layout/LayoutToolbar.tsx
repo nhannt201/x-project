@@ -15,6 +15,8 @@ import { TbZoomReset } from "react-icons/tb";
 
 import Tooltip from "@mui/material/Tooltip";
 import { ViewType } from "@/types/editor";
+import Link from "next/link";
+import { FiExternalLink } from "react-icons/fi";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -31,6 +33,8 @@ interface LayoutToolbarProps {
   canRedo: boolean;
   activeView: ViewType;
   isPreview: boolean;
+  currentDomain: string;
+  currentPath: string;
 }
 
 const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
@@ -48,6 +52,8 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   canRedo,
   activeView,
   isPreview = false,
+  currentDomain,
+  currentPath,
 }) => {
   const [openConfirm, setOpenConfirm] = useState(false);
 
@@ -317,19 +323,34 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
         )}
       </div>
 
-      {!isPreview && (
-        <>
-          <div className="w-full h-px bg-gray-700 my-2"></div>
-          <Tooltip title="Cài đặt trang" placement="left" disableInteractive>
-            <button
-              onClick={onOpenSettings}
-              className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
-              aria-label="Settings"
-            >
-              <FaCog size={16} />
-            </button>
-          </Tooltip>
-        </>
+      <div className="w-full h-px bg-gray-700 my-2"></div>
+
+      {isPreview ? (
+        <Tooltip
+          title="Mở trang trong tab mới"
+          placement="left"
+          disableInteractive
+        >
+          <Link
+            href={currentDomain + currentPath}
+            target={"_blank"}
+            rel="noopener noreferrer"
+            className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+            aria-label={currentDomain + currentPath}
+          >
+            <FiExternalLink size={16} />
+          </Link>
+        </Tooltip>
+      ) : (
+        <Tooltip title="Cài đặt trang" placement="left" disableInteractive>
+          <button
+            onClick={onOpenSettings}
+            className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+            aria-label="Settings"
+          >
+            <FaCog size={16} />
+          </button>
+        </Tooltip>
       )}
 
       {/* Confirmation Modal */}

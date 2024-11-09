@@ -28,7 +28,7 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
   onVisibilityChange,
 }) => {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 p-6">
       <div className="mb-4">
         <label className="inline-flex items-center">
           <input

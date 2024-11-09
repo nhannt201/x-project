@@ -342,7 +342,7 @@ const Header: FC<HeaderProps> = ({
           {/* Nút Xem trước / Chỉnh sửa */}
           <div className="relative">
             {showPreview ? (
-              <Tooltip title="Chỉnh sửa" placement="bottom">
+              <Tooltip title="Chỉnh sửa" placement="left">
                 <button
                   onClick={handleEdit}
                   className="w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center transition-colors duration-200"

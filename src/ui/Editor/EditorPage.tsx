@@ -33,7 +33,11 @@ function EditorPage({ projectData }: { projectData: Project }) {
   }>();
 
   const router = useRouter();
-  const { default_page, page_layouts, cover } = projectData;
+  const { default_page, page_layouts, cover, domain, subdomain } = projectData;
+
+  const currentDomain = domain
+    ? `https://${domain}`
+    : `https://${subdomain}.uyu.vn`;
 
   const currentPage =
     page_layouts.find((p) => p.documentId === pageId) ?? default_page;
@@ -237,6 +241,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
           isPreview={showPreview}
           font={currentPage.config.font}
           pageOptions={convertPageOptions(page_layouts || [])}
+          currentDomain={currentDomain}
         />
       </div>
 

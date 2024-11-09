@@ -51,6 +51,7 @@ type LayoutProps = {
   isPreview: boolean;
   font?: string;
   pageOptions: PageOption[];
+  currentDomain: string;
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -68,6 +69,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   isPreview = false,
   font,
   pageOptions,
+  currentDomain,
 }) => {
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -613,6 +615,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         canUndo={actionHistory.length > 0}
         activeView={activeView}
         isPreview={isPreview}
+        currentDomain={`${currentDomain}/`}
+        currentPath={pageData.config.path}
       />
 
       {!isPreview &&
