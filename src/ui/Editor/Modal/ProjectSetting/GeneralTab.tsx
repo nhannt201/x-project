@@ -113,7 +113,7 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
 
       <div className="mb-4">
         <label htmlFor="projectName" className="block text-sm font-medium mb-1">
-          Tên Trang
+          Tên web
         </label>
         <input
           type="text"
@@ -121,7 +121,7 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
           className={`w-full p-2 px-4 border ${
             projectNameError ? "border-red-500" : "border-gray-300"
           } rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
-          placeholder="Nhập tên trang"
+          placeholder="Nhập tên web"
           value={projectName}
           onChange={(e) => onProjectNameChange(e.target.value.slice(0, 25))}
           required
@@ -194,7 +194,7 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
       {/* Trang Mặc Định */}
       <div className="mb-4">
         <label htmlFor="defaultPage" className="block text-sm font-medium mb-1">
-          Trang Mặc Định
+          Trang mặc định
         </label>
         <Select
           id="defaultPage"

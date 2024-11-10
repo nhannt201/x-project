@@ -1,4 +1,4 @@
-import { MAX_SUBDOMAIN_LENGTH } from "@/utils/projectUltils";
+import { ProjectConfig } from "@/types/project";
 
 export const DEFAULT_PAGE_CONFIG = {
   title: "Trang chủ",
@@ -6,6 +6,12 @@ export const DEFAULT_PAGE_CONFIG = {
   path: "trang-chu",
   backgroundColor: "#ffffff",
   height: 1811,
+};
+
+export const DEFAULT_PROJECT_CONFIG: ProjectConfig = {
+  restrict_to_custom_domain: false,
+  is_show_search_engine: true,
+  is_show_site_name_in_title: false,
 };
 
 export const DEFAULT_LG_WIDTH = 1280;

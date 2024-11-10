@@ -11,6 +11,7 @@ import { PageSettings } from "@/types/settings";
 import { uploadFileStrapi } from "@/services/uploadService";
 import _reduce from "lodash/reduce";
 import _isEmpty from "lodash/isEmpty";
+import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
 
 export async function duplicatePageAction({
   projectId,
@@ -97,8 +98,15 @@ async function savePageConfigAction(
   projectId: string,
   data: { config: PageSettings },
 ) {
+  if (
+    !isValidKeywordPath(data.config.path) ||
+    !isValidCustomPath(data.config.path)
+  ) {
+    return { status: false };
+  }
+
   await updatePage(pageId, projectId, data);
-  return { status: true, message: "Cập nhật cấu hình trang hoàn tất!" };
+  return { status: true };
 }
 
 export async function deletePageAction({

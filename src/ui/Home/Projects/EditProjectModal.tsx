@@ -25,7 +25,7 @@ interface EditProjectModalProps {
 const strings = {
   editProject: "Chỉnh sửa Trang Web",
   close: "Đóng",
-  projectName: "Tên trang web",
+  projectName: "Tên web",
   enterProjectName: "Nhập tên trang web",
   subdomain: "Tên miền phụ",
   enterSubdomain: "Nhập tên miền phụ, có thể thay đổi sau đó",
@@ -301,7 +301,9 @@ const EditProjectModal: React.FC<EditProjectModalProps> = ({
         <h2 className="text-xl font-bold mb-4">{strings.editProject}</h2>
 
         <div className="mb-4">
-          <label className="block text-gray-700">{strings.projectName}</label>
+          <label className="block text-sm font-medium mb-1">
+            {strings.projectName}
+          </label>
           <input
             type="text"
             className={`w-full mt-1 p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
@@ -324,7 +326,9 @@ const EditProjectModal: React.FC<EditProjectModalProps> = ({
         </div>
 
         <div className="mb-4">
-          <label className="block text-gray-700">{strings.subdomain}</label>
+          <label className="block text-sm font-medium mb-1">
+            {strings.subdomain}
+          </label>
           <div className="flex">
             <input
               type="text"

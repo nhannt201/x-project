@@ -14,6 +14,9 @@ interface AdvancedTabProps {
   restrictAccess: boolean;
   isPublic: boolean; // Thêm thuộc tính mới
   onVisibilityChange: (value: boolean) => void; // Thêm hàm xử lý mới
+  showSiteNameInTitle: boolean;
+  onShowSiteNameInTitleChange: (value: boolean) => void;
+  projectName: string;
 }
 
 const AdvancedTab: React.FC<AdvancedTabProps> = ({
@@ -26,9 +29,28 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
   restrictAccess,
   isPublic,
   onVisibilityChange,
+  showSiteNameInTitle,
+  onShowSiteNameInTitleChange,
+  projectName,
 }) => {
   return (
     <div className="space-y-4 p-6">
+      {/* Checkbox Hiển Thị Tên Công Ty trong Tiêu Đề */}
+      <div className="mb-4">
+        <label className="inline-flex items-center">
+          <input
+            type="checkbox"
+            checked={showSiteNameInTitle}
+            onChange={(e) => onShowSiteNameInTitleChange(e.target.checked)}
+            className="form-checkbox h-4 w-4 text-blue-600"
+          />
+          <span className="ml-2 text-sm font-medium text-gray-700">
+            Hiển thị tên web trong tiêu đề, ví dụ:{" "}
+            <b>Trang chủ | {projectName}</b>
+          </span>
+        </label>
+      </div>
+
       <div className="mb-4">
         <label className="inline-flex items-center">
           <input

@@ -7,7 +7,11 @@ import {
 } from "@/services/projectService";
 import { createPage } from "@/services/pageServices";
 
-import { generateRandomString, isValidSubdomain } from "@/utils/projectUltils";
+import {
+  generateRandomString,
+  isValidDomain,
+  isValidSubdomain,
+} from "@/utils/projectUltils";
 import isEmpty from "lodash/isEmpty";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { getUser, getUserParams } from "@/services/userServices";
@@ -18,7 +22,7 @@ import {
 } from "@/services/uploadService";
 import _truncate from "lodash/truncate";
 import strapiApi from "@/lib/strapiApi";
-import { ListProject, Project } from "@/types/project";
+import { ListProject, Project, ProjectConfig } from "@/types/project";
 import _isEmpty from "lodash/isEmpty";
 import { getKey, setKey } from "@/lib/redis";
 
@@ -172,6 +176,15 @@ export async function updateCoverAction(
   oldImageId: number | undefined,
   blob: Blob,
 ) {
+  const blobSizeInMB = blob.size / (1024 * 1024);
+
+  // Kiểm tra nếu lớn hơn 5MB thì trả về false
+  if (blobSizeInMB > 5) {
+    return {
+      status: false,
+    };
+  }
+
   if (oldImageId) await deleteFileStrapi(oldImageId);
   const data = await uploadBlobFileStrapi(blob);
   const imageData = data[0];
@@ -179,7 +192,6 @@ export async function updateCoverAction(
 
   return {
     status: true,
-    message: "Đã lưu ảnh thu nhỏ!",
   };
 }
 export async function deleteProjectAction(
@@ -192,7 +204,6 @@ export async function deleteProjectAction(
 
   return {
     status: true,
-    message: "Đã cập nhật web thành công!",
   };
 }
 
@@ -203,8 +214,7 @@ export async function updateProjectAction(
     subdomain: string;
     domain?: string;
     default_page?: string;
-    restrict_to_custom_domain?: boolean;
-    is_show_search_engine?: boolean;
+    config?: ProjectConfig;
   },
 ) {
   if (!isValidSubdomain(data.subdomain)) {
@@ -232,7 +242,6 @@ export async function updateProjectAction(
 
   return {
     status: true,
-    message: "Đã cập nhật project thành công!",
   };
 }
 
@@ -248,12 +257,23 @@ export async function saveProjectAction({
     subdomain: string;
     domain?: string;
     default_page?: string;
-    restrict_to_custom_domain?: boolean;
-    is_show_search_engine?: boolean;
+    config?: ProjectConfig;
   };
   projectIndex: number;
   fileIcon: File | null;
 }) {
+  if (!isValidSubdomain(payload.subdomain)) {
+    return {
+      status: false,
+    };
+  }
+
+  if (payload.domain && !isValidDomain(payload.domain)) {
+    return {
+      status: false,
+    };
+  }
+
   if (fileIcon) {
     const ref = "api::project.project";
     await uploadFileStrapi(fileIcon, ref, projectIndex.toString(), "favicon");
@@ -272,7 +292,6 @@ export async function publishProjectAction(projectId: string, status: boolean) {
 
   return {
     status: true,
-    message: "Đã cập nhật web thành công!",
   };
 }
 

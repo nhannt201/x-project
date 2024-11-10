@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AxiosError } from "axios";
 import { delAll, delKey, getKey, setKey } from "@/lib/redis";
 import { cookies } from "next/headers";
+import { DEFAULT_PROJECT_CONFIG } from "@/utils/constant";
 
 export const getProjects = async (params?: ProjectParams) => {
   const { domain, subdomain, is_deleted } = params?.filters || {};
@@ -69,7 +70,7 @@ export const createProject = async (post: {
 
   const pattern = `user:${token}:*`;
   const response = await strapiApi.post("/projects", {
-    data: post,
+    data: { ...post, config: DEFAULT_PROJECT_CONFIG },
   });
   await delAll(pattern);
   return response.data;

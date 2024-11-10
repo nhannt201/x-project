@@ -26,6 +26,7 @@ interface ProjectSettingsModalProps {
     isPublicWeb: boolean;
     iconUrl?: string;
     webType: string;
+    isShowSiteNameInTitle: boolean;
   };
   projectIndex: number;
 }
@@ -49,6 +50,7 @@ interface State {
   isPublicWeb: boolean;
   iconUrl?: string;
   webType: string;
+  isShowSiteNameInTitle: boolean;
 }
 
 const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
@@ -78,6 +80,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     isPublicWeb: initialSettings.isPublicWeb,
     iconUrl: initialSettings.iconUrl,
     webType: initialSettings.webType,
+    isShowSiteNameInTitle: initialSettings.isShowSiteNameInTitle,
   });
   const {
     projectName,
@@ -93,6 +96,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     isPublicWeb,
     iconUrl,
     webType,
+    isShowSiteNameInTitle,
   } = state;
   const router = useRouter();
   const firstInputRef = useRef<HTMLInputElement>(null);
@@ -278,6 +282,10 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setField("webType", value);
   };
 
+  const handleShowSiteNameInTitle = (value: boolean) => {
+    setField("isShowSiteNameInTitle", value);
+  };
+
   // Handler to save changes
   const handleSave = async () => {
     let valid = true;
@@ -347,9 +355,12 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
           subdomain: customSubdomain,
           domain: customDomain,
           default_page: defaultPage.value,
-          restrict_to_custom_domain: restrictAccess,
-          is_show_search_engine: isPublicWeb,
           type: webType,
+          config: {
+            restrict_to_custom_domain: restrictAccess,
+            is_show_search_engine: isPublicWeb,
+            is_show_site_name_in_title: isShowSiteNameInTitle,
+          },
         };
         await saveProjectAction({
           projectId,
@@ -437,7 +448,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
         {/* Nội Dung Form với cuộn nếu cần */}
         <form
           onSubmit={(e) => e.preventDefault()}
-          className="flex-1 overflow-y-auto"
+          className="flex-1 overflow-y-auto max-h-[60vh]"
         >
           {activeTab === "general" && (
             <GeneralTab
@@ -470,16 +481,18 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
               restrictAccess={restrictAccess}
               onVisibilityChange={handleVisibilityChange}
               isPublic={isPublicWeb}
+              projectName={projectName}
+              showSiteNameInTitle={isShowSiteNameInTitle}
+              onShowSiteNameInTitleChange={handleShowSiteNameInTitle}
             />
           )}
-
-          {/* Nút Hành Động */}
-          <ActionButtons
-            onCancel={onClose}
-            onSave={handleSave}
-            isDisabled={isSaveDisabled}
-          />
         </form>
+        {/* Nút Hành Động */}
+        <ActionButtons
+          onCancel={onClose}
+          onSave={handleSave}
+          isDisabled={isSaveDisabled}
+        />
       </div>
     </div>
   );

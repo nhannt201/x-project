@@ -20,7 +20,9 @@ export const createPage = async (post: {
   data: LayoutResponsive;
 }) => {
   const key = `projects:${post.project}`;
-  const response = await strapiApi.post("/page-layouts", { data: post });
+  const response = await strapiApi.post("/page-layouts?status=draft", {
+    data: post,
+  });
   await delKey(key);
   return response.data;
 };

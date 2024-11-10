@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import debounce from "lodash.debounce";
 import {
@@ -15,12 +15,13 @@ import {
   createProjectAction,
 } from "@/app/actions/projectActions";
 import { WEB_TYPES } from "@/utils/constant";
+import { FiAlertCircle, FiCheckCircle } from "react-icons/fi";
 
 // Chuỗi ngôn ngữ được giữ trong cùng file
 const strings = {
   createProject: "Tạo Trang Web Mới",
   close: "Đóng",
-  projectName: "Tên trang web",
+  projectName: "Tên web",
   enterProjectName: "Nhập tên trang web",
   subdomain: "Tên miền phụ",
   enterSubdomain: "Nhập tên miền phụ, có thể thay đổi sau đó",
@@ -298,10 +299,13 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
         <h2 className="text-xl font-bold mb-4">{strings.createProject}</h2>
 
         <div className="mb-4">
-          <label className="block text-gray-700">{WEB_TYPES.websiteType}</label>
+          <label htmlFor="webType" className="block text-sm font-medium mb-1">
+            {WEB_TYPES.websiteType}
+          </label>
           <select
             className="w-full mt-1 p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={websiteType}
+            id="webType"
             onChange={(e) => setField("websiteType", e.target.value)}
             required
           >
@@ -313,32 +317,49 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
         </div>
 
         <div className="mb-4">
-          <label className="block text-gray-700">{strings.projectName}</label>
+          <label
+            htmlFor="projectName"
+            className="block text-sm font-medium mb-1"
+          >
+            {strings.projectName}
+          </label>
           <input
             type="text"
-            className={`w-full mt-1 p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              nameError ? "border-red-500" : ""
-            }`}
-            value={name}
-            onChange={(e) => setField("name", e.target.value)}
+            id="projectName"
+            className={`w-full p-2 px-4 border ${
+              nameError ? "border-red-500" : "border-gray-300"
+            } rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
             placeholder={strings.enterProjectName}
+            value={name}
+            onChange={(e) => setField("name", e.target.value.slice(0, 25))}
             required
-            maxLength={25} // Giới hạn 25 ký tự
+            maxLength={25}
           />
-          <div className="flex justify-between items-center mt-1">
-            {nameError && <p className="text-sm text-red-500">{nameError}</p>}
+          <div className="flex justify-between mt-1">
+            {nameError && (
+              <p className="text-sm text-red-600 flex items-center">
+                <FiAlertCircle className="mr-1" />
+                {nameError}
+              </p>
+            )}
             <p
-              className={`text-sm ${name.length === 25 ? "text-red-500" : "text-gray-500"}`}
+              className={`text-sm ${name.length === 25 ? "text-red-600" : "text-gray-500"}`}
             >
-              {name.length}/25 {strings.characters}
+              {name.length}/25
             </p>
           </div>
         </div>
 
         <div className="mb-4">
-          <label className="block text-gray-700">{strings.subdomain}</label>
+          <label
+            htmlFor="customSubdomain"
+            className="block text-sm font-medium mb-1"
+          >
+            {strings.subdomain}
+          </label>
           <div className="flex">
             <input
+              id="customSubdomain"
               type="text"
               className={`w-full h-10 p-2 border rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                 slugError

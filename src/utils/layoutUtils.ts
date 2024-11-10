@@ -23,6 +23,58 @@ export const isLayoutEqual = (
   });
 };
 
+export const isValidKeywordPath = (input: string): boolean => {
+  const disallowedPaths = [
+    "robots.txt",
+    "sitemap.xml",
+    ".htaccess",
+    "favicon.ico",
+    "humans.txt",
+    "site.webmanifest",
+    "security.txt",
+    "package.json",
+    "manifest.json",
+    ".env",
+    "browserconfig.xml",
+    "crossdomain.xml",
+    "ads.txt",
+    "LICENSE.md",
+    "LICENSE.txt",
+    ".well-known",
+    ".mp4",
+    ".mp3",
+    ".png",
+    ".jpg",
+    ".webp",
+    ".xml",
+    ".js",
+    ".sh",
+    ".env",
+    ".json",
+    ".lock",
+    ".ico",
+    ".css",
+    ".py",
+    ".rb",
+    ".exe",
+    ".bat",
+    ".cmd",
+    ".dll",
+    ".htaccess",
+    ".config",
+    ".git",
+    ".yml",
+    ".msi",
+    ".sh",
+  ];
+
+  const disallowedPathsRegex = new RegExp(
+    `\\b(${disallowedPaths.map((path) => path.replace(".", "\\.")).join("|")})\\b`,
+    "i",
+  );
+  return !disallowedPathsRegex.test(input);
+};
+
 export const isValidCustomPath = (input: string): boolean => {
   // Biểu thức chính quy cho phép chữ cái, số, gạch ngang, gạch dưới, gạch chéo và dấu chấm
   const regex = /^[A-Za-z0-9-_.\/]+$/;

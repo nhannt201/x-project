@@ -43,7 +43,7 @@ export async function generateMetadata({
     page_layouts,
     default_page,
     name: siteName,
-    is_show_search_engine,
+    config: { is_show_search_engine, is_show_site_name_in_title },
     favicon,
     type = "website",
   } = project;
@@ -91,9 +91,12 @@ export async function generateMetadata({
     });
   }
 
+  const title = is_show_site_name_in_title
+    ? `${config.title} | ${siteName}`
+    : config.title;
   return {
     metadataBase: new URL(`https://${hostWithoutPort}`),
-    title: config.title,
+    title,
     description: config.description,
     keywords: config.keywords,
     robots: {
@@ -104,7 +107,7 @@ export async function generateMetadata({
       canonical: url,
     },
     openGraph: {
-      title: config.title,
+      title,
       description: config.description,
       url,
       siteName,

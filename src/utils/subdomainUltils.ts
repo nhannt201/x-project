@@ -12,13 +12,7 @@ export const fetchProject = async (
 ): Promise<Project> => {
   const params = {
     populate: ["default_page", "page_layouts", "favicon"],
-    fields: [
-      "name",
-      "subdomain",
-      "domain",
-      "restrict_to_custom_domain",
-      "is_show_search_engine",
-    ],
+    fields: ["name", "subdomain", "domain", "config"],
     filters: {
       is_deleted: {
         $ne: true,
@@ -37,7 +31,7 @@ export const fetchProject = async (
 
   // Chỉ cho truy cập thông qua custom domain.
   const project = _head(res.data) as Project;
-  if (project.restrict_to_custom_domain && isSubdomain) {
+  if (project.config.restrict_to_custom_domain && isSubdomain) {
     redirect(`http://${project.domain}${path ?? "/"}`);
   }
 

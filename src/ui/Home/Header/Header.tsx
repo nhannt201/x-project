@@ -25,7 +25,6 @@ const Header: React.FC<HeaderProps> = ({ userProfile }) => {
             alt="Logo UYU"
             width={50}
             height={19}
-            className="object-contain"
           />
         </Link>
         {/* Sử dụng Suspense cho Balance */}

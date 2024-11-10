@@ -16,11 +16,16 @@ export interface Project {
   locale: null | string;
   cover: ImageData | null;
   is_published: boolean;
-  restrict_to_custom_domain: boolean;
-  is_show_search_engine: boolean;
   favicon: ImageData | null;
   type: OpenGraphType;
+  config: ProjectConfig;
 }
+
+export type ProjectConfig = {
+  restrict_to_custom_domain: boolean;
+  is_show_search_engine: boolean;
+  is_show_site_name_in_title: boolean;
+};
 
 export interface ProjectParams {
   filters?: {

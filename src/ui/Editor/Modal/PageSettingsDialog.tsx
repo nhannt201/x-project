@@ -5,7 +5,7 @@ import debounce from "lodash/debounce";
 import { FaTimes } from "react-icons/fa";
 import { saveThumbnailAndConfigAction } from "@/app/actions/pageActions";
 import { PageSettings } from "@/types/settings";
-import { isValidCustomPath } from "@/utils/layoutUtils";
+import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
 import { PageOption } from "@/types/page";
 
 import GeneralSettings from "./PageSetting/GeneralSettings";
@@ -82,10 +82,19 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         return;
       }
 
+      if (!isValidKeywordPath(trimmedPath)) {
+        setCustomPathValid(false);
+        setCustomPathError(
+          "Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Không sử dụng các từ khóa đặt biệt như robots.txt, sitemap.xml, image.png, video.mp4, music.mp3, file.exe, cmd.bat, run.js, v.v.",
+        );
+        setIsCheckingPath(false);
+        return;
+      }
+
       if (!isValidCustomPath(trimmedPath)) {
         setCustomPathValid(false);
         setCustomPathError(
-          "Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Chỉ sử dụng chữ cái, số, dấu gạch ngang (-), dấu gạch dưới (_), dấu chấm (.), và dấu gạch chéo (/).",
+          "Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Chỉ sử dụng chữ cái, số, dấu gạch ngang (-), dấu gạch dưới (_), dấu chấm (.), và dấu gạch chéo (/) không nằm đầu.",
         );
         setIsCheckingPath(false);
         return;

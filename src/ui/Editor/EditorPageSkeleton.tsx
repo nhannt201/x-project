@@ -20,11 +20,10 @@ const EditorPageSkeleton: React.FC = () => {
             </Tooltip>
           </Link>
           <Image
-            src="/images/logo.png"
+            src="/images/mini-logo.png"
             alt="Logo UYU"
             width={50}
-            height={32}
-            className="object-contain"
+            height={19}
           />
         </div>
         <div className="h-8 w-32 bg-gray-700 rounded-md animate-pulse"></div>

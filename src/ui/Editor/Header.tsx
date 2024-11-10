@@ -375,8 +375,10 @@ const Header: FC<HeaderProps> = ({
             customDomain: projectData.domain || "",
             defaultPage,
             pageListOptions,
-            restrictAccess: projectData.restrict_to_custom_domain,
-            isPublicWeb: projectData.is_show_search_engine,
+            restrictAccess: projectData.config.restrict_to_custom_domain,
+            isPublicWeb: projectData.config.is_show_search_engine,
+            isShowSiteNameInTitle:
+              projectData.config.is_show_site_name_in_title,
             iconUrl: projectData.favicon?.url ?? "",
             webType: projectData.type,
           }}
