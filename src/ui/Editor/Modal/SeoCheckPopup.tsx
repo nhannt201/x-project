@@ -299,8 +299,8 @@ const scoringCriteria = [
     const score = isIndexable ? 20 : 0;
     const isGood = isIndexable;
     const descriptionText = isIndexable
-      ? "Trang của bạn được phép các công cụ tìm kiếm lập chỉ mục."
-      : "Trang của bạn không được phép các công cụ tìm kiếm lập chỉ mục. Hãy thay đổi thiết lập nếu cần.";
+      ? "Trang của bạn được các công cụ tìm kiếm lập chỉ mục."
+      : "Trang của bạn không được các công cụ tìm kiếm lập chỉ mục. Hãy thay đổi thiết lập nếu cần.";
     return {
       key: "indexingPermission",
       score,
