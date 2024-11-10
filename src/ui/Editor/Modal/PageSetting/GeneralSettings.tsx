@@ -124,86 +124,8 @@ function GeneralSettings({
 
   return (
     <div className="p-6">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Ảnh Thu Nhỏ */}
-        <div className="space-y-4">
-          <label className="block text-gray-700 font-medium">
-            Ảnh Thu Nhỏ (1200x630, dưới 1MB):
-          </label>
-          {thumbnailPreview && (
-            <div className="w-48 h-24 relative border rounded-md overflow-hidden">
-              {thumbnailPreview === settings.thumbnailUrl ? (
-                <NextImage
-                  src={thumbnailPreview}
-                  alt="Ảnh Thu Nhỏ 1200x630"
-                  width={250}
-                  height={150}
-                />
-              ) : (
-                <img
-                  src={thumbnailPreview}
-                  alt="Ảnh Thu Nhỏ 1200x630"
-                  className="w-full h-full object-cover"
-                />
-              )}
-            </div>
-          )}
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => handleThumbnailSelect(e, "thumbnail")}
-            className="mt-2 block w-full text-sm text-gray-500
-              file:mr-4 file:py-2 file:px-4
-              file:rounded-md file:border-0
-              file:text-sm file:font-semibold
-              file:bg-blue-50 file:text-blue-700
-              hover:file:bg-blue-100"
-          />
-          {thumbnailError && (
-            <p className="text-sm text-red-500">{thumbnailError}</p>
-          )}
-        </div>
-
-        {/* Ảnh Vuông */}
-        <div className="space-y-4">
-          <label className="block text-gray-700 font-medium">
-            Ảnh Thu Nhỏ (1200x1200, dưới 1MB):
-          </label>
-          {avatarPreview && (
-            <div className="w-24 h-24 relative border rounded-md overflow-hidden">
-              {avatarPreview === settings.avatarUrl ? (
-                <NextImage
-                  src={avatarPreview}
-                  alt="Ảnh Vuông 1200x1200"
-                  width={150}
-                  height={150}
-                />
-              ) : (
-                <img
-                  src={avatarPreview}
-                  alt="Ảnh Vuông 1200x1200"
-                  className="w-full h-full object-cover"
-                />
-              )}
-            </div>
-          )}
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => handleThumbnailSelect(e, "avatar")}
-            className="mt-2 block w-full text-sm text-gray-500
-              file:mr-4 file:py-2 file:px-4
-              file:rounded-md file:border-0
-              file:text-sm file:font-semibold
-              file:bg-green-50 file:text-green-700
-              hover:file:bg-green-100"
-          />
-          {avatarError && <p className="text-sm text-red-500">{avatarError}</p>}
-        </div>
-      </div>
-
       {/* Các trường nhập liệu khác */}
-      <div className="mt-8 space-y-6">
+      <div className="space-y-6">
         {/* Tiêu Đề Trang */}
         <div>
           <label
@@ -314,6 +236,86 @@ function GeneralSettings({
               Đường dẫn sẽ có dạng: <strong>/{settings.path}</strong>
             </p>
           )}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Ảnh Thu Nhỏ */}
+          <div className="space-y-4">
+            <label className="block text-gray-700 font-medium">
+              Ảnh Thu Nhỏ (1200x630, dưới 1MB):
+            </label>
+            {thumbnailPreview && (
+              <div className="w-48 h-24 relative border rounded-md overflow-hidden">
+                {thumbnailPreview === settings.thumbnailUrl ? (
+                  <NextImage
+                    src={thumbnailPreview}
+                    alt="Ảnh Thu Nhỏ 1200x630"
+                    width={250}
+                    height={150}
+                  />
+                ) : (
+                  <img
+                    src={thumbnailPreview}
+                    alt="Ảnh Thu Nhỏ 1200x630"
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </div>
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => handleThumbnailSelect(e, "thumbnail")}
+              className="mt-2 block w-full text-sm text-gray-500
+              file:mr-4 file:py-2 file:px-4
+              file:rounded-md file:border-0
+              file:text-sm file:font-semibold
+              file:bg-blue-50 file:text-blue-700
+              hover:file:bg-blue-100"
+            />
+            {thumbnailError && (
+              <p className="text-sm text-red-500">{thumbnailError}</p>
+            )}
+          </div>
+
+          {/* Ảnh Vuông */}
+          <div className="space-y-4">
+            <label className="block text-gray-700 font-medium">
+              Ảnh Thu Nhỏ (1200x1200, dưới 1MB):
+            </label>
+            {avatarPreview && (
+              <div className="w-24 h-24 relative border rounded-md overflow-hidden">
+                {avatarPreview === settings.avatarUrl ? (
+                  <NextImage
+                    src={avatarPreview}
+                    alt="Ảnh Vuông 1200x1200"
+                    width={150}
+                    height={150}
+                  />
+                ) : (
+                  <img
+                    src={avatarPreview}
+                    alt="Ảnh Vuông 1200x1200"
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </div>
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => handleThumbnailSelect(e, "avatar")}
+              className="mt-2 block w-full text-sm text-gray-500
+              file:mr-4 file:py-2 file:px-4
+              file:rounded-md file:border-0
+              file:text-sm file:font-semibold
+              file:bg-green-50 file:text-green-700
+              hover:file:bg-green-100"
+            />
+            {avatarError && (
+              <p className="text-sm text-red-500">{avatarError}</p>
+            )}
+          </div>
         </div>
       </div>
     </div>
