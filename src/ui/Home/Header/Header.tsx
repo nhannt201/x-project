@@ -21,10 +21,10 @@ const Header: React.FC<HeaderProps> = ({ userProfile }) => {
       <div className="flex items-center space-x-6">
         <Link href="/">
           <Image
-            src="/images/logo.png"
+            src="/images/mini-logo.png"
             alt="Logo UYU"
             width={50}
-            height={32}
+            height={19}
             className="object-contain"
           />
         </Link>

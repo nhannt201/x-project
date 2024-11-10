@@ -9,13 +9,13 @@ interface BalanceProps {
   balance: number;
 }
 
-const Balance: React.FC<BalanceProps> = ({ balance }) => {
+const Balance: React.FC<BalanceProps> = ({ balance = 0 }) => {
   return (
     <div className="flex items-center space-x-2">
       <FaCoins className="text-yellow-400" />
       <p className="text-sm">Số dư:</p>
       <p className="text-sm font-semibold text-green-500">
-        {balance.toLocaleString("vi-VN", {
+        {(typeof balance === "object" ? 0 : balance).toLocaleString("vi-VN", {
           style: "currency",
           currency: "VND",
         })}

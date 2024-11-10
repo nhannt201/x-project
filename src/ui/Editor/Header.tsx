@@ -198,7 +198,12 @@ const Header: FC<HeaderProps> = ({
               <FiArrowLeft className="text-lg cursor-pointer" />
             </Tooltip>
           </Link>
-          <Image src="/images/logo.png" alt="Logo UYU" width={50} height={32} />
+          <Image
+            src="/images/mini-logo.png"
+            alt="Logo UYU"
+            width={50}
+            height={19}
+          />
         </div>
 
         {/* Tên trang hiện tại không thay đổi màu */}

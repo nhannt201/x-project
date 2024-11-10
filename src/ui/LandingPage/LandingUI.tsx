@@ -343,11 +343,10 @@ export default function LandingPageUI() {
       <nav className="fixed w-full bg-gray-900 shadow z-50">
         <div className="container mx-auto px-6 py-4 flex justify-between items-center">
           <Image
-            src="/images/logo.png"
+            src="/images/mini-logo.png"
             alt="Logo UYU"
             width={50}
-            height={32}
-            className="object-contain"
+            height={19}
           />
           <div className="hidden md:flex space-x-6">
             <Link
