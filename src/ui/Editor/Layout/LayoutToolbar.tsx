@@ -11,12 +11,16 @@ import {
   FaSync,
   FaTabletAlt,
 } from "react-icons/fa";
-import { TbZoomReset } from "react-icons/tb";
+import { TbSeo, TbZoomReset } from "react-icons/tb";
 
 import Tooltip from "@mui/material/Tooltip";
 import { ViewType } from "@/types/editor";
 import Link from "next/link";
 import { FiExternalLink } from "react-icons/fi";
+import TooltipButton from "@/ui/Shared/TooltipButton";
+import ModelConfirm from "@/ui/Shared/ModelConfirm";
+import SeoCheckPopup from "@/ui/Editor/Modal/SeoCheckPopup";
+import { DataSEO } from "@/types/layout";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -35,6 +39,7 @@ interface LayoutToolbarProps {
   isPreview: boolean;
   currentDomain: string;
   currentPath: string;
+  dataSEO: DataSEO;
 }
 
 const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
@@ -54,8 +59,11 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   isPreview = false,
   currentDomain,
   currentPath,
+  dataSEO,
 }) => {
   const [openConfirm, setOpenConfirm] = useState(false);
+
+  const [openSEO, setOpenSEO] = useState(false);
 
   // Hàm mở hộp thoại xác nhận
   const handleSyncClick = () => {
@@ -152,37 +160,6 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
       activeView === device ? "hover:bg-blue-600" : "hover:bg-gray-500"
     } transition-colors duration-200 flex items-center`;
 
-  // Helper function to conditionally wrap button with a span
-  const TooltipButton = ({
-    title,
-    children,
-    disabled,
-    ...props
-  }: {
-    title: string;
-    children: React.ReactNode;
-    disabled?: boolean;
-    [key: string]: unknown;
-  }) => {
-    if (disabled) {
-      return (
-        <Tooltip title={title} placement="left" disableInteractive>
-          <span className="inline-block">
-            <button disabled {...props}>
-              {children}
-            </button>
-          </span>
-        </Tooltip>
-      );
-    }
-
-    return (
-      <Tooltip title={title} placement="left" disableInteractive>
-        <button {...props}>{children}</button>
-      </Tooltip>
-    );
-  };
-
   return (
     <div className="fixed right-0 flex flex-col items-center bg-gray-800 p-2 w-12 h-screen shadow-lg z-10">
       {/* Toolbar Buttons Section */}
@@ -276,6 +253,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
 
         {!isPreview && (
           <>
+            {/* Nút Sync */}
             <TooltipButton
               title="Đồng bộ dữ liệu từ desktop qua tablet, mobile"
               onClick={handleSyncClick}
@@ -284,7 +262,10 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
             >
               <FaSync size={16} className="animate-spin-slow" />
             </TooltipButton>
+
             <div className="w-full h-px bg-gray-700 my-2"></div>
+
+            {/* Undo Button */}
             <TooltipButton
               title={
                 canUndo
@@ -325,6 +306,21 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
 
       <div className="w-full h-px bg-gray-700 my-2"></div>
 
+      {/* Nút Check SEO */}
+      <Tooltip title="Kiểm tra SEO" placement="left" disableInteractive>
+        <button
+          onClick={() => {
+            setOpenSEO(true);
+          }}
+          className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+          aria-label="Check SEO"
+        >
+          <TbSeo size={16} />
+        </button>
+      </Tooltip>
+
+      <div className="w-full h-px bg-gray-700 my-2"></div>
+
       {isPreview ? (
         <Tooltip
           title="Mở trang trong tab mới"
@@ -353,35 +349,26 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
         </Tooltip>
       )}
 
+      {/* SEO Checker Modal */}
+      {openSEO && (
+        <SeoCheckPopup
+          onClose={() => setOpenSEO(false)}
+          {...dataSEO}
+          activeView={activeView}
+        />
+      )}
+
       {/* Confirmation Modal */}
       {openConfirm && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-60">
-          <div className="bg-white rounded-lg shadow-lg w-80">
-            <div className="px-6 py-4">
-              <h2 className="text-lg font-semibold mb-2">Xác nhận đồng bộ</h2>
-              <p className="text-gray-700">
-                Hành động này sẽ ghi đè dữ liệu từ desktop qua tablet và mobile.
-                Bạn có chắc chắn muốn thực hiện chứ?
-              </p>
-            </div>
-            <div className="px-6 py-4 flex justify-end space-x-2">
-              <button
-                onClick={() => {
-                  setOpenConfirm(false);
-                }}
-                className="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400 transition-colors duration-200"
-              >
-                Hủy
-              </button>
-              <button
-                onClick={handleConfirmSync}
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors duration-200"
-              >
-                Xác nhận
-              </button>
-            </div>
-          </div>
-        </div>
+        <ModelConfirm
+          title="Xác nhận đồng bộ"
+          content="Hành động này sẽ ghi đè dữ liệu từ desktop qua tablet và mobile.
+                Bạn có chắc chắn muốn thực hiện chứ?"
+          onCancel={() => {
+            setOpenConfirm(false);
+          }}
+          onConfirm={handleConfirmSync}
+        />
       )}
     </div>
   );

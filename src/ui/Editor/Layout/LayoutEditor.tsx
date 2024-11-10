@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Layout } from "react-grid-layout";
-import { ComponentInitType, ComponentType } from "@/types/layout";
+import { ComponentInitType, ComponentType, DataSEO } from "@/types/layout";
 import {
   convertLayouts,
   getDropComponent,
@@ -52,6 +52,7 @@ type LayoutProps = {
   font?: string;
   pageOptions: PageOption[];
   currentDomain: string;
+  dataSEO: DataSEO;
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -70,6 +71,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   font,
   pageOptions,
   currentDomain,
+  dataSEO,
 }) => {
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -617,6 +619,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         isPreview={isPreview}
         currentDomain={`${currentDomain}/`}
         currentPath={pageData.config.path}
+        dataSEO={dataSEO}
       />
 
       {!isPreview &&
@@ -656,6 +659,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
                 setIsSelecting(true);
               }
             }}
+            dragContainer={".layout-editor-detect"}
           />
         )}
     </div>

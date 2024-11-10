@@ -146,3 +146,16 @@ export type EffectType = {
   hoverEffect?: EffectList;
   clickEffect?: EffectList;
 };
+
+export type DataSEO = {
+  title?: string;
+  description?: string;
+  content?: string;
+  path?: string;
+  siteName?: string;
+  keywords?: string; // Comma-separated keywords
+  hasThumbnail?: boolean; // Indicates if a thumbnail image is present
+  hasFavicon?: boolean; // Indicates if a favicon is present
+  domain?: string;
+  isIndexable?: boolean;
+};

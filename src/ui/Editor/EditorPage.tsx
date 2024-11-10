@@ -7,7 +7,12 @@ import Collapsed from "./Collapsed";
 import PageList from "./SidebarLeft/PageList";
 import ListComponent from "./SidebarLeft/ListComponent";
 import LayoutEditor from "./Layout/LayoutEditor";
-import { ComponentType, LayoutResponsive } from "@/types/layout";
+import {
+  ComponentType,
+  DataSEO,
+  LayoutResponsive,
+  TextType,
+} from "@/types/layout";
 import { Project } from "@/types/project";
 import { useParams, useRouter } from "next/navigation";
 import { saveComponentsAction } from "@/app/actions/pageActions";
@@ -16,7 +21,7 @@ import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/app/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
 import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
-import { convertPageOptions } from "@/utils/projectUltils";
+import { convertPageOptions, MAIN_DOMAIN } from "@/utils/projectUltils";
 
 // Hàm khởi tạo các components, đảm bảo các key luôn là mảng
 const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
@@ -167,6 +172,24 @@ function EditorPage({ projectData }: { projectData: Project }) {
     setSelectedComponent(null);
   };
 
+  const dataSEO: DataSEO = {
+    siteName: projectData.name,
+    title: currentPage.config.title,
+    path: currentPage.config.path,
+    description: currentPage.config.description ?? "",
+    keywords: currentPage.config.keywords,
+    content: currentComponents
+      .filter((comp) => comp.type === "text")
+      .map((comp) => (comp.data as TextType).content)
+      .join(" "),
+    hasThumbnail: Boolean(
+      currentPage.config.thumbnailUrl || currentPage.config.avatarUrl,
+    ),
+    hasFavicon: projectData.favicon !== null,
+    domain: projectData.domain || projectData.subdomain + "." + MAIN_DOMAIN,
+    isIndexable: projectData.config.is_show_search_engine,
+  };
+
   return (
     <div className="flex flex-col h-screen w-full">
       {/* Backdrop khi đang lưu */}
@@ -241,6 +264,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
           font={currentPage.config.font}
           pageOptions={convertPageOptions(page_layouts || [])}
           currentDomain={currentDomain}
+          dataSEO={dataSEO}
         />
       </div>
 
