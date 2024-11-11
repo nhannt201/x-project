@@ -7,6 +7,4 @@ export interface PageSettings {
   title: string;
   description?: string;
   keywords?: string;
-  thumbnailUrl?: string;
-  avatarUrl?: string;
 }

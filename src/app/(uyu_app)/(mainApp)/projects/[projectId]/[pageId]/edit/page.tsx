@@ -17,10 +17,9 @@ async function Editor({
   await getUserBasics();
   const project = await getProject(projectId, {
     populate: {
-      page_layouts: true,
-      // page_layouts: {
-      //   populate: ["avatar", "thumbnail"],
-      // },
+      page_layouts: {
+        populate: ["avatar", "thumbnail"],
+      },
       default_page: true,
       cover: true,
       favicon: true,
@@ -28,6 +27,7 @@ async function Editor({
   });
 
   const { page_layouts } = project.data;
+
   const listPageIds = page_layouts.map((p: Page) => p.documentId);
   if (!listPageIds.includes(pageId)) {
     notFound();

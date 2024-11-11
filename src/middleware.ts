@@ -125,7 +125,7 @@ export async function middleware(request: NextRequest) {
       "/history",
       "/services",
       "/einvoice",
-      "/uploads",
+      "/media",
     ];
 
     const isProtectedRoute = protectedRoutes.some((route) =>

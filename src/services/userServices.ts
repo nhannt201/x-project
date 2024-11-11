@@ -1,10 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 
 import { StrapiParams } from "@/types/strapi";
 import strapiApi from "../lib/strapiApi";
 
-import { UserInfo, UserResponseData } from "@/types/user";
+import { UserInfo, UserMediaUpdate, UserResponseData } from "@/types/user";
 import axios, { AxiosError } from "axios";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -15,7 +14,7 @@ interface ErrorResponse {
   status: number;
   name: string;
   message: string;
-  details: Record<string, any>;
+  details: Record<string, unknown>;
 }
 
 export const getUserBasics = async (): Promise<UserResponseData | null> => {
@@ -32,10 +31,18 @@ export const getUserBasics = async (): Promise<UserResponseData | null> => {
       const user = JSON.parse(cachedData);
       return user as UserResponseData;
     }
+
+    const params = {
+      populate: {
+        uploaded_media: true,
+      },
+    };
+
     // Fetch user data from Strapi using Strapi's JWT
     const userResponse = await axios.get(
       `${process.env.STRAPI_API_URL}/api/users/me`,
       {
+        params,
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -49,6 +56,8 @@ export const getUserBasics = async (): Promise<UserResponseData | null> => {
       "email",
       "projects",
       "history_payments",
+      "uploaded_media",
+      "total_media_sizes",
     ]) as UserResponseData;
 
     await setKey(key, pickData);
@@ -143,7 +152,7 @@ export const getUserParams = async (
   }
 };
 
-export const updateUser = async (userId: number, userInfo: UserInfo) => {
+export const updateUserInfo = async (userId: number, userInfo: UserInfo) => {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
 
@@ -155,6 +164,38 @@ export const updateUser = async (userId: number, userInfo: UserInfo) => {
   try {
     const response = await strapiApi.put(`/users/${userId}`, {
       user_info: userInfo,
+    });
+    await delAll(pattern);
+    return response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+
+      if (axiosError.response?.status === 401) {
+        redirect("/block");
+      }
+    } else {
+      console.error("Unexpected error:", error);
+    }
+    return null;
+  }
+};
+
+export const updateUserMedia = async (
+  userId: number,
+  userMedia: UserMediaUpdate,
+) => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+
+  if (!token) {
+    return null;
+  }
+
+  const pattern = `user:${token}:*`;
+  try {
+    const response = await strapiApi.put(`/users/${userId}`, {
+      ...userMedia,
     });
     await delAll(pattern);
     return response.data;

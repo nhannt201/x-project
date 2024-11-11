@@ -3,15 +3,57 @@
 import {
   getUserBasics,
   getUserParams,
-  updateUser,
+  updateUserInfo,
+  updateUserMedia,
 } from "@/services/userServices";
 import { StrapiParams } from "@/types/strapi";
-import { UserInfo, UserResponseData } from "@/types/user";
+import {
+  UserInfo,
+  UserMedia,
+  UserMediaUpdate,
+  UserResponseData,
+} from "@/types/user";
 import _sumBy from "lodash/sumBy";
 
 export async function checkUserInfo(): Promise<boolean> {
   const user = await getUserBasics();
   return user !== null;
+}
+
+export async function getUserMediaAction(): Promise<UserMedia | null> {
+  const user = await getUserBasics();
+  if (!user) return null;
+
+  const {
+    email,
+    id,
+    documentId,
+    total_media_sizes,
+    uploaded_media = [],
+  } = user || {};
+  if (uploaded_media === null) {
+    return {
+      email,
+      id,
+      documentId,
+      uploaded_media: [],
+      total_media_sizes,
+    };
+  }
+
+  return {
+    email,
+    id,
+    documentId,
+    uploaded_media: uploaded_media.map((m) => m.id),
+    total_media_sizes,
+  };
+}
+export async function updateUserMediaAction(
+  userId: number,
+  formData: UserMediaUpdate,
+) {
+  await updateUserMedia(userId, formData);
 }
 
 export async function getUserInfo(): Promise<
@@ -25,7 +67,7 @@ export async function getUserInfo(): Promise<
 }
 
 export async function updateUserAction(userId: number, formData: UserInfo) {
-  await updateUser(userId, formData);
+  await updateUserInfo(userId, formData);
 }
 
 export async function getUserBalance() {

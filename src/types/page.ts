@@ -1,6 +1,7 @@
 import { LayoutResponsive } from "./layout";
 import { Project } from "./project";
 import { PageSettings } from "./settings";
+import { ImageData } from "@/types/strapi";
 
 export interface Page {
   id: number;
@@ -14,6 +15,8 @@ export interface Page {
   locale: null | string;
   is_published: boolean;
   is_draft: boolean;
+  thumbnail: ImageData | null;
+  avatar: ImageData | null;
 }
 
 export interface PageParams {

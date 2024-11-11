@@ -6,7 +6,7 @@ import { FaTimes } from "react-icons/fa";
 import { saveThumbnailAndConfigAction } from "@/app/actions/pageActions";
 import { PageSettings } from "@/types/settings";
 import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
-import { PageOption } from "@/types/page";
+import { Page, PageOption } from "@/types/page";
 
 import GeneralSettings from "./PageSetting/GeneralSettings";
 import AdvancedSettings from "./PageSetting/AdvancedSettings";
@@ -14,17 +14,15 @@ import AdvancedSettings from "./PageSetting/AdvancedSettings";
 interface PageSettingsDialogProps {
   open: boolean;
   onClose: () => void;
-  currentSettings: PageSettings;
+  pageData: Page;
   pageOptions: PageOption[];
-  indexId: number;
 }
 
 const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   open,
   onClose,
-  currentSettings,
+  pageData,
   pageOptions,
-  indexId,
 }) => {
   const router = useRouter();
   const { projectId, pageId } = useParams<{
@@ -32,7 +30,15 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     pageId: string;
   }>();
 
-  const [settings, setSettings] = useState<PageSettings>(currentSettings);
+  const thumbnailUrl = pageData.thumbnail
+    ? pageData.thumbnail?.hash + pageData.thumbnail?.ext
+    : null;
+
+  const avatarUrl = pageData.avatar
+    ? pageData.avatar?.hash + pageData.avatar?.ext
+    : null;
+
+  const [settings, setSettings] = useState<PageSettings>(pageData.config);
 
   // Sử dụng giá trị tiếng Anh cho activeTab
   const [activeTab, setActiveTab] = useState<"general" | "advanced">("general");
@@ -56,7 +62,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
   useEffect(() => {
     if (open) {
-      setSettings(currentSettings);
+      setSettings(pageData.config);
       setActiveTab("general");
 
       // Reset các trạng thái liên quan đến đường dẫn tùy chỉnh và tiêu đề
@@ -67,7 +73,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       setTitleError("");
       setIsSaving(false);
     }
-  }, [open, currentSettings]);
+  }, [JSON.stringify({ open, config: pageData.config })]);
 
   // Sử dụng useCallback và debounce từ lodash
   const validateCustomPath = useCallback(
@@ -75,7 +81,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       const trimmedPath = path.trim();
 
       // Nếu đường dẫn chưa thay đổi so với đường dẫn hiện tại, bỏ qua kiểm tra
-      if (trimmedPath === currentSettings.path) {
+      if (trimmedPath === pageData.config.path) {
         setCustomPathValid(true);
         setCustomPathError("");
         setIsCheckingPath(false);
@@ -104,7 +110,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       try {
         // Kiểm tra xem đường dẫn đã tồn tại chưa
         const exists = pageOptions.find((page) => page.path === trimmedPath);
-        if (exists && currentSettings.path !== trimmedPath) {
+        if (exists && pageData.config.path !== trimmedPath) {
           setCustomPathValid(false);
           setCustomPathError(
             "Đường dẫn đã tồn tại, vui lòng nhập một đường dẫn khác.",
@@ -120,7 +126,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         setIsCheckingPath(false);
       }
     }, 500),
-    [projectId, currentSettings.path, pageOptions],
+    [projectId, pageData.config.path, pageOptions],
   );
 
   // Gọi hàm validateCustomPath khi settings.path thay đổi
@@ -180,7 +186,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
     try {
       await saveThumbnailAndConfigAction({
-        indexId,
+        indexId: pageData.id,
         pageId,
         projectId,
         settings,
@@ -261,6 +267,8 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                   titleValid={titleValid}
                   titleError={titleError}
                   setTempFile={setTempFile}
+                  thumbnailUrl={thumbnailUrl}
+                  avatarUrl={avatarUrl}
                 />
               )}
 

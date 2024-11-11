@@ -18,6 +18,8 @@ interface GeneralSettingsProps {
       }[]
     >
   >;
+  thumbnailUrl: string | null;
+  avatarUrl: string | null;
 }
 
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png"];
@@ -31,12 +33,14 @@ function GeneralSettings({
   titleValid,
   titleError,
   setTempFile,
+  thumbnailUrl,
+  avatarUrl,
 }: GeneralSettingsProps) {
   const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(
-    settings.thumbnailUrl || null,
+    thumbnailUrl || null,
   );
   const [avatarPreview, setAvatarPreview] = useState<string | null>(
-    settings.avatarUrl || null,
+    avatarUrl || null,
   );
   const [thumbnailError, setThumbnailError] = useState<string>("");
   const [avatarError, setAvatarError] = useState<string>("");
@@ -50,9 +54,11 @@ function GeneralSettings({
       if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
         const errorMessage =
           "Loại tệp tin không được hỗ trợ. Vui lòng tải lên ảnh JPEG hoặc PNG.";
-        field === "thumbnail"
-          ? setThumbnailError(errorMessage)
-          : setAvatarError(errorMessage);
+        if (field === "thumbnail") {
+          setThumbnailError(errorMessage);
+        } else {
+          setAvatarError(errorMessage);
+        }
         setTempFile([]);
         return;
       }
@@ -60,9 +66,12 @@ function GeneralSettings({
       if (file.size > 1024 * 1024) {
         const sizeErrorMessage =
           "Kích thước file vượt quá 1MB. Vui lòng chọn file nhỏ hơn.";
-        field === "thumbnail"
-          ? setThumbnailError(sizeErrorMessage)
-          : setAvatarError(sizeErrorMessage);
+
+        if (field === "thumbnail") {
+          setThumbnailError(sizeErrorMessage);
+        } else {
+          setAvatarError(sizeErrorMessage);
+        }
         setTempFile([]);
         return;
       }
@@ -103,9 +112,13 @@ function GeneralSettings({
             field === "thumbnail"
               ? "Kích thước ảnh không hợp lệ. Vui lòng tải lên ảnh có kích thước 1200x630."
               : "Kích thước ảnh không hợp lệ. Vui lòng tải lên ảnh có kích thước 1200x1200.";
-          field === "thumbnail"
-            ? setThumbnailError(dimensionError)
-            : setAvatarError(dimensionError);
+
+          if (field === "thumbnail") {
+            setThumbnailError(dimensionError);
+          } else {
+            setAvatarError(dimensionError);
+          }
+
           setTempFile([]);
         }
       };
@@ -113,9 +126,13 @@ function GeneralSettings({
       img.onerror = () => {
         const loadError =
           "Không thể tải ảnh. Vui lòng thử lại với một tệp tin hợp lệ.";
-        field === "thumbnail"
-          ? setThumbnailError(loadError)
-          : setAvatarError(loadError);
+
+        if (field === "thumbnail") {
+          setThumbnailError(loadError);
+        } else {
+          setAvatarError(loadError);
+        }
+
         setTempFile([]);
         URL.revokeObjectURL(objectUrl);
       };
@@ -246,9 +263,9 @@ function GeneralSettings({
             </label>
             {thumbnailPreview && (
               <div className="w-48 h-24 relative border rounded-md overflow-hidden">
-                {thumbnailPreview === settings.thumbnailUrl ? (
+                {thumbnailPreview === thumbnailUrl ? (
                   <NextImage
-                    src={thumbnailPreview}
+                    src={`/media/${thumbnailPreview}`}
                     alt="Ảnh Thu Nhỏ 1200x630"
                     width={250}
                     height={150}
@@ -285,9 +302,9 @@ function GeneralSettings({
             </label>
             {avatarPreview && (
               <div className="w-24 h-24 relative border rounded-md overflow-hidden">
-                {avatarPreview === settings.avatarUrl ? (
+                {avatarPreview === avatarUrl ? (
                   <NextImage
-                    src={avatarPreview}
+                    src={`/media/${avatarPreview}`}
                     alt="Ảnh Vuông 1200x1200"
                     width={150}
                     height={150}

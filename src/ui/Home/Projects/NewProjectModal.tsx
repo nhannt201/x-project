@@ -15,7 +15,7 @@ import {
   createProjectAction,
 } from "@/app/actions/projectActions";
 import { WEB_TYPES } from "@/utils/constant";
-import { FiAlertCircle, FiCheckCircle } from "react-icons/fi";
+import { FiAlertCircle } from "react-icons/fi";
 
 // Chuỗi ngôn ngữ được giữ trong cùng file
 const strings = {

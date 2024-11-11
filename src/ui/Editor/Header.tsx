@@ -379,7 +379,9 @@ const Header: FC<HeaderProps> = ({
             isPublicWeb: projectData.config.is_show_search_engine,
             isShowSiteNameInTitle:
               projectData.config.is_show_site_name_in_title,
-            iconUrl: projectData.favicon?.url ?? "",
+            iconUrl: projectData.favicon
+              ? `/media/${projectData.favicon?.hash + projectData.favicon?.ext}`
+              : "",
             webType: projectData.type,
           }}
           projectIndex={projectData.id}

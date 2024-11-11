@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getKey, setKey } from "@/lib/redis";
-import strapiApi from "@/lib/strapiApi";
+import { getS3ObjectStream } from "@/lib/s3";
 
-const VALID_TYPES = ["images", "uploads"]; // Thêm các loại khác nếu cần
+const VALID_MEDIA_TYPES = ["images", "video", "audio", "media"];
 
 export async function GET(
   req: NextRequest,
@@ -11,45 +11,53 @@ export async function GET(
   const { type, name } = await params;
 
   // Kiểm tra sự hợp lệ của `type` và `name`
-  if (!VALID_TYPES.includes(type) || !name || name.trim() === "") {
+  if (!VALID_MEDIA_TYPES.includes(type) || !name || name.trim() === "") {
     return new NextResponse(null, {
       status: 404,
     });
   }
 
   try {
-    const key = `thumbnail:cdn:${name}`;
-    const cachedImage = await getKey(key);
-    if (cachedImage) {
-      const imageBuffer = Buffer.from(cachedImage, "base64");
-      return new NextResponse(imageBuffer, {
+    const cacheKey = `media:cdn:${name}`;
+    const cachedData = await getKey(cacheKey);
+
+    if (cachedData) {
+      const { buffer, contentType } = JSON.parse(cachedData);
+      const mediaBuffer = Buffer.from(buffer, "base64");
+      return new NextResponse(mediaBuffer, {
         status: 200,
         headers: {
-          "Content-Type": "image/png",
+          "Content-Type": contentType,
         },
       });
     }
 
-    const response = await strapiApi.get(
-      `${process.env.STRAPI_API_URL}/uploads/${name}`,
-      {
-        responseType: "arraybuffer",
-      },
-    );
+    // Lấy stream từ S3
+    const { stream, contentType } = await getS3ObjectStream(name);
 
-    const imageBuffer = Buffer.from(response.data, "binary");
-    const imageBase64 = imageBuffer.toString("base64");
-    await setKey(key, imageBase64);
+    // Chuyển đổi stream thành buffer
+    const chunks: Uint8Array[] = [];
+    for await (const chunk of stream) {
+      chunks.push(chunk);
+    }
+    const mediaBuffer = Buffer.concat(chunks);
 
-    const contentType = response.headers["content-type"];
-    return new NextResponse(response.data, {
-      status: response.status,
+    // Lưu vào cache với cả dữ liệu media và Content-Type
+
+    const data = {
+      buffer: mediaBuffer.toString("base64"),
+      contentType,
+    };
+    await setKey(cacheKey, data);
+
+    return new NextResponse(mediaBuffer, {
+      status: 200,
       headers: {
         "Content-Type": contentType,
       },
     });
   } catch (error) {
-    console.error("Error in cdn-handler:", error);
+    console.error("Media not found", error);
     return new NextResponse(null, {
       status: 404,
     });

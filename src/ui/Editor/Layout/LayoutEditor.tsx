@@ -536,9 +536,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         onClose={() => {
           setOpenSettings(false);
         }}
-        currentSettings={pageData.config}
+        pageData={pageData}
         pageOptions={pageOptions}
-        indexId={pageData.id}
       />
 
       <MenuItems

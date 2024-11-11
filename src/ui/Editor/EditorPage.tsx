@@ -21,7 +21,7 @@ import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/app/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
 import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
-import { convertPageOptions, MAIN_DOMAIN } from "@/utils/projectUltils";
+import { convertPageOptions } from "@/utils/projectUltils";
 
 // Hàm khởi tạo các components, đảm bảo các key luôn là mảng
 const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
@@ -182,11 +182,9 @@ function EditorPage({ projectData }: { projectData: Project }) {
       .filter((comp) => comp.type === "text")
       .map((comp) => (comp.data as TextType).content)
       .join(" "),
-    hasThumbnail: Boolean(
-      currentPage.config.thumbnailUrl || currentPage.config.avatarUrl,
-    ),
+    hasThumbnail: Boolean(currentPage.thumbnail || currentPage.avatar),
     hasFavicon: projectData.favicon !== null,
-    domain: projectData.domain || projectData.subdomain + "." + MAIN_DOMAIN,
+    domain: projectData.domain,
     isIndexable: projectData.config.is_show_search_engine,
   };
 

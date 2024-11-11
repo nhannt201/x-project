@@ -57,14 +57,18 @@ interface ImageFormat {
   sizeInBytes: number;
 }
 
-interface Formats {
+export interface Formats {
   large: ImageFormat;
   small: ImageFormat;
   medium: ImageFormat;
   thumbnail: ImageFormat;
 }
 
-export interface ImageData {
+export type ImageData = {
+  formats: Formats;
+} & UploadedFileData;
+
+export interface UploadedFileData {
   id: number;
   documentId: string;
   name: string;
@@ -72,7 +76,6 @@ export interface ImageData {
   caption: string | null;
   width: number;
   height: number;
-  formats: Formats;
   hash: string;
   ext: string;
   mime: string;
@@ -85,4 +88,5 @@ export interface ImageData {
   updatedAt: string;
   publishedAt: string;
   locale: string | null;
+  formats?: Formats;
 }

@@ -21,51 +21,8 @@ import {
   uploadFileStrapi,
 } from "@/services/uploadService";
 import _truncate from "lodash/truncate";
-import strapiApi from "@/lib/strapiApi";
 import { ListProject, Project, ProjectConfig } from "@/types/project";
 import _isEmpty from "lodash/isEmpty";
-import { getKey, setKey } from "@/lib/redis";
-
-async function getThumbnail(thumbnailName: string): Promise<string> {
-  if (_isEmpty(thumbnailName)) return "";
-
-  const key = `thumbnail:${thumbnailName}`;
-  try {
-    const cachedImage = await getKey(key);
-    if (cachedImage) {
-      const imageBase64 =
-        cachedImage.startsWith('"') && cachedImage.endsWith('"')
-          ? cachedImage.slice(1, -1)
-          : cachedImage;
-      return `data:image/png;base64,${imageBase64}`;
-    }
-
-    const response = await strapiApi.get(
-      `${process.env.STRAPI_API_URL}/uploads/${thumbnailName}`,
-      {
-        responseType: "arraybuffer",
-      },
-    );
-
-    if (response.status !== 200) {
-      console.error(
-        `Failed to fetch thumbnail: ${thumbnailName}, Status: ${response.status}`,
-      );
-      return "";
-    }
-
-    const imageBuffer = Buffer.from(response.data, "binary");
-    const imageBase64 = imageBuffer.toString("base64");
-
-    // Lưu trực tiếp chuỗi Base64 vào Redis, có thể đặt TTL là 1 giờ (3600 giây)
-    await setKey(key, imageBase64);
-
-    return `data:image/png;base64,${imageBase64}`;
-  } catch (error) {
-    console.error("Error getting thumbnail:", error);
-    return "";
-  }
-}
 
 function convertProjectClient(projects: Project[]) {
   if (_isEmpty(projects)) {
@@ -74,10 +31,8 @@ function convertProjectClient(projects: Project[]) {
 
   return projects.map(async (project) => {
     const coverThumbnail = project.cover
-      ? project.cover.formats.large.hash + project.cover.formats.large.ext
+      ? project.cover.hash + project.cover.ext
       : "";
-
-    const cover = await getThumbnail(coverThumbnail);
 
     return {
       documentId: project.documentId,
@@ -90,7 +45,7 @@ function convertProjectClient(projects: Project[]) {
       default_page: {
         documentId: project.default_page.documentId,
       },
-      cover,
+      cover: `/media/${coverThumbnail}`,
       is_published: project.is_published,
     };
   });
@@ -186,8 +141,7 @@ export async function updateCoverAction(
   }
 
   if (oldImageId) await deleteFileStrapi(oldImageId);
-  const data = await uploadBlobFileStrapi(blob);
-  const imageData = data[0];
+  const imageData = await uploadBlobFileStrapi(blob);
   await updateProject(projectId, { cover: imageData.id });
 
   return {
@@ -276,7 +230,11 @@ export async function saveProjectAction({
 
   if (fileIcon) {
     const ref = "api::project.project";
-    await uploadFileStrapi(fileIcon, ref, projectIndex.toString(), "favicon");
+    await uploadFileStrapi(fileIcon, {
+      ref,
+      refId: projectIndex.toString(),
+      field: "favicon",
+    });
   }
 
   await updateProjectAction(projectId, payload);

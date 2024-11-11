@@ -9,7 +9,6 @@ import { generateRandomString, toSlug } from "@/utils/projectUltils";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { PageSettings } from "@/types/settings";
 import { uploadFileStrapi } from "@/services/uploadService";
-import _reduce from "lodash/reduce";
 import _isEmpty from "lodash/isEmpty";
 import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
 
@@ -161,35 +160,41 @@ export async function publishPageAction(
   return { status: true, message: "Đã cập nhật trang!" };
 }
 
-async function saveThumbnailAction(
-  fileList: { file: File; type: "thumbnail" | "avatar" }[],
-  indexId: string | number,
+interface FileItem {
+  file: File;
+  type: "thumbnail" | "avatar";
+}
+
+export async function saveThumbnailAction(
+  fileList: FileItem[],
+  referenceId: string | number,
 ) {
-  const responses = await Promise.all(
-    fileList.map(async ({ file, type }) => {
-      const data = await uploadFileStrapi(
-        file,
-        "api::page-layout.page-layout",
-        indexId.toString(),
-        type,
-      );
-      return {
-        url: data[0].url,
-        type,
-      };
-    }),
-  );
+  console.log(fileList, "fileListzzz");
+  // Kiểm tra rằng mỗi loại chỉ có một tệp duy nhất
+  const typeSet = new Set<string>();
+  for (const item of fileList) {
+    if (typeSet.has(item.type)) {
+      throw new Error(`Chỉ có thể tải lên một tệp cho loại: ${item.type}`);
+    }
+    typeSet.add(item.type);
+  }
 
-  const result = _reduce(
-    responses,
-    (acc, { type, url }) => {
-      acc[`${type}Url`] = url;
-      return acc;
-    },
-    {} as { [key: string]: string },
-  );
+  // Tạo một mảng các Promise để tải lên từng tệp
+  const uploadPromises = fileList.map(({ file, type }) => {
+    const uploadOptions = {
+      ref: "api::page-layout.page-layout",
+      refId: referenceId.toString(),
+      field: type,
+    };
 
-  return { status: true, result };
+    return uploadFileStrapi(file, uploadOptions);
+  });
+
+  try {
+    await Promise.all(uploadPromises);
+  } catch (error) {
+    console.error("Có lỗi xảy ra trong quá trình tải lên:", error);
+  }
 }
 
 export async function saveThumbnailAndConfigAction({
@@ -211,11 +216,8 @@ export async function saveThumbnailAndConfigAction({
     });
     return;
   }
-  const data = await saveThumbnailAction(fileList, indexId);
+  await saveThumbnailAction(fileList, indexId);
   await savePageConfigAction(pageId, projectId, {
-    config: {
-      ...settings,
-      ...data.result,
-    },
+    config: settings,
   });
 }

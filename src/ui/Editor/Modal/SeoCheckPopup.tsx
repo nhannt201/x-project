@@ -154,7 +154,6 @@ const scoringCriteria = [
     const { content, keywords } = params;
     let score = 0;
     const lowerContent = content.toLowerCase();
-    console.log(content, "content", keywords, "keywords");
     keywords.forEach((keyword) => {
       const lowerKeyword = keyword.toLowerCase();
       const regex = new RegExp(`\\b${lowerKeyword}\\b`, "g");
