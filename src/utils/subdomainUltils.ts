@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getProjects } from "@/services/projectService";
 import _head from "lodash/head";
 import _isEmpty from "lodash/isEmpty";
@@ -11,7 +11,15 @@ export const fetchProject = async (
   path?: string | undefined,
 ): Promise<Project> => {
   const params = {
-    populate: ["default_page", "page_layouts", "favicon"],
+    populate: {
+      default_page: {
+        populate: ["avatar", "thumbnail"],
+      },
+      favicon: true,
+      page_layouts: {
+        populate: ["avatar", "thumbnail"],
+      },
+    },
     fields: ["name", "subdomain", "domain", "config"],
     filters: {
       is_deleted: {

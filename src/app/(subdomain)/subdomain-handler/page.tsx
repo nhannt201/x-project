@@ -56,25 +56,24 @@ export async function generateMetadata({
     if (_isEmpty(pageByPath)) return notFound();
     return pageByPath;
   };
-  const { config, is_published, publishedAt } = getPage();
-
+  const { config, is_published, publishedAt, thumbnail, avatar } = getPage();
   if (!is_published) {
     return notFound();
   }
 
   const images = [];
 
-  if (config.thumbnailUrl) {
+  if (thumbnail?.url) {
     images.push({
-      url: process.env.CDN_URL + config.thumbnailUrl,
+      url: thumbnail.url,
       width: 1200,
       height: 630,
     });
   }
 
-  if (config.avatarUrl) {
+  if (avatar?.url) {
     images.push({
-      url: process.env.CDN_URL + config.avatarUrl,
+      url: avatar.url,
       width: 1200,
       height: 1200,
     });
@@ -85,7 +84,7 @@ export async function generateMetadata({
   const icon = [];
   if (favicon?.url) {
     icon.push({
-      url: process.env.CDN_URL + favicon.url,
+      url: favicon.url,
       sizes: "32x32",
       type: "image/x-icon",
     });
@@ -160,7 +159,6 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
     return pageByPath;
   };
   const pageData = getPage();
-
   const pageOptions = convertPageOptions(page_layouts);
 
   return (
