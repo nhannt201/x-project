@@ -683,7 +683,7 @@ const SeoCheckPopup: React.FC<SeoCheckPopupProps> = ({
                   target="_blank"
                   className={"text-blue-500"}
                 >
-                  Google Search Central
+                  Cách đưa trang web của bạn lên Google Tìm kiếm
                 </Link>
               </p>
             </div>
