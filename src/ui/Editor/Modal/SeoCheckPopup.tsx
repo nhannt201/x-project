@@ -15,7 +15,7 @@ interface SeoCheckPopupProps {
   keywords?: string; // Chuỗi từ khóa, phân tách bằng dấu phẩy
   hasThumbnail?: boolean; // Cho biết có ảnh thu nhỏ không
   hasFavicon?: boolean; // Cho biết có favicon không
-  domain?: string; // Tên miền chính, nếu có
+  domain?: string | null; // Tên miền chính, nếu có
   isIndexable?: boolean; // Cho biết trang có được index bởi công cụ tìm kiếm không
   activeView?: "desktop" | "tablet" | "mobile";
 }
@@ -270,7 +270,7 @@ const scoringCriteria = [
   },
 
   // Domain (Chỉ sử dụng Domain)
-  (params: { domain?: string }): ScoringResult => {
+  (params: { domain?: string | null }): ScoringResult => {
     const { domain } = params;
     let score = 0;
     let descriptionText = "";
@@ -321,7 +321,7 @@ const calculateSeoScore = (params: {
   keywords: string[];
   hasThumbnail: boolean;
   hasFavicon: boolean;
-  domain?: string;
+  domain?: string | null;
   isIndexable: boolean;
 }): SeoScore => {
   const individualScores: ScoringResult[] = scoringCriteria.map((criterion) =>
@@ -346,7 +346,7 @@ const SeoCheckPopup: React.FC<SeoCheckPopupProps> = ({
   keywords = "",
   hasThumbnail = false,
   hasFavicon = false,
-  domain,
+  domain = null,
   isIndexable = true,
   activeView = "desktop",
 }) => {

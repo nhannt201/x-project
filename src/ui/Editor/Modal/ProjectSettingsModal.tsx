@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FC } from "react";
+import React, { FC, useMemo, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import GeneralTab from "./ProjectSetting/GeneralTab";
@@ -10,6 +10,7 @@ import useProjectSettingsStore from "@/stores/useProjectSettingsStore"; // Impor
 import { saveProjectAction } from "@/app/actions/projectActions";
 import { isValidDomain, isValidSubdomain } from "@/utils/projectUltils";
 import { useMessageStore } from "@/stores/useMessageStore";
+import debounce from "lodash/debounce"; // Import debounce từ lodash
 
 interface ProjectSettingsModalProps {
   onClose: () => void;
@@ -60,6 +61,31 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
 
   const setMessage = useMessageStore((state) => state.setMessage);
 
+  // Tạo các hàm debounced cho kiểm tra subdomain và domain
+  const debouncedCheckSubdomain = useMemo(
+    () =>
+      debounce((value: string) => {
+        checkSubdomain(initialSettings.customSubdomain)(value);
+      }, 300),
+    [checkSubdomain, initialSettings.customSubdomain],
+  );
+
+  const debouncedCheckDomain = useMemo(
+    () =>
+      debounce((value: string) => {
+        checkDomain(initialSettings.customDomain)(value);
+      }, 300),
+    [checkDomain, initialSettings.customDomain],
+  );
+
+  // Hủy debounce khi component unmount
+  useEffect(() => {
+    return () => {
+      debouncedCheckSubdomain.cancel();
+      debouncedCheckDomain.cancel();
+    };
+  }, [debouncedCheckSubdomain, debouncedCheckDomain]);
+
   // Handlers cho các thay đổi
   const handleProjectNameChange = (value: string) => {
     setField("projectName", value);
@@ -92,7 +118,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
       setField("errors", { ...errors, subdomain: errorMsg });
     } else {
       setField("errors", { ...errors, subdomain: "" });
-      checkSubdomain(initialSettings.customSubdomain)(value);
+      debouncedCheckSubdomain(value);
     }
   };
 
@@ -117,7 +143,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
       setField("errors", { ...errors, domain: errorMsg });
     } else {
       setField("errors", { ...errors, domain: "" });
-      checkDomain(initialSettings.customDomain)(value);
+      debouncedCheckDomain(value);
     }
   };
 
@@ -233,12 +259,12 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
           message: "Đã lưu thông tin cài đặt web thành công!",
           severity: "success",
         });
-      } catch (error) {
+      } catch {
         setMessage({
           shown: true,
           shownBackdrop: false,
           message:
-            "Đã có lỗi xảy ra khi lưu thông tin cài đặt web. Vui lòng thử lại sao!",
+            "Đã có lỗi xảy ra khi lưu thông tin cài đặt web. Vui lòng thử lại sau!",
           severity: "error",
         });
       }

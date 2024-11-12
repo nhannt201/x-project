@@ -20,7 +20,7 @@ import { FiExternalLink } from "react-icons/fi";
 import TooltipButton from "@/ui/Shared/TooltipButton";
 import ModelConfirm from "@/ui/Shared/ModelConfirm";
 import SeoCheckPopup from "@/ui/Editor/Modal/SeoCheckPopup";
-import { useProjectStore } from "@/stores/useProjectStore";
+import { useProjectContext } from "@/contexts/ProjectContext";
 import { useSEOStore } from "@/stores/useSEOStore";
 
 interface LayoutToolbarProps {
@@ -136,9 +136,8 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
     activeView,
   ]);
 
-  const currentDomain = useProjectStore((state) => state.currentDomain);
+  const { currentDomain } = useProjectContext();
   const dataSEO = useSEOStore((state) => state.dataSEO);
-  if (!currentDomain || !dataSEO) return null;
 
   // Hàm mở hộp thoại xác nhận
   const handleSyncClick = () => {

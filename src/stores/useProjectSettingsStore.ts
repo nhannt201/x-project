@@ -3,7 +3,6 @@ import { debounce } from "lodash";
 import {
   checkSubdomainAction,
   checkDomainAction,
-  saveProjectAction,
 } from "@/app/actions/projectActions";
 import { isValidSubdomain, isValidDomain } from "@/utils/projectUltils";
 
@@ -34,7 +33,7 @@ interface ProjectSettingsState {
   iconUrl?: string;
   webType: string;
   isShowSiteNameInTitle: boolean;
-  setField: (field: keyof ProjectSettingsState, value: any) => void;
+  setField: (field: keyof ProjectSettingsState, value: unknown) => void;
   initialize: (
     initialSettings: ProjectSettingsModalProps["initialSettings"],
   ) => void;

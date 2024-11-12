@@ -1,9 +1,7 @@
 "use client";
 import { Project } from "@/types/project";
-import { useProjectStore } from "@/stores/useProjectStore";
-import { useEffect } from "react";
 import EditorPage from "@/ui/Editor/EditorPage";
-import { useLayoutStore } from "@/stores/useLayoutStore";
+import { createProjectValues, ProjectContext } from "@/contexts/ProjectContext";
 
 export default function EditorWrapper({
   projectData,
@@ -12,18 +10,10 @@ export default function EditorWrapper({
   projectData: Project;
   dataId: { projectId: string; pageId: string };
 }) {
-  const setProjectData = useProjectStore((state) => state.setProjectData);
-  const initializeComponents = useLayoutStore(
-    (state) => state.initializeComponents,
+  const value = createProjectValues(projectData, dataId);
+  return (
+    <ProjectContext.Provider value={value}>
+      <EditorPage />
+    </ProjectContext.Provider>
   );
-
-  useEffect(() => {
-    setProjectData(projectData, dataId);
-  }, [setProjectData, projectData, dataId]);
-
-  useEffect(() => {
-    initializeComponents();
-  }, [initializeComponents, projectData, dataId]);
-
-  return <EditorPage />;
 }

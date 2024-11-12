@@ -1,54 +1,61 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Header from "./Header";
 import FixedIconSidebar from "./SidebarLeft/FixedIconSidebar";
 import Collapsed from "./Collapsed";
 import PageList from "./SidebarLeft/PageList";
 import ListComponent from "./SidebarLeft/ListComponent";
 import LayoutEditor from "./Layout/LayoutEditor";
-import { ComponentType } from "@/types/layout";
+import { ComponentType, LayoutResponsive } from "@/types/layout";
 import { useRouter } from "next/navigation";
 import { saveComponentsAction } from "@/app/actions/pageActions";
 import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/app/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
 import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
-import { useProjectStore } from "@/stores/useProjectStore";
-import { useSEOStore } from "@/stores/useSEOStore";
-import { useLayoutStore } from "@/stores/useLayoutStore";
+import { useProjectContext } from "@/contexts/ProjectContext";
 import { useMessageStore } from "@/stores/useMessageStore";
+import { useSEOStore } from "@/stores/useSEOStore";
+
+// Hàm khởi tạo các components, đảm bảo các key luôn là mảng
+const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
+  const lg = Array.isArray(data.lg) ? data.lg : [];
+  const sm = Array.isArray(data.sm) && data.sm.length > 0 ? data.sm : lg;
+  const xs = Array.isArray(data.xs) && data.xs.length > 0 ? data.xs : lg;
+  return { lg, sm, xs };
+};
 
 function EditorPage() {
-  const router = useRouter();
   const gridRef = useRef<HTMLDivElement>(null);
 
-  const { projectData, dataId, currentPage } = useProjectStore();
+  const router = useRouter();
+  const { projectData, dataId, currentPage } = useProjectContext();
+  const { pageId, projectId } = dataId;
 
-  // Lấy các trạng thái và hành động từ useLayoutStore
-  const {
-    lgComponents,
-    smComponents,
-    xsComponents,
-    activeView,
-    showPreview,
-    selectedComponent,
-    activeTab,
-    isProjectSettingsOpen,
-    setLgComponents,
-    setSmComponents,
-    setXsComponents,
-    setActiveView,
-    setShowPreview,
-    setSelectedComponent,
-    setActiveTab,
-    setIsProjectSettingsOpen,
-    handleSyncClick,
-  } = useLayoutStore();
+  const setShowMessage = useMessageStore((state) => state.setMessage);
+  const setSEOData = useSEOStore((state) => state.setDataSEO);
 
-  const { message, setMessage } = useMessageStore();
+  const [lgComponents, setLgComponents] = useState<ComponentType[]>(
+    initializeComponents(currentPage.data || {}).lg,
+  );
+  const [smComponents, setSmComponents] = useState<ComponentType[]>(
+    initializeComponents(currentPage.data || {}).sm,
+  );
+  const [xsComponents, setXsComponents] = useState<ComponentType[]>(
+    initializeComponents(currentPage.data || {}).xs,
+  );
 
-  // Mapping các components dựa trên activeView
+  const [activeView, setActiveView] = useState<ViewType>("desktop");
+
+  const [showPreview, setShowPreview] = useState(false);
+  const [selectedComponent, setSelectedComponent] = useState<string | null>(
+    null,
+  );
+  const [activeTab, setActiveTab] = useState<ActiveEditorTab>(null);
+  const [isProjectSettingsOpen, setIsProjectSettingsOpen] = useState(false);
+
+  // Mapping các components và setState tương ứng với view hiện tại
   const componentsMap: Record<ViewType, ComponentType[]> = {
     desktop: lgComponents,
     tablet: smComponents,
@@ -57,7 +64,7 @@ function EditorPage() {
 
   const setComponentsMap: Record<
     ViewType,
-    (components: ComponentType[]) => void
+    React.Dispatch<React.SetStateAction<ComponentType[]>>
   > = {
     desktop: setLgComponents,
     tablet: setSmComponents,
@@ -67,22 +74,11 @@ function EditorPage() {
   const currentComponents = componentsMap[activeView];
   const setCurrentComponents = setComponentsMap[activeView];
 
-  // Lấy hàm setDataSEO từ useSEOStore
-  const setDataSEO = useSEOStore((state) => state.setDataSEO);
-
-  // Cập nhật SEO khi currentPage hoặc currentComponents thay đổi
   useEffect(() => {
-    if (currentPage && projectData && currentComponents) {
-      setDataSEO(projectData, currentPage, currentComponents);
-    }
-  }, [setDataSEO, projectData, currentPage, currentComponents]);
+    setSEOData(projectData, currentPage, currentComponents);
+  }, [currentComponents, currentPage, projectData]);
 
-  // Nếu không có dữ liệu project hoặc page, không hiển thị gì
-  if (!projectData || !dataId || !currentPage) return null;
-
-  const { projectId, pageId } = dataId;
-
-  // Hàm tạo ảnh thumbnail
+  // Hàm tạo images
   const createThumbnail = async () => {
     if (gridRef.current) {
       const canvas = await html2canvas(gridRef.current, { useCORS: true });
@@ -94,13 +90,11 @@ function EditorPage() {
     }
   };
 
-  // Hàm xử lý xem trước
   const handlePreview = () => {
     setShowPreview(true);
     setSelectedComponent(null);
   };
 
-  // Hàm xử lý chỉnh sửa
   const handleEdit = () => {
     setShowPreview(false);
   };
@@ -111,22 +105,21 @@ function EditorPage() {
       ? currentComponents.find((comp) => comp.id === selectedComponent) || null
       : null;
 
-  // Hàm xử lý toggle tab
   const handleToggleTab = (tab: ActiveEditorTab) => {
-    setActiveTab(activeTab === tab ? null : tab);
+    setActiveTab((prev) => (prev === tab ? null : tab));
     setSelectedComponent(null);
   };
 
   // Hàm lưu dữ liệu
   const handleSave = async () => {
     try {
-      setMessage({ shownBackdrop: true });
+      setShowMessage({ shownBackdrop: true });
       await createThumbnail();
       await saveComponentsAction(pageId, projectId, {
         data: { lg: lgComponents, sm: smComponents, xs: xsComponents },
       });
       router.refresh();
-      setMessage({
+      setShowMessage({
         shown: true,
         shownBackdrop: false,
         message: "Đã lưu bản nháp mới!",
@@ -134,7 +127,7 @@ function EditorPage() {
       });
     } catch (error) {
       console.error("Error saving components:", error);
-      setMessage({
+      setShowMessage({
         shown: true,
         shownBackdrop: false,
         message: "Lưu thất bại!",
@@ -143,7 +136,18 @@ function EditorPage() {
     }
   };
 
-  // Hàm đặt view hiện tại
+  const handleSelectedComponent = (id: string | null) => {
+    setActiveTab(null);
+    setSelectedComponent(id);
+  };
+
+  // Đồng bộ sm và xs với lg
+  const handleSyncClick = () => {
+    setSmComponents([...lgComponents]);
+    setXsComponents([...lgComponents]);
+  };
+
+  // Đặt view hiện tại
   const handleSetActiveView = (view: ViewType) => {
     setActiveView(view);
     setSelectedComponent(null);
@@ -162,7 +166,7 @@ function EditorPage() {
       />
 
       {/* Nội dung chính */}
-      <div className="flex flex-grow overflow-hidden relative">
+      <div className={`flex flex-grow  overflow-hidden relative`}>
         {!showPreview && (
           <>
             <FixedIconSidebar
@@ -193,7 +197,7 @@ function EditorPage() {
         <LayoutEditor
           components={currentComponents}
           setComponents={setCurrentComponents}
-          setSelectedComponent={setSelectedComponent}
+          setSelectedComponent={handleSelectedComponent}
           selectedComponent={selectedComponent}
           gridRef={gridRef}
           isOpenProjectSetting={isProjectSettingsOpen}

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { ComponentData, ComponentType } from "@/types/layout";
 import TextEditor from "./Editors/TextEditor";
 import ButtonEditor from "./Editors/ButtonEditor";
@@ -15,17 +15,22 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
   component,
   editComponent,
 }) => {
+  const updateData = useCallback(
+    (newData: Partial<ComponentData>) => {
+      if (!component) return; // Kiểm tra component bên trong callback
+      editComponent({
+        data: {
+          ...component.data,
+          ...newData,
+        },
+      });
+    },
+    [editComponent, component], // Dependencies bao gồm editComponent và component
+  );
+
   if (!component) return <div>Select a component to edit</div>;
 
   const { data, type } = component;
-  const updateData = (newData: Partial<ComponentData>) => {
-    editComponent({
-      data: {
-        ...data,
-        ...newData,
-      },
-    });
-  };
 
   const renderEditor = () => {
     switch (type) {

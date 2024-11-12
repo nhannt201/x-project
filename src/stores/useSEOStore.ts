@@ -4,7 +4,7 @@ import { ComponentType, DataSEO, TextType } from "@/types/layout";
 import { Page } from "@/types/page";
 
 type SEOStoreType = {
-  dataSEO: DataSEO | null;
+  dataSEO: DataSEO;
   setDataSEO: (
     projectData: Project,
     currentPage: Page,
@@ -12,8 +12,21 @@ type SEOStoreType = {
   ) => void;
 };
 
+const defaultDataSEO = {
+  siteName: "",
+  title: "",
+  path: "",
+  description: "",
+  keywords: "",
+  content: "",
+  hasThumbnail: false,
+  hasFavicon: false,
+  domain: "",
+  isIndexable: true,
+};
+
 export const useSEOStore = create<SEOStoreType>((set) => ({
-  dataSEO: null,
+  dataSEO: defaultDataSEO,
   setDataSEO: (
     projectData: Project,
     currentPage: Page,

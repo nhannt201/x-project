@@ -6,8 +6,7 @@ import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
 
 import GeneralSettings from "./PageSetting/GeneralSettings";
 import AdvancedSettings from "./PageSetting/AdvancedSettings";
-import { useProjectStore } from "@/stores/useProjectStore";
-import { useShallow } from "zustand/react/shallow";
+import { useProjectContext } from "@/contexts/ProjectContext";
 import { usePageSettingsStore } from "@/stores/usePageSettingsStore";
 import { useMessageStore } from "@/stores/useMessageStore";
 
@@ -22,14 +21,8 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 }) => {
   const router = useRouter();
 
-  const { currentPage, pageList, dataId, pageOptions } = useProjectStore(
-    useShallow((state) => ({
-      currentPage: state.currentPage,
-      pageList: state.pageList,
-      dataId: state.dataId,
-      pageOptions: state.pageOptions,
-    })),
-  );
+  const { currentPage, dataId, pageOptions } = useProjectContext();
+  const { projectId, pageId } = dataId;
 
   // Lấy các hàm từ settingsStore
   const {
@@ -53,10 +46,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   } = usePageSettingsStore();
 
   const setMessage = useMessageStore((state) => state.setMessage);
-  // Kiểm tra dữ liệu cần thiết
-  if (!currentPage || !dataId || !pageList) return null;
-
-  const { projectId, pageId } = dataId;
 
   // State tạm cho file
   const [tempFile, setTempFile] = useState<

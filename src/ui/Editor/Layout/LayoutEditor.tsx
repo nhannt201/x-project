@@ -32,8 +32,7 @@ import debounce from "lodash.debounce";
 import { v4 as uuid } from "uuid";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import _upperFirst from "lodash/upperFirst";
-import { useProjectStore } from "@/stores/useProjectStore";
-import { useShallow } from "zustand/react/shallow";
+import { useProjectContext } from "@/contexts/ProjectContext";
 
 const PADDING = 20;
 
@@ -64,14 +63,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   onSyncClick,
   isPreview = false,
 }) => {
-  const { pageData, pageOptions, dataId } = useProjectStore(
-    useShallow((state) => ({
-      pageData: state.currentPage,
-      pageOptions: state.pageOptions,
-      dataId: state.dataId,
-    })),
-  );
-  if (!pageData || !dataId || !pageOptions) return null;
+  const { currentPage: pageData, pageOptions } = useProjectContext();
 
   const {
     contextMenu,

@@ -251,10 +251,13 @@ function GeneralSettings({
                     height={150}
                   />
                 ) : (
-                  <img
+                  <NextImage
                     src={thumbnailPreview}
+                    width={250}
+                    height={150}
                     alt="Ảnh Thu Nhỏ 1200x630"
                     className="w-full h-full object-cover"
+                    unoptimized
                   />
                 )}
               </div>
@@ -290,10 +293,13 @@ function GeneralSettings({
                     height={150}
                   />
                 ) : (
-                  <img
+                  <NextImage
                     src={avatarPreview}
                     alt="Ảnh Vuông 1200x1200"
                     className="w-full h-full object-cover"
+                    width={150}
+                    height={150}
+                    unoptimized
                   />
                 )}
               </div>

@@ -17,8 +17,7 @@ import { useRouter } from "next/navigation";
 import { publishProjectAction } from "@/app/actions/projectActions";
 import { publishPageAction } from "@/app/actions/pageActions";
 import Tooltip from "@mui/material/Tooltip";
-import { useProjectStore } from "@/stores/useProjectStore";
-import { useShallow } from "zustand/react/shallow";
+import { useProjectContext } from "@/contexts/ProjectContext";
 import useProjectSettingsStore from "@/stores/useProjectSettingsStore";
 import { useMessageStore } from "@/stores/useMessageStore";
 
@@ -41,19 +40,12 @@ const Header: FC<HeaderProps> = ({
 }) => {
   const router = useRouter();
 
-  const { projectData, dataId, currentPage } = useProjectStore(
-    useShallow((state) => ({
-      projectData: state.projectData,
-      currentPage: state.currentPage,
-      dataId: state.dataId,
-    })),
-  );
+  const { projectData, dataId, currentPage, pageList } = useProjectContext();
 
   const initialize = useProjectSettingsStore((state) => state.initialize);
   const setMessage = useMessageStore((state) => state.setMessage);
-  if (!projectData || !currentPage || !dataId) return null;
 
-  const pageListOptions = projectData.page_layouts.map((page) => ({
+  const pageListOptions = pageList.map((page) => ({
     value: page.documentId,
     name: page.config.title,
   }));

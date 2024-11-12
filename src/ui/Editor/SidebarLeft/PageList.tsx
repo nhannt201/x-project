@@ -15,22 +15,13 @@ import {
   duplicatePageAction,
 } from "@/app/actions/pageActions";
 import { deleteAndGetNextItem } from "@/utils/commonUltils";
-import { useProjectStore } from "@/stores/useProjectStore";
-import { useShallow } from "zustand/react/shallow";
+import { useProjectContext } from "@/contexts/ProjectContext";
 
 function PageList() {
   const router = useRouter();
 
-  const { currentPage, pageList, defaultPage, dataId } = useProjectStore(
-    useShallow((state) => ({
-      pageList: state.pageList,
-      currentPage: state.currentPage,
-      defaultPage: state.defaultPage,
-      dataId: state.dataId,
-    })),
-  );
+  const { pageList, defaultPage, dataId } = useProjectContext();
 
-  // **Move all hooks above any conditional logic**
   const [isPending, startTransition] = useTransition();
   const [pages, setPages] = useState<Page[]>(pageList || []);
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -52,10 +43,6 @@ function PageList() {
   useEffect(() => {
     if (pageList) setPages(pageList);
   }, [pageList]);
-
-  if (!pageList || !currentPage || !dataId || !defaultPage) {
-    return null; // Or you can return a loading spinner or placeholder
-  }
 
   const { projectId, pageId } = dataId;
 
