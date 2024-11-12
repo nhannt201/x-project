@@ -30,10 +30,6 @@ function convertProjectClient(projects: Project[]) {
   }
 
   return projects.map(async (project) => {
-    const coverThumbnail = project.cover
-      ? project.cover.hash + project.cover.ext
-      : "";
-
     return {
       documentId: project.documentId,
       domain: project.domain,
@@ -45,7 +41,7 @@ function convertProjectClient(projects: Project[]) {
       default_page: {
         documentId: project.default_page.documentId,
       },
-      cover: `/media/${coverThumbnail}`,
+      cover: project.cover?.url || "",
       is_published: project.is_published,
     };
   });

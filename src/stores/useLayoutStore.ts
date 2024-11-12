@@ -1,4 +1,4 @@
-// stores/useComponentStore.ts
+// stores/useLayoutStore.ts
 
 import { create } from "zustand";
 import { ComponentType } from "@/types/layout";
@@ -30,7 +30,7 @@ interface ComponentStoreState {
   handleSyncClick: () => void;
 }
 
-export const useComponentStore = create<ComponentStoreState>((set, get) => ({
+export const useLayoutStore = create<ComponentStoreState>((set, get) => ({
   // Khởi tạo trạng thái mặc định
   lgComponents: [],
   smComponents: [],

@@ -3,7 +3,7 @@ import { Project } from "@/types/project";
 import { useProjectStore } from "@/stores/useProjectStore";
 import { useEffect } from "react";
 import EditorPage from "@/ui/Editor/EditorPage";
-import { useComponentStore } from "@/stores/useComponentStore";
+import { useLayoutStore } from "@/stores/useLayoutStore";
 
 export default function EditorWrapper({
   projectData,
@@ -13,7 +13,7 @@ export default function EditorWrapper({
   dataId: { projectId: string; pageId: string };
 }) {
   const setProjectData = useProjectStore((state) => state.setProjectData);
-  const initializeComponents = useComponentStore(
+  const initializeComponents = useLayoutStore(
     (state) => state.initializeComponents,
   );
 

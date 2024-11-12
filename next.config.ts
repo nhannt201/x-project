@@ -21,12 +21,6 @@ const nextConfig: NextConfig = {
   // },
   images: {
     remotePatterns: [
-      {
-        protocol: "http",
-        hostname: "cdn.localhost",
-        port: "3000",
-        pathname: "/**",
-      },
       // Accept any url
       {
         protocol: "https",

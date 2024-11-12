@@ -16,7 +16,7 @@ import { ActiveEditorTab, ViewType } from "@/types/editor";
 import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
 import { useProjectStore } from "@/stores/useProjectStore";
 import { useSEOStore } from "@/stores/useSEOStore";
-import { useComponentStore } from "@/stores/useComponentStore";
+import { useLayoutStore } from "@/stores/useLayoutStore";
 import { useMessageStore } from "@/stores/useMessageStore";
 
 function EditorPage() {
@@ -25,7 +25,7 @@ function EditorPage() {
 
   const { projectData, dataId, currentPage } = useProjectStore();
 
-  // Lấy các trạng thái và hành động từ useComponentStore
+  // Lấy các trạng thái và hành động từ useLayoutStore
   const {
     lgComponents,
     smComponents,
@@ -44,7 +44,7 @@ function EditorPage() {
     setActiveTab,
     setIsProjectSettingsOpen,
     handleSyncClick,
-  } = useComponentStore();
+  } = useLayoutStore();
 
   const { message, setMessage } = useMessageStore();
 
