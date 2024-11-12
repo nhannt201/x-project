@@ -7,7 +7,7 @@ const MAX_HISTORY = 20;
 
 export default function useUndoRedo(
   components: ComponentType[],
-  setComponents: React.Dispatch<React.SetStateAction<ComponentType[]>>
+  setComponents: (components: ComponentType[]) => void,
 ) {
   const [actionHistory, setActionHistory] = useState<ComponentType[][]>([]);
   const [redoHistory, setRedoHistory] = useState<ComponentType[][]>([]);

@@ -4,7 +4,7 @@ import { PageSettings } from "@/types/settings";
 
 interface GeneralSettingsProps {
   settings: PageSettings;
-  setSettings: React.Dispatch<React.SetStateAction<PageSettings>>;
+  setSettings: (v: Partial<PageSettings>) => void;
   customPathValid: boolean;
   customPathError: string;
   isCheckingPath: boolean;
@@ -155,12 +155,7 @@ function GeneralSettings({
             type="text"
             id="pageTitle"
             value={settings.title}
-            onChange={(e) =>
-              setSettings((prev) => ({
-                ...prev,
-                title: e.target.value,
-              }))
-            }
+            onChange={(e) => setSettings({ title: e.target.value })}
             className={`mt-1 w-full px-4 py-2 border ${
               titleValid ? "border-gray-300" : "border-red-500"
             } rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500`}
@@ -182,12 +177,7 @@ function GeneralSettings({
           <textarea
             id="pageDescription"
             value={settings.description}
-            onChange={(e) =>
-              setSettings((prev) => ({
-                ...prev,
-                description: e.target.value,
-              }))
-            }
+            onChange={(e) => setSettings({ description: e.target.value })}
             className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             rows={4}
             placeholder="Mô Tả Trang"
@@ -206,12 +196,7 @@ function GeneralSettings({
             type="text"
             id="pageKeywords"
             value={settings.keywords || ""}
-            onChange={(e) =>
-              setSettings((prev) => ({
-                ...prev,
-                keywords: e.target.value,
-              }))
-            }
+            onChange={(e) => setSettings({ keywords: e.target.value })}
             className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Nhập từ khóa, ngăn cách bằng dấu phẩy"
           />
@@ -229,12 +214,7 @@ function GeneralSettings({
             type="text"
             id="customPath"
             value={settings.path}
-            onChange={(e) =>
-              setSettings((prev) => ({
-                ...prev,
-                path: e.target.value,
-              }))
-            }
+            onChange={(e) => setSettings({ path: e.target.value })}
             className={`mt-1 w-full px-4 py-2 border ${
               customPathValid ? "border-gray-300" : "border-red-500"
             } rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500`}

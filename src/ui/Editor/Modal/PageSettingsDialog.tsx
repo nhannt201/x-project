@@ -1,52 +1,72 @@
-// PageSettingsDialog.tsx
-import React, { useState, useEffect, useCallback } from "react";
-import { useParams, useRouter } from "next/navigation";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import debounce from "lodash/debounce";
 import { FaTimes } from "react-icons/fa";
 import { saveThumbnailAndConfigAction } from "@/app/actions/pageActions";
-import { PageSettings } from "@/types/settings";
 import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
-import { Page, PageOption } from "@/types/page";
 
 import GeneralSettings from "./PageSetting/GeneralSettings";
 import AdvancedSettings from "./PageSetting/AdvancedSettings";
+import { useProjectStore } from "@/stores/useProjectStore";
+import { useShallow } from "zustand/react/shallow";
+import { convertPageOptions } from "@/utils/projectUltils";
+import { usePageSettingsStore } from "@/stores/usePageSettingsStore";
 
 interface PageSettingsDialogProps {
   open: boolean;
   onClose: () => void;
-  pageData: Page;
-  pageOptions: PageOption[];
 }
 
 const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   open,
   onClose,
-  pageData,
-  pageOptions,
 }) => {
   const router = useRouter();
-  const { projectId, pageId } = useParams<{
-    projectId: string;
-    pageId: string;
-  }>();
 
-  const thumbnailUrl = pageData.thumbnail
-    ? pageData.thumbnail?.hash + pageData.thumbnail?.ext
+  const { currentPage, pageList, dataId, pageOptions } = useProjectStore(
+    useShallow((state) => ({
+      currentPage: state.currentPage,
+      pageList: state.pageList,
+      dataId: state.dataId,
+      pageOptions: state.pageOptions,
+    })),
+  );
+
+  // Lấy các hàm từ settingsStore
+  const {
+    settings,
+    activeTab,
+    customPathValid,
+    customPathError,
+    isCheckingPath,
+    titleValid,
+    titleError,
+    isSaving,
+    setSettings,
+    setActiveTab,
+    setCustomPathValid,
+    setCustomPathError,
+    setIsCheckingPath,
+    setTitleValid,
+    setTitleError,
+    setIsSaving,
+    resetSettings,
+  } = usePageSettingsStore();
+
+  // Kiểm tra dữ liệu cần thiết
+  if (!currentPage || !dataId || !pageList) return null;
+
+  const { projectId, pageId } = dataId;
+
+  const thumbnailUrl = currentPage.thumbnail
+    ? currentPage.thumbnail.hash + currentPage.thumbnail.ext
     : null;
 
-  const avatarUrl = pageData.avatar
-    ? pageData.avatar?.hash + pageData.avatar?.ext
+  const avatarUrl = currentPage.avatar
+    ? currentPage.avatar.hash + currentPage.avatar.ext
     : null;
 
-  const [settings, setSettings] = useState<PageSettings>(pageData.config);
-
-  // Sử dụng giá trị tiếng Anh cho activeTab
-  const [activeTab, setActiveTab] = useState<"general" | "advanced">("general");
-
-  const [customPathValid, setCustomPathValid] = useState<boolean>(true);
-  const [customPathError, setCustomPathError] = useState<string>("");
-  const [isCheckingPath, setIsCheckingPath] = useState<boolean>(false);
-
+  // State tạm cho file
   const [tempFile, setTempFile] = useState<
     {
       file: File;
@@ -54,15 +74,10 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     }[]
   >([]);
 
-  // Thêm trạng thái cho Tiêu Đề Trang
-  const [titleValid, setTitleValid] = useState<boolean>(true);
-  const [titleError, setTitleError] = useState<string>("");
-
-  const [isSaving, setIsSaving] = useState<boolean>(false);
-
+  // Effect để reset trạng thái khi mở dialog
   useEffect(() => {
     if (open) {
-      setSettings(pageData.config);
+      setSettings(currentPage.config);
       setActiveTab("general");
 
       // Reset các trạng thái liên quan đến đường dẫn tùy chỉnh và tiêu đề
@@ -73,15 +88,26 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       setTitleError("");
       setIsSaving(false);
     }
-  }, [JSON.stringify({ open, config: pageData.config })]);
+  }, [
+    open,
+    currentPage.config,
+    setSettings,
+    setActiveTab,
+    setCustomPathValid,
+    setCustomPathError,
+    setIsCheckingPath,
+    setTitleValid,
+    setTitleError,
+    setIsSaving,
+  ]);
 
-  // Sử dụng useCallback và debounce từ lodash
+  // Hàm validate đường dẫn tùy chỉnh với debounce
   const validateCustomPath = useCallback(
     debounce(async (path: string) => {
       const trimmedPath = path.trim();
 
       // Nếu đường dẫn chưa thay đổi so với đường dẫn hiện tại, bỏ qua kiểm tra
-      if (trimmedPath === pageData.config.path) {
+      if (trimmedPath === currentPage.config.path) {
         setCustomPathValid(true);
         setCustomPathError("");
         setIsCheckingPath(false);
@@ -110,7 +136,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       try {
         // Kiểm tra xem đường dẫn đã tồn tại chưa
         const exists = pageOptions.find((page) => page.path === trimmedPath);
-        if (exists && pageData.config.path !== trimmedPath) {
+        if (exists && currentPage.config.path !== trimmedPath) {
           setCustomPathValid(false);
           setCustomPathError(
             "Đường dẫn đã tồn tại, vui lòng nhập một đường dẫn khác.",
@@ -126,15 +152,22 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         setIsCheckingPath(false);
       }
     }, 500),
-    [projectId, pageData.config.path, pageOptions],
+    [
+      projectId,
+      currentPage.config.path,
+      pageOptions,
+      setCustomPathValid,
+      setCustomPathError,
+      setIsCheckingPath,
+    ],
   );
 
   // Gọi hàm validateCustomPath khi settings.path thay đổi
   useEffect(() => {
-    if (!open)
-      return () => {
-        validateCustomPath.cancel();
-      };
+    if (!open) {
+      validateCustomPath.cancel();
+      return;
+    }
 
     validateCustomPath(settings.path.trim());
     // Hủy debounce khi component unmount
@@ -143,7 +176,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     };
   }, [settings.path, validateCustomPath, open]);
 
-  // Thêm hàm kiểm tra Tiêu Đề Trang
+  // Hàm validate tiêu đề trang
   const validateTitle = useCallback(() => {
     const trimmedTitle = settings.title.trim();
     if (trimmedTitle === "") {
@@ -155,7 +188,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       setTitleError("");
       return true;
     }
-  }, [settings.title]);
+  }, [settings.title, setTitleValid, setTitleError]);
 
   // Gọi hàm validateTitle khi settings.title thay đổi
   useEffect(() => {
@@ -186,7 +219,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
     try {
       await saveThumbnailAndConfigAction({
-        indexId: pageData.id,
+        indexId: currentPage.id,
         pageId,
         projectId,
         settings,
@@ -195,6 +228,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
       router.refresh();
       onClose();
+      resetSettings(); // Reset settings sau khi đóng dialog
     } catch (error) {
       console.error("Error saving page config:", error);
       alert("Lưu không thành công, vui lòng thử lại sau.");
@@ -205,6 +239,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
   const handleCancel = () => {
     onClose();
+    resetSettings(); // Reset settings khi hủy
   };
 
   // Xác định xem có thể lưu hay không

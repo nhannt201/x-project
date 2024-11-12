@@ -5,7 +5,7 @@ import { LIST_FONTS } from "@/utils/constant";
 
 interface AdvancedSettingsProps {
   settings: PageSettings;
-  setSettings: React.Dispatch<React.SetStateAction<PageSettings>>;
+  setSettings: (v: Partial<PageSettings>) => void;
 }
 
 const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
@@ -23,12 +23,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
           <select
             id="pageFont"
             value={settings.font || ""}
-            onChange={(e) =>
-              setSettings((prev) => ({
-                ...prev,
-                font: e.target.value,
-              }))
-            }
+            onChange={(e) => setSettings({ font: e.target.value })}
             className="mt-1 w-full px-4 py-2 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="" className="font-sans">
@@ -69,10 +64,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   value = 0;
                 }
 
-                setSettings((prev) => ({
-                  ...prev,
-                  height: value,
-                }));
+                setSettings({ height: value });
               }
             }}
             className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -93,12 +85,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
             type="color"
             id="layoutColor"
             value={settings.backgroundColor}
-            onChange={(e) =>
-              setSettings((prev) => ({
-                ...prev,
-                backgroundColor: e.target.value,
-              }))
-            }
+            onChange={(e) => setSettings({ backgroundColor: e.target.value })}
             className="mt-1 w-16 h-10 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>

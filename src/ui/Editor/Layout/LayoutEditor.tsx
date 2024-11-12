@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Layout } from "react-grid-layout";
-import { ComponentInitType, ComponentType, DataSEO } from "@/types/layout";
+import { ComponentInitType, ComponentType } from "@/types/layout";
 import {
   convertLayouts,
   getDropComponent,
@@ -11,7 +11,6 @@ import useGridSettings from "@/hooks/useGridSettings";
 import "../Styles/gridLayout.css";
 import "../Styles/effect.css";
 import "react-resizable/css/styles.css";
-import { Page, PageOption } from "@/types/page";
 import PageSettingsDialog from "../Modal/PageSettingsDialog";
 import LayoutToolbar from "./LayoutToolbar";
 import ComponentRenderer from "../Components/ComponentRenderer";
@@ -33,15 +32,16 @@ import debounce from "lodash.debounce";
 import { v4 as uuid } from "uuid";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import _upperFirst from "lodash/upperFirst";
+import { useProjectStore } from "@/stores/useProjectStore";
+import { useShallow } from "zustand/react/shallow";
 
 const PADDING = 20;
 
 type LayoutProps = {
   components: ComponentType[];
-  setComponents: React.Dispatch<React.SetStateAction<ComponentType[]>>;
+  setComponents: (component: ComponentType[]) => void;
   setSelectedComponent: (id: string | null) => void;
   selectedComponent: string | null;
-  pageData: Page;
   gridRef: React.RefObject<HTMLDivElement>;
   isOpenProjectSetting: boolean;
   isOpenTab: boolean;
@@ -49,10 +49,6 @@ type LayoutProps = {
   setActiveView: (v: ViewType) => void;
   onSyncClick: () => void;
   isPreview: boolean;
-  font?: string;
-  pageOptions: PageOption[];
-  currentDomain: string;
-  dataSEO: DataSEO;
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -60,7 +56,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   setComponents,
   setSelectedComponent,
   selectedComponent,
-  pageData,
   gridRef,
   isOpenProjectSetting,
   isOpenTab,
@@ -68,11 +63,33 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   setActiveView,
   onSyncClick,
   isPreview = false,
-  font,
-  pageOptions,
-  currentDomain,
-  dataSEO,
 }) => {
+  const { pageData, pageOptions, dataId } = useProjectStore(
+    useShallow((state) => ({
+      pageData: state.currentPage,
+      pageOptions: state.pageOptions,
+      dataId: state.dataId,
+    })),
+  );
+  if (!pageData || !dataId || !pageOptions) return null;
+
+  const {
+    contextMenu,
+    backgroundContextMenu,
+    handleContextMenu,
+    handleCloseContextMenu,
+  } = useContextMenu();
+
+  const [openSettings, setOpenSettings] = useState<boolean>(false);
+  useEffect(() => {
+    if (isOpenProjectSetting || openSettings) {
+      setSelectedComponent(null);
+      handleCloseContextMenu();
+    }
+  }, [isOpenProjectSetting, setSelectedComponent, openSettings]);
+
+  const font = pageData.config.font;
+
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [multiSelectedComponents, setMultiSelectedComponents] = useState<
@@ -140,13 +157,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       : activeView === "tablet"
         ? DEFAULT_SM_WIDTH
         : DEFAULT_XS_WIDTH;
-
-  const {
-    contextMenu,
-    backgroundContextMenu,
-    handleContextMenu,
-    handleCloseContextMenu,
-  } = useContextMenu();
 
   const {
     actionHistory,
@@ -401,19 +411,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleCloseContextMenu();
   };
 
-  const [openSettings, setOpenSettings] = useState<boolean>(false);
-  useEffect(() => {
-    if (isOpenProjectSetting || openSettings) {
-      setSelectedComponent(null);
-      handleCloseContextMenu();
-    }
-  }, [
-    handleCloseContextMenu,
-    isOpenProjectSetting,
-    setSelectedComponent,
-    openSettings,
-  ]);
-
   useKeyboardShortcuts({
     selectedComponent,
     openSettings,
@@ -536,8 +533,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         onClose={() => {
           setOpenSettings(false);
         }}
-        pageData={pageData}
-        pageOptions={pageOptions}
       />
 
       <MenuItems
@@ -616,9 +611,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         canUndo={actionHistory.length > 0}
         activeView={activeView}
         isPreview={isPreview}
-        currentDomain={`${currentDomain}/`}
-        currentPath={pageData.config.path}
-        dataSEO={dataSEO}
       />
 
       {!isPreview &&

@@ -1,10 +1,10 @@
 import { getProject } from "@/services/projectService";
 import { Page } from "@/types/page";
-import EditorPage from "@/ui/Editor/EditorPage";
 import EditorPageSkeleton from "@/ui/Editor/EditorPageSkeleton";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getUserBasics } from "@/services/userServices";
+import EditorWrapper from "@/ui/Editor/EditorWrapper";
 
 export const experimental_ppr = true;
 
@@ -35,7 +35,10 @@ async function Editor({
 
   return (
     <Suspense fallback={<EditorPageSkeleton />}>
-      <EditorPage projectData={project.data} />
+      <EditorWrapper
+        projectData={project.data}
+        dataId={{ projectId, pageId }}
+      />
     </Suspense>
   );
 }

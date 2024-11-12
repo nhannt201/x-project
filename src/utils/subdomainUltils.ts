@@ -20,7 +20,7 @@ export const fetchProject = async (
         populate: ["avatar", "thumbnail"],
       },
     },
-    fields: ["name", "subdomain", "domain", "config"],
+    fields: ["name", "subdomain", "domain", "config", "is_published"],
     filters: {
       is_deleted: {
         $ne: true,
@@ -39,9 +39,13 @@ export const fetchProject = async (
 
   // Chỉ cho truy cập thông qua custom domain.
   const project = _head(res.data) as Project;
+  if (!project.is_published) redirect(process.env.UYU_URL ?? "https://uyu.vn");
+
   if (project.config.restrict_to_custom_domain && isSubdomain) {
     redirect(`http://${project.domain}${path ?? "/"}`);
   }
+
+  if (project.default_page === null) return notFound();
 
   return project;
 };

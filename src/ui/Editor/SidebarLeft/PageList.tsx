@@ -8,28 +8,26 @@ import React, {
 import { FiFile, FiMoreVertical } from "react-icons/fi";
 import { Page } from "@/types/page";
 import filter from "lodash/filter";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   createPageAction,
   deletePageAction,
   duplicatePageAction,
 } from "@/app/actions/pageActions";
 import { deleteAndGetNextItem } from "@/utils/commonUltils";
+import { useProjectStore } from "@/stores/useProjectStore";
 
-function PageList({
-  data = [],
-  pageDefault,
-}: {
-  data: Page[];
-  pageDefault: Page;
-}) {
+function PageList() {
   const router = useRouter();
-  const { projectId, pageId } = useParams<{
-    projectId: string;
-    pageId: string;
-  }>();
+  const pageList = useProjectStore((state) => state.pageList);
+  const currentPage = useProjectStore((state) => state.currentPage);
+  const defaultPage = useProjectStore((state) => state.defaultPage);
+  const dataId = useProjectStore((state) => state.dataId);
+  if (!pageList || !currentPage || !dataId || !defaultPage) return null;
+
+  const { projectId, pageId } = dataId;
   const [isPending, startTransition] = useTransition();
-  const [pages, setPages] = useState<Page[]>(data || []);
+  const [pages, setPages] = useState<Page[]>(pageList || []);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [openDialog, setOpenDialog] = useState<boolean>(false);
   const [pageToDelete, setPageToDelete] = useState<Page | null>(null);
@@ -45,8 +43,8 @@ function PageList({
   const [pageToDuplicate, setPageToDuplicate] = useState<Page | null>(null);
 
   useEffect(() => {
-    setPages(data);
-  }, [data]);
+    setPages(pageList);
+  }, [pageList]);
 
   const actionMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -138,8 +136,7 @@ function PageList({
         .includes(searchTerm.toLowerCase()),
   );
 
-  const isPageDefaultToDelete =
-    openActionMenuPageId === pageDefault?.documentId;
+  const isPageDefaultToDelete = openActionMenuPageId === defaultPage.documentId;
 
   return (
     <div className="flex flex-col h-full w-full transition-opacity duration-500 opacity-100">

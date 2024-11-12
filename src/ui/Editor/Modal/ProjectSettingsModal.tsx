@@ -1,18 +1,14 @@
 "use client";
 
-import React, { FC, useState, useEffect, useRef, useCallback } from "react";
+import React, { FC, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import GeneralTab from "./ProjectSetting/GeneralTab";
 import AdvancedTab from "./ProjectSetting/AdvancedTab";
 import ActionButtons from "./ProjectSetting/ActionButtons";
-import { isValidSubdomain, isValidDomain } from "@/utils/projectUltils";
-import {
-  checkSubdomainAction,
-  checkDomainAction,
-  saveProjectAction,
-} from "@/app/actions/projectActions";
-import debounce from "lodash.debounce";
+import useProjectSettingsStore from "@/stores/useProjectSettingsStore"; // Import store
+import { saveProjectAction } from "@/app/actions/projectActions";
+import { isValidDomain, isValidSubdomain } from "@/utils/projectUltils";
 
 interface ProjectSettingsModalProps {
   onClose: () => void;
@@ -31,57 +27,16 @@ interface ProjectSettingsModalProps {
   projectIndex: number;
 }
 
-interface State {
-  projectName: string;
-  customSubdomain: string;
-  customDomain: string;
-  defaultPage: { name: string; value: string };
-  errors: {
-    projectName?: string;
-    subdomain: string;
-    domain: string;
-    dns?: string;
-  };
-  isCheckingSubdomain: boolean;
-  subdomainExists: boolean;
-  isCheckingDomain: boolean;
-  domainExists: boolean;
-  restrictAccess: boolean;
-  isPublicWeb: boolean;
-  iconUrl?: string;
-  webType: string;
-  isShowSiteNameInTitle: boolean;
-}
-
 const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
   onClose,
   initialSettings,
   projectIndex,
 }) => {
   const { projectId } = useParams<{ projectId: string }>();
-  const [activeTab, setActiveTab] = useState<"general" | "advanced">("general");
-  const [faviconTemp, setFaviconTemp] = useState<{ file: File | null }>({
-    file: null,
-  });
-  const [state, setState] = useState<State>({
-    projectName: initialSettings.projectName || "",
-    customSubdomain: initialSettings.customSubdomain || "",
-    customDomain: initialSettings.customDomain || "",
-    defaultPage: initialSettings.defaultPage || {
-      name: "Không có",
-      value: "",
-    },
-    errors: { subdomain: "", domain: "", dns: "" },
-    isCheckingSubdomain: false,
-    subdomainExists: false,
-    isCheckingDomain: false,
-    domainExists: false,
-    restrictAccess: initialSettings.restrictAccess ?? false,
-    isPublicWeb: initialSettings.isPublicWeb,
-    iconUrl: initialSettings.iconUrl,
-    webType: initialSettings.webType,
-    isShowSiteNameInTitle: initialSettings.isShowSiteNameInTitle,
-  });
+  const router = useRouter();
+  const firstInputRef = useRef<HTMLInputElement>(null);
+
+  // Sử dụng store
   const {
     projectName,
     customSubdomain,
@@ -97,95 +52,25 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     iconUrl,
     webType,
     isShowSiteNameInTitle,
-  } = state;
-  const router = useRouter();
-  const firstInputRef = useRef<HTMLInputElement>(null);
+    setField,
+    initialize,
+    checkSubdomain,
+    checkDomain,
+    reset,
+  } = useProjectSettingsStore();
+
+  useEffect(() => {
+    initialize(initialSettings);
+  }, [initialSettings, initialize]);
 
   useEffect(() => {
     firstInputRef.current?.focus();
   }, []);
 
-  const setField = useCallback((field: keyof State, value: unknown) => {
-    setState((prev) => ({ ...prev, [field]: value }));
-  }, []);
-
-  // Debounced function to check subdomain
-  const debouncedCheckSubdomain = useRef(
-    debounce(async (value: string) => {
-      // **Thêm điều kiện kiểm tra xem giá trị có khác với ban đầu hay không**
-      if (
-        value &&
-        isValidSubdomain(value) &&
-        value !== initialSettings.customSubdomain
-      ) {
-        setField("isCheckingSubdomain", true);
-        try {
-          const { exists } = await checkSubdomainAction(value);
-          setField("subdomainExists", exists);
-          setField("errors", {
-            ...state.errors,
-            subdomain: exists ? "Tên miền phụ đã tồn tại." : "",
-          });
-        } catch {
-          setField("errors", {
-            ...state.errors,
-            subdomain: "Lỗi khi kiểm tra tên miền phụ.",
-          });
-        } finally {
-          setField("isCheckingSubdomain", false);
-        }
-      } else {
-        setField("subdomainExists", false);
-        setField("errors", {
-          ...state.errors,
-          subdomain: "",
-        });
-      }
-    }, 500),
-  ).current;
-
-  // Debounced function to check domain
-  const debouncedCheckDomain = useRef(
-    debounce(async (value: string) => {
-      // **Thêm điều kiện kiểm tra xem giá trị có khác với ban đầu hay không**
-      if (
-        value &&
-        isValidDomain(value) &&
-        value !== initialSettings.customDomain
-      ) {
-        setField("isCheckingDomain", true);
-        try {
-          const { exists } = await checkDomainAction(value);
-          setField("domainExists", exists);
-          setField("errors", {
-            ...state.errors,
-            domain: exists ? "Tên miền đã tồn tại." : "",
-          });
-        } catch {
-          setField("errors", {
-            ...state.errors,
-            domain: "Lỗi khi kiểm tra tên miền.",
-          });
-        } finally {
-          setField("isCheckingDomain", false);
-        }
-      } else {
-        setField("domainExists", false);
-        setField("errors", {
-          ...state.errors,
-          domain: "",
-        });
-      }
-    }, 500),
-  ).current;
-
-  // Handlers for changes
+  // Handlers cho các thay đổi
   const handleProjectNameChange = (value: string) => {
     setField("projectName", value);
-    setField("errors", {
-      ...state.errors,
-      projectName: "",
-    });
+    setField("errors", { ...errors, projectName: "" });
   };
 
   const handleSubdomainChange = (value: string) => {
@@ -193,19 +78,12 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setField("subdomainExists", false);
 
     if (value === initialSettings.customSubdomain) {
-      // **Nếu giá trị không thay đổi so với ban đầu, bỏ qua kiểm tra trùng lặp**
-      setField("errors", {
-        ...state.errors,
-        subdomain: "",
-      });
+      setField("errors", { ...errors, subdomain: "" });
       return;
     }
 
     if (!value) {
-      setField("errors", {
-        ...state.errors,
-        subdomain: "Tên không được để trống.",
-      });
+      setField("errors", { ...errors, subdomain: "Tên không được để trống." });
       return;
     }
 
@@ -218,16 +96,10 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
       } else {
         errorMsg = "Tên miền phụ không hợp lệ.";
       }
-      setField("errors", {
-        ...state.errors,
-        subdomain: errorMsg,
-      });
+      setField("errors", { ...errors, subdomain: errorMsg });
     } else {
-      setField("errors", {
-        ...state.errors,
-        subdomain: "",
-      });
-      debouncedCheckSubdomain(value);
+      setField("errors", { ...errors, subdomain: "" });
+      checkSubdomain(initialSettings.customSubdomain)(value);
     }
   };
 
@@ -236,11 +108,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setField("domainExists", false);
 
     if (value === initialSettings.customDomain) {
-      // **Nếu giá trị không thay đổi so với ban đầu, bỏ qua kiểm tra trùng lặp**
-      setField("errors", {
-        ...state.errors,
-        domain: "",
-      });
+      setField("errors", { ...errors, domain: "" });
       return;
     }
 
@@ -253,16 +121,10 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
       } else {
         errorMsg = "Tên miền không hợp lệ.";
       }
-      setField("errors", {
-        ...state.errors,
-        domain: errorMsg,
-      });
+      setField("errors", { ...errors, domain: errorMsg });
     } else {
-      setField("errors", {
-        ...state.errors,
-        domain: "",
-      });
-      debouncedCheckDomain(value);
+      setField("errors", { ...errors, domain: "" });
+      checkDomain(initialSettings.customDomain)(value);
     }
   };
 
@@ -286,10 +148,10 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setField("isShowSiteNameInTitle", value);
   };
 
-  // Handler to save changes
+  // Handler để lưu thay đổi
   const handleSave = async () => {
     let valid = true;
-    const newErrors = { ...state.errors };
+    const newErrors = { ...errors };
 
     // Kiểm tra tên dự án
     if (!projectName.trim()) {
@@ -316,7 +178,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
             newErrors.subdomain = "Tên miền phụ không hợp lệ.";
           }
         }
-        // **Chỉ kiểm tra sự tồn tại nếu subdomain đã thay đổi so với ban đầu**
+        // Chỉ kiểm tra sự tồn tại nếu subdomain đã thay đổi so với ban đầu
         if (
           customSubdomain !== initialSettings.customSubdomain &&
           subdomainExists
@@ -339,14 +201,14 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
           newErrors.domain = "Tên miền không hợp lệ.";
         }
       }
-      // **Chỉ kiểm tra sự tồn tại nếu domain đã thay đổi so với ban đầu**
+      // Chỉ kiểm tra sự tồn tại nếu domain đã thay đổi so với ban đầu
       if (customDomain !== initialSettings.customDomain && domainExists) {
         valid = false;
         newErrors.domain = "Tên miền đã tồn tại.";
       }
     }
 
-    setState((prev) => ({ ...prev, errors: newErrors }));
+    setField("errors", newErrors);
 
     if (valid) {
       try {
@@ -366,16 +228,24 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
           projectId,
           payload,
           projectIndex,
-          fileIcon: faviconTemp?.file,
+          fileIcon: null, // Bạn cần quản lý fileIcon riêng nếu cần
         });
         router.refresh();
         onClose();
+        reset(); // Reset store sau khi lưu thành công
       } catch (error) {
         console.error("Lỗi khi cập nhật dự án:", error);
         // Bạn có thể thêm xử lý lỗi ở đây, ví dụ hiển thị thông báo lỗi cho người dùng
       }
     }
   };
+
+  const [activeTab, setActiveTab] = React.useState<"general" | "advanced">(
+    "general",
+  );
+  const [faviconTemp, setFaviconTemp] = React.useState<{ file: File | null }>({
+    file: null,
+  });
 
   const isSaveDisabled =
     isCheckingSubdomain ||
@@ -489,7 +359,10 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
         </form>
         {/* Nút Hành Động */}
         <ActionButtons
-          onCancel={onClose}
+          onCancel={() => {
+            onClose();
+            reset(); // Reset store khi hủy
+          }}
           onSave={handleSave}
           isDisabled={isSaveDisabled}
         />

@@ -20,7 +20,8 @@ import { FiExternalLink } from "react-icons/fi";
 import TooltipButton from "@/ui/Shared/TooltipButton";
 import ModelConfirm from "@/ui/Shared/ModelConfirm";
 import SeoCheckPopup from "@/ui/Editor/Modal/SeoCheckPopup";
-import { DataSEO } from "@/types/layout";
+import { useProjectStore } from "@/stores/useProjectStore";
+import { useSEOStore } from "@/stores/useSEOStore";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -37,9 +38,6 @@ interface LayoutToolbarProps {
   canRedo: boolean;
   activeView: ViewType;
   isPreview: boolean;
-  currentDomain: string;
-  currentPath: string;
-  dataSEO: DataSEO;
 }
 
 const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
@@ -57,24 +55,9 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   canRedo,
   activeView,
   isPreview = false,
-  currentDomain,
-  currentPath,
-  dataSEO,
 }) => {
   const [openConfirm, setOpenConfirm] = useState(false);
-
   const [openSEO, setOpenSEO] = useState(false);
-
-  // Hàm mở hộp thoại xác nhận
-  const handleSyncClick = () => {
-    setOpenConfirm(true);
-  };
-
-  // Hàm xác nhận đồng bộ
-  const handleConfirmSync = () => {
-    setOpenConfirm(false);
-    onSyncClick();
-  };
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -152,6 +135,21 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
     isPreview,
     activeView,
   ]);
+
+  const currentDomain = useProjectStore((state) => state.currentDomain);
+  const dataSEO = useSEOStore((state) => state.dataSEO);
+  if (!currentDomain || !dataSEO) return null;
+
+  // Hàm mở hộp thoại xác nhận
+  const handleSyncClick = () => {
+    setOpenConfirm(true);
+  };
+
+  // Hàm xác nhận đồng bộ
+  const handleConfirmSync = () => {
+    setOpenConfirm(false);
+    onSyncClick();
+  };
 
   const getDeviceClass = (device: string) =>
     `p-1.5 ${
@@ -328,11 +326,13 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
           disableInteractive
         >
           <Link
-            href={currentDomain + currentPath}
+            href={
+              currentDomain.fullPath.domain || currentDomain.fullPath.subdomain
+            }
             target={"_blank"}
             rel="noopener noreferrer"
             className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
-            aria-label={currentDomain + currentPath}
+            aria-label={"Mở trang trong tab mới"}
           >
             <FiExternalLink size={16} />
           </Link>
@@ -354,6 +354,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
         <SeoCheckPopup
           onClose={() => setOpenSEO(false)}
           {...dataSEO}
+          domain={dataSEO.domain}
           activeView={activeView}
         />
       )}

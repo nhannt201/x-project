@@ -10,22 +10,21 @@ import {
   FiSend,
 } from "react-icons/fi";
 
-import { Project } from "@/types/project";
 import ProjectSettingsModal from "./Modal/ProjectSettingsModal";
 import Link from "next/link";
 import Image from "next/image";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { publishProjectAction } from "@/app/actions/projectActions";
 import { publishPageAction } from "@/app/actions/pageActions";
 import Tooltip from "@mui/material/Tooltip";
+import { useProjectStore } from "@/stores/useProjectStore";
+import { useShallow } from "zustand/react/shallow";
 
 interface HeaderProps {
   showPreview: boolean;
   handlePreview: () => void;
   handleEdit: () => void;
   handleSave: () => void;
-  pageName: string;
-  projectData: Project;
   setIsSettingsOpen: (bool: boolean) => void;
   isSettingsOpen: boolean;
   setShowMessage: (props: {
@@ -41,17 +40,20 @@ const Header: FC<HeaderProps> = ({
   handlePreview,
   handleEdit,
   handleSave,
-  pageName,
-  projectData,
   setIsSettingsOpen,
   isSettingsOpen,
   setShowMessage,
 }) => {
   const router = useRouter();
-  const { pageId, projectId } = useParams<{
-    pageId: string;
-    projectId: string;
-  }>();
+
+  const { projectData, dataId, currentPage } = useProjectStore(
+    useShallow((state) => ({
+      projectData: state.projectData,
+      currentPage: state.currentPage,
+      dataId: state.dataId,
+    })),
+  );
+  if (!projectData || !currentPage || !dataId) return null;
 
   const toggleSettings = () => {
     setIsSettingsOpen(!isSettingsOpen);
@@ -66,9 +68,6 @@ const Header: FC<HeaderProps> = ({
     value: projectData.default_page?.documentId ?? "",
   };
 
-  const currentPage = projectData.page_layouts.find(
-    (page) => page.documentId === pageId,
-  );
   const isPublishedPage = Boolean(currentPage?.is_published);
   const isDraftPage = Boolean(currentPage?.is_draft); // Thêm dòng này
   const isPublishedWeb = projectData.is_published;
@@ -112,7 +111,7 @@ const Header: FC<HeaderProps> = ({
       setShowMessage({ shownBackdrop: true });
 
       if (type === "web") {
-        await publishProjectAction(projectId, action === "publish");
+        await publishProjectAction(dataId.projectId, action === "publish");
         setShowMessage({
           shown: true,
           shownBackdrop: false,
@@ -121,7 +120,11 @@ const Header: FC<HeaderProps> = ({
           severity: "success",
         });
       } else if (type === "page") {
-        await publishPageAction(pageId, projectId, action === "publish");
+        await publishPageAction(
+          dataId.pageId,
+          dataId.projectId,
+          action === "publish",
+        );
         setShowMessage({
           shown: true,
           shownBackdrop: false,
@@ -155,7 +158,7 @@ const Header: FC<HeaderProps> = ({
     try {
       setShowMessage({ shownBackdrop: true });
       // Giả sử publishPageAction được sử dụng để xuất bản phiên bản mới nhất
-      await publishPageAction(pageId, projectId, true); // Tham số 'true' để chỉ xuất bản
+      await publishPageAction(dataId.pageId, dataId.projectId, true); // Tham số 'true' để chỉ xuất bản
       setShowMessage({
         shown: true,
         shownBackdrop: false,
@@ -208,8 +211,11 @@ const Header: FC<HeaderProps> = ({
 
         {/* Tên trang hiện tại không thay đổi màu */}
         <div className="flex-1 text-center px-3 truncate max-w-[50%]">
-          <span className="text-md font-medium" title={pageName}>
-            {pageName}
+          <span
+            className="text-md font-medium"
+            title={currentPage.config.title}
+          >
+            {currentPage.config.title}
           </span>
         </div>
 

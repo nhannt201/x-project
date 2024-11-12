@@ -1,101 +1,54 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Header from "./Header";
 import FixedIconSidebar from "./SidebarLeft/FixedIconSidebar";
 import Collapsed from "./Collapsed";
 import PageList from "./SidebarLeft/PageList";
 import ListComponent from "./SidebarLeft/ListComponent";
 import LayoutEditor from "./Layout/LayoutEditor";
-import {
-  ComponentType,
-  DataSEO,
-  LayoutResponsive,
-  TextType,
-} from "@/types/layout";
-import { Project } from "@/types/project";
-import { useParams, useRouter } from "next/navigation";
+import { ComponentType } from "@/types/layout";
+import { useRouter } from "next/navigation";
 import { saveComponentsAction } from "@/app/actions/pageActions";
 import { Alert, Backdrop, CircularProgress, Snackbar } from "@mui/material";
 import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/app/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
 import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
-import { convertPageOptions } from "@/utils/projectUltils";
+import { useProjectStore } from "@/stores/useProjectStore";
+import { useSEOStore } from "@/stores/useSEOStore";
+import { useComponentStore } from "@/stores/useComponentStore";
 
-// Hàm khởi tạo các components, đảm bảo các key luôn là mảng
-const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
-  const lg = Array.isArray(data.lg) ? data.lg : [];
-  const sm = Array.isArray(data.sm) && data.sm.length > 0 ? data.sm : lg;
-  const xs = Array.isArray(data.xs) && data.xs.length > 0 ? data.xs : lg;
-  return { lg, sm, xs };
-};
-
-function EditorPage({ projectData }: { projectData: Project }) {
-  const { pageId, projectId } = useParams<{
-    pageId: string;
-    projectId: string;
-  }>();
+function EditorPage() {
   const router = useRouter();
-  const { default_page, page_layouts, cover, domain, subdomain } = projectData;
-
-  const currentDomain = domain
-    ? `https://${domain}`
-    : `https://${subdomain}.uyu.vn`;
-
-  const currentPage =
-    page_layouts.find((p) => p.documentId === pageId) ?? default_page;
-
-  // Tách riêng useState cho từng layout
-  const [lgComponents, setLgComponents] = useState<ComponentType[]>(
-    initializeComponents(currentPage.data || {}).lg,
-  );
-  const [smComponents, setSmComponents] = useState<ComponentType[]>(
-    initializeComponents(currentPage.data || {}).sm,
-  );
-  const [xsComponents, setXsComponents] = useState<ComponentType[]>(
-    initializeComponents(currentPage.data || {}).xs,
-  );
-
-  const [activeView, setActiveView] = useState<ViewType>("desktop");
-
-  const [showPreview, setShowPreview] = useState(false);
-  const [selectedComponent, setSelectedComponent] = useState<string | null>(
-    null,
-  );
-  const [activeTab, setActiveTab] = useState<ActiveEditorTab>(null);
-  const [isProjectSettingsOpen, setIsProjectSettingsOpen] = useState(false);
-  const [showMessage, setShowMessage] = useState<{
-    shown?: boolean;
-    shownBackdrop?: boolean;
-    message?: string;
-    severity?: "success" | "info" | "warning" | "error";
-  }>({ shown: false, shownBackdrop: false, message: "" });
-
   const gridRef = useRef<HTMLDivElement>(null);
 
-  // Hàm tạo images
-  const createThumbnail = async () => {
-    if (gridRef.current) {
-      const canvas = await html2canvas(gridRef.current, { useCORS: true });
-      canvas.toBlob(async (blob) => {
-        if (blob) {
-          await updateCoverAction(projectId, cover?.id, blob);
-        }
-      }, "image/png");
-    }
-  };
+  const { projectData, dataId, currentPage } = useProjectStore();
 
-  const handlePreview = () => {
-    setShowPreview(true);
-    setSelectedComponent(null);
-  };
+  // Lấy các trạng thái và hành động từ useComponentStore
+  const {
+    lgComponents,
+    smComponents,
+    xsComponents,
+    activeView,
+    showPreview,
+    selectedComponent,
+    activeTab,
+    isProjectSettingsOpen,
+    showMessage,
+    setLgComponents,
+    setSmComponents,
+    setXsComponents,
+    setActiveView,
+    setShowPreview,
+    setSelectedComponent,
+    setActiveTab,
+    setIsProjectSettingsOpen,
+    setShowMessage,
+    handleSyncClick,
+  } = useComponentStore();
 
-  const handleEdit = () => {
-    setShowPreview(false);
-  };
-
-  // Mapping các components và setState tương ứng với view hiện tại
+  // Mapping các components dựa trên activeView
   const componentsMap: Record<ViewType, ComponentType[]> = {
     desktop: lgComponents,
     tablet: smComponents,
@@ -104,7 +57,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
 
   const setComponentsMap: Record<
     ViewType,
-    React.Dispatch<React.SetStateAction<ComponentType[]>>
+    (components: ComponentType[]) => void
   > = {
     desktop: setLgComponents,
     tablet: setSmComponents,
@@ -114,14 +67,53 @@ function EditorPage({ projectData }: { projectData: Project }) {
   const currentComponents = componentsMap[activeView];
   const setCurrentComponents = setComponentsMap[activeView];
 
+  // Lấy hàm setDataSEO từ useSEOStore
+  const setDataSEO = useSEOStore((state) => state.setDataSEO);
+
+  // Cập nhật SEO khi currentPage hoặc currentComponents thay đổi
+  useEffect(() => {
+    if (currentPage && projectData && currentComponents) {
+      setDataSEO(projectData, currentPage, currentComponents);
+    }
+  }, [setDataSEO, projectData, currentPage, currentComponents]);
+
+  // Nếu không có dữ liệu project hoặc page, không hiển thị gì
+  if (!projectData || !dataId || !currentPage) return null;
+
+  const { projectId, pageId } = dataId;
+
+  // Hàm tạo ảnh thumbnail
+  const createThumbnail = async () => {
+    if (gridRef.current) {
+      const canvas = await html2canvas(gridRef.current, { useCORS: true });
+      canvas.toBlob(async (blob) => {
+        if (blob) {
+          await updateCoverAction(projectId, projectData.id, blob);
+        }
+      }, "image/png");
+    }
+  };
+
+  // Hàm xử lý xem trước
+  const handlePreview = () => {
+    setShowPreview(true);
+    setSelectedComponent(null);
+  };
+
+  // Hàm xử lý chỉnh sửa
+  const handleEdit = () => {
+    setShowPreview(false);
+  };
+
   // Tìm component được chọn
   const selectedComp =
     selectedComponent !== null
       ? currentComponents.find((comp) => comp.id === selectedComponent) || null
       : null;
 
+  // Hàm xử lý toggle tab
   const handleToggleTab = (tab: ActiveEditorTab) => {
-    setActiveTab((prev) => (prev === tab ? null : tab));
+    setActiveTab(activeTab === tab ? null : tab);
     setSelectedComponent(null);
   };
 
@@ -151,41 +143,15 @@ function EditorPage({ projectData }: { projectData: Project }) {
     }
   };
 
+  // Hàm đóng thông báo
   const handleCloseMessage = () => {
-    setShowMessage((prev) => ({ ...prev, shown: false, shownBackdrop: false }));
+    setShowMessage({ ...showMessage, shown: false, shownBackdrop: false });
   };
 
-  const handleSelectedComponent = (id: string | null) => {
-    setActiveTab(null);
-    setSelectedComponent(id);
-  };
-
-  // Đồng bộ sm và xs với lg
-  const handleSyncClick = () => {
-    setSmComponents([...lgComponents]);
-    setXsComponents([...lgComponents]);
-  };
-
-  // Đặt view hiện tại
+  // Hàm đặt view hiện tại
   const handleSetActiveView = (view: ViewType) => {
     setActiveView(view);
     setSelectedComponent(null);
-  };
-
-  const dataSEO: DataSEO = {
-    siteName: projectData.name,
-    title: currentPage.config.title,
-    path: currentPage.config.path,
-    description: currentPage.config.description ?? "",
-    keywords: currentPage.config.keywords,
-    content: currentComponents
-      .filter((comp) => comp.type === "text")
-      .map((comp) => (comp.data as TextType).content)
-      .join(" "),
-    hasThumbnail: Boolean(currentPage.thumbnail || currentPage.avatar),
-    hasFavicon: projectData.favicon !== null,
-    domain: projectData.domain,
-    isIndexable: projectData.config.is_show_search_engine,
   };
 
   return (
@@ -207,15 +173,13 @@ function EditorPage({ projectData }: { projectData: Project }) {
         handlePreview={handlePreview}
         handleEdit={handleEdit}
         handleSave={handleSave}
-        pageName={currentPage.config.title}
-        projectData={projectData}
         isSettingsOpen={isProjectSettingsOpen}
         setIsSettingsOpen={setIsProjectSettingsOpen}
         setShowMessage={setShowMessage}
       />
 
       {/* Nội dung chính */}
-      <div className={`flex flex-grow  overflow-hidden relative`}>
+      <div className="flex flex-grow overflow-hidden relative">
         {!showPreview && (
           <>
             <FixedIconSidebar
@@ -225,10 +189,7 @@ function EditorPage({ projectData }: { projectData: Project }) {
 
             {activeTab === "pageList" && !selectedComp && (
               <Collapsed onToggle={() => setActiveTab(null)}>
-                <PageList
-                  data={page_layouts || []}
-                  pageDefault={default_page}
-                />
+                <PageList />
               </Collapsed>
             )}
 
@@ -249,9 +210,8 @@ function EditorPage({ projectData }: { projectData: Project }) {
         <LayoutEditor
           components={currentComponents}
           setComponents={setCurrentComponents}
-          setSelectedComponent={handleSelectedComponent}
+          setSelectedComponent={setSelectedComponent}
           selectedComponent={selectedComponent}
-          pageData={currentPage}
           gridRef={gridRef}
           isOpenProjectSetting={isProjectSettingsOpen}
           isOpenTab={activeTab !== null}
@@ -259,10 +219,6 @@ function EditorPage({ projectData }: { projectData: Project }) {
           setActiveView={handleSetActiveView}
           onSyncClick={handleSyncClick}
           isPreview={showPreview}
-          font={currentPage.config.font}
-          pageOptions={convertPageOptions(page_layouts || [])}
-          currentDomain={currentDomain}
-          dataSEO={dataSEO}
         />
       </div>
 

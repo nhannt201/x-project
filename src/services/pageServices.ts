@@ -1,16 +1,10 @@
-import { PageParams } from "@/types/page";
 import strapiApi from "../lib/strapiApi";
 import { LayoutResponsive } from "@/types/layout";
 import { delKey } from "@/lib/redis";
 import { PageSettings } from "@/types/settings";
 
-export const getPages = async (params?: PageParams) => {
-  const response = await strapiApi.get("/page-layouts", { params });
-  return response.data;
-};
-
 export const getPage = async (pageId: string) => {
-  const response = await strapiApi.get(`/page-layouts/${pageId}`);
+  const response = await strapiApi.get(`/page-layouts/${pageId}?status=draft`);
   return response.data;
 };
 
