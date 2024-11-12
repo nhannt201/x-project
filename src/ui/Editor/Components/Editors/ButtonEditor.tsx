@@ -15,6 +15,7 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     textColor,
     borderColor,
   } = data as ButtonType;
+
   const [isWidthAuto, setIsWidthAuto] = useState<boolean>(
     customWidth === "auto" || customWidth === undefined,
   );
@@ -55,10 +56,10 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     }
     if (hoverBackgroundColor === undefined || hoverBackgroundColor === null) {
       updateData({
-        hoverBackgroundColor: hoverBackgroundColor || "#000000",
+        hoverBackgroundColor: backgroundColor || "#000000",
       }); // Giá trị mặc định cho hoverBackgroundColor
     }
-  }, [data, updateData]);
+  }, [data, updateData, backgroundColor]);
 
   const handleWidthChange = (value: string | number) => {
     if (value === "auto") {
@@ -115,8 +116,6 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           value={backgroundColor || "#000000"}
           onChange={(e) => {
             debounceColor("backgroundColor", e.target.value);
-            // Cập nhật hoverBackgroundColor để mặc định bằng backgroundColor nếu không được chỉnh sửa
-            updateData({ backgroundColor: e.target.value });
           }}
           className="mt-1 block w-full"
         />
@@ -148,7 +147,6 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           value={borderColor || "#000000"}
           onChange={(e) => {
             debounceColor("borderColor", e.target.value);
-            updateData({ borderColor: e.target.value });
           }}
           className="mt-1 block w-full"
         />
@@ -167,7 +165,7 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
             if (!isNaN(value)) {
               updateData({ borderThickness: value });
             } else {
-              // Nếu người dùng xóa giá trị, đặt borderRadius về mặc định
+              // Nếu người dùng xóa giá trị, đặt borderThickness về mặc định
               updateData({ borderThickness: 0 });
             }
           }}

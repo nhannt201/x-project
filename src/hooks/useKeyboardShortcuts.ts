@@ -1,10 +1,8 @@
-// useKeyboardShortcuts.ts
 import { useEffect, useCallback } from "react";
+import { useCommonState } from "@/stores/useCommonState";
 
 interface UseKeyboardShortcutsProps {
   selectedComponent: string | null;
-  openSettings: boolean;
-  isOpenProjectSetting: boolean;
   isPreview: boolean;
   handleCopy: () => void;
   handlePaste: () => void;
@@ -17,8 +15,6 @@ interface UseKeyboardShortcutsProps {
 
 const useKeyboardShortcuts = ({
   selectedComponent,
-  openSettings,
-  isOpenProjectSetting,
   isPreview,
   handleCopy,
   handlePaste,
@@ -28,16 +24,10 @@ const useKeyboardShortcuts = ({
   handleSelectAll,
   setSelectedComponent,
 }: UseKeyboardShortcutsProps) => {
+  const isShowPopup = useCommonState((state) => state.isShowPopup);
+
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
-      if (
-        selectedComponent !== null ||
-        openSettings ||
-        isOpenProjectSetting ||
-        isPreview
-      )
-        return;
-
       if (event.ctrlKey && event.key === "c") {
         event.preventDefault();
         handleCopy();
@@ -68,8 +58,6 @@ const useKeyboardShortcuts = ({
     },
     [
       selectedComponent,
-      openSettings,
-      isOpenProjectSetting,
       isPreview,
       handleCopy,
       handlePaste,
@@ -82,7 +70,7 @@ const useKeyboardShortcuts = ({
   );
 
   useEffect(() => {
-    if (isPreview) return;
+    if (selectedComponent !== null || isShowPopup || isPreview) return;
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {

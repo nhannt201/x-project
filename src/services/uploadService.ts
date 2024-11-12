@@ -10,6 +10,7 @@ import _isPlainObject from "lodash/isPlainObject";
 import _reduce from "lodash/reduce";
 import { Formats, ImageData, UploadedFileData } from "@/types/strapi";
 import { UploadOptions } from "@/types/upload";
+import _head from "lodash/head";
 
 export const uploadBlobFileStrapi = async (
   blob: Blob,
@@ -30,10 +31,10 @@ export const uploadBlobFileStrapi = async (
       },
     );
 
-    const data = response.data[0];
+    const data = _head(response.data) as ImageData;
     const currentUserMedia = await getUserMediaAction();
     if (currentUserMedia) {
-      const thumbnailFormatSize = data.thumbnail?.size || 0;
+      const thumbnailFormatSize = data.formats.thumbnail?.size || 0;
       const totalNewSizes = data.size + thumbnailFormatSize;
 
       await updateUserMediaAction(currentUserMedia.id, {

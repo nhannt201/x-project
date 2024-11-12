@@ -17,8 +17,8 @@ import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useSEOStore } from "@/stores/useSEOStore";
+import { useCommonState } from "@/stores/useCommonState";
 
-// Hàm khởi tạo các components, đảm bảo các key luôn là mảng
 const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
   const lg = Array.isArray(data.lg) ? data.lg : [];
   const sm = Array.isArray(data.sm) && data.sm.length > 0 ? data.sm : lg;
@@ -35,6 +35,7 @@ function EditorPage() {
 
   const setShowMessage = useMessageStore((state) => state.setMessage);
   const setSEOData = useSEOStore((state) => state.setDataSEO);
+  const setShowPopup = useCommonState((state) => state.setShowPopup);
 
   const [lgComponents, setLgComponents] = useState<ComponentType[]>(
     initializeComponents(currentPage.data || {}).lg,
@@ -53,7 +54,6 @@ function EditorPage() {
     null,
   );
   const [activeTab, setActiveTab] = useState<ActiveEditorTab>(null);
-  const [isProjectSettingsOpen, setIsProjectSettingsOpen] = useState(false);
 
   // Mapping các components và setState tương ứng với view hiện tại
   const componentsMap: Record<ViewType, ComponentType[]> = {
@@ -137,8 +137,8 @@ function EditorPage() {
   };
 
   const handleSelectedComponent = (id: string | null) => {
-    setActiveTab(null);
     setSelectedComponent(id);
+    setShowPopup(!!id);
   };
 
   // Đồng bộ sm và xs với lg
@@ -161,8 +161,6 @@ function EditorPage() {
         handlePreview={handlePreview}
         handleEdit={handleEdit}
         handleSave={handleSave}
-        isSettingsOpen={isProjectSettingsOpen}
-        setIsSettingsOpen={setIsProjectSettingsOpen}
       />
 
       {/* Nội dung chính */}
@@ -200,8 +198,6 @@ function EditorPage() {
           setSelectedComponent={handleSelectedComponent}
           selectedComponent={selectedComponent}
           gridRef={gridRef}
-          isOpenProjectSetting={isProjectSettingsOpen}
-          isOpenTab={activeTab !== null}
           activeView={activeView}
           setActiveView={handleSetActiveView}
           onSyncClick={handleSyncClick}

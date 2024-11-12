@@ -20,14 +20,13 @@ import Tooltip from "@mui/material/Tooltip";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import useProjectSettingsStore from "@/stores/useProjectSettingsStore";
 import { useMessageStore } from "@/stores/useMessageStore";
+import { useCommonState } from "@/stores/useCommonState";
 
 interface HeaderProps {
   showPreview: boolean;
   handlePreview: () => void;
   handleEdit: () => void;
   handleSave: () => void;
-  setIsSettingsOpen: (bool: boolean) => void;
-  isSettingsOpen: boolean;
 }
 
 const Header: FC<HeaderProps> = ({
@@ -35,15 +34,15 @@ const Header: FC<HeaderProps> = ({
   handlePreview,
   handleEdit,
   handleSave,
-  setIsSettingsOpen,
-  isSettingsOpen,
 }) => {
   const router = useRouter();
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const { projectData, dataId, currentPage, pageList } = useProjectContext();
 
   const initialize = useProjectSettingsStore((state) => state.initialize);
   const setMessage = useMessageStore((state) => state.setMessage);
+  const setShowPopup = useCommonState((state) => state.setShowPopup);
 
   const pageListOptions = pageList.map((page) => ({
     value: page.documentId,
@@ -73,6 +72,7 @@ const Header: FC<HeaderProps> = ({
 
   const toggleSettings = () => {
     setIsSettingsOpen(!isSettingsOpen);
+    setShowPopup(!isSettingsOpen);
   };
 
   const isPublishedPage = Boolean(currentPage?.is_published);

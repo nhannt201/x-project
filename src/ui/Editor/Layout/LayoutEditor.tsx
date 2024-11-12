@@ -11,7 +11,6 @@ import useGridSettings from "@/hooks/useGridSettings";
 import "../Styles/gridLayout.css";
 import "../Styles/effect.css";
 import "react-resizable/css/styles.css";
-import PageSettingsDialog from "../Modal/PageSettingsDialog";
 import LayoutToolbar from "./LayoutToolbar";
 import ComponentRenderer from "../Components/ComponentRenderer";
 import useContextMenu from "@/hooks/useContextMenu";
@@ -33,6 +32,7 @@ import { v4 as uuid } from "uuid";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import _upperFirst from "lodash/upperFirst";
 import { useProjectContext } from "@/contexts/ProjectContext";
+import { useCommonState } from "@/stores/useCommonState";
 
 const PADDING = 20;
 
@@ -42,8 +42,6 @@ type LayoutProps = {
   setSelectedComponent: (id: string | null) => void;
   selectedComponent: string | null;
   gridRef: React.RefObject<HTMLDivElement>;
-  isOpenProjectSetting: boolean;
-  isOpenTab: boolean;
   activeView: ViewType;
   setActiveView: (v: ViewType) => void;
   onSyncClick: () => void;
@@ -56,8 +54,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   setSelectedComponent,
   selectedComponent,
   gridRef,
-  isOpenProjectSetting,
-  isOpenTab,
   activeView,
   setActiveView,
   onSyncClick,
@@ -65,20 +61,14 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 }) => {
   const { currentPage: pageData, pageOptions } = useProjectContext();
 
+  const isShowPopup = useCommonState((state) => state.isShowPopup);
+
   const {
     contextMenu,
     backgroundContextMenu,
     handleContextMenu,
     handleCloseContextMenu,
   } = useContextMenu();
-
-  const [openSettings, setOpenSettings] = useState<boolean>(false);
-  useEffect(() => {
-    if (isOpenProjectSetting || openSettings) {
-      setSelectedComponent(null);
-      handleCloseContextMenu();
-    }
-  }, [isOpenProjectSetting, setSelectedComponent, openSettings]);
 
   const font = pageData.config.font;
 
@@ -405,8 +395,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   useKeyboardShortcuts({
     selectedComponent,
-    openSettings,
-    isOpenProjectSetting,
     isPreview,
     handleCopy,
     handlePaste,
@@ -480,7 +468,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
           handleCloseContextMenu();
           setClickComp(comp.id);
           setMultiSelectedComponents([]);
-          if (isOpenTab) setSelectedComponent(null);
         }
       }}
     >
@@ -519,13 +506,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       >
         {gridItems}
       </GridContainer>
-
-      <PageSettingsDialog
-        open={openSettings}
-        onClose={() => {
-          setOpenSettings(false);
-        }}
-      />
 
       <MenuItems
         contextMenu={contextMenu}
@@ -572,33 +552,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         onZoomOut={zoomOut}
         onFit={handleFit}
         onReset={resetZoom}
-        onOpenSettings={() => {
-          setOpenSettings(true);
-        }}
         onChangeViewType={handleChangeViewType}
         onSyncClick={onSyncClick}
-        onRedo={() => {
-          if (
-            selectedComponent !== null ||
-            openSettings ||
-            isOpenProjectSetting ||
-            isPreview
-          )
-            return;
-
-          handleRedo();
-        }}
-        onUndo={() => {
-          if (
-            selectedComponent !== null ||
-            openSettings ||
-            isOpenProjectSetting ||
-            isPreview
-          )
-            return;
-
-          handleUndo();
-        }}
+        onRedo={handleRedo}
+        onUndo={handleUndo}
         canRedo={redoHistory.length > 0}
         canUndo={actionHistory.length > 0}
         activeView={activeView}
@@ -608,8 +565,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       {!isPreview &&
         !isDragging &&
         selectedComponent === null &&
-        !openSettings &&
-        !isOpenProjectSetting && (
+        !isShowPopup && (
           <Selecto
             container={layoutRef.current}
             selectableTargets={[".grid-item"]}

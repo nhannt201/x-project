@@ -22,6 +22,8 @@ import ModelConfirm from "@/ui/Shared/ModelConfirm";
 import SeoCheckPopup from "@/ui/Editor/Modal/SeoCheckPopup";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { useSEOStore } from "@/stores/useSEOStore";
+import { useCommonState } from "@/stores/useCommonState";
+import PageSettingsDialog from "@/ui/Editor/Modal/PageSettingsDialog";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -29,7 +31,6 @@ interface LayoutToolbarProps {
   onZoomOut: () => void;
   onReset: () => void;
   onFit: () => void;
-  onOpenSettings: () => void;
   onChangeViewType: (viewType: ViewType) => void;
   onSyncClick: () => void;
   onUndo: () => void;
@@ -46,7 +47,6 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   onZoomOut,
   onFit,
   onReset,
-  onOpenSettings,
   onChangeViewType,
   onSyncClick,
   onUndo,
@@ -56,12 +56,15 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   activeView,
   isPreview = false,
 }) => {
+  const setShowPopup = useCommonState((state) => state.setShowPopup);
+  const isShowPopup = useCommonState((state) => state.isShowPopup);
   const [openConfirm, setOpenConfirm] = useState(false);
   const [openSEO, setOpenSEO] = useState(false);
+  const [openSettings, setOpenSettings] = useState<boolean>(false);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (isPreview) return;
+      if (isPreview || isShowPopup) return;
       if (event.ctrlKey || event.metaKey) {
         switch (event.key) {
           case "+":
@@ -104,7 +107,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
     };
 
     const handleWheel = (event: WheelEvent) => {
-      if (isPreview) return;
+      if (isPreview || isShowPopup) return;
 
       if (event.ctrlKey || event.metaKey) {
         if (event.deltaY < 0) {
@@ -127,7 +130,6 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
     onZoomOut,
     onReset,
     onFit,
-    onOpenSettings,
     onUndo,
     onRedo,
     canUndo,
@@ -139,15 +141,18 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   const { currentDomain } = useProjectContext();
   const dataSEO = useSEOStore((state) => state.dataSEO);
 
-  // Hàm mở hộp thoại xác nhận
   const handleSyncClick = () => {
     setOpenConfirm(true);
   };
 
-  // Hàm xác nhận đồng bộ
   const handleConfirmSync = () => {
     setOpenConfirm(false);
     onSyncClick();
+  };
+
+  const handleOpenSetting = () => {
+    setOpenSettings(true);
+    setShowPopup(true);
   };
 
   const getDeviceClass = (device: string) =>
@@ -308,6 +313,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
         <button
           onClick={() => {
             setOpenSEO(true);
+            setShowPopup(true);
           }}
           className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
           aria-label="Check SEO"
@@ -339,7 +345,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
       ) : (
         <Tooltip title="Cài đặt trang" placement="left" disableInteractive>
           <button
-            onClick={onOpenSettings}
+            onClick={handleOpenSetting}
             className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
             aria-label="Settings"
           >
@@ -351,7 +357,10 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
       {/* SEO Checker Modal */}
       {openSEO && (
         <SeoCheckPopup
-          onClose={() => setOpenSEO(false)}
+          onClose={() => {
+            setOpenSEO(false);
+            setShowPopup(false);
+          }}
           {...dataSEO}
           domain={dataSEO.domain}
           activeView={activeView}
@@ -370,6 +379,14 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
           onConfirm={handleConfirmSync}
         />
       )}
+
+      <PageSettingsDialog
+        open={openSettings}
+        onClose={() => {
+          setOpenSettings(false);
+          setShowPopup(false);
+        }}
+      />
     </div>
   );
 };
