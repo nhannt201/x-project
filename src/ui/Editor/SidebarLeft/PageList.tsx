@@ -16,16 +16,21 @@ import {
 } from "@/app/actions/pageActions";
 import { deleteAndGetNextItem } from "@/utils/commonUltils";
 import { useProjectStore } from "@/stores/useProjectStore";
+import { useShallow } from "zustand/react/shallow";
 
 function PageList() {
   const router = useRouter();
-  const pageList = useProjectStore((state) => state.pageList);
-  const currentPage = useProjectStore((state) => state.currentPage);
-  const defaultPage = useProjectStore((state) => state.defaultPage);
-  const dataId = useProjectStore((state) => state.dataId);
-  if (!pageList || !currentPage || !dataId || !defaultPage) return null;
 
-  const { projectId, pageId } = dataId;
+  const { currentPage, pageList, defaultPage, dataId } = useProjectStore(
+    useShallow((state) => ({
+      pageList: state.pageList,
+      currentPage: state.currentPage,
+      defaultPage: state.defaultPage,
+      dataId: state.dataId,
+    })),
+  );
+
+  // **Move all hooks above any conditional logic**
   const [isPending, startTransition] = useTransition();
   const [pages, setPages] = useState<Page[]>(pageList || []);
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -42,11 +47,17 @@ function PageList() {
   const [newPageName, setNewPageName] = useState<string>("");
   const [pageToDuplicate, setPageToDuplicate] = useState<Page | null>(null);
 
+  const actionMenuRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
-    setPages(pageList);
+    if (pageList) setPages(pageList);
   }, [pageList]);
 
-  const actionMenuRef = useRef<HTMLDivElement | null>(null);
+  if (!pageList || !currentPage || !dataId || !defaultPage) {
+    return null; // Or you can return a loading spinner or placeholder
+  }
+
+  const { projectId, pageId } = dataId;
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -101,7 +112,7 @@ function PageList() {
     setOpenNewPageDialog(true);
   };
 
-  // Xác nhận tạo trang mới hoặc nhân bản trang
+  // Confirm creating a new page or duplicating a page
   const handleConfirmNewPage = async () => {
     if (newPageName.trim() === "") {
       alert("Vui lòng nhập tên trang.");
@@ -126,7 +137,7 @@ function PageList() {
     });
   };
 
-  // Lọc các trang dựa trên từ khóa tìm kiếm
+  // Filter pages based on search term
   const filteredPages = filter(
     pages,
     (page) =>
@@ -140,6 +151,7 @@ function PageList() {
 
   return (
     <div className="flex flex-col h-full w-full transition-opacity duration-500 opacity-100">
+      {/* **Conditional Rendering Inside JSX** */}
       <div className="mb-4">
         <input
           type="text"
@@ -159,7 +171,9 @@ function PageList() {
             {filteredPages.map((page) => (
               <li
                 key={page.id}
-                className={`group flex items-center justify-between space-x-3 p-2 hover:bg-gray-300 rounded cursor-pointer relative ${page.documentId === pageId ? "bg-gray-200" : ""}`}
+                className={`group flex items-center justify-between space-x-3 p-2 hover:bg-gray-300 rounded cursor-pointer relative ${
+                  page.documentId === pageId ? "bg-gray-200" : ""
+                }`}
                 onClick={() => {
                   router.push(`/projects/${projectId}/${page.documentId}/edit`);
                 }}
@@ -171,7 +185,7 @@ function PageList() {
                     {page.config.title}
                   </span>
                 </div>
-                {/* Nút mở Action Menu */}
+                {/* Action Menu Button */}
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -180,13 +194,13 @@ function PageList() {
                     } else {
                       setOpenActionMenuPageId(page.documentId);
 
-                      // Lấy vị trí của nút
+                      // Get the position of the button
                       const buttonRect = (
                         e.currentTarget as HTMLElement
                       ).getBoundingClientRect();
                       setActionMenuPosition({
                         top: buttonRect.top,
-                        left: buttonRect.right + 5, // Cách nút một chút
+                        left: buttonRect.right + 5, // Slight offset from the button
                       });
                     }
                   }}
@@ -266,7 +280,7 @@ function PageList() {
         </div>
       )}
 
-      {/* Hộp thoại xác nhận xóa */}
+      {/* Confirmation Dialog for Deletion */}
       {openDialog && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6">
@@ -293,7 +307,7 @@ function PageList() {
         </div>
       )}
 
-      {/* Hộp thoại tạo trang mới hoặc nhân bản trang */}
+      {/* Dialog for Creating or Duplicating a Page */}
       {openNewPageDialog && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6">

@@ -19,6 +19,8 @@ import { publishPageAction } from "@/app/actions/pageActions";
 import Tooltip from "@mui/material/Tooltip";
 import { useProjectStore } from "@/stores/useProjectStore";
 import { useShallow } from "zustand/react/shallow";
+import useProjectSettingsStore from "@/stores/useProjectSettingsStore";
+import { useMessageStore } from "@/stores/useMessageStore";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -27,12 +29,6 @@ interface HeaderProps {
   handleSave: () => void;
   setIsSettingsOpen: (bool: boolean) => void;
   isSettingsOpen: boolean;
-  setShowMessage: (props: {
-    shown?: boolean;
-    shownBackdrop?: boolean;
-    message?: string;
-    severity?: "success" | "info" | "warning" | "error";
-  }) => void;
 }
 
 const Header: FC<HeaderProps> = ({
@@ -42,7 +38,6 @@ const Header: FC<HeaderProps> = ({
   handleSave,
   setIsSettingsOpen,
   isSettingsOpen,
-  setShowMessage,
 }) => {
   const router = useRouter();
 
@@ -53,11 +48,10 @@ const Header: FC<HeaderProps> = ({
       dataId: state.dataId,
     })),
   );
-  if (!projectData || !currentPage || !dataId) return null;
 
-  const toggleSettings = () => {
-    setIsSettingsOpen(!isSettingsOpen);
-  };
+  const initialize = useProjectSettingsStore((state) => state.initialize);
+  const setMessage = useMessageStore((state) => state.setMessage);
+  if (!projectData || !currentPage || !dataId) return null;
 
   const pageListOptions = projectData.page_layouts.map((page) => ({
     value: page.documentId,
@@ -66,6 +60,27 @@ const Header: FC<HeaderProps> = ({
   const defaultPage = {
     name: projectData.default_page?.config.title ?? "",
     value: projectData.default_page?.documentId ?? "",
+  };
+
+  const initialSettings = {
+    projectName: projectData.name ?? "",
+    customSubdomain: projectData.subdomain,
+    customDomain: projectData.domain || "",
+    defaultPage,
+    pageListOptions,
+    restrictAccess: projectData.config.restrict_to_custom_domain,
+    isPublicWeb: projectData.config.is_show_search_engine,
+    isShowSiteNameInTitle: projectData.config.is_show_site_name_in_title,
+    iconUrl: projectData.favicon?.url,
+    webType: projectData.type,
+  };
+
+  useEffect(() => {
+    initialize(initialSettings);
+  }, [initialSettings, initialize]);
+
+  const toggleSettings = () => {
+    setIsSettingsOpen(!isSettingsOpen);
   };
 
   const isPublishedPage = Boolean(currentPage?.is_published);
@@ -108,11 +123,11 @@ const Header: FC<HeaderProps> = ({
     if (isProcessing) return; // Ngăn chặn nhiều lần click liên tiếp
     setIsProcessing(true);
     try {
-      setShowMessage({ shownBackdrop: true });
+      setMessage({ shownBackdrop: true });
 
       if (type === "web") {
         await publishProjectAction(dataId.projectId, action === "publish");
-        setShowMessage({
+        setMessage({
           shown: true,
           shownBackdrop: false,
           message:
@@ -125,7 +140,7 @@ const Header: FC<HeaderProps> = ({
           dataId.projectId,
           action === "publish",
         );
-        setShowMessage({
+        setMessage({
           shown: true,
           shownBackdrop: false,
           message:
@@ -139,7 +154,7 @@ const Header: FC<HeaderProps> = ({
       router.refresh();
     } catch (error) {
       console.error("Error performing action:", error);
-      setShowMessage({
+      setMessage({
         shown: true,
         shownBackdrop: false,
         message:
@@ -156,10 +171,10 @@ const Header: FC<HeaderProps> = ({
     if (isProcessing || !isDraftPage) return; // Chỉ thực hiện nếu đang xử lý và trang là nháp
     setIsProcessing(true);
     try {
-      setShowMessage({ shownBackdrop: true });
+      setMessage({ shownBackdrop: true });
       // Giả sử publishPageAction được sử dụng để xuất bản phiên bản mới nhất
       await publishPageAction(dataId.pageId, dataId.projectId, true); // Tham số 'true' để chỉ xuất bản
-      setShowMessage({
+      setMessage({
         shown: true,
         shownBackdrop: false,
         message: "Đã xuất bản phiên bản mới nhất!",
@@ -168,7 +183,7 @@ const Header: FC<HeaderProps> = ({
       router.refresh();
     } catch (error) {
       console.error("Error publishing latest version:", error);
-      setShowMessage({
+      setMessage({
         shown: true,
         shownBackdrop: false,
         message:
@@ -375,21 +390,7 @@ const Header: FC<HeaderProps> = ({
       {isSettingsOpen && (
         <ProjectSettingsModal
           onClose={toggleSettings}
-          initialSettings={{
-            projectName: projectData.name ?? "",
-            customSubdomain: projectData.subdomain,
-            customDomain: projectData.domain || "",
-            defaultPage,
-            pageListOptions,
-            restrictAccess: projectData.config.restrict_to_custom_domain,
-            isPublicWeb: projectData.config.is_show_search_engine,
-            isShowSiteNameInTitle:
-              projectData.config.is_show_site_name_in_title,
-            iconUrl: projectData.favicon
-              ? `/media/${projectData.favicon?.hash + projectData.favicon?.ext}`
-              : "",
-            webType: projectData.type,
-          }}
+          initialSettings={initialSettings}
           projectIndex={projectData.id}
         />
       )}

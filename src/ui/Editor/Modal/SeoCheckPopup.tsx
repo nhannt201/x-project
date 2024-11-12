@@ -513,13 +513,6 @@ const SeoCheckPopup: React.FC<SeoCheckPopupProps> = ({
             Kiểm Tra SEO -{" "}
             {activeView.charAt(0).toUpperCase() + activeView.slice(1)}
           </h2>
-          <button
-            onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-            aria-label="Đóng popup"
-          >
-            <FaTimesCircle className="w-6 h-6" />
-          </button>
         </div>
 
         {/* Main Content with Scroll */}

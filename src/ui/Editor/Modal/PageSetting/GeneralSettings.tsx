@@ -245,10 +245,11 @@ function GeneralSettings({
               <div className="w-48 h-24 relative border rounded-md overflow-hidden">
                 {thumbnailPreview === thumbnailUrl ? (
                   <NextImage
-                    src={`/media/${thumbnailPreview}`}
+                    src={thumbnailPreview}
                     alt="Ảnh Thu Nhỏ 1200x630"
                     width={250}
                     height={150}
+                    unoptimized
                   />
                 ) : (
                   <img
@@ -284,10 +285,11 @@ function GeneralSettings({
               <div className="w-24 h-24 relative border rounded-md overflow-hidden">
                 {avatarPreview === avatarUrl ? (
                   <NextImage
-                    src={`/media/${avatarPreview}`}
+                    src={avatarPreview}
                     alt="Ảnh Vuông 1200x1200"
                     width={150}
                     height={150}
+                    unoptimized
                   />
                 ) : (
                   <img

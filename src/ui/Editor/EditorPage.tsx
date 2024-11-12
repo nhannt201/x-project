@@ -10,7 +10,6 @@ import LayoutEditor from "./Layout/LayoutEditor";
 import { ComponentType } from "@/types/layout";
 import { useRouter } from "next/navigation";
 import { saveComponentsAction } from "@/app/actions/pageActions";
-import { Alert, Backdrop, CircularProgress, Snackbar } from "@mui/material";
 import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/app/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
@@ -18,6 +17,7 @@ import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
 import { useProjectStore } from "@/stores/useProjectStore";
 import { useSEOStore } from "@/stores/useSEOStore";
 import { useComponentStore } from "@/stores/useComponentStore";
+import { useMessageStore } from "@/stores/useMessageStore";
 
 function EditorPage() {
   const router = useRouter();
@@ -35,7 +35,6 @@ function EditorPage() {
     selectedComponent,
     activeTab,
     isProjectSettingsOpen,
-    showMessage,
     setLgComponents,
     setSmComponents,
     setXsComponents,
@@ -44,9 +43,10 @@ function EditorPage() {
     setSelectedComponent,
     setActiveTab,
     setIsProjectSettingsOpen,
-    setShowMessage,
     handleSyncClick,
   } = useComponentStore();
+
+  const { message, setMessage } = useMessageStore();
 
   // Mapping các components dựa trên activeView
   const componentsMap: Record<ViewType, ComponentType[]> = {
@@ -88,7 +88,7 @@ function EditorPage() {
       const canvas = await html2canvas(gridRef.current, { useCORS: true });
       canvas.toBlob(async (blob) => {
         if (blob) {
-          await updateCoverAction(projectId, projectData.id, blob);
+          await updateCoverAction(projectId, projectData.cover?.id, blob);
         }
       }, "image/png");
     }
@@ -120,13 +120,13 @@ function EditorPage() {
   // Hàm lưu dữ liệu
   const handleSave = async () => {
     try {
-      setShowMessage({ shownBackdrop: true });
+      setMessage({ shownBackdrop: true });
       await createThumbnail();
       await saveComponentsAction(pageId, projectId, {
         data: { lg: lgComponents, sm: smComponents, xs: xsComponents },
       });
       router.refresh();
-      setShowMessage({
+      setMessage({
         shown: true,
         shownBackdrop: false,
         message: "Đã lưu bản nháp mới!",
@@ -134,18 +134,13 @@ function EditorPage() {
       });
     } catch (error) {
       console.error("Error saving components:", error);
-      setShowMessage({
+      setMessage({
         shown: true,
         shownBackdrop: false,
         message: "Lưu thất bại!",
         severity: "error",
       });
     }
-  };
-
-  // Hàm đóng thông báo
-  const handleCloseMessage = () => {
-    setShowMessage({ ...showMessage, shown: false, shownBackdrop: false });
   };
 
   // Hàm đặt view hiện tại
@@ -156,17 +151,6 @@ function EditorPage() {
 
   return (
     <div className="flex flex-col h-screen w-full">
-      {/* Backdrop khi đang lưu */}
-      <Backdrop
-        sx={{ color: "#fff", zIndex: (theme) => theme.zIndex.drawer + 1 }}
-        open={Boolean(showMessage.shownBackdrop)}
-      >
-        <div className="flex items-center space-x-2">
-          <CircularProgress color="inherit" />
-          <span>Đang lưu...</span>
-        </div>
-      </Backdrop>
-
       {/* Header */}
       <Header
         showPreview={showPreview}
@@ -175,7 +159,6 @@ function EditorPage() {
         handleSave={handleSave}
         isSettingsOpen={isProjectSettingsOpen}
         setIsSettingsOpen={setIsProjectSettingsOpen}
-        setShowMessage={setShowMessage}
       />
 
       {/* Nội dung chính */}
@@ -221,24 +204,6 @@ function EditorPage() {
           isPreview={showPreview}
         />
       </div>
-
-      {/* Snackbar thông báo */}
-      {!showPreview && (
-        <Snackbar
-          open={showMessage.shown}
-          autoHideDuration={2500}
-          onClose={handleCloseMessage}
-          anchorOrigin={{ vertical: "top", horizontal: "center" }}
-        >
-          <Alert
-            onClose={handleCloseMessage}
-            severity={showMessage.severity}
-            sx={{ width: "100%" }}
-          >
-            {showMessage.message}
-          </Alert>
-        </Snackbar>
-      )}
     </div>
   );
 }

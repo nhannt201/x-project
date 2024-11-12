@@ -5,14 +5,6 @@ import { ComponentType } from "@/types/layout";
 import { ViewType, ActiveEditorTab } from "@/types/editor";
 import { useProjectStore } from "./useProjectStore";
 
-// Định nghĩa kiểu cho thông báo
-interface ShowMessage {
-  shown?: boolean;
-  shownBackdrop?: boolean;
-  message?: string;
-  severity?: "success" | "info" | "warning" | "error";
-}
-
 // Định nghĩa kiểu cho trạng thái và hành động trong store
 interface ComponentStoreState {
   // Trạng thái liên quan đến components
@@ -24,7 +16,6 @@ interface ComponentStoreState {
   selectedComponent: string | null;
   activeTab: ActiveEditorTab | null;
   isProjectSettingsOpen: boolean;
-  showMessage: ShowMessage;
 
   // Hành động để cập nhật trạng thái
   initializeComponents: () => void;
@@ -36,7 +27,6 @@ interface ComponentStoreState {
   setSelectedComponent: (id: string | null) => void;
   setActiveTab: (tab: ActiveEditorTab | null) => void;
   setIsProjectSettingsOpen: (open: boolean) => void;
-  setShowMessage: (message: ShowMessage) => void;
   handleSyncClick: () => void;
 }
 
@@ -50,7 +40,6 @@ export const useComponentStore = create<ComponentStoreState>((set, get) => ({
   selectedComponent: null,
   activeTab: null,
   isProjectSettingsOpen: false,
-  showMessage: { shown: false, shownBackdrop: false, message: "" },
 
   // Hành động để khởi tạo components từ currentPage
   initializeComponents: () => {
@@ -77,7 +66,6 @@ export const useComponentStore = create<ComponentStoreState>((set, get) => ({
   setSelectedComponent: (id) => set({ selectedComponent: id }),
   setActiveTab: (tab) => set({ activeTab: tab }),
   setIsProjectSettingsOpen: (open) => set({ isProjectSettingsOpen: open }),
-  setShowMessage: (message) => set({ showMessage: message }),
 
   // Hành động đồng bộ sm và xs với lg
   handleSyncClick: () => {

@@ -156,6 +156,6 @@ export type DataSEO = {
   keywords?: string; // Comma-separated keywords
   hasThumbnail?: boolean; // Indicates if a thumbnail image is present
   hasFavicon?: boolean; // Indicates if a favicon is present
-  domain?: string;
+  domain?: string | null;
   isIndexable?: boolean;
 };

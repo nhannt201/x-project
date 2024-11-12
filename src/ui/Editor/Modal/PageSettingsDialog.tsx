@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import debounce from "lodash/debounce";
-import { FaTimes } from "react-icons/fa";
 import { saveThumbnailAndConfigAction } from "@/app/actions/pageActions";
 import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
 
@@ -9,8 +8,8 @@ import GeneralSettings from "./PageSetting/GeneralSettings";
 import AdvancedSettings from "./PageSetting/AdvancedSettings";
 import { useProjectStore } from "@/stores/useProjectStore";
 import { useShallow } from "zustand/react/shallow";
-import { convertPageOptions } from "@/utils/projectUltils";
 import { usePageSettingsStore } from "@/stores/usePageSettingsStore";
+import { useMessageStore } from "@/stores/useMessageStore";
 
 interface PageSettingsDialogProps {
   open: boolean;
@@ -53,18 +52,11 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     resetSettings,
   } = usePageSettingsStore();
 
+  const setMessage = useMessageStore((state) => state.setMessage);
   // Kiểm tra dữ liệu cần thiết
   if (!currentPage || !dataId || !pageList) return null;
 
   const { projectId, pageId } = dataId;
-
-  const thumbnailUrl = currentPage.thumbnail
-    ? currentPage.thumbnail.hash + currentPage.thumbnail.ext
-    : null;
-
-  const avatarUrl = currentPage.avatar
-    ? currentPage.avatar.hash + currentPage.avatar.ext
-    : null;
 
   // State tạm cho file
   const [tempFile, setTempFile] = useState<
@@ -206,18 +198,29 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     }
 
     if (isCheckingPath) {
-      alert("Vui lòng đợi kết quả kiểm tra đường dẫn.");
+      setMessage({
+        shown: true,
+        shownBackdrop: false,
+        message: "Vui lòng đợi kết quả kiểm tra đường dẫn.",
+        severity: "warning",
+      });
       return;
     }
 
     if (!customPathValid) {
-      alert("Vui lòng nhập một đường dẫn hợp lệ.");
+      setMessage({
+        shown: true,
+        shownBackdrop: false,
+        message: "Vui lòng nhập một đường dẫn hợp lệ.",
+        severity: "warning",
+      });
       return;
     }
 
     setIsSaving(true);
 
     try {
+      setMessage({ shownBackdrop: true });
       await saveThumbnailAndConfigAction({
         indexId: currentPage.id,
         pageId,
@@ -228,10 +231,21 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
       router.refresh();
       onClose();
-      resetSettings(); // Reset settings sau khi đóng dialog
+      resetSettings();
+      setMessage({
+        shown: true,
+        shownBackdrop: false,
+        message: "Đã lưu thông tin cài đặt trang thành công!",
+        severity: "success",
+      });
     } catch (error) {
       console.error("Error saving page config:", error);
-      alert("Lưu không thành công, vui lòng thử lại sau.");
+      setMessage({
+        shown: true,
+        shownBackdrop: false,
+        message: "Lưu không thành công, vui lòng thử lại sau.",
+        severity: "error",
+      });
     } finally {
       setIsSaving(false);
     }
@@ -256,14 +270,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       {open && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white rounded-lg shadow-lg w-11/12 max-w-3xl p-6 relative flex flex-col h-[80vh] overflow-y-auto">
-            <button
-              onClick={handleCancel}
-              className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
-              aria-label="Đóng"
-            >
-              <FaTimes className="h-5 w-5" />
-            </button>
-
             <h2 className="text-2xl font-semibold mb-4">Cài Đặt Trang</h2>
 
             <div className="border-b border-gray-200 mb-4">
@@ -302,8 +308,8 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                   titleValid={titleValid}
                   titleError={titleError}
                   setTempFile={setTempFile}
-                  thumbnailUrl={thumbnailUrl}
-                  avatarUrl={avatarUrl}
+                  thumbnailUrl={currentPage.thumbnail?.url ?? ""}
+                  avatarUrl={currentPage.avatar?.url ?? ""}
                 />
               )}
 

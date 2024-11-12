@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FC, useEffect, useRef } from "react";
+import React, { FC } from "react";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import GeneralTab from "./ProjectSetting/GeneralTab";
@@ -9,6 +9,7 @@ import ActionButtons from "./ProjectSetting/ActionButtons";
 import useProjectSettingsStore from "@/stores/useProjectSettingsStore"; // Import store
 import { saveProjectAction } from "@/app/actions/projectActions";
 import { isValidDomain, isValidSubdomain } from "@/utils/projectUltils";
+import { useMessageStore } from "@/stores/useMessageStore";
 
 interface ProjectSettingsModalProps {
   onClose: () => void;
@@ -34,7 +35,6 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
 }) => {
   const { projectId } = useParams<{ projectId: string }>();
   const router = useRouter();
-  const firstInputRef = useRef<HTMLInputElement>(null);
 
   // Sử dụng store
   const {
@@ -53,19 +53,12 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     webType,
     isShowSiteNameInTitle,
     setField,
-    initialize,
     checkSubdomain,
     checkDomain,
     reset,
   } = useProjectSettingsStore();
 
-  useEffect(() => {
-    initialize(initialSettings);
-  }, [initialSettings, initialize]);
-
-  useEffect(() => {
-    firstInputRef.current?.focus();
-  }, []);
+  const setMessage = useMessageStore((state) => state.setMessage);
 
   // Handlers cho các thay đổi
   const handleProjectNameChange = (value: string) => {
@@ -212,6 +205,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
 
     if (valid) {
       try {
+        setMessage({ shownBackdrop: true });
         const payload = {
           name: projectName,
           subdomain: customSubdomain,
@@ -228,14 +222,25 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
           projectId,
           payload,
           projectIndex,
-          fileIcon: null, // Bạn cần quản lý fileIcon riêng nếu cần
+          fileIcon: faviconTemp.file,
         });
         router.refresh();
         onClose();
         reset(); // Reset store sau khi lưu thành công
+        setMessage({
+          shown: true,
+          shownBackdrop: false,
+          message: "Đã lưu thông tin cài đặt web thành công!",
+          severity: "success",
+        });
       } catch (error) {
-        console.error("Lỗi khi cập nhật dự án:", error);
-        // Bạn có thể thêm xử lý lỗi ở đây, ví dụ hiển thị thông báo lỗi cho người dùng
+        setMessage({
+          shown: true,
+          shownBackdrop: false,
+          message:
+            "Đã có lỗi xảy ra khi lưu thông tin cài đặt web. Vui lòng thử lại sao!",
+          severity: "error",
+        });
       }
     }
   };
@@ -265,28 +270,6 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
       <div className="bg-white text-gray-900 rounded-md w-full max-w-2xl mx-4 md:mx-0 shadow-lg relative flex flex-col max-h-screen p-6">
-        {/* Nút đóng modal */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 focus:outline-none"
-          aria-label="Đóng"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-
         <h2 className="text-2xl font-bold mb-4 text-left">Cài Đặt Web</h2>
 
         {/* Tabs */}
