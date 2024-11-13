@@ -3,10 +3,14 @@ import { getKey, setKey } from "@/lib/redis";
 import { getS3ObjectStream } from "@/lib/s3";
 
 const VALID_MEDIA_TYPES = ["images", "video", "audio", "media"];
+interface RouteParams {
+  type: string;
+  name: string;
+}
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { type: string; name: string } },
+  { params }: { params: Promise<RouteParams> },
 ) {
   const { type, name } = await params;
 

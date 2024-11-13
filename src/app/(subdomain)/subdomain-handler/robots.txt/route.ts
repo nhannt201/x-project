@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
-import { determineDomainInfo, fetchProject } from "@/utils/subdomainUltils";
+import {
+  determineDomainInfo,
+  fetchProject,
+  getSubdomain,
+} from "@/utils/subdomainUltils";
 
 export async function GET(request: Request) {
   const headersList = await headers();
@@ -8,7 +12,7 @@ export async function GET(request: Request) {
   const hostWithoutPort = host.split(":")[0].toLowerCase();
 
   const isDev = process.env.NODE_ENV === "development";
-  const mainDomain = isDev ? "localhost" : "uyu.vn";
+  const mainDomain = isDev ? "localhost" : process.env.MAIN_DOMAIN;
 
   // Nếu host là domain chính, trả về robots.txt mặc định
   if (hostWithoutPort === mainDomain) {
@@ -25,19 +29,17 @@ Sitemap: https://${mainDomain}/sitemap.xml
     });
   }
 
+  const subdomain = getSubdomain({ host: hostWithoutPort, isDev, mainDomain });
+
   // Xác định subdomain
-  const { displayName, isSubdomain } = determineDomainInfo(
-    hostWithoutPort,
-    isDev,
-    mainDomain,
-  );
+  const { isSubdomain } = determineDomainInfo(subdomain);
 
   // Lấy path từ URL của request
   const url = new URL(request.url);
   const path = url.pathname; // Lấy đường dẫn sau tên miền
 
   // Lấy thông tin project dựa trên subdomain và path
-  const project = await fetchProject(displayName, isSubdomain, path);
+  const project = await fetchProject(subdomain, isSubdomain, path);
   const {
     config: { is_show_search_engine },
   } = project;

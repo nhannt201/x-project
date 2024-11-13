@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import { headers } from "next/headers";
 
 import _trimStart from "lodash/trimStart";
 import _isEmpty from "lodash/isEmpty";
@@ -11,34 +10,26 @@ import { determineDomainInfo, fetchProject } from "@/utils/subdomainUltils";
 import { OpenGraphType } from "next/dist/lib/metadata/types/opengraph-types";
 
 interface SubdomainHandlerProps {
-  searchParams: { path?: string };
+  searchParams: Promise<{ path?: string; subdomain?: string }>;
 }
 
 // Hàm generateMetadata
 export async function generateMetadata({
   searchParams,
 }: SubdomainHandlerProps): Promise<Metadata> {
-  const { path } = await searchParams;
+  const { path, subdomain } = await searchParams;
 
-  const headersList = await headers();
-  const host = headersList.get("host") || "";
-  const hostWithoutPort = host.split(":")[0].toLowerCase();
-
-  const isDev = process.env.NODE_ENV === "development";
-  const mainDomain = isDev ? "localhost" : "uyu.vn";
-
-  // Nếu host là domain chính, không xử lý ở đây
-  if (hostWithoutPort === mainDomain) {
-    return {};
+  if (!subdomain) {
+    return notFound();
   }
 
-  const { displayName, isSubdomain } = determineDomainInfo(
-    hostWithoutPort,
-    isDev,
-    mainDomain,
-  );
+  const { isSubdomain } = determineDomainInfo(subdomain);
 
-  const project = await fetchProject(displayName, isSubdomain, path);
+  if (_isEmpty(subdomain)) {
+    return notFound();
+  }
+
+  const project = await fetchProject(subdomain, isSubdomain, path);
   const {
     page_layouts,
     default_page,
@@ -56,7 +47,9 @@ export async function generateMetadata({
     if (_isEmpty(pageByPath)) return notFound();
     return pageByPath;
   };
+
   const { config, is_published, publishedAt, thumbnail, avatar } = getPage();
+
   if (!is_published) {
     return notFound();
   }
@@ -79,7 +72,7 @@ export async function generateMetadata({
     });
   }
 
-  const url = `https://${hostWithoutPort}${path === "/" ? "" : (path ?? "")}`;
+  const url = `https://${subdomain}${path === "/" ? "" : (path ?? "")}`;
 
   const icon = [];
   if (favicon?.url) {
@@ -93,8 +86,9 @@ export async function generateMetadata({
   const title = is_show_site_name_in_title
     ? `${config.title} | ${siteName}`
     : config.title;
+
   return {
-    metadataBase: new URL(`https://${hostWithoutPort}`),
+    metadataBase: new URL(`https://${subdomain}`),
     title,
     description: config.description,
     keywords: config.keywords,
@@ -114,8 +108,6 @@ export async function generateMetadata({
       locale: "vi_VN",
       type: type as OpenGraphType,
       ...(publishedAt && { publishedTime: publishedAt }),
-      // authors: ['Seb', 'Josh'],
-      // Thêm các thuộc tính Open Graph khác nếu cần
     },
     icons: {
       icon,
@@ -124,28 +116,20 @@ export async function generateMetadata({
 }
 
 const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
-  const { path } = await searchParams;
+  const { path, subdomain } = await searchParams;
 
-  const headersList = await headers();
-  const host = headersList.get("host") || "";
-  const hostWithoutPort = host.split(":")[0].toLowerCase();
-
-  const isDev = process.env.NODE_ENV === "development";
-  const mainDomain = isDev ? "localhost" : "uyu.vn";
-
-  // Nếu host là domain chính, không xử lý ở đây
-  if (hostWithoutPort === mainDomain) {
+  if (!subdomain) {
     notFound();
   }
 
-  const { displayName, isSubdomain } = determineDomainInfo(
-    hostWithoutPort,
-    isDev,
-    mainDomain,
-  );
+  const { isSubdomain } = determineDomainInfo(subdomain);
+
+  if (_isEmpty(subdomain)) {
+    notFound();
+  }
 
   const { page_layouts, default_page } = await fetchProject(
-    displayName,
+    subdomain,
     isSubdomain,
     path,
   );
@@ -158,7 +142,13 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
     if (_isEmpty(pageByPath)) return notFound();
     return pageByPath;
   };
+
   const pageData = getPage();
+
+  if (!pageData) {
+    notFound();
+  }
+
   const pageOptions = convertPageOptions(page_layouts);
 
   return (

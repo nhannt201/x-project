@@ -17,7 +17,7 @@ import _sumBy from "lodash/sumBy";
 
 export async function checkUserInfo(): Promise<boolean> {
   const user = await getUserBasics();
-  return user !== null;
+  return user !== null && user.user_info !== null;
 }
 
 export async function getUserMediaAction(): Promise<UserMedia | null> {

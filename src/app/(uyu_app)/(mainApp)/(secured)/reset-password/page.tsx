@@ -1,25 +1,20 @@
+import ResetPasswordForm from "@/ui/Secured/ResetPasswordForm";
+import { redirect } from "next/navigation";
 
-import ResetPasswordForm from '@/ui/Secured/ResetPasswordForm';
-import { redirect } from 'next/navigation';
-import { FC } from 'react';
-export const experimental_ppr = true
+export default async function ResetPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ code: string | undefined }>;
+}) {
+  const { code } = await searchParams;
 
-interface ResetPasswordPageProps {
-    searchParams: { [key: string]: string | string[] | undefined };
+  if (!code) {
+    redirect("/forgot-password");
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-primary-light">
+      <ResetPasswordForm />
+    </div>
+  );
 }
-
-const ResetPasswordPage: FC<ResetPasswordPageProps> = ({ searchParams }) => {
-    const code = searchParams.code;
-
-    if (!code) {
-        redirect('/forgot-password');
-    }
-
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-primary-light">
-            <ResetPasswordForm />
-        </div>
-    );
-};
-
-export default ResetPasswordPage;

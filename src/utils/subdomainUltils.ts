@@ -50,43 +50,34 @@ export const fetchProject = async (
   return project;
 };
 
-// Hàm để xác định displayName và isSubdomain
 export const determineDomainInfo = (
-  hostWithoutPort: string,
-  isDev: boolean,
-  mainDomain: string,
-): { displayName: string; isSubdomain: boolean } => {
-  let displayName = "";
-  let isSubdomain = true;
+  domain: string,
+): { isSubdomain: boolean } => {
+  return { isSubdomain: !domain.includes(".") };
+};
 
-  if (isDev) {
-    // Trường hợp 'demo.localhost'
-    const parts = hostWithoutPort.split(".");
-    if (parts.length >= 2 && parts[parts.length - 1] === "localhost") {
-      displayName = parts.slice(0, -1).join(".");
-      isSubdomain = true;
-    } else {
-      // Custom domain trong môi trường dev
-      displayName = hostWithoutPort;
-      isSubdomain = false;
-    }
+export const getSubdomain = ({
+  host,
+  isDev,
+  mainDomain,
+}: {
+  host: string;
+  isDev: boolean;
+  mainDomain?: string;
+}) => {
+  const regex = isDev
+    ? new RegExp(`^(?<subdomain>.+)\\.localhost$`)
+    : new RegExp(`^(?<subdomain>.+)\\.${mainDomain}$`);
+
+  let subdomain = "";
+
+  if (regex.test(host)) {
+    const match = host.match(regex);
+    subdomain = match?.groups?.subdomain || "";
   } else {
-    // Môi trường production
-    const mainDomainParts = mainDomain.split(".");
-    const hostParts = hostWithoutPort.split(".");
-    if (
-      hostParts.length > mainDomainParts.length &&
-      hostParts.slice(-mainDomainParts.length).join(".") === mainDomain
-    ) {
-      // Subdomain của mainDomain
-      displayName = hostParts.slice(0, -mainDomainParts.length).join(".");
-      isSubdomain = true;
-    } else {
-      // Custom domain
-      displayName = hostParts[0];
-      isSubdomain = false;
-    }
+    // Nếu host không phải subdomain của mainDomain, nhưng được phép
+    subdomain = host.toLowerCase();
   }
 
-  return { displayName, isSubdomain };
+  return subdomain;
 };

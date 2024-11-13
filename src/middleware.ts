@@ -1,11 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 // src/middleware.ts
 
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
-// Lấy JWT_SECRET từ biến môi trường
+// Ensure JWT_SECRET is defined
 const JWT_SECRET = process.env.JWT_SECRET;
 
 if (!JWT_SECRET) {
@@ -15,81 +14,64 @@ if (!JWT_SECRET) {
 const encoder = new TextEncoder();
 const secret = encoder.encode(JWT_SECRET);
 
-// Xác định môi trường
 const isDev = process.env.NODE_ENV === "development";
-
-// Định nghĩa mainDomain dựa trên môi trường
-const mainDomain = isDev ? "localhost" : "uyu.vn";
+const mainDomain = isDev ? "localhost" : process.env.MAIN_DOMAIN;
 
 export async function middleware(request: NextRequest) {
   const host = request.headers.get("host") || "";
-
-  // Loại bỏ cổng nếu có, ví dụ: 'localhost:3000' -> 'localhost'
   const hostWithoutPort = host.split(":")[0].toLowerCase();
 
-  // Lấy đường dẫn của yêu cầu
   const { pathname } = request.nextUrl;
 
-  // Kiểm tra nếu yêu cầu là /robots.txt hoặc /sitemap.xml
   if (pathname === "/robots.txt" || pathname === "/sitemap.xml") {
     const url = request.nextUrl.clone();
     url.pathname = `/subdomain-handler${pathname}`;
     return NextResponse.rewrite(url);
   }
 
-  // Kiểm tra xem yêu cầu có đến từ subdomain 'cdn' không
-  const isCdnSubdomain = (() => {
-    if (isDev) {
-      return hostWithoutPort === "cdn.localhost";
-    }
-    return hostWithoutPort === `cdn.${mainDomain}`;
-  })();
+  const isCdnSubdomain = isDev
+    ? hostWithoutPort === "cdn.localhost"
+    : hostWithoutPort === `cdn.${mainDomain}`;
 
   if (isCdnSubdomain) {
     const url = request.nextUrl.clone();
     url.pathname = `/cdn-handler${pathname}`;
+    if (isDev) {
+      console.log(`CDN: ${process.env.CDN_URL!}${pathname}`);
+    }
     return NextResponse.rewrite(url);
   }
 
-  // Kiểm tra nếu host là domain chính
   const isMainDomain = hostWithoutPort === mainDomain;
-
-  // Nếu không phải domain chính, xử lý subdomain khác
   if (!isMainDomain) {
-    try {
-      // Xử lý subdomain
-      const regex = isDev
-        ? new RegExp(`^(?<subdomain>.+)\\.localhost$`)
-        : new RegExp(`^(?<subdomain>.+)\\.${mainDomain}$`);
+    const regex = isDev
+      ? /^(.+)\.localhost$/
+      : new RegExp(`^(.+)\\.${mainDomain}$`);
 
-      let subdomain = "";
+    let subdomain = "";
 
-      if (regex.test(hostWithoutPort)) {
-        const match = hostWithoutPort.match(regex);
-        subdomain = match?.groups?.subdomain || "";
-      } else {
-        // Nếu host không phải subdomain của mainDomain, nhưng được phép
-        subdomain = hostWithoutPort;
+    const match = hostWithoutPort.match(regex);
+    if (match) {
+      subdomain = match[1];
+    } else {
+      // Fallback if host is not a subdomain of the main domain
+      subdomain = hostWithoutPort;
+    }
+
+    if (subdomain) {
+      const originalPath = request.nextUrl.pathname;
+
+      const url = request.nextUrl.clone();
+      url.pathname = `/subdomain-handler`;
+      url.searchParams.set("subdomain", subdomain);
+      url.searchParams.set("path", originalPath);
+      if (isDev) {
+        console.log(`Domain: https://${subdomain}${originalPath}`);
       }
-
-      if (subdomain) {
-        const originalPath = request.nextUrl.pathname;
-
-        const url = request.nextUrl.clone();
-        url.pathname = `/subdomain-handler`;
-        url.searchParams.set("subdomain", subdomain);
-        url.searchParams.set("path", originalPath);
-        return NextResponse.rewrite(url);
-      }
-    } catch (error: any) {
-      console.error("Error checking allowed subdomains:", error.message);
-      // Xử lý lỗi khi gọi API (có thể chuyển hướng tới trang lỗi tùy chỉnh)
-      return NextResponse.rewrite(new URL("/error", request.url));
+      return NextResponse.rewrite(url);
     }
   } else {
-    // Nếu là domain chính, xử lý các logic sau:
-
-    // Chuyển hướng các trang đã login.
+    // Routes related to authentication
     const authRoutes = [
       "/sign-in",
       "/sign-up",
@@ -97,27 +79,29 @@ export async function middleware(request: NextRequest) {
       "/reset-password",
       "/forgot-password",
     ];
+
     if (authRoutes.includes(pathname)) {
       const token = request.cookies.get("token")?.value;
-
       if (token) {
         try {
-          // Xác thực JWT bằng 'jose'
           await jwtVerify(token, secret, {
-            algorithms: ["HS256"], // Đảm bảo thuật toán này phù hợp với cấu hình JWT của Strapi
+            algorithms: ["HS256"],
           });
-          // Nếu token hợp lệ, chuyển hướng đến /projects
+          console.log("Valid token. Redirecting to /projects.");
           return NextResponse.redirect(new URL("/projects", request.url));
-        } catch (error: any) {
-          console.error("Authentication error for auth routes:", error.message);
-          // Nếu token không hợp lệ, cho phép truy cập vào /sign-in hoặc /sign-up
-          // Không cần chuyển hướng, tiếp tục xử lý yêu cầu
+        } catch (error: unknown) {
+          if (error instanceof Error) {
+            console.error(
+              `Authentication error for auth routes: ${error.message}`,
+            );
+          } else {
+            console.error("Unknown authentication error for auth routes.");
+          }
         }
       }
-      // Nếu không có token, cho phép truy cập vào /sign-in hoặc /sign-up
     }
 
-    // **Tiếp Tục Xử Lý Các Routes Đã Bảo Vệ**
+    // Protected routes that require authentication
     const protectedRoutes = [
       "/dashboard",
       "/projects",
@@ -125,7 +109,6 @@ export async function middleware(request: NextRequest) {
       "/history",
       "/services",
       "/einvoice",
-      "/media",
     ];
 
     const isProtectedRoute = protectedRoutes.some((route) =>
@@ -133,34 +116,32 @@ export async function middleware(request: NextRequest) {
     );
 
     if (isProtectedRoute) {
-      // Thực hiện xác thực JWT
       const token = request.cookies.get("token")?.value;
-
       if (!token) {
-        console.log("No token found in cookies.");
         return NextResponse.redirect(new URL("/sign-in", request.url));
       }
 
       try {
-        // Xác thực JWT bằng 'jose'
         await jwtVerify(token, secret, {
-          algorithms: ["HS256"], // Đảm bảo thuật toán này phù hợp với cấu hình JWT của Strapi
+          algorithms: ["HS256"],
         });
         return NextResponse.next();
-      } catch (error: any) {
-        console.error("Authentication error:", error.message);
+      } catch (error: unknown) {
+        if (error instanceof Error) {
+          console.error(`Authentication error: ${error.message}`);
+        } else {
+          console.error("Unknown authentication error.");
+        }
         return NextResponse.redirect(new URL("/sign-in", request.url));
       }
     }
   }
 
-  // Tiếp tục xử lý yêu cầu bình thường
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
-    // Áp dụng middleware cho tất cả các route trừ các tài nguyên tĩnh và subdomain 'cdn'
-    "/((?!_next/static|_next/image|favicon.ico).*)",
+    "/((?!_next/static|_next/image|favicon.ico|fonts/.*|images/.*|android-chrome-192x192.png|android-chrome-512x512.png|apple-touch-icon.png|favicon-16x16.png|favicon-32x32.png|site.webmanifest).*)",
   ],
 };

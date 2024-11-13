@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { determineDomainInfo, fetchProject } from "@/utils/subdomainUltils";
+import {
+  determineDomainInfo,
+  fetchProject,
+  getSubdomain,
+} from "@/utils/subdomainUltils";
 import { escapeXml } from "@/utils/xmlUtils";
+import { headers } from "next/headers";
 
 export async function GET(request: Request) {
   const headersList = await headers();
@@ -9,8 +13,7 @@ export async function GET(request: Request) {
   const hostWithoutPort = host.split(":")[0].toLowerCase();
 
   const isDev = process.env.NODE_ENV === "development";
-  const mainDomain = isDev ? "localhost" : "uyu.vn";
-
+  const mainDomain = isDev ? "localhost" : process.env.MAIN_DOMAIN;
   if (hostWithoutPort === mainDomain) {
     const listPath = ["/sign-in", "/sign-up", "/terms", "/privacy"];
     const emptySitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -32,19 +35,16 @@ export async function GET(request: Request) {
     });
   }
 
-  // Xác định subdomain
-  const { displayName, isSubdomain } = determineDomainInfo(
-    hostWithoutPort,
-    isDev,
-    mainDomain,
-  );
+  const subdomain = getSubdomain({ host: hostWithoutPort, isDev, mainDomain });
 
-  // Lấy path từ URL của request
+  // Xác định subdomain
+  const { isSubdomain } = determineDomainInfo(subdomain);
+
   const url = new URL(request.url);
   const path = url.pathname; // Lấy đường dẫn sau tên miền
 
   // Lấy thông tin project dựa trên subdomain và path
-  const project = await fetchProject(displayName, isSubdomain, path);
+  const project = await fetchProject(subdomain, isSubdomain, path);
   const { page_layouts, default_page } = project;
 
   // Lấy tất cả các đường dẫn từ project và thêm dấu "/" ở đầu

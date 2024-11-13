@@ -11,7 +11,7 @@ export const experimental_ppr = true;
 async function Editor({
   params,
 }: {
-  params: { pageId: string; projectId: string };
+  params: Promise<{ pageId: string; projectId: string }>;
 }) {
   const { pageId, projectId } = await params;
   await getUserBasics();

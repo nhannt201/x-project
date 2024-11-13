@@ -6,15 +6,15 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { paymentId: string } }
+  { params }: { params: Promise<{ paymentId: string }> },
 ) {
   try {
-    const { paymentId } = await params || {};
+    const { paymentId } = (await params) || {};
 
     if (!paymentId || typeof paymentId !== "string") {
       return NextResponse.json(
         { message: "paymentId is required and must be a string" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -22,7 +22,7 @@ export async function GET(
     if (!hasPermission) {
       return NextResponse.json(
         { message: "Bạn không có quyền truy cập vào thông tin này!" },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
@@ -51,7 +51,7 @@ export async function GET(
     console.error("Error while downloading PDF:", error);
     return NextResponse.json(
       { message: "Hóa đơn bạn đang tìm không tồn tại" },
-      { status: 404 }
+      { status: 404 },
     );
   }
 }

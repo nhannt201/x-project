@@ -23,6 +23,7 @@ import {
 import _truncate from "lodash/truncate";
 import { ListProject, Project, ProjectConfig } from "@/types/project";
 import _isEmpty from "lodash/isEmpty";
+import { ImageData } from "@/types/strapi";
 
 function convertProjectClient(projects: Project[]) {
   if (_isEmpty(projects)) {
@@ -137,7 +138,7 @@ export async function updateCoverAction(
   }
 
   if (oldImageId) await deleteFileStrapi(oldImageId);
-  const imageData = await uploadBlobFileStrapi(blob);
+  const imageData = (await uploadBlobFileStrapi(blob)) as ImageData;
   await updateProject(projectId, { cover: imageData.id });
 
   return {
