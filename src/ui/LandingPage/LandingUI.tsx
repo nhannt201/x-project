@@ -54,6 +54,27 @@ export default function LandingPageUI() {
     setMobileMenuOpen(!mobileMenuOpen);
   };
 
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    // Hàm kiểm tra kích thước màn hình
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768); // Bạn có thể điều chỉnh breakpoint tùy ý
+    };
+
+    // Kiểm tra kích thước khi component mount
+    handleResize();
+
+    // Thêm sự kiện lắng nghe khi kích thước cửa sổ thay đổi
+    window.addEventListener("resize", handleResize);
+
+    // Cleanup khi component unmount
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Xác định href dựa trên kích thước màn hình
+  const linkHref = isMobile ? "#features" : "#experience";
+
   // State to manage dropped items
   const [droppedItems, setDroppedItems] = useState<DroppedItem[]>([]);
 
@@ -261,15 +282,24 @@ export default function LandingPageUI() {
           <Image
             src="/images/logo.png"
             alt="Logo UYU"
-            width={100}
-            height={38}
+            width={60}
+            height={29}
+            priority
+            style={{ width: "80px", height: "auto" }} // Adjust width, height is auto
           />
+
           <div className="hidden md:flex space-x-6">
             <a
               href="#intro"
               className="text-white hover:text-blue-400 transition"
             >
               Giới thiệu
+            </a>
+            <a
+              href="#experience"
+              className="text-white hover:text-blue-400 transition"
+            >
+              Trải nghiệm
             </a>
             <a
               href="#features"
@@ -390,25 +420,26 @@ export default function LandingPageUI() {
             width={250}
             height={100}
             className="mb-6"
+            priority
           />
           <h1 className="text-5xl font-bold mb-4 text-white drop-shadow-lg">
-            Trình Tạo Website Tùy Chỉnh UYU
+            Trình Tạo Website Tùy Chỉnh
           </h1>
           <p className="text-xl mb-8 text-gray-200 max-w-2xl">
-            Biến ý tưởng thành website trong tích tắc. Khám phá sức mạnh của nền
-            tảng ngay hôm nay và tạo dấu ấn của riêng bạn!
+            Biến ý tưởng thành website trong tích tắc, kéo thả thành phần để tạo
+            trang. Khám phá sức mạnh của nền tảng ngay hôm nay và tạo dấu ấn
+            riêng bạn!
           </p>
-          {/* "Explore Now" Button */}
-          <a
-            href="#experience"
+          <Link
+            href={linkHref}
             className="inline-block px-6 py-3 bg-white hover:bg-gray-200 text-blue-600 rounded-lg transition text-lg cursor-pointer font-semibold"
           >
             Khám Phá Ngay
-          </a>
+          </Link>
         </div>
         {/* Down Arrow */}
         <div className="absolute bottom-10">
-          <a href="#experience">
+          <Link href={linkHref}>
             <svg
               className="w-8 h-8 text-white animate-bounce cursor-pointer"
               fill="none"
@@ -422,7 +453,7 @@ export default function LandingPageUI() {
                 d="M19 9l-7 7-7-7"
               ></path>
             </svg>
-          </a>
+          </Link>
         </div>
       </section>
 

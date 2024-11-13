@@ -18,11 +18,16 @@ export async function GET(request: Request) {
     const listPath = ["/sign-in", "/sign-up", "/terms", "/privacy"];
     const emptySitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${escapeXml(`https://${mainDomain}`)}</loc>
+    <priority>1.0</priority>
+  </url>
   ${listPath
     .map(
       (url) => `
   <url>
     <loc>${escapeXml(`https://${mainDomain}${url}`)}</loc>
+    <priority>0.5</priority>
   </url>
   `,
     )
@@ -59,6 +64,7 @@ export async function GET(request: Request) {
         lastmod: page.publishedAt
           ? new Date(page.publishedAt).toISOString()
           : undefined,
+        priority: 0,
       };
     })
     .filter(Boolean);
@@ -70,6 +76,7 @@ export async function GET(request: Request) {
       lastmod: default_page.publishedAt
         ? new Date(default_page.publishedAt).toISOString()
         : undefined,
+      priority: 1,
     });
   }
 
@@ -82,6 +89,7 @@ export async function GET(request: Request) {
   <url>
     <loc>${escapeXml(url.loc)}</loc>
     ${url.lastmod ? `<lastmod>${escapeXml(url.lastmod)}</lastmod>` : ""}
+   ${url.priority === 1 && " <priority>1.0</priority>"}
   </url>
   `,
     )

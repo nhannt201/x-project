@@ -5,7 +5,7 @@ import LandingPageUI from "@/ui/LandingPage/LandingUI";
 export const metadata: Metadata = {
   title: "UYU - Trình Tạo Website Tùy Chỉnh Miễn Phí",
   description:
-    "UYU là trình tạo website tùy chỉnh miễn phí, cho phép bạn thiết kế trang web dễ dàng và nhanh chóng. Với giao diện người dùng thân thiện và các tính năng mạnh mẽ, UYU giúp bạn xây dựng website chuyên nghiệp mà không cần kiến thức lập trình. Bắt đầu ngay hôm nay với UYU!",
+    "UYU – trình tạo website tùy chỉnh miễn phí giúp bạn nhanh chóng xây dựng website chuyên nghiệp bằng công cụ kéo thả dễ sử dụng. Không cần lập trình. Khám phá UYU và tạo dấu ấn riêng ngay hôm nay!",
   keywords: [
     "trình tạo website tùy chỉnh",
     "thiết kế website miễn phí",
@@ -21,6 +21,9 @@ export const metadata: Metadata = {
     "trình tạo website trực quan",
   ],
   robots: "index, follow",
+  alternates: {
+    canonical: "https://uyu.vn",
+  },
   openGraph: {
     type: "website",
     locale: "vi_VN",
