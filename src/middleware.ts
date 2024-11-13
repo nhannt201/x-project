@@ -36,9 +36,6 @@ export async function middleware(request: NextRequest) {
   if (isCdnSubdomain) {
     const url = request.nextUrl.clone();
     url.pathname = `/cdn-handler${pathname}`;
-    if (isDev) {
-      console.log(`CDN: ${process.env.CDN_URL!}${pathname}`);
-    }
     return NextResponse.rewrite(url);
   }
 
@@ -65,9 +62,6 @@ export async function middleware(request: NextRequest) {
       url.pathname = `/subdomain-handler`;
       url.searchParams.set("subdomain", subdomain);
       url.searchParams.set("path", originalPath);
-      if (isDev) {
-        console.log(`Domain: https://${subdomain}${originalPath}`);
-      }
       return NextResponse.rewrite(url);
     }
   } else {
