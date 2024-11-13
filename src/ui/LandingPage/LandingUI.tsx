@@ -11,14 +11,31 @@ import {
   FaCubes,
   FaLink,
   FaSearch,
+  FaFacebookF,
+  FaTwitter,
+  FaInstagram,
+  FaYoutube,
+  FaLinkedinIn,
+  FaHeading,
+  FaImage,
+  FaAlignLeft,
+  FaMousePointer,
+  FaTimesCircle,
+  FaArrowUp,
 } from "react-icons/fa";
-import { BiPointer } from "react-icons/bi";
 
 import { Rnd } from "react-rnd";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./animation.module.css";
 
+// Import GSAP and ScrollTrigger
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+// Interface for DroppedItem
 interface DroppedItem {
   id: number;
   component: "heading" | "image" | "paragraph" | "button";
@@ -29,9 +46,6 @@ interface DroppedItem {
   content?: React.ReactNode;
 }
 
-// Hàm easing để làm mượt animation
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-
 export default function LandingPageUI() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
@@ -40,40 +54,33 @@ export default function LandingPageUI() {
     setMobileMenuOpen(!mobileMenuOpen);
   };
 
-  // State để quản lý các thành phần được thả vào khu vực kéo thả
+  // State to manage dropped items
   const [droppedItems, setDroppedItems] = useState<DroppedItem[]>([]);
 
-  // Ref để lấy kích thước của Khu Vực Layout
+  // Refs
   const layoutRef = useRef<HTMLDivElement | null>(null);
+  const toolbarRef = useRef<HTMLDivElement | null>(null);
+  const backToTopRef = useRef<HTMLButtonElement | null>(null);
 
-  // Ref cho các thành phần trong thanh công cụ
+  // Refs for toolbar components
   const headingRef = useRef<HTMLDivElement | null>(null);
   const imageRef = useRef<HTMLDivElement | null>(null);
   const paragraphRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLDivElement | null>(null);
+  const placeholderRef = useRef<HTMLDivElement | null>(null);
 
-  // State để quản lý vị trí của icon chuột
-  const [mousePosition, setMousePosition] = useState<{
-    x: number;
-    y: number;
-  } | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [draggedComponent, setDraggedComponent] = useState<
-    DroppedItem["component"] | null
-  >(null);
-
-  // State để quản lý thành phần đang được kéo
+  // State to manage dragging item
   const [draggingItem, setDraggingItem] = useState<
     DroppedItem["component"] | null
   >(null);
 
-  // State để quản lý trạng thái hover trên layout
+  // State to manage hover over layout
   const [isLayoutHovered, setIsLayoutHovered] = useState(false);
 
-  // Xử lý khi thả thành phần vào khu vực kéo thả
+  // Handle drop into layout
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
-    setDraggingItem(null); // Kết thúc kéo
+    setDraggingItem(null); // End dragging
 
     if (!layoutRef.current) {
       console.error("Layout reference is null.");
@@ -84,12 +91,12 @@ export default function LandingPageUI() {
       "component",
     ) as DroppedItem["component"];
 
-    // Lấy vị trí con trỏ chuột so với khu vực layout
+    // Get cursor position relative to layout
     const layoutRect = layoutRef.current.getBoundingClientRect();
     const x = e.clientX - layoutRect.left;
     const y = e.clientY - layoutRect.top;
 
-    // Tính toán để căn giữa thành phần tại vị trí con trỏ chuột
+    // Calculate offsets to center the component
     let offsetX = 0;
     let offsetY = 0;
 
@@ -99,8 +106,8 @@ export default function LandingPageUI() {
         offsetY = -10;
         break;
       case "image":
-        offsetX = -100;
-        offsetY = -100;
+        offsetX = -75;
+        offsetY = -75;
         break;
       case "paragraph":
         offsetX = -100;
@@ -115,227 +122,136 @@ export default function LandingPageUI() {
     }
 
     const newItem: DroppedItem = {
-      id: Date.now() + Math.random(), // Đảm bảo ID duy nhất
+      id: Date.now() + Math.random(), // Ensure unique ID
       component,
       defaultPosition: {
         x: x + offsetX,
         y: y + offsetY,
       },
-      // Sử dụng nội dung mặc định cho các thành phần do người dùng kéo
+      // Default content for each component
+      content: getDefaultContent(component),
     };
     setDroppedItems((prevItems) => [...prevItems, newItem]);
   };
 
-  // Cho phép thả và làm nổi bật layout khi kéo vào
+  // Allow drop and highlight layout
   const allowDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsLayoutHovered(true);
   };
 
-  // Xử lý khi kéo ra khỏi layout
+  // Handle drag leave
   const handleDragLeave = () => {
     setIsLayoutHovered(false);
   };
 
-  // Xử lý khi bắt đầu kéo
+  // Handle drag start
   const handleDragStart = (
     e: DragEvent<HTMLDivElement>,
     component: DroppedItem["component"],
   ) => {
     e.dataTransfer.setData("component", component);
-    setDraggingItem(component); // Đặt thành phần đang kéo
+    setDraggingItem(component); // Set dragging item
   };
 
-  // Xử lý khi kết thúc kéo
+  // Handle drag end
   const handleDragEnd = () => {
     setDraggingItem(null);
   };
 
-  const dishes = [
-    {
-      name: "Bánh ướt",
-      image: "/images/banh-uot.jpg",
-      description:
-        "Bánh ướt là một món ăn truyền thống của Việt Nam, thường được thưởng thức vào bữa sáng. Được làm từ bột gạo mịn, bánh ướt thường được ăn kèm với chả, thịt nướng và nước mắm chua ngọt, tạo nên hương vị độc đáo và hấp dẫn.",
-    },
-    {
-      name: "Lẩu Mắm Đồng Tháp",
-      image: "/images/lau-mam.jpg",
-      description:
-        "Lẩu mắm là đặc sản nổi tiếng của Đồng Tháp, với hương vị đậm đà từ mắm cá linh và các loại rau thơm tươi ngon. Món ăn này thường được dùng kèm với tôm, cá, và các loại rau như cần tây, bắp chuối.",
-    },
-    {
-      name: "Bánh xèo",
-      image: "/images/banh-xeo.png",
-      description:
-        "Bánh xèo là một món ăn truyền thống của miền Nam Việt Nam, được làm từ bột gạo, nước cốt dừa và nghệ, tạo nên màu vàng hấp dẫn. Bánh xèo thường được cuốn với rau sống và chấm với nước mắm chua ngọt.",
-    },
-    {
-      name: "Phở",
-      image: "/images/pho.png",
-      description:
-        "Phở là món ăn nổi tiếng của Việt Nam với nước dùng trong và đậm đà, bánh phở mềm mại, thịt bò hoặc gà, cùng các loại rau thơm như hành và ngò gai.",
-    },
-    {
-      name: "Nem Lai Vung",
-      image: "/images/nem-lai-vung.jpg",
-      description:
-        "Nem Lai Vung là một món ăn đặc sản của Đồng Tháp, nổi bật với vị giòn rụm từ lớp bánh tráng mỏng được cuốn cùng nhân thịt heo tươi, mộc nhĩ, và các loại rau thơm. Món nem được chiên vàng đều, ăn kèm với nước chấm chua ngọt rất hấp dẫn.",
-    },
-  ];
+  // Handle delete component
+  const handleDelete = (id: number) => {
+    setDroppedItems((items) => items.filter((item) => item.id !== id));
+  };
 
-  // useEffect để giả lập auto kéo thả
+  // Thêm hiệu ứng cho phần placeholder
   useEffect(() => {
-    const componentsToDragIn: DroppedItem["component"][] = [
-      "heading",
-      "paragraph",
-      "image",
-      "button",
-    ];
+    const placeholder = placeholderRef.current;
 
-    // Định nghĩa vị trí cho từng thành phần để tránh chồng lấn
-    const positions = [
-      { xOffset: 130, yOffset: 30 }, // Vị trí cho 'heading'
-      { xOffset: 30, yOffset: 110 }, // Vị trí cho 'paragraph'
-      { xOffset: 180, yOffset: 220 }, // Vị trí cho 'image'
-      { xOffset: 80, yOffset: 400 }, // Vị trí cho 'button'
-    ];
-
-    const dish = dishes.sort(() => Math.random() - 0.5)[0];
-
-    componentsToDragIn.forEach((component, index) => {
-      setTimeout(() => {
-        if (!layoutRef.current) return;
-
-        let componentRef: React.RefObject<HTMLDivElement> | null = null;
-        switch (component) {
-          case "heading":
-            componentRef = headingRef;
-            break;
-          case "image":
-            componentRef = imageRef;
-            break;
-          case "paragraph":
-            componentRef = paragraphRef;
-            break;
-          case "button":
-            componentRef = buttonRef;
-            break;
-          default:
-            break;
-        }
-
-        if (!componentRef || !componentRef.current || !layoutRef.current)
-          return;
-
-        const componentRect = componentRef.current.getBoundingClientRect();
-        const layoutRect = layoutRef.current.getBoundingClientRect();
-
-        const startX = componentRect.left + componentRect.width / 2;
-        const startY = componentRect.top + componentRect.height / 2;
-
-        const endX = layoutRect.left + positions[index].xOffset;
-        const endY = layoutRect.top + positions[index].yOffset;
-
-        setIsDragging(true);
-        setMousePosition({ x: startX, y: startY });
-        setDraggedComponent(component);
-
-        // Animate the mouse cursor moving from start to end with easing
-        const duration = 2000; // Thời gian hoạt ảnh (ms)
-        const frameRate = 60;
-        const totalFrames = (duration / 1000) * frameRate;
-        let frame = 0;
-
-        const animate = () => {
-          frame++;
-          const progress = frame / totalFrames;
-          const easeProgress = easeOutCubic(progress);
-          const currentX = startX + (endX - startX) * easeProgress;
-          const currentY = startY + (endY - startY) * easeProgress;
-          setMousePosition({ x: currentX, y: currentY });
-          if (frame < totalFrames) {
-            requestAnimationFrame(animate);
-          } else {
-            // Hoạt ảnh hoàn tất
-            // Thêm thành phần vào droppedItems với hiệu ứng zoom out
-            let offsetX = 0;
-            let offsetY = 0;
-
-            let content: React.ReactNode = null;
-
-            switch (component) {
-              case "heading":
-                offsetX = -100;
-                offsetY = -20;
-                content = (
-                  <h2 className="text-2xl font-bold text-black">{dish.name}</h2>
-                );
-                break;
-              case "image":
-                offsetX = -150;
-                offsetY = -50;
-                content = (
-                  <Image
-                    src={dish.image}
-                    width="300"
-                    height="200"
-                    alt={`${dish.name} - Món ăn đặc sản Việt Nam`}
-                    className="pointer-events-none rounded-lg shadow-lg"
-                    priority
-                  />
-                );
-                break;
-              case "paragraph":
-                offsetX = 0;
-                offsetY = -50;
-                content = (
-                  <p className="text-gray-700 max-w-md text-justify">
-                    {dish.description}
-                  </p>
-                );
-                break;
-              case "button":
-                offsetX = -50;
-                offsetY = -15;
-                content = (
-                  <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">
-                    Tìm Hiểu Thêm
-                  </button>
-                );
-                break;
-              default:
-                break;
-            }
-
-            const newItem: DroppedItem = {
-              id: Date.now() + Math.random(),
-              component,
-              defaultPosition: {
-                x: positions[index].xOffset + offsetX,
-                y: positions[index].yOffset + offsetY,
-              },
-              content,
-            };
-            setDroppedItems((prevItems) => {
-              const isAlreadyAdded = prevItems.some(
-                (item) => item.component === component && item.content,
-              );
-              if (!isAlreadyAdded) {
-                return [...prevItems, newItem];
-              } else {
-                return prevItems;
-              }
-            });
-            setIsDragging(false);
-            setMousePosition(null);
-            setDraggedComponent(null);
-          }
-        };
-        animate();
-      }, index * 2500);
-    });
+    if (placeholder) {
+      gsap.fromTo(
+        placeholder,
+        { opacity: 0, y: 20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 5,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: placeholder,
+            start: "top 80%",
+            toggleActions: "play none none reverse",
+          },
+        },
+      );
+    }
   }, []);
+
+  // Back to Top button animation
+  useEffect(() => {
+    const backToTop = backToTopRef.current;
+    if (backToTop) {
+      gsap.fromTo(
+        backToTop,
+        { opacity: 0, display: "none" },
+        {
+          opacity: 1,
+          display: "block",
+          scrollTrigger: {
+            trigger: "#intro",
+            start: "bottom top",
+            toggleActions: "play none reverse none",
+          },
+        },
+      );
+    }
+  }, []);
+
+  // Default content for components
+  const getDefaultContent = (component: DroppedItem["component"]) => {
+    switch (component) {
+      case "heading":
+        return (
+          <h2 className="text-2xl font-bold text-black">
+            Chào mừng đến với trang web của chúng tôi
+          </h2>
+        );
+      case "paragraph":
+        return (
+          <p className="text-gray-700 max-w-sm">
+            Chúng tôi cung cấp các giải pháp tốt nhất cho doanh nghiệp của bạn.
+            Hãy cùng khám phá những điều tuyệt vời mà chúng tôi mang lại.
+          </p>
+        );
+      case "button":
+        return (
+          <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-base">
+            Tìm hiểu thêm
+          </button>
+        );
+      case "image":
+        return (
+          <Image
+            src={"https://picsum.photos/200/150"}
+            width={200}
+            height={150}
+            alt="Hình ảnh mẫu"
+            className="pointer-events-none rounded-lg shadow-lg"
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
+  // Scroll to top function
+  const scrollToTop = () => {
+    gsap.to(window, {
+      scrollTo: { y: 0, autoKill: true },
+      duration: 0,
+      ease: "power2.out",
+    });
+  };
 
   return (
     <div className="font-sans antialiased text-black bg-gray-50">
@@ -343,42 +259,42 @@ export default function LandingPageUI() {
       <nav className="fixed w-full bg-gray-900 shadow z-50">
         <div className="container mx-auto px-6 py-4 flex justify-between items-center">
           <Image
-            src="/images/mini-logo.png"
+            src="/images/logo.png"
             alt="Logo UYU"
-            width={50}
-            height={19}
+            width={100}
+            height={38}
           />
           <div className="hidden md:flex space-x-6">
-            <Link
+            <a
               href="#intro"
               className="text-white hover:text-blue-400 transition"
             >
               Giới thiệu
-            </Link>
-            <Link
+            </a>
+            <a
               href="#features"
               className="text-white hover:text-blue-400 transition"
             >
               Tính Năng
-            </Link>
-            <Link
+            </a>
+            <a
               href="#about"
               className="text-white hover:text-blue-400 transition"
             >
               Về UYU
-            </Link>
-            <Link
+            </a>
+            <a
               href="#faq"
               className="text-white hover:text-blue-400 transition"
             >
               FAQ
-            </Link>
-            <Link
+            </a>
+            <a
               href="#partners"
               className="text-white hover:text-blue-400 transition"
             >
               Đối tác
-            </Link>
+            </a>
           </div>
           <div className="hidden md:flex space-x-4">
             <Link href={"/sign-in"} prefetch>
@@ -409,36 +325,36 @@ export default function LandingPageUI() {
         {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-gray-900 shadow">
-            <Link
+            <a
               href="#intro"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Giới thiệu
-            </Link>
-            <Link
+            </a>
+            <a
               href="#features"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Tính Năng
-            </Link>
-            <Link
+            </a>
+            <a
               href="#about"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Về UYU
-            </Link>
-            <Link
+            </a>
+            <a
               href="#faq"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               FAQ
-            </Link>
-            <Link
+            </a>
+            <a
               href="#partners"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Đối tác
-            </Link>
+            </a>
             <div className="px-4 py-2 border-t border-gray-700">
               <Link href={"/sign-in"} prefetch>
                 <button className="w-full mb-2 px-4 py-2 border border-white text-white rounded hover:bg-white hover:text-black transition">
@@ -458,220 +374,197 @@ export default function LandingPageUI() {
       {/* Intro Section */}
       <section
         id="intro"
-        className={`bg-white scroll-mt-20 min-h-screen flex items-center justify-center pt-20  ${styles.area}`}
+        className={`relative h-screen flex items-center justify-center ${styles.area}`}
       >
         <ul className={styles.circles}>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
+          {/* Background circles */}
+          {Array.from({ length: 10 }).map((_, index) => (
+            <li key={index}></li>
+          ))}
         </ul>
-        <div className="container mx-auto px-8 flex flex-col md:flex-row items-center z-10">
-          {/* Left Content */}
-          <div className="w-full md:w-1/2 md:pr-12 text-center md:text-left mb-8 md:mb-0">
-            <h1 className="text-4xl font-bold mb-4 text-black">
-              Trình Tạo Website Tùy Chỉnh UYU
-            </h1>
-            <p className="text-lg mb-6 text-gray-700 max-w-lg">
-              Biến ý tưởng thành website trong tích tắc. Khám phá sức mạnh của
-              nền tảng ngay hôm nay và tạo dấu ấn của riêng bạn!
-            </p>
-            <Link href={"/sign-in"} prefetch>
-              <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition text-sm">
-                Bắt Đầu Ngay
-              </button>
-            </Link>
-          </div>
+        <div className="container mx-auto px-8 flex flex-col items-center z-10 text-center">
+          {/* Logo or Title */}
+          <Image
+            src="/images/logo.png"
+            alt="Logo UYU"
+            width={250}
+            height={100}
+            className="mb-6"
+          />
+          <h1 className="text-5xl font-bold mb-4 text-white drop-shadow-lg">
+            Trình Tạo Website Tùy Chỉnh UYU
+          </h1>
+          <p className="text-xl mb-8 text-gray-200 max-w-2xl">
+            Biến ý tưởng thành website trong tích tắc. Khám phá sức mạnh của nền
+            tảng ngay hôm nay và tạo dấu ấn của riêng bạn!
+          </p>
+          {/* "Explore Now" Button */}
+          <a
+            href="#experience"
+            className="inline-block px-6 py-3 bg-white hover:bg-gray-200 text-blue-600 rounded-lg transition text-lg cursor-pointer font-semibold"
+          >
+            Khám Phá Ngay
+          </a>
+        </div>
+        {/* Down Arrow */}
+        <div className="absolute bottom-10">
+          <a href="#experience">
+            <svg
+              className="w-8 h-8 text-white animate-bounce cursor-pointer"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M19 9l-7 7-7-7"
+              ></path>
+            </svg>
+          </a>
+        </div>
+      </section>
 
-          {/* Drag and Drop Area - Hidden on Mobile */}
-          <div className="w-full md:w-1/2 hidden md:block">
-            <div className="flex">
-              {/* Toolbar */}
-              <div className="w-1/4 bg-gray-800 p-4 rounded-l-lg">
-                <h3 className="text-lg font-semibold mb-4 text-white">
-                  Thành Phần
-                </h3>
-                <div className="space-y-4">
-                  <div
-                    ref={headingRef}
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, "heading")}
-                    onDragEnd={handleDragEnd}
-                    className={`bg-blue-600 text-white p-2 rounded cursor-pointer text-center transition transform ${
-                      draggingItem === "heading" ? "scale-110 shadow-2xl" : ""
-                    }`}
-                  >
-                    Tiêu Đề
-                  </div>
-                  <div
-                    ref={imageRef}
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, "image")}
-                    onDragEnd={handleDragEnd}
-                    className={`bg-blue-600 text-white p-2 rounded cursor-pointer text-center transition transform ${
-                      draggingItem === "image" ? "scale-110 shadow-2xl" : ""
-                    }`}
-                  >
-                    Hình Ảnh
-                  </div>
-                  <div
-                    ref={paragraphRef}
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, "paragraph")}
-                    onDragEnd={handleDragEnd}
-                    className={`bg-blue-600 text-white p-2 rounded cursor-pointer text-center transition transform ${
-                      draggingItem === "paragraph" ? "scale-110 shadow-2xl" : ""
-                    }`}
-                  >
-                    Nội Dung
-                  </div>
-                  <div
-                    ref={buttonRef}
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, "button")}
-                    onDragEnd={handleDragEnd}
-                    className={`bg-blue-600 text-white p-2 rounded cursor-pointer text-center transition transform ${
-                      draggingItem === "button" ? "scale-110 shadow-2xl" : ""
-                    }`}
-                  >
-                    Nút Bấm
-                  </div>
-                </div>
-              </div>
-              {/* Layout Area */}
-              <div
-                id="layout"
-                ref={layoutRef}
-                className={`w-3/4 bg-white border border-dashed border-gray-400 p-4 rounded-r-lg min-h-[500px] overflow-hidden relative transition-shadow duration-300 ${
-                  isLayoutHovered ? "shadow-2xl border-blue-600" : ""
-                }`}
-                onDrop={(e) => {
-                  handleDrop(e);
-                  setIsLayoutHovered(false);
-                }}
-                onDragOver={allowDrop}
-                onDragLeave={handleDragLeave}
-              >
-                {droppedItems.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-full">
-                    <p className="text-gray-500 text-base mb-4">
-                      Kéo thả thành phần để trải nghiệm
-                    </p>
-                  </div>
-                ) : (
-                  droppedItems.map((item) => (
-                    <Rnd
-                      key={item.id}
-                      position={{
-                        x: item.defaultPosition.x,
-                        y: item.defaultPosition.y,
-                      }}
-                      bounds="parent"
-                      onDragStop={(e, data) => {
-                        const updatedItems = droppedItems.map((currentItem) => {
-                          if (currentItem.id === item.id) {
-                            return {
-                              ...currentItem,
-                              defaultPosition: { x: data.x, y: data.y },
-                            };
-                          }
-                          return currentItem;
-                        });
-                        setDroppedItems(updatedItems);
-                      }}
-                    >
-                      <div className="cursor-grab">
-                        {item.content ? (
-                          item.content
-                        ) : (
-                          <>
-                            {item.component === "heading" && (
-                              <h2 className="text-xl font-bold text-black">
-                                Tiêu đề mới
-                              </h2>
-                            )}
-                            {item.component === "image" && (
-                              <Image
-                                src={"/images/about.png"}
-                                width="300"
-                                height="200"
-                                alt="Hình ảnh trình tạo website tùy chỉnh"
-                                className="pointer-events-none"
-                              />
-                            )}
-                            {item.component === "paragraph" && (
-                              <p className="text-gray-700 max-w-sm">
-                                Nội dung mới cho trình tạo website tùy chỉnh của
-                                bạn.
-                              </p>
-                            )}
-                            {item.component === "button" && (
-                              <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">
-                                Nút mới
-                              </button>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </Rnd>
-                  ))
-                )}
-
-                {/* Mouse Cursor Icon and Component Being Dragged */}
-                {isDragging && mousePosition && (
-                  <>
+      {/* Experience Section */}
+      <section
+        id="experience"
+        className="py-16 bg-gray-100 scroll-mt-20 relative hidden md:block"
+      >
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl font-bold mb-8 text-center text-black">
+            Trải Nghiệm Kéo và Thả
+          </h2>
+          {/* Drag and Drop Area */}
+          <div className="flex justify-center">
+            {/* Toolbar */}
+            <div
+              ref={toolbarRef}
+              className="w-1/6 bg-gray-800 p-4 rounded-l-lg flex flex-col items-center"
+            >
+              <h3 className="text-lg font-semibold mb-4 text-white text-center">
+                Thành Phần
+              </h3>
+              <div className="space-y-4 w-full">
+                {[
+                  {
+                    ref: headingRef,
+                    component: "heading",
+                    icon: FaHeading,
+                    label: "Tiêu Đề",
+                  },
+                  {
+                    ref: imageRef,
+                    component: "image",
+                    icon: FaImage,
+                    label: "Hình Ảnh",
+                  },
+                  {
+                    ref: paragraphRef,
+                    component: "paragraph",
+                    icon: FaAlignLeft,
+                    label: "Nội Dung",
+                  },
+                  {
+                    ref: buttonRef,
+                    component: "button",
+                    icon: FaMousePointer,
+                    label: "Nút Bấm",
+                  },
+                ].map(({ ref, component, icon: Icon, label }, index) => (
+                  <div key={component}>
                     <div
-                      className="fixed z-50 pointer-events-none"
-                      style={{
-                        left: mousePosition.x + 35,
-                        top: mousePosition.y + 25,
-                        transform: "translate(-50%, -50%)",
-                      }}
+                      ref={ref}
+                      draggable
+                      onDragStart={(e) =>
+                        handleDragStart(
+                          e,
+                          component as DroppedItem["component"],
+                        )
+                      }
+                      onDragEnd={handleDragEnd}
+                      className={`bg-blue-600 text-white p-3 rounded cursor-pointer text-center transition transform ${
+                        draggingItem === component ? "scale-105 shadow-2xl" : ""
+                      } flex items-center justify-center`}
                     >
-                      {/* Sử dụng Heroicons - HandIcon đại diện cho việc nắm kéo */}
-                      <BiPointer className="h-8 w-8" />
+                      <Icon className="mr-2" /> {label}
                     </div>
-                    {draggedComponent && (
-                      <div
-                        className="fixed z-40 pointer-events-none"
-                        style={{
-                          left: mousePosition.x,
-                          top: mousePosition.y,
-                          transform: "translate(-50%, -50%)",
-                        }}
-                      >
-                        {draggedComponent === "heading" && (
-                          <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm shadow-lg scale-110 transition-transform">
-                            Tiêu Đề
-                          </button>
-                        )}
-                        {draggedComponent === "image" && (
-                          <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm shadow-lg scale-110 transition-transform">
-                            Hình Ảnh
-                          </button>
-                        )}
-                        {draggedComponent === "paragraph" && (
-                          <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm shadow-lg scale-110 transition-transform">
-                            Nội Dung
-                          </button>
-                        )}
-                        {draggedComponent === "button" && (
-                          <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm shadow-lg scale-110 transition-transform">
-                            Nút Bấm
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </>
-                )}
+                  </div>
+                ))}
               </div>
+            </div>
+            {/* Layout Area */}
+            <div
+              id="layout"
+              ref={layoutRef}
+              className={`w-3/4 bg-white border border-dashed border-gray-400 p-4 rounded-r-lg min-h-[500px] overflow-hidden relative transition-shadow duration-300 ${
+                isLayoutHovered ? "shadow-2xl border-blue-600" : ""
+              }`}
+              onDrop={(e) => {
+                handleDrop(e);
+                setIsLayoutHovered(false);
+              }}
+              onDragOver={allowDrop}
+              onDragLeave={handleDragLeave}
+            >
+              {droppedItems.length === 0 ? (
+                <div
+                  className="flex flex-col items-center justify-center h-full"
+                  ref={placeholderRef}
+                >
+                  <p className="text-gray-500 text-base mb-4">
+                    Kéo thả thành phần vào đây
+                  </p>
+                  <svg
+                    className="w-12 h-12 text-gray-400 animate-bounce"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="1"
+                      d="M15 13l-5 5m0 0l-5-5m5 5V6"
+                    ></path>
+                  </svg>
+                </div>
+              ) : (
+                droppedItems.map((item) => (
+                  <Rnd
+                    key={item.id}
+                    position={{
+                      x: item.defaultPosition.x,
+                      y: item.defaultPosition.y,
+                    }}
+                    bounds="parent"
+                    onDragStop={(e, data) => {
+                      const updatedItems = droppedItems.map((currentItem) => {
+                        if (currentItem.id === item.id) {
+                          return {
+                            ...currentItem,
+                            defaultPosition: { x: data.x, y: data.y },
+                          };
+                        }
+                        return currentItem;
+                      });
+                      setDroppedItems(updatedItems);
+                    }}
+                  >
+                    <div className="relative group">
+                      <button
+                        className="absolute -top-3 -right-3 bg-gray-800 text-white rounded-full p-1 hover:bg-gray-900 z-10 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => handleDelete(item.id)}
+                      >
+                        <FaTimesCircle />
+                      </button>
+                      <div className="border border-dashed border-gray-400 p-2">
+                        {item.content}
+                      </div>
+                    </div>
+                  </Rnd>
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -928,30 +821,128 @@ export default function LandingPageUI() {
           </div>
         </div>
       </section>
-
       {/* Footer */}
-      <footer className="bg-gray-900 shadow py-6">
-        <div className="container mx-auto px-6 text-center">
-          <p className="text-gray-400">&copy; 2024 UYU. Bảo lưu mọi quyền.</p>
-          <div className="mt-2">
-            <Link
-              href="/terms"
-              className="mx-2 text-gray-400 hover:text-white hover:underline"
-              prefetch
-            >
-              Điều khoản Dịch vụ
-            </Link>
-            <span className="text-gray-400">|</span>
-            <Link
-              href="/privacy"
-              className="mx-2 text-gray-400 hover:text-white hover:underline"
-              prefetch
-            >
-              Chính sách Bảo mật
-            </Link>
+      <footer className="bg-gray-900 py-10">
+        <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8 text-gray-400">
+          {/* Logo và địa chỉ */}
+          <div>
+            <Image
+              src="/images/logo.png"
+              alt="Logo UYU"
+              width={150}
+              height={60}
+              className="mb-4"
+            />
+            <p>
+              Công ty UYU
+              <br />
+              Địa chỉ: 123 Đường ABC, Quận 1, TP.HCM
+              <br />
+              Điện thoại: (0123) 456-789
+              <br />
+              Email: contact@uyu.vn
+            </p>
+          </div>
+          {/* Liên kết nhanh */}
+          <div>
+            <h3 className="text-lg font-semibold mb-4 text-white">
+              Liên Kết Nhanh
+            </h3>
+            <ul>
+              <li className="mb-2">
+                <a href="#intro" className="hover:text-white">
+                  Giới thiệu
+                </a>
+              </li>
+              <li className="mb-2">
+                <a href="#features" className="hover:text-white">
+                  Tính Năng
+                </a>
+              </li>
+              <li className="mb-2">
+                <a href="#about" className="hover:text-white">
+                  Về UYU
+                </a>
+              </li>
+              <li className="mb-2">
+                <a href="#faq" className="hover:text-white">
+                  FAQ
+                </a>
+              </li>
+              <li className="mb-2">
+                <a href="#partners" className="hover:text-white">
+                  Đối tác
+                </a>
+              </li>
+            </ul>
+          </div>
+          {/* Mạng xã hội */}
+          <div>
+            <h3 className="text-lg font-semibold mb-4 text-white">
+              Mạng Xã Hội
+            </h3>
+            <ul>
+              <li className="mb-2">
+                <a href="#" className="hover:text-white flex items-center">
+                  <FaFacebookF className="mr-2" /> Facebook
+                </a>
+              </li>
+              <li className="mb-2">
+                <a href="#" className="hover:text-white flex items-center">
+                  <FaTwitter className="mr-2" /> Twitter
+                </a>
+              </li>
+              <li className="mb-2">
+                <a href="#" className="hover:text-white flex items-center">
+                  <FaInstagram className="mr-2" /> Instagram
+                </a>
+              </li>
+              <li className="mb-2">
+                <a href="#" className="hover:text-white flex items-center">
+                  <FaYoutube className="mr-2" /> YouTube
+                </a>
+              </li>
+              <li className="mb-2">
+                <a href="#" className="hover:text-white flex items-center">
+                  <FaLinkedinIn className="mr-2" /> LinkedIn
+                </a>
+              </li>
+            </ul>
+          </div>
+          {/* Chứng nhận */}
+          <div>
+            <h3 className="text-lg font-semibold mb-4 text-white">
+              Chứng Nhận
+            </h3>
+            <Image
+              src="https://picsum.photos/150/100"
+              alt="Chứng nhận 1"
+              width={150}
+              height={100}
+              className="mb-4"
+            />
+            <Image
+              src="https://picsum.photos/150/100"
+              alt="Chứng nhận 2"
+              width={150}
+              height={100}
+            />
           </div>
         </div>
+        <div className="mt-8 text-center text-gray-500">
+          &copy; 2024 UYU. Bảo lưu mọi quyền.
+        </div>
       </footer>
+
+      {/* Back to Top Button */}
+      <button
+        ref={backToTopRef}
+        onClick={scrollToTop}
+        className="fixed bottom-8 right-8 bg-blue-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-opacity opacity-0"
+        style={{ display: "none" }}
+      >
+        <FaArrowUp />
+      </button>
     </div>
   );
 }
