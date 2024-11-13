@@ -418,10 +418,12 @@ export default function LandingPageUI() {
             src="/images/logo.png"
             alt="Logo UYU"
             width={250}
-            height={100}
-            className="mb-6"
+            height={50}
             priority
+            className="mb-6"
+            style={{ width: "300px", height: "auto" }}
           />
+
           <h1 className="text-5xl font-bold mb-4 text-white drop-shadow-lg">
             Trình Tạo Website Tùy Chỉnh
           </h1>
@@ -852,34 +854,50 @@ export default function LandingPageUI() {
           </div>
         </div>
       </section>
-      {/* Footer */}
+
       <footer className="bg-gray-900 py-10">
         <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8 text-gray-400">
-          {/* Logo và địa chỉ */}
-          <div>
+          {/* Logo và thông tin công ty */}
+          <div className="space-y-4">
             <Image
-              src="/images/logo.png"
-              alt="Logo UYU"
-              width={150}
+              src="/images/coop.png"
+              alt="Logo 5Canh"
+              width={350}
               height={60}
-              className="mb-4"
+              className="mb-4 rounded-lg object-contain"
             />
-            <p>
-              Công ty UYU
-              <br />
-              Địa chỉ: 123 Đường ABC, Quận 1, TP.HCM
-              <br />
-              Điện thoại: (0123) 456-789
-              <br />
-              Email: contact@uyu.vn
+            <p className="mt-4 text-gray-500">UYU là một sản phẩm của 5Canh</p>
+
+            <p className="text-white font-semibold">
+              Công ty TNHH Công Nghệ Phần Mềm 5Canh
+            </p>
+            <p className="text-gray-300">Đại diện: Ông Nguyễn Trung Nhẫn</p>
+            <p className="text-gray-300">
+              Giấy phép kinh doanh số: 1402199210 do Sở Kế hoạch và Đầu tư tỉnh
+              Đồng Tháp cấp ngày 20/09/2024
+            </p>
+            <p className="text-gray-500">
+              Copyright &copy; 2024 - 2025 5Canh Software Technology Company.
+              All Rights Reserved.
             </p>
           </div>
+
           {/* Liên kết nhanh */}
           <div>
             <h3 className="text-lg font-semibold mb-4 text-white">
               Liên Kết Nhanh
             </h3>
             <ul>
+              <li className="mb-2">
+                <Link href="/terms" className="hover:text-white">
+                  Điều khoản dịch vụ
+                </Link>
+              </li>
+              <li className="mb-2">
+                <Link href="/privacy" className="hover:text-white">
+                  Chính sách quyền riêng tư
+                </Link>
+              </li>
               <li className="mb-2">
                 <a href="#intro" className="hover:text-white">
                   Giới thiệu
@@ -900,11 +918,6 @@ export default function LandingPageUI() {
                   FAQ
                 </a>
               </li>
-              <li className="mb-2">
-                <a href="#partners" className="hover:text-white">
-                  Đối tác
-                </a>
-              </li>
             </ul>
           </div>
           {/* Mạng xã hội */}
@@ -914,9 +927,14 @@ export default function LandingPageUI() {
             </h3>
             <ul>
               <li className="mb-2">
-                <a href="#" className="hover:text-white flex items-center">
+                <Link
+                  href="https://facebook.com/5canh"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="hover:text-white flex items-center"
+                >
                   <FaFacebookF className="mr-2" /> Facebook
-                </a>
+                </Link>
               </li>
               <li className="mb-2">
                 <a href="#" className="hover:text-white flex items-center">
@@ -945,23 +963,26 @@ export default function LandingPageUI() {
             <h3 className="text-lg font-semibold mb-4 text-white">
               Chứng Nhận
             </h3>
-            <Image
-              src="https://picsum.photos/150/100"
-              alt="Chứng nhận 1"
-              width={150}
-              height={100}
-              className="mb-4"
-            />
-            <Image
-              src="https://picsum.photos/150/100"
-              alt="Chứng nhận 2"
-              width={150}
-              height={100}
-            />
+            {/*<Image*/}
+            {/*  src="https://i.imgur.com/5jfPlTF.png"*/}
+            {/*  alt="Chứng nhận 1"*/}
+            {/*  width={150}*/}
+            {/*  height={100}*/}
+            {/*  className="mb-4"*/}
+            {/*/>*/}
+
+            <Link
+              href="//www.dmca.com/Protection/Status.aspx?ID=dcde88ce-ff29-4bc0-bf51-d97f46d6ee79"
+              title="DMCA.com Protection Status"
+              className="dmca-badge"
+              target="_blank"
+            >
+              <img
+                src="https://images.dmca.com/Badges/dmca_protected_sml_120l.png?ID=dcde88ce-ff29-4bc0-bf51-d97f46d6ee79"
+                alt="DMCA.com Protection Status"
+              />
+            </Link>
           </div>
-        </div>
-        <div className="mt-8 text-center text-gray-500">
-          &copy; 2024 UYU. Bảo lưu mọi quyền.
         </div>
       </footer>
 
