@@ -3,8 +3,8 @@ import { Page } from "@/types/page";
 import EditorPageSkeleton from "@/ui/Editor/EditorPageSkeleton";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getUserBasics } from "@/services/userServices";
 import EditorWrapper from "@/ui/Editor/EditorWrapper";
+import { geMyMedia } from "@/app/actions/mediaActions";
 
 export const experimental_ppr = true;
 
@@ -14,7 +14,6 @@ async function Editor({
   params: Promise<{ pageId: string; projectId: string }>;
 }) {
   const { pageId, projectId } = await params;
-  await getUserBasics();
   const project = await getProject(projectId, {
     populate: {
       page_layouts: {
@@ -25,6 +24,8 @@ async function Editor({
       favicon: true,
     },
   });
+
+  const userMedia = await geMyMedia();
 
   const { page_layouts } = project.data;
 
@@ -38,6 +39,7 @@ async function Editor({
       <EditorWrapper
         projectData={project.data}
         dataId={{ projectId, pageId }}
+        mediaData={userMedia}
       />
     </Suspense>
   );

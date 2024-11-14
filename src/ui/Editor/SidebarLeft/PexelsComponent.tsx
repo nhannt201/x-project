@@ -1,19 +1,12 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { ComponentInitType } from "@/types/layout";
-import { PexelsImages } from "@/types/media";
+import { PexelsImageFile, PexelsImages } from "@/types/media";
 import { getPexelsImages, getPexelsCurated } from "@/services/pexelsServices";
-
-type ImageFile = {
-  id: number | string; // Sử dụng photo.id từ Pexels làm id duy nhất
-  preview: string;
-  full: string; // URL ảnh đầy đủ
-  width: number; // Kích thước gốc của ảnh
-  height: number;
-};
+import SearchInput from "@/ui/Shared/SearchInput";
 
 const PexelsComponent: React.FC = () => {
-  const [images, setImages] = useState<ImageFile[]>([]);
+  const [images, setImages] = useState<PexelsImageFile[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -43,13 +36,15 @@ const PexelsComponent: React.FC = () => {
       if (res === null) return;
 
       const { photos = [], total_results } = res || {};
-      const fetchedImages: ImageFile[] = photos.map((photo: PexelsImages) => ({
-        id: photo.id,
-        preview: photo.src.medium,
-        full: photo.src.large2x,
-        width: photo.width,
-        height: photo.height,
-      }));
+      const fetchedImages: PexelsImageFile[] = photos.map(
+        (photo: PexelsImages) => ({
+          id: photo.id,
+          preview: photo.src.medium,
+          full: photo.src.large2x,
+          width: photo.width,
+          height: photo.height,
+        }),
+      );
 
       // Kiểm tra và loại bỏ các ảnh trùng lặp dựa trên id
       setImages((prevImages) => {
@@ -119,15 +114,11 @@ const PexelsComponent: React.FC = () => {
   return (
     <div className="flex flex-col h-full">
       {/* Thanh Tìm Kiếm */}
-      <div className="mb-6">
-        <input
-          type="text"
-          placeholder="Tìm kiếm ảnh từ Pexels..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full p-3 border border-gray-300 rounded-md text-sm"
-        />
-      </div>
+      <SearchInput
+        handleSearch={(e) => setSearchQuery(e.target.value)}
+        searchQuery={searchQuery}
+        placeholder="Tìm kiếm ảnh từ Pexels..."
+      />
 
       {/* Tiêu đề */}
       <div className="mb-4">
@@ -220,12 +211,12 @@ const PexelsComponent: React.FC = () => {
           <div className="flex justify-center mt-6">
             <button
               onClick={handleLoadMore}
-              className={`px-4 py-2 bg-blue-500 text-white rounded-md text-sm ${
-                loading ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-600"
+              className={`px-4 py-2 bg-blue-600 text-white rounded-md text-sm ${
+                loading ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-700"
               } transition-colors`}
               disabled={loading}
             >
-              {loading ? "Đang tải..." : "Hiện thêm"}
+              {loading ? "Đang tải..." : "Hiển thị thêm"}
             </button>
           </div>
         )}

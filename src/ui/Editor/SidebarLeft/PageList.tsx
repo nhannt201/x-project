@@ -5,7 +5,7 @@ import React, {
   ChangeEvent,
   useTransition,
 } from "react";
-import { FiFile, FiMoreVertical } from "react-icons/fi";
+import { FiFile, FiMoreVertical, FiSearch } from "react-icons/fi";
 import { Page } from "@/types/page";
 import filter from "lodash/filter";
 import { useRouter } from "next/navigation";
@@ -16,6 +16,7 @@ import {
 } from "@/app/actions/pageActions";
 import { deleteAndGetNextItem } from "@/utils/commonUltils";
 import { useProjectContext } from "@/contexts/ProjectContext";
+import SearchInput from "@/ui/Shared/SearchInput";
 
 function PageList() {
   const router = useRouter();
@@ -138,16 +139,11 @@ function PageList() {
 
   return (
     <div className="flex flex-col h-full w-full transition-opacity duration-500 opacity-100">
-      {/* **Conditional Rendering Inside JSX** */}
-      <div className="mb-4">
-        <input
-          type="text"
-          placeholder="Tìm kiếm trang..."
-          value={searchTerm}
-          onChange={handleSearchChange}
-          className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-      </div>
+      <SearchInput
+        handleSearch={handleSearchChange}
+        searchQuery={searchTerm}
+        placeholder="Tìm kiếm trang..."
+      />
 
       <div
         className="flex-grow overflow-y-auto space-y-2"

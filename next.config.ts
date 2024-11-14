@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
     // the minimum number of pages before spinning up a new export worker
     staticGenerationMinPagesPerWorker: 25,
     serverActions: {
-      bodySizeLimit: "5mb",
+      bodySizeLimit: "50mb",
     },
   },
   // compiler: {

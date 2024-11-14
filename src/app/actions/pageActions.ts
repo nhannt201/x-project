@@ -169,7 +169,6 @@ export async function saveThumbnailAction(
   fileList: FileItem[],
   referenceId: string | number,
 ) {
-  console.log(fileList, "fileListzzz");
   // Kiểm tra rằng mỗi loại chỉ có một tệp duy nhất
   const typeSet = new Set<string>();
   for (const item of fileList) {

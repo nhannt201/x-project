@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 import { Project } from "@/types/project";
 import { Page, PageOption } from "@/types/page";
 import { convertPageOptions } from "@/utils/projectUltils";
+import { MyMediaType } from "@/types/media";
 
 type ProjectContextProps = {
   projectData: Project;
@@ -11,6 +12,7 @@ type ProjectContextProps = {
   pageList: Page[];
   pageOptions: PageOption[] | [];
   currentDomain: DomainPath;
+  mediaData: MyMediaType;
 };
 
 type DomainPath = {
@@ -27,7 +29,11 @@ type DataId = {
   pageId: string;
 };
 
-export const createProjectValues = (projectData: Project, dataId: DataId) => {
+export const createProjectValues = (
+  projectData: Project,
+  dataId: DataId,
+  mediaData: MyMediaType,
+) => {
   const {
     domain,
     subdomain,
@@ -53,6 +59,7 @@ export const createProjectValues = (projectData: Project, dataId: DataId) => {
     currentDomain,
     pageOptions,
     pageList,
+    mediaData,
   };
 };
 

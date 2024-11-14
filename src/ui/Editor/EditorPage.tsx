@@ -18,6 +18,7 @@ import { useProjectContext } from "@/contexts/ProjectContext";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useSEOStore } from "@/stores/useSEOStore";
 import { useCommonState } from "@/stores/useCommonState";
+import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
 
 const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
   const lg = Array.isArray(data.lg) ? data.lg : [];
@@ -188,6 +189,12 @@ function EditorPage() {
             {activeTab === "pexels" && !selectedComp && (
               <Collapsed onToggle={() => setActiveTab(null)}>
                 <PexelsComponent />
+              </Collapsed>
+            )}
+
+            {activeTab === "media" && !selectedComp && (
+              <Collapsed onToggle={() => setActiveTab(null)}>
+                <MediaComponent />
               </Collapsed>
             )}
           </>

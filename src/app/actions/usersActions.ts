@@ -49,6 +49,7 @@ export async function getUserMediaAction(): Promise<UserMedia | null> {
     total_media_sizes,
   };
 }
+
 export async function updateUserMediaAction(
   userId: number,
   formData: UserMediaUpdate,

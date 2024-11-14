@@ -16,6 +16,16 @@ interface ErrorResponse {
   message: string;
   details: Record<string, unknown>;
 }
+export const deleteUserCache = async () => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+
+  if (!token) {
+    return null;
+  }
+  const pattern = `user:${token}:*`;
+  await delAll(pattern);
+};
 
 export const getUserBasics = async (): Promise<UserResponseData | null> => {
   const cookieStore = await cookies();

@@ -9,13 +9,24 @@ import {
 import _isPlainObject from "lodash/isPlainObject";
 import _reduce from "lodash/reduce";
 import { Formats, ImageData, UploadedFileData } from "@/types/strapi";
-import { UploadOptions } from "@/types/upload";
+import { UploadRefs } from "@/types/upload";
 import _head from "lodash/head";
+import _includes from "lodash/includes";
+import _truncate from "lodash/truncate";
+import { deleteUserCache } from "@/services/userServices";
+
+const MAX_BODY_UPLOAD = 50; // 50MB
 
 export const uploadBlobFileStrapi = async (
   blob: Blob,
   name: string = "thumbnail",
 ) => {
+  const MAX_SIZE = MAX_BODY_UPLOAD * 1024 * 1024; // 50MB tính bằng bytes
+
+  if (blob.size > MAX_SIZE) {
+    throw new Error("Dung lượng tải lên tệp vượt quá kích thước cho phép!");
+  }
+
   const formData = new FormData();
   formData.append("files", blob, `${name}.png`);
 
@@ -51,8 +62,20 @@ export const uploadBlobFileStrapi = async (
 
 export const uploadFilesStrapi = async (
   files: File[], // Mảng các tệp cần tải lên
-  options: UploadOptions, // Thông tin bổ sung tùy chọn
+  options?: {
+    references?: UploadRefs;
+  },
 ) => {
+  // Tính tổng kích thước của các tệp
+  const totalSize = files.reduce((acc, file) => acc + file.size, 0);
+  const MAX_SIZE = MAX_BODY_UPLOAD * 1024 * 1024; // 50MB tính bằng bytes
+
+  if (totalSize > MAX_SIZE) {
+    throw new Error(
+      "Tổng dung lượng tải lên tệp vượt quá kích thước cho phép.",
+    );
+  }
+
   const formData = new FormData();
 
   // Thêm từng tệp vào FormData với khóa "files"
@@ -61,15 +84,17 @@ export const uploadFilesStrapi = async (
   });
 
   // Nếu các thông tin bổ sung được cung cấp, thêm chúng vào FormData
+  const { references } = options || {};
   if (
-    _isPlainObject(options) &&
-    options.ref &&
-    options.refId &&
-    options.field
+    _isPlainObject(references) &&
+    references &&
+    references.ref &&
+    references.refId &&
+    references.field
   ) {
-    formData.append("ref", options.ref);
-    formData.append("refId", options.refId);
-    formData.append("field", options.field);
+    formData.append("ref", references.ref);
+    formData.append("refId", references.refId);
+    formData.append("field", references.field);
   }
 
   try {
@@ -86,41 +111,34 @@ export const uploadFilesStrapi = async (
 
     const uploadedFiles: UploadedFileData[] = response.data;
 
-    // Nếu có thông tin ref, tiến hành cập nhật media người dùng
-    if (
-      _isPlainObject(options) &&
-      options.ref &&
-      options.refId &&
-      options.field
-    ) {
-      // Sử dụng Lodash để tính toán tổng kích thước và thu thập các ID media mới
-      const { totalNewSizes, newUploadedMediaIds } = _reduce(
-        uploadedFiles,
-        (acc, fileData) => {
-          const { size, id, formats = {} } = fileData;
-          const thumbnailFormatSize = (formats as Formats).thumbnail?.size || 0;
-          acc.newUploadedMediaIds.push(id);
-          acc.totalNewSizes += size + thumbnailFormatSize;
-          return acc;
-        },
-        { totalNewSizes: 0, newUploadedMediaIds: [] as number[] },
-      );
+    // Sử dụng Lodash để tính toán tổng kích thước và thu thập các ID media mới
+    const { totalNewSizes, newUploadedMediaIds } = _reduce(
+      uploadedFiles,
+      (acc, fileData) => {
+        const { size, id, formats = {} } = fileData;
+        const { thumbnail } = (formats as Formats) || {};
+        const thumbnailFormatSize = thumbnail?.size || 0;
+        acc.newUploadedMediaIds.push(id);
+        acc.totalNewSizes += size + thumbnailFormatSize;
 
-      try {
-        const currentUserMedia = await getUserMediaAction();
-        if (currentUserMedia) {
-          await updateUserMediaAction(currentUserMedia.id, {
-            uploaded_media: [
-              ...currentUserMedia.uploaded_media,
-              ...newUploadedMediaIds,
-            ],
-            total_media_sizes:
-              currentUserMedia.total_media_sizes + totalNewSizes,
-          });
-        }
-      } catch (mediaUpdateError) {
-        console.error("Cập nhật media người dùng thất bại.", mediaUpdateError);
+        return acc;
+      },
+      { totalNewSizes: 0, newUploadedMediaIds: [] as number[] },
+    );
+
+    try {
+      const currentUserMedia = await getUserMediaAction();
+      if (currentUserMedia && totalNewSizes > 0) {
+        await updateUserMediaAction(currentUserMedia.id, {
+          uploaded_media: [
+            ...currentUserMedia.uploaded_media,
+            ...newUploadedMediaIds,
+          ],
+          total_media_sizes: currentUserMedia.total_media_sizes + totalNewSizes,
+        });
       }
+    } catch (mediaUpdateError) {
+      console.error("Cập nhật media người dùng thất bại.", mediaUpdateError);
     }
 
     return uploadedFiles;
@@ -129,15 +147,66 @@ export const uploadFilesStrapi = async (
   }
 };
 
-// uploadFileStrapi.ts
-export const uploadFileStrapi = async (file: File, options: UploadOptions) => {
+export const updateFileInfo = async (
+  fileId: number,
+  newFileData: { name?: string; alternativeText?: string; caption?: string },
+): Promise<void> => {
+  const currentUserMedia = await getUserMediaAction();
+  if (!currentUserMedia) {
+    throw new Error("Không có tệp để cập nhật lúc này!");
+  }
+
+  const isValidFile = _includes(currentUserMedia.uploaded_media, fileId);
+  if (!isValidFile) {
+    throw new Error("Bạn không có quyền sửa tệp này.");
+  }
+
+  const name = _truncate(newFileData.name, {
+    length: 200,
+  });
+  const alternativeText = _truncate(newFileData.alternativeText, {
+    length: 300,
+  });
+  const caption = _truncate(newFileData.caption, { length: 300 });
+
+  const formData = new FormData();
+  formData.append(
+    "fileInfo",
+    JSON.stringify({ name, alternativeText, caption }),
+  );
+
+  try {
+    await axios.post(
+      `${process.env.STRAPI_API_URL}/api/upload?id=${fileId}`,
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}`,
+          "Content-Type": "multipart/form-data",
+        },
+      },
+    );
+
+    await deleteUserCache();
+  } catch (error) {
+    console.error("Cập nhật thất bại.", error);
+  }
+};
+
+export const uploadFileStrapi = async (file: File, refs: UploadRefs) => {
+  const MAX_SIZE = MAX_BODY_UPLOAD * 1024 * 1024;
+
+  if (file.size > MAX_SIZE) {
+    throw new Error("Dung lượng tải lên tệp vượt quá kích thước cho phép!");
+  }
+
   const formData = new FormData();
 
   formData.append("files", file);
-  if (options) {
-    formData.append("ref", options.ref);
-    formData.append("refId", options.refId);
-    formData.append("field", options.field);
+  if (refs) {
+    formData.append("ref", refs.ref);
+    formData.append("refId", refs.refId);
+    formData.append("field", refs.field);
   }
 
   try {
@@ -177,6 +246,16 @@ export const uploadFileStrapi = async (file: File, options: UploadOptions) => {
 };
 
 export const deleteFileStrapi = async (fileId: number) => {
+  const currentUserMedia = await getUserMediaAction();
+  if (!currentUserMedia) {
+    throw new Error("Không có tệp để xóa vào lúc này!");
+  }
+
+  const isValidFile = _includes(currentUserMedia.uploaded_media, fileId);
+  if (!isValidFile) {
+    throw new Error("Bạn không có quyền xóa tệp này.");
+  }
+
   try {
     const response = await axios.delete(
       `${process.env.STRAPI_API_URL}/api/upload/files/${fileId}`,
@@ -191,17 +270,26 @@ export const deleteFileStrapi = async (fileId: number) => {
       const data = response.data;
       const imageName = data.hash + data.ext;
       const key = `media:cdn:${imageName}`;
+      const keyThumbnail = `media:cdn:thumbnail_${imageName}`;
       await delKey(key);
+      await delKey(keyThumbnail);
+      await deleteUserCache();
 
-      const currentUserMedia = await getUserMediaAction();
-      if (currentUserMedia) {
-        const thumbnailFormatSize = data.thumbnail?.size || 0;
-        const totalNewSizes = data.size + thumbnailFormatSize;
+      const thumbnailFormatSize = data.thumbnail?.size || 0;
+      const totalNewSizes = data.size + thumbnailFormatSize;
 
-        await updateUserMediaAction(currentUserMedia.id, {
-          total_media_sizes: currentUserMedia.total_media_sizes - totalNewSizes,
-        });
-      }
+      const newTotalSizes = currentUserMedia.total_media_sizes - totalNewSizes;
+
+      const newUserMedia = await getUserMediaAction();
+      if (!newUserMedia) return;
+
+      const isEmptyMedia =
+        newUserMedia.uploaded_media === null ||
+        newUserMedia.uploaded_media.length === 0;
+
+      await updateUserMediaAction(newUserMedia.id, {
+        total_media_sizes: isEmptyMedia ? 0 : newTotalSizes,
+      });
     } else {
       console.error("Xóa tệp thất bại.", response.data);
     }

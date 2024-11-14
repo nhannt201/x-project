@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from "react";
-import { FiFileText, FiSquare, FiImage } from "react-icons/fi";
+import { FiFileText, FiSquare, FiImage, FiSearch } from "react-icons/fi";
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight } from "react-icons/md";
 import { ComponentInitType } from "@/types/layout";
+import SearchInput from "@/ui/Shared/SearchInput";
 
 function ListComponent() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -101,16 +102,12 @@ function ListComponent() {
 
   return (
     <div className="flex flex-col h-full w-full">
-      {/* Thanh tìm kiếm */}
-      <div className="mb-4">
-        <input
-          type="text"
-          placeholder="Tìm kiếm thành phần..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full p-2 border border-gray-300 rounded"
-        />
-      </div>
+      <SearchInput
+        handleSearch={(e) => setSearchQuery(e.target.value)}
+        searchQuery={searchQuery}
+        placeholder="Tìm kiếm thành phần..."
+      />
+
       {/* Danh sách component với icon */}
       <div
         className="flex-grow overflow-y-auto"
