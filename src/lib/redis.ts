@@ -25,9 +25,13 @@ export const getKey = async (key: string) => {
   return redis.get(customKey);
 };
 
-export const setKey = async (key: string, data: string | object) => {
+export const setKey = async (
+  key: string,
+  data: string | object,
+  ex: number = 3600,
+) => {
   const customKey = `${cacheKey}:${key}`;
-  return redis.set(customKey, JSON.stringify(data), "EX", 3600);
+  return redis.set(customKey, JSON.stringify(data), "EX", ex);
 };
 
 export default redis;
