@@ -15,11 +15,7 @@ import {
 import isEmpty from "lodash/isEmpty";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { getUser, getUserParams } from "@/services/userServices";
-import {
-  deleteFileStrapi,
-  uploadBlobFileStrapi,
-  uploadFileStrapi,
-} from "@/services/uploadService";
+import { updateProjectCover, uploadFileStrapi } from "@/services/uploadService";
 import _truncate from "lodash/truncate";
 import { ListProject, Project, ProjectConfig } from "@/types/project";
 import _isEmpty from "lodash/isEmpty";
@@ -132,21 +128,13 @@ export async function updateCoverAction(
 
   // Kiểm tra nếu lớn hơn 5MB thì trả về false
   if (blobSizeInMB > 5) {
-    return {
-      status: false,
-    };
+    return;
   }
 
-  try {
-    if (oldImageId) await deleteFileStrapi(oldImageId);
-  } catch {}
-  const imageData = (await uploadBlobFileStrapi(blob)) as ImageData;
+  const imageData = (await updateProjectCover(blob, oldImageId)) as ImageData;
   await updateProject(projectId, { cover: imageData.id });
-
-  return {
-    status: true,
-  };
 }
+
 export async function deleteProjectAction(
   projectId: string,
   data: {

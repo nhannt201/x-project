@@ -109,3 +109,5 @@ export const allowedExtensions = [
   ".wav",
   ".ogg",
 ];
+
+export const MAX_BODY_UPLOAD = 50; // 50MB

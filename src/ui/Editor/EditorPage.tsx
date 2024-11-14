@@ -85,7 +85,7 @@ function EditorPage() {
       const canvas = await html2canvas(gridRef.current, { useCORS: true });
       canvas.toBlob(async (blob) => {
         if (blob) {
-          await updateCoverAction(projectId, projectData.cover?.id, blob);
+          await updateCoverAction(projectId, projectData?.cover?.id, blob);
         }
       }, "image/png");
     }
@@ -114,7 +114,10 @@ function EditorPage() {
   // Hàm lưu dữ liệu
   const handleSave = async () => {
     try {
-      setShowMessage({ shownBackdrop: true });
+      setShowMessage({
+        shownBackdrop: true,
+        backDropMessage: "Đang lưu bản nháp mới...",
+      });
       await createThumbnail();
       await saveComponentsAction(pageId, projectId, {
         data: { lg: lgComponents, sm: smComponents, xs: xsComponents },
@@ -127,7 +130,6 @@ function EditorPage() {
         severity: "success",
       });
     } catch (error) {
-      console.error("Error saving components:", error);
       setShowMessage({
         shown: true,
         shownBackdrop: false,

@@ -14,13 +14,15 @@ import _head from "lodash/head";
 import _includes from "lodash/includes";
 import _truncate from "lodash/truncate";
 import { deleteUserCache } from "@/services/userServices";
-import { allowedExtensions, allowedFileTypes } from "@/utils/constant";
+import {
+  allowedExtensions,
+  allowedFileTypes,
+  MAX_BODY_UPLOAD,
+} from "@/utils/constant";
 
-const MAX_BODY_UPLOAD = 50; // 50MB
-
-export const uploadBlobFileStrapi = async (
+export const updateProjectCover = async (
   blob: Blob,
-  name: string = "thumbnail",
+  oldCoverId: number | undefined,
 ) => {
   const isTypeAllowed = allowedFileTypes.includes(blob.type);
 
@@ -35,9 +37,10 @@ export const uploadBlobFileStrapi = async (
   }
 
   const formData = new FormData();
-  formData.append("files", blob, `${name}.png`);
+  formData.append("files", blob, `cover_thumbnail.png`);
 
   try {
+    if (typeof oldCoverId === "number") await deleteAnyFileStrapi(oldCoverId);
     const response = await axios.post(
       `${process.env.STRAPI_API_URL}/api/upload`,
       formData,
@@ -49,19 +52,7 @@ export const uploadBlobFileStrapi = async (
       },
     );
 
-    const data = _head(response.data) as ImageData;
-    const currentUserMedia = await getUserMediaAction();
-    if (currentUserMedia) {
-      const thumbnailFormatSize = data.formats.thumbnail?.size || 0;
-      const totalNewSizes = data.size + thumbnailFormatSize;
-
-      await updateUserMediaAction(currentUserMedia.id, {
-        uploaded_media: [...currentUserMedia.uploaded_media, data.id],
-        total_media_sizes: currentUserMedia.total_media_sizes + totalNewSizes,
-      });
-    }
-
-    return data;
+    return _head(response.data) as ImageData;
   } catch (error) {
     console.error("Upload thất bại.", error);
   }
@@ -286,24 +277,10 @@ export const deleteFileStrapi = async (fileId: number) => {
   }
 
   try {
-    const response = await axios.delete(
-      `${process.env.STRAPI_API_URL}/api/upload/files/${fileId}`,
-      {
-        headers: {
-          Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}`,
-        },
-      },
-    );
+    const response = await deleteAnyFileStrapi(fileId);
 
     if (response.status === 200) {
       const data = response.data;
-      const imageName = data.hash + data.ext;
-      const key = `media:cdn:${imageName}`;
-      const keyThumbnail = `media:cdn:thumbnail_${imageName}`;
-      await delKey(key);
-      await delKey(keyThumbnail);
-      await deleteUserCache();
-
       const thumbnailFormatSize = data.thumbnail?.size || 0;
       const totalNewSizes = data.size + thumbnailFormatSize;
 
@@ -325,4 +302,27 @@ export const deleteFileStrapi = async (fileId: number) => {
   } catch (error) {
     console.error("Xóa tệp thất bại.", error);
   }
+};
+
+const deleteAnyFileStrapi = async (fileId: number) => {
+  const res = await axios.delete(
+    `${process.env.STRAPI_API_URL}/api/upload/files/${fileId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}`,
+      },
+    },
+  );
+
+  if (res.status === 200) {
+    const data = res.data;
+    const imageName = data.hash + data.ext;
+    const key = `media:cdn:${imageName}`;
+    const keyThumbnail = `media:cdn:thumbnail_${imageName}`;
+    await delKey(key);
+    await delKey(keyThumbnail);
+    await deleteUserCache();
+  }
+
+  return res;
 };
