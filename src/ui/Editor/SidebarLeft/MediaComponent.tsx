@@ -1,3 +1,5 @@
+// src/components/MediaComponent.tsx
+
 import React, { useState, useEffect, ChangeEvent, DragEvent } from "react";
 import Image from "next/image";
 import { FiUpload, FiX, FiTrash } from "react-icons/fi";
@@ -12,6 +14,8 @@ import { useRouter } from "next/navigation";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { useCommonState } from "@/stores/useCommonState";
+import Tooltip from "@mui/material/Tooltip";
+import { allowedExtensions, allowedFileTypes } from "@/utils/constant";
 
 const MediaComponent: React.FC = () => {
   const router = useRouter();
@@ -21,18 +25,19 @@ const MediaComponent: React.FC = () => {
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [usedStorage, setUsedStorage] = useState<number>(0); // MB
-  const totalStorage = 500; // Tổng dung lượng là 500MB
+  const totalStorage = 22; // Tổng dung lượng là 50MB
   const itemsPerLoad = 8;
   const [isDragging, setIsDragging] = useState(false);
   const setMessage = useMessageStore((state) => state.setMessage);
   const setShowPopup = useCommonState((state) => state.setShowPopup);
+  const totalUsedStorage = (usedStorage / totalStorage) * 100;
 
   const { mediaData } = useProjectContext();
   useEffect(() => {
     const { total_media_sizes, media } = mediaData;
     setMediaList(media);
     setDisplayedMedia(media.slice(0, itemsPerLoad));
-    setUsedStorage(total_media_sizes / (1024 * 2));
+    setUsedStorage(total_media_sizes / 1024); // Đảm bảo đơn vị là MB
   }, [mediaData]);
 
   const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
@@ -61,8 +66,55 @@ const MediaComponent: React.FC = () => {
     setShowPopup(false);
   };
 
-  const handleFileChange = async (files: FileList | null) => {
-    if (selectedFiles.length > 5) {
+  // Hàm xác định loại media dựa trên phần mở rộng hoặc loại MIME
+  const getMediaPreview = (file: File | MediaType) => {
+    const mimeType = "type" in file ? file.type : (file as MediaType).type;
+
+    if (mimeType.startsWith("image/")) {
+      return (
+        <Image
+          src={
+            URL.createObjectURL(file as File) ||
+            (file as MediaType).thumbnail ||
+            (file as MediaType).url
+          }
+          alt={(file as MediaType).alternativeText || (file as MediaType).name}
+          width={40}
+          height={40}
+          className="object-cover rounded-md"
+        />
+      );
+    } else if (mimeType.startsWith("audio/")) {
+      return (
+        <audio controls className="w-full">
+          <source
+            src={URL.createObjectURL(file as File) || (file as MediaType).url}
+            type={mimeType}
+          />
+          Your browser does not support the audio element.
+        </audio>
+      );
+    } else if (mimeType.startsWith("video/")) {
+      return (
+        <video controls className="w-full h-24 object-cover rounded-md">
+          <source
+            src={URL.createObjectURL(file as File) || (file as MediaType).url}
+            type={mimeType}
+          />
+          Your browser does not support the video element.
+        </video>
+      );
+    } else {
+      return (
+        <div className="w-10 h-10 flex items-center justify-center bg-gray-200 rounded-md">
+          <span className="text-gray-700 text-sm">N/A</span>
+        </div>
+      );
+    }
+  };
+
+  const handleFileChange = async (files: FileList | File[] | null) => {
+    if (selectedFiles.length >= 5) {
       setMessage({
         message: `Bạn chỉ có thể tải lên tối đa 5 tệp mỗi lần.`,
         severity: "warning",
@@ -72,25 +124,80 @@ const MediaComponent: React.FC = () => {
     }
 
     if (files) {
-      let filesArray = Array.from(files);
+      let filesArray: File[] = [];
 
-      if (filesArray.length > 5) {
+      if (files instanceof FileList) {
+        filesArray = Array.from(files);
+      } else if (Array.isArray(files)) {
+        filesArray = files;
+      }
+
+      // Giới hạn số tệp tối đa là 5
+      if (filesArray.length + selectedFiles.length > 5) {
+        const availableSlots = 5 - selectedFiles.length;
         setMessage({
-          message: "Bạn chỉ có thể tải lên tối đa 5 tệp mỗi lần.",
+          message: `Bạn chỉ có thể tải lên tối đa 5 tệp mỗi lần.`,
           severity: "warning",
           shown: true,
         });
-        filesArray = filesArray.slice(0, 5);
+        filesArray = filesArray.slice(0, availableSlots);
       }
 
-      const remainingStorage = totalStorage - usedStorage;
-      const maxUploadSize = remainingStorage < 10 ? remainingStorage : 10;
+      // Lọc các tệp có định dạng được phép
       const validFiles = filesArray.filter((file) => {
+        const fileTypeValid = allowedFileTypes.includes(file.type);
+        const fileExtensionValid = allowedExtensions.some((ext) =>
+          file.name.toLowerCase().endsWith(ext),
+        );
+        return fileTypeValid && fileExtensionValid;
+      });
+
+      if (validFiles.length !== filesArray.length) {
+        setMessage({
+          message: `Một số tệp không hợp lệ. Vui lòng chỉ tải lên các định dạng: ${allowedExtensions.join(
+            ", ",
+          )}`,
+          severity: "warning",
+          shown: true,
+        });
+      }
+
+      // Tính toán dung lượng lưu trữ còn lại
+      const remainingStorage = totalStorage - usedStorage;
+
+      // Tính tổng kích thước của các tệp đã chọn
+      const selectedFilesSize = selectedFiles.reduce(
+        (acc, file) => acc + file.size,
+        0,
+      );
+
+      // Tính tổng kích thước của các tệp mới được tải lên
+      const newFilesTotalSize = validFiles.reduce(
+        (acc, file) => acc + file.size,
+        0,
+      );
+
+      // Kiểm tra nếu tổng kích thước vượt quá dung lượng lưu trữ còn lại
+      if (
+        (selectedFilesSize + newFilesTotalSize) / (1024 * 1024) >
+        remainingStorage
+      ) {
+        setMessage({
+          message: `Tổng dung lượng tệp tải lên vượt quá dung lượng lưu trữ còn lại (${remainingStorage.toFixed(3)} MB).`,
+          severity: "error",
+          shown: true,
+        });
+        return;
+      }
+
+      // Giới hạn kích thước mỗi tệp không vượt quá 10MB hoặc dung lượng lưu trữ còn lại
+      const maxUploadSize = remainingStorage < 10 ? remainingStorage : 10;
+      const sizeValidFiles = validFiles.filter((file) => {
         const fileSizeMB = file.size / (1024 * 1024);
         return fileSizeMB <= maxUploadSize;
       });
 
-      if (validFiles.length === 0) {
+      if (sizeValidFiles.length === 0) {
         setMessage({
           message: `Chỉ được tải lên tối đa ${maxUploadSize} MB mỗi tệp.`,
           severity: "warning",
@@ -99,7 +206,7 @@ const MediaComponent: React.FC = () => {
         return;
       }
 
-      setSelectedFiles((prev) => [...prev, ...validFiles]);
+      setSelectedFiles((prev) => [...prev, ...sizeValidFiles]);
     }
   };
 
@@ -121,7 +228,7 @@ const MediaComponent: React.FC = () => {
     e.preventDefault();
     e.stopPropagation();
 
-    if (selectedFiles.length > 5) {
+    if (selectedFiles.length >= 5) {
       setMessage({
         message: `Bạn chỉ có thể tải lên tối đa 5 tệp mỗi lần.`,
         severity: "warning",
@@ -134,6 +241,36 @@ const MediaComponent: React.FC = () => {
     const files = e.dataTransfer.files;
     handleFileChange(files);
   };
+
+  // Hàm xử lý sự kiện paste
+  const handlePaste = (e: ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+
+    const files: File[] = [];
+    for (const item of items) {
+      if (item.kind === "file") {
+        const file = item.getAsFile();
+        if (file) files.push(file);
+      }
+    }
+
+    if (files.length > 0) {
+      handleFileChange(files);
+    }
+  };
+
+  useEffect(() => {
+    const handlePasteEvent = (e: ClipboardEvent) => {
+      handlePaste(e);
+    };
+
+    window.addEventListener("paste", handlePasteEvent);
+
+    return () => {
+      window.removeEventListener("paste", handlePasteEvent);
+    };
+  }, [selectedFiles, allowedFileTypes, allowedExtensions, usedStorage]);
 
   const handleUpload = async () => {
     if (selectedFiles.length === 0) {
@@ -258,16 +395,16 @@ const MediaComponent: React.FC = () => {
       router.refresh();
 
       setMessage({
-        message: `Cập nhật hình ảnh thành công!`,
+        message: `Cập nhật đa phương tiện thành công!`,
         severity: "success",
         shown: true,
         shownBackdrop: false,
       });
 
       closeEditPopup();
-    } catch (error) {
+    } catch (error: any) {
       setMessage({
-        message: `${error ? error : "Có lỗi xảy ra khi cập nhật. Vui lòng thử lại sao!"}`,
+        message: `${error ? error : "Có lỗi xảy ra khi cập nhật. Vui lòng thử lại sau!"}`,
         severity: "error",
         shown: true,
         shownBackdrop: false,
@@ -281,7 +418,7 @@ const MediaComponent: React.FC = () => {
     try {
       setMessage({
         shownBackdrop: true,
-        backDropMessage: `Đang xóa hình ảnh...`,
+        backDropMessage: `Đang xóa đa phương tiện...`,
       });
 
       await deleteFileStrapi(selectedMedia.id);
@@ -294,16 +431,16 @@ const MediaComponent: React.FC = () => {
       router.refresh();
 
       setMessage({
-        message: `Xóa hình ảnh thành công!`,
+        message: `Xóa đa phương tiện thành công!`,
         severity: "success",
         shown: true,
         shownBackdrop: false,
       });
 
       closeEditPopup();
-    } catch (error) {
+    } catch (error: any) {
       setMessage({
-        message: `${error ? error : "Có lỗi xảy ra khi xóa. Vui lòng thử lại sao!"}`,
+        message: `${error ? error : "Có lỗi xảy ra khi xóa. Vui lòng thử lại sau!"}`,
         severity: "error",
         shown: true,
         shownBackdrop: false,
@@ -325,7 +462,7 @@ const MediaComponent: React.FC = () => {
       <SearchInput
         handleSearch={handleSearch}
         searchQuery={searchQuery}
-        placeholder="Tìm kiếm hình ảnh..."
+        placeholder="Tìm kiếm đa phương tiện..."
       />
 
       {/* Nút Tải Lên */}
@@ -352,36 +489,57 @@ const MediaComponent: React.FC = () => {
         style={{ height: "calc(100vh - 300px)" }}
       >
         {filteredMedia.length === 0 ? (
-          <p className="text-center text-gray-500">Không có ảnh để hiển thị.</p>
+          <p className="text-center text-gray-500">
+            Không có đa phương tiện để hiển thị.
+          </p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4">
             {displayedMedia.map((media) => (
               <div
                 key={media.id}
                 className="relative cursor-pointer"
                 onClick={() => openEditPopup(media)}
               >
-                {/* Container cho ảnh */}
+                {/* Container cho media */}
                 <div className="relative aspect-square overflow-hidden rounded-md">
-                  <Image
-                    src={media.thumbnail ?? media.url}
-                    alt={media.alternativeText ?? ""}
-                    style={{
-                      objectFit: "cover",
-                      width: "100%",
-                      height: "100%",
-                    }} // Đảm bảo width và height được cung cấp
-                    className="object-cover rounded-md"
-                    loading="lazy"
-                    placeholder="blur"
-                    blurDataURL={`data:image/svg+xml;base64,${btoa(`
-                      <svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" fill="#E5E7EB">
-                        <rect width="100%" height="100%" fill="#E5E7EB" />
-                      </svg>
-                    `)}`}
-                    width={300}
-                    height={300}
-                  />
+                  {media.type.startsWith("image/") ? (
+                    <Image
+                      src={media.thumbnail ?? media.url}
+                      alt={media.alternativeText ?? ""}
+                      style={{
+                        objectFit: "cover",
+                        width: "100%",
+                        height: "100%",
+                      }}
+                      className="object-cover rounded-md pointer-events-none"
+                      loading="lazy"
+                      placeholder="blur"
+                      blurDataURL={`data:image/svg+xml;base64,${btoa(`
+                        <svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" fill="#E5E7EB">
+                          <rect width="100%" height="100%" fill="#E5E7EB" />
+                        </svg>
+                      `)}`}
+                      width={300}
+                      height={300}
+                    />
+                  ) : media.type.startsWith("video/") ? (
+                    <video
+                      className="w-full h-full object-cover rounded-md pointer-events-none"
+                      src={media.url}
+                      muted
+                      loop
+                      preload="metadata"
+                    >
+                      Your browser does not support the video tag.
+                    </video>
+                  ) : media.type.startsWith("audio/") ? (
+                    <div className="flex items-center justify-center h-full bg-gray-100 pointer-events-none">
+                      <audio controls className="w-full">
+                        <source src={media.url} type={media.type} />
+                        Your browser does not support the audio element.
+                      </audio>
+                    </div>
+                  ) : null}
                 </div>
               </div>
             ))}
@@ -405,7 +563,9 @@ const MediaComponent: React.FC = () => {
       {isUploadOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
           <div
-            className={`bg-white rounded-lg w-full max-w-3xl p-6 relative flex flex-col ${selectedFiles.length === 0 ? "h-2.5/4" : "h-5/6"}`}
+            className={`bg-white rounded-lg w-full max-w-3xl p-6 relative flex flex-col ${
+              selectedFiles.length === 0 ? "h-2/4" : "h-[90vh]"
+            }`}
           >
             {/* Header của Modal - Cố định */}
             <div className="flex justify-between items-center mb-4 flex-none">
@@ -415,41 +575,45 @@ const MediaComponent: React.FC = () => {
             </div>
 
             {/* Nội dung Modal - Có thể cuộn */}
-            <div
-              className={`w-full mb-6 p-4 border-2 ${
-                isDragging
-                  ? "border-blue-500 bg-blue-50"
-                  : "border-gray-300 bg-gray-50"
-              } rounded-md text-center cursor-pointer transition-colors duration-300`}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              onClick={() => document.getElementById("fileInput")?.click()}
-            >
-              <input
-                type="file"
-                id="fileInput"
-                multiple
-                accept="image/*"
-                onChange={(e) => handleFileChange(e.target.files)}
-                className="hidden"
-              />
-              <p className="text-gray-600">
-                Kéo thả tệp vào đây hoặc nhấp để chọn tệp
-              </p>
-              <p className="text-gray-500 text-sm mt-2">
-                Tối đa 5 tệp mỗi lần. Tối đa 10MB/tệp.
-              </p>
-            </div>
+            <div className="flex-1 overflow-y-auto">
+              <div
+                className={`w-full mb-6 p-4 border-2 ${
+                  isDragging
+                    ? "border-blue-500 bg-blue-50"
+                    : "border-gray-300 bg-gray-50"
+                } rounded-md text-center cursor-pointer transition-colors duration-300`}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                onClick={() => document.getElementById("fileInput")?.click()}
+              >
+                <input
+                  type="file"
+                  id="fileInput"
+                  multiple
+                  accept={allowedExtensions.join(", ")} // Cập nhật accept
+                  onChange={(e) => handleFileChange(e.target.files)}
+                  className="hidden"
+                />
+                <p className="text-gray-600">
+                  Kéo thả tệp vào đây hoặc nhấp để chọn tệp
+                </p>
 
-            {/* Danh sách tệp đã chọn và cần tải lên */}
-            {selectedFiles.length > 0 && (
-              <div className="flex-1 mb-6">
-                <h4 className="text-lg font-medium text-gray-700">
-                  Thông tin các tệp đã chọn:
-                </h4>
-                <div className="flex-1 overflow-y-hidden">
-                  <ul className="mt-4 space-y-4 h-72  overflow-y-auto">
+                <p className="text-gray-500 text-sm mt-2">
+                  Tối đa 5 tệp mỗi lần. Tối đa 10MB/tệp.
+                </p>
+                <p className="text-gray-500 text-sm mt-2">
+                  {allowedExtensions.join(", ")}
+                </p>
+              </div>
+
+              {/* Danh sách tệp đã chọn và cần tải lên */}
+              {selectedFiles.length > 0 && (
+                <div className="mb-6">
+                  <h4 className="text-lg font-medium text-gray-700">
+                    Thông tin các tệp đã chọn:
+                  </h4>
+                  <ul className="mt-4 space-y-4 max-h-60 overflow-y-auto">
                     {selectedFiles.length === 0 ? (
                       <p>Chưa có tệp nào được chọn để tải lên.</p>
                     ) : null}
@@ -470,21 +634,15 @@ const MediaComponent: React.FC = () => {
                           <FiX size={20} />
                         </button>
 
-                        {/* Preview hình ảnh */}
+                        {/* Preview tệp */}
                         <div className="flex items-center space-x-4">
-                          <Image
-                            src={URL.createObjectURL(file)}
-                            alt={file.name}
-                            width={40}
-                            height={40}
-                            className="object-cover rounded-md"
-                          />
+                          <div className="w-40">{getMediaPreview(file)}</div>
                           <div className="flex-1">
                             <p className="text-gray-800 font-medium">
                               {file.name}
                             </p>
                             <p className="text-gray-600 text-sm">
-                              {(file.size / (1024 * 1024)).toFixed(5)} MB
+                              {(file.size / (1024 * 1024)).toFixed(3)} MB
                             </p>
                           </div>
                         </div>
@@ -492,19 +650,52 @@ const MediaComponent: React.FC = () => {
                     ))}
                   </ul>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Hiển thị dung lượng */}
-            <div className="mb-6">
-              <p className="text-gray-700">
-                <strong>Dung lượng đã sử dụng:</strong> {usedStorage} MB /{" "}
-                {totalStorage} MB
-              </p>
-              <p className="text-gray-700">
-                <strong>Dung lượng còn lại:</strong>{" "}
-                {(totalStorage - usedStorage).toFixed(2)} MB
-              </p>
+              {/* Hiển thị dung lượng với Progress Bar và Tooltip */}
+              <div className="mb-6">
+                <Tooltip
+                  title={
+                    <>
+                      <div>
+                        <strong>Dung lượng đã sử dụng:</strong>{" "}
+                        {usedStorage.toFixed(3)} MB / {totalStorage} MB
+                      </div>
+                      <div>
+                        <strong>Dung lượng còn lại:</strong>{" "}
+                        {(totalStorage - usedStorage).toFixed(3)} MB
+                      </div>
+                    </>
+                  }
+                  arrow
+                  placement="top"
+                >
+                  <div className="w-full">
+                    <div className="flex justify-between mb-1">
+                      <span className="text-sm font-medium text-gray-700">
+                        Dung lượng sử dụng
+                      </span>
+                      <span className="text-sm font-medium text-gray-700">
+                        {totalUsedStorage.toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-4">
+                      <div
+                        className={`${
+                          totalUsedStorage > 95
+                            ? "bg-red-600"
+                            : totalUsedStorage > 80
+                              ? "bg-orange-400"
+                              : "bg-blue-600"
+                        } h-4 rounded-full`}
+                        style={{
+                          width: `${totalUsedStorage}%`,
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                </Tooltip>
+              </div>
             </div>
 
             {/* Footer của Modal - Cố định */}
@@ -540,20 +731,38 @@ const MediaComponent: React.FC = () => {
             {/* Nội dung Popup - Có thể cuộn */}
             <div className="flex-1 overflow-y-auto">
               <div className="flex flex-col space-y-3 p-6">
-                {/* Hiển thị hình ảnh */}
+                {/* Hiển thị hình ảnh, video hoặc audio */}
                 <div className="flex justify-center">
-                  <Image
-                    src={selectedMedia.thumbnail ?? selectedMedia.url}
-                    alt={selectedMedia.alternativeText || selectedMedia.name}
-                    width={120}
-                    height={120}
-                    className="object-cover rounded-md"
-                    style={{
-                      objectFit: "cover",
-                      width: "auto",
-                      height: "120px",
-                    }}
-                  />
+                  {selectedMedia.type.startsWith("image/") ? (
+                    <Image
+                      src={selectedMedia.thumbnail ?? selectedMedia.url}
+                      alt={selectedMedia.alternativeText || selectedMedia.name}
+                      width={120}
+                      height={120}
+                      className="object-cover rounded-md"
+                      style={{
+                        objectFit: "cover",
+                        width: "auto",
+                        height: "120px",
+                      }}
+                    />
+                  ) : selectedMedia.type.startsWith("video/") ? (
+                    <video
+                      controls
+                      className="w-full h-48 object-cover rounded-md"
+                      src={selectedMedia.url}
+                    >
+                      Your browser does not support the video tag.
+                    </video>
+                  ) : selectedMedia.type.startsWith("audio/") ? (
+                    <audio controls className="w-full">
+                      <source
+                        src={selectedMedia.url}
+                        type={selectedMedia.type}
+                      />
+                      Your browser does not support the audio element.
+                    </audio>
+                  ) : null}
                 </div>
 
                 {/* Form chỉnh sửa */}
@@ -618,12 +827,12 @@ const MediaComponent: React.FC = () => {
                       className="flex items-center px-4 py-2 bg-red-600 text-white rounded-md text-sm hover:bg-red-700 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500"
                     >
                       <FiTrash className="mr-2" />
-                      Xóa Hình ảnh
+                      Xóa Đa Phương Tiện
                     </button>
                   ) : (
                     <div className="flex items-center space-x-3">
                       <p className="text-gray-700">
-                        Bạn có chắc chắn muốn xóa hình ảnh này?
+                        Bạn có chắc chắn muốn xóa đa phương tiện này?
                       </p>
                       <button
                         onClick={handleDeleteMedia}

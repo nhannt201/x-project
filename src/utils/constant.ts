@@ -85,3 +85,27 @@ export const WEB_TYPES = {
     profile: "Cá nhân",
   },
 };
+
+// Danh sách các định dạng tệp được phép
+export const allowedFileTypes = [
+  "image/png",
+  "image/jpeg",
+  "image/svg+xml",
+  "image/x-icon",
+  "video/mp4",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/ogg",
+];
+
+export const allowedExtensions = [
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".svg",
+  ".ico",
+  ".mp4",
+  ".mp3",
+  ".wav",
+  ".ogg",
+];

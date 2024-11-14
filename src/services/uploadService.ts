@@ -14,6 +14,7 @@ import _head from "lodash/head";
 import _includes from "lodash/includes";
 import _truncate from "lodash/truncate";
 import { deleteUserCache } from "@/services/userServices";
+import { allowedExtensions, allowedFileTypes } from "@/utils/constant";
 
 const MAX_BODY_UPLOAD = 50; // 50MB
 
@@ -21,6 +22,12 @@ export const uploadBlobFileStrapi = async (
   blob: Blob,
   name: string = "thumbnail",
 ) => {
+  const isTypeAllowed = allowedFileTypes.includes(blob.type);
+
+  if (!isTypeAllowed) {
+    throw new Error(`Định dạng không được hỗ trợ`);
+  }
+
   const MAX_SIZE = MAX_BODY_UPLOAD * 1024 * 1024; // 50MB tính bằng bytes
 
   if (blob.size > MAX_SIZE) {
@@ -66,6 +73,19 @@ export const uploadFilesStrapi = async (
     references?: UploadRefs;
   },
 ) => {
+  const invalidFiles = files.filter((file) => {
+    const isTypeAllowed = allowedFileTypes.includes(file.type);
+    const isExtensionAllowed = allowedExtensions.some((ext) =>
+      file.name.toLowerCase().endsWith(ext),
+    );
+    return !isTypeAllowed || !isExtensionAllowed;
+  });
+
+  if (invalidFiles.length > 0) {
+    const invalidFileNames = invalidFiles.map((file) => file.name).join(", ");
+    throw new Error(`Các tệp sau không được phép tải lên: ${invalidFileNames}`);
+  }
+
   // Tính tổng kích thước của các tệp
   const totalSize = files.reduce((acc, file) => acc + file.size, 0);
   const MAX_SIZE = MAX_BODY_UPLOAD * 1024 * 1024; // 50MB tính bằng bytes
@@ -194,6 +214,15 @@ export const updateFileInfo = async (
 };
 
 export const uploadFileStrapi = async (file: File, refs: UploadRefs) => {
+  const isTypeAllowed = allowedFileTypes.includes(file.type);
+  const isExtensionAllowed = allowedExtensions.some((ext) =>
+    file.name.toLowerCase().endsWith(ext),
+  );
+
+  if (!isTypeAllowed || !isExtensionAllowed) {
+    throw new Error(`Định dạng tệp không được hỗ trợ: ${file.name}`);
+  }
+
   const MAX_SIZE = MAX_BODY_UPLOAD * 1024 * 1024;
 
   if (file.size > MAX_SIZE) {

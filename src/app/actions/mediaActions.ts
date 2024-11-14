@@ -27,6 +27,7 @@ export async function geMyMedia(): Promise<MyMediaType> {
       url: m.url,
       thumbnail: m.formats?.thumbnail?.url,
       name: m.name,
+      type: m.mime,
     };
   });
   return {

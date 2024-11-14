@@ -137,7 +137,9 @@ export async function updateCoverAction(
     };
   }
 
-  if (oldImageId) await deleteFileStrapi(oldImageId);
+  try {
+    if (oldImageId) await deleteFileStrapi(oldImageId);
+  } catch {}
   const imageData = (await uploadBlobFileStrapi(blob)) as ImageData;
   await updateProject(projectId, { cover: imageData.id });
 

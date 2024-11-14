@@ -27,6 +27,7 @@ export type MediaType = {
   url: string;
   thumbnail: string | null | undefined;
   name: string;
+  type: string;
 };
 
 export type MyMediaType = {
