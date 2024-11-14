@@ -1,8 +1,8 @@
-// src/components/FixedIconSidebar.tsx
 import React from "react";
 import { FiList } from "react-icons/fi";
 import { BiImage } from "react-icons/bi";
 import { LuComponent } from "react-icons/lu";
+import { CgPexels } from "react-icons/cg";
 import Tooltip from "@mui/material/Tooltip";
 import { ActiveEditorTab } from "@/types/editor";
 
@@ -44,6 +44,20 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
           aria-label="Các thành phần"
         >
           <LuComponent size={20} />
+        </button>
+      </Tooltip>
+
+      <Tooltip title="Kho ảnh miễn phí Pexels" placement="right">
+        <button
+          onClick={() => onToggleTab("pexels")}
+          className={`p-1.5 rounded ${
+            activeTab === "pexels"
+              ? "bg-blue-500 text-white"
+              : "bg-gray-700 text-white hover:bg-gray-600"
+          }`}
+          aria-label="Kho ảnh miễn phí Pexels"
+        >
+          <CgPexels size={20} />
         </button>
       </Tooltip>
 

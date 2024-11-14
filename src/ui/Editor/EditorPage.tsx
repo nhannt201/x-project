@@ -13,7 +13,7 @@ import { saveComponentsAction } from "@/app/actions/pageActions";
 import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/app/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
-import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
+import PexelsComponent from "@/ui/Editor/SidebarLeft/PexelsComponent";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useSEOStore } from "@/stores/useSEOStore";
@@ -130,7 +130,8 @@ function EditorPage() {
       setShowMessage({
         shown: true,
         shownBackdrop: false,
-        message: "Lưu thất bại!",
+        message:
+          "Đã xảy ra sự cố, không thể lưu bản nháp ngay bây giờ. Vui lòng thử lại sao!",
         severity: "error",
       });
     }
@@ -184,9 +185,9 @@ function EditorPage() {
               </Collapsed>
             )}
 
-            {activeTab === "media" && !selectedComp && (
+            {activeTab === "pexels" && !selectedComp && (
               <Collapsed onToggle={() => setActiveTab(null)}>
-                <MediaComponent />
+                <PexelsComponent />
               </Collapsed>
             )}
           </>

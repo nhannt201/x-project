@@ -1,6 +1,11 @@
 import { ComponentData } from "@/types/layout";
 
-export type ActiveEditorTab = "pageList" | "components" | "media" | null;
+export type ActiveEditorTab =
+  | "pageList"
+  | "components"
+  | "media"
+  | "pexels"
+  | null;
 export type ViewType = "desktop" | "tablet" | "mobile";
 
 export type ContextMenuState = {

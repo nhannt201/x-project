@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import Image from "next/image";
 import { ComponentInitType } from "@/types/layout";
+import { PexelsImages } from "@/types/media";
+import { getPexelsImages, getPexelsCurated } from "@/services/pexelsServices";
 
 type ImageFile = {
-  id: number; // Sử dụng photo.id từ Pexels làm id duy nhất
+  id: number | string; // Sử dụng photo.id từ Pexels làm id duy nhất
   preview: string;
   full: string; // URL ảnh đầy đủ
   width: number; // Kích thước gốc của ảnh
   height: number;
 };
 
-const MediaComponent: React.FC = () => {
+const PexelsComponent: React.FC = () => {
   const [images, setImages] = useState<ImageFile[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(false);
@@ -19,54 +20,36 @@ const MediaComponent: React.FC = () => {
   const [totalResults, setTotalResults] = useState<number | null>(null);
   const [mode, setMode] = useState<"curated" | "search">("curated");
 
-  // Pexels API Key
-  const PEXELS_API_KEY =
-    "GmznJQ4OBh1XdaerQ0BlTVcoR6SvdG8nEYby9IsiMGQEIDcReJRYXq3F"; // Thay thế bằng API Key thực tế của bạn
-
   // Số lượng ảnh mỗi lần lấy
-  const PER_PAGE = 4;
+  const PER_PAGE = 8;
 
   // Hàm fetch ảnh từ Pexels
   const fetchImages = async (page: number, query: string | null = null) => {
     setLoading(true);
     try {
-      let response;
+      let res;
       if (query) {
         // Tìm kiếm ảnh
-        response = await axios.get(
-          `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=${PER_PAGE}&page=${page}`,
-          {
-            headers: {
-              Authorization: PEXELS_API_KEY,
-            },
-          },
-        );
+        res = await getPexelsImages({
+          query: searchQuery,
+          page,
+          perPage: PER_PAGE,
+        });
       } else {
         // Lấy ảnh curated
-        response = await axios.get(
-          `https://api.pexels.com/v1/curated?per_page=${PER_PAGE}&page=${page}`,
-          {
-            headers: {
-              Authorization: PEXELS_API_KEY,
-            },
-          },
-        );
+        res = await getPexelsCurated({ page, perPage: PER_PAGE });
       }
 
-      const fetchedImages: ImageFile[] = response.data.photos.map(
-        (photo: {
-          id: number | string;
-          src: { [key: string]: unknown };
-          width: number;
-          height: number;
-        }) => ({
-          id: photo.id,
-          preview: photo.src.medium,
-          full: photo.src.large2x,
-          width: photo.width,
-          height: photo.height,
-        }),
-      );
+      if (res === null) return;
+
+      const { photos = [], total_results } = res || {};
+      const fetchedImages: ImageFile[] = photos.map((photo: PexelsImages) => ({
+        id: photo.id,
+        preview: photo.src.medium,
+        full: photo.src.large2x,
+        width: photo.width,
+        height: photo.height,
+      }));
 
       // Kiểm tra và loại bỏ các ảnh trùng lặp dựa trên id
       setImages((prevImages) => {
@@ -77,7 +60,7 @@ const MediaComponent: React.FC = () => {
         return [...prevImages, ...newUniqueImages];
       });
 
-      setTotalResults(response.data.total_results);
+      setTotalResults(total_results);
     } catch (error) {
       console.error("Error fetching images from Pexels:", error);
     } finally {
@@ -98,6 +81,8 @@ const MediaComponent: React.FC = () => {
     } else {
       setMode("search");
       fetchImages(1, searchQuery);
+      setTotalResults(null);
+      setCurrentPage(1);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery]);
@@ -216,7 +201,13 @@ const MediaComponent: React.FC = () => {
                     height={300}
                     style={{ objectFit: "cover" }}
                     className="object-cover rounded-md"
-                    loading="lazy" // Tải ảnh lười để tối ưu hiệu suất
+                    loading="lazy"
+                    placeholder="blur"
+                    blurDataURL={`data:image/svg+xml;base64,${btoa(`
+          <svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" fill="#E5E7EB">
+            <rect width="100%" height="100%" fill="#E5E7EB" />
+          </svg>
+        `)}`}
                   />
                 </div>
               </div>
@@ -243,4 +234,4 @@ const MediaComponent: React.FC = () => {
   );
 };
 
-export default MediaComponent;
+export default PexelsComponent;
