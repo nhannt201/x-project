@@ -62,7 +62,7 @@ function PageList() {
   }, []);
 
   const addPage = () => {
-    setNewPageName("New Page");
+    setNewPageName("Trang mới");
     setOpenNewPageDialog(true);
   };
 
@@ -95,7 +95,7 @@ function PageList() {
 
   const handleDuplicatePage = (page: Page) => {
     setPageToDuplicate(page);
-    setNewPageName(page.config.title + " Copy");
+    setNewPageName("Bản sao của " + page.config.title);
     setOpenNewPageDialog(true);
   };
 

@@ -64,7 +64,7 @@ export async function GET(request: Request) {
         lastmod: page.publishedAt
           ? new Date(page.publishedAt).toISOString()
           : undefined,
-        priority: 0,
+        priority: "0",
       };
     })
     .filter(Boolean);
@@ -76,7 +76,7 @@ export async function GET(request: Request) {
       lastmod: default_page.publishedAt
         ? new Date(default_page.publishedAt).toISOString()
         : undefined,
-      priority: 1,
+      priority: isSubdomain ? "0.8" : "1.0",
     });
   }
 
@@ -89,7 +89,7 @@ export async function GET(request: Request) {
   <url>
     <loc>${escapeXml(url.loc)}</loc>
     ${url.lastmod ? `<lastmod>${escapeXml(url.lastmod)}</lastmod>` : ""}
-   ${url.priority === 1 && " <priority>1.0</priority>"}
+   ${url.priority !== "0" ? `<priority>${url.priority}</priority>` : ""}
   </url>
   `,
     )
