@@ -5,15 +5,24 @@ import {
   getUserParams,
   updateUserInfo,
   updateUserMedia,
+  updateUserPlan,
 } from "@/services/userServices";
 import { StrapiParams } from "@/types/strapi";
 import {
   UserInfo,
+  UserInfoShared,
   UserMedia,
   UserMediaUpdate,
   UserResponseData,
 } from "@/types/user";
 import _sumBy from "lodash/sumBy";
+import dayjs from "dayjs";
+import { getPlans } from "@/services/planUpgradeServices";
+import {
+  calculateRefund,
+  calculateTotalWithRefund,
+} from "@/utils/paymentUltils";
+import { createPlanInvoice } from "@/app/actions/paymentActions";
 
 export async function checkUserInfo(): Promise<boolean> {
   const user = await getUserBasics();
@@ -50,35 +59,117 @@ export async function getUserMediaAction(): Promise<UserMedia | null> {
   };
 }
 
-export async function updateUserMediaAction(
-  userId: number,
-  formData: UserMediaUpdate,
-) {
-  await updateUserMedia(userId, formData);
+export async function updateUserMediaAction(formData: UserMediaUpdate) {
+  const userInfo = await getUserInfo();
+  if (!userInfo) {
+    throw new Error("Người dùng không tồn tại!");
+  }
+
+  await updateUserMedia(userInfo.id, formData);
 }
 
-export async function getUserInfo(): Promise<
-  (UserInfo & { email?: string }) | null
-> {
+export async function getUserInfo(): Promise<UserInfoShared | null> {
   const user = await getUserBasics();
   if (!user) return null;
 
-  const { email, user_info } = user || {};
-  return { email, ...(user_info as UserInfo) };
+  const { id, email, user_info, plan_upgrade, expiration_date } = user || {};
+  return {
+    id,
+    email,
+    plan_upgrade,
+    expiration_date,
+    ...(user_info as UserInfo),
+  };
 }
 
-export async function updateUserAction(userId: number, formData: UserInfo) {
-  await updateUserInfo(userId, formData);
+export async function updateUserAction(formData: UserInfo) {
+  const userInfo = await getUserInfo();
+  if (!userInfo) {
+    throw new Error("Người dùng không tồn tại!");
+  }
+
+  await updateUserInfo(userInfo.id, formData);
+}
+
+export async function upgradePlanAction(formData: {
+  planCode: string;
+  selectedMonths: number;
+}) {
+  const { planCode, selectedMonths } = formData;
+
+  const userInfo = await getUserInfo();
+  if (!userInfo) {
+    throw new Error("Người dùng không tồn tại!");
+  }
+
+  const plan = await getPlans();
+  const selectedPlan = plan.data.find((p) => p.code === planCode);
+  if (!selectedPlan || !selectedPlan.id) {
+    throw new Error("Gói đăng ký không tồn tại!");
+  }
+
+  const accountBalance = await getUserBalance();
+  const total = calculateTotalWithRefund(selectedPlan, selectedMonths);
+  if (total > accountBalance) {
+    throw new Error("Số dư không đủ để thực hiện giao dịch này!");
+  }
+
+  const { expiration_date } = userInfo;
+
+  const now = dayjs();
+  let newExpirationDate: dayjs.Dayjs | undefined;
+  if (expiration_date && selectedPlan.code !== "free") {
+    newExpirationDate = dayjs(expiration_date).add(
+      formData.selectedMonths,
+      "month",
+    );
+  } else {
+    newExpirationDate = now.add(formData.selectedMonths, "month");
+  }
+
+  await createPlanInvoice(
+    total,
+    "out",
+    `Nâng cấp gói ${selectedPlan.name} ${selectedMonths} tháng`,
+  );
+  await updateUserPlan(userInfo.id, {
+    plan_upgrade: selectedPlan.id,
+    expiration_date: newExpirationDate.toISOString(),
+  });
+}
+
+export async function cancelPlanAction() {
+  const userInfo = await getUserInfo();
+  if (!userInfo) {
+    throw new Error("Người dùng không tồn tại!");
+  }
+
+  const plan = await getPlans();
+  const selectedPlan = plan.data.find((p) => p.code === "free");
+  if (!selectedPlan || !selectedPlan.id) {
+    throw new Error("Gói đăng ký không tồn tại!");
+  }
+
+  const { expiration_date, plan_upgrade } = userInfo;
+  const refund = calculateRefund(expiration_date!, plan_upgrade!);
+  if (refund > 0) {
+    await createPlanInvoice(refund, "in", `Hoàn tiền gói ${plan_upgrade.name}`);
+  }
+
+  await updateUserPlan(userInfo.id, {
+    plan_upgrade: selectedPlan.id,
+    expiration_date: new Date().toISOString(),
+  });
 }
 
 export async function getUserBalance() {
   const user = await getUserBasics();
-  if (!user) return {};
+  if (!user) return 0;
 
   const params: StrapiParams = {
     populate: {
       history_payments: {
-        fields: ["amount"],
+        fields: ["amount", "types"],
         filters: {
           hasPaid: {
             $eq: true,
@@ -92,5 +183,7 @@ export async function getUserBalance() {
   };
   const response = await getUserParams(user.id, params);
   const { history_payments } = response as UserResponseData;
-  return _sumBy(history_payments, "amount");
+  return _sumBy(history_payments, (payment) => {
+    return payment.types === "in" ? payment.amount : -payment.amount;
+  });
 }

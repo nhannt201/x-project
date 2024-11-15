@@ -8,7 +8,7 @@ import { AccountParams, UserInfo } from "@/types/user";
 function AccountPageUI({ accountConfig }: { accountConfig: AccountParams }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { email, user_info, uid } = accountConfig;
+  const { email, user_info } = accountConfig;
   const defaultData: UserInfo = {
     fullName: "",
     personalAddress: "",
@@ -91,7 +91,7 @@ function AccountPageUI({ accountConfig }: { accountConfig: AccountParams }) {
     setSuccessMessage("");
 
     try {
-      await updateUserAction(uid, formData);
+      await updateUserAction(formData);
       setSuccessMessage("Lưu thông tin thành công!");
       router.refresh();
       const nextAction = searchParams.get("nextAction");

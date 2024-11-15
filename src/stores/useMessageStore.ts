@@ -6,6 +6,7 @@ interface ShowMessage {
   message?: string;
   severity?: "success" | "info" | "warning" | "error";
   backDropMessage?: string;
+  duration?: number;
 }
 
 type MessageStoreType = {
@@ -19,6 +20,7 @@ export const useMessageStore = create<MessageStoreType>((set) => ({
     shownBackdrop: false,
     message: "",
     backDropMessage: "Đang lưu...",
+    duration: 2500,
   },
   setMessage: (message: Partial<ShowMessage>) => {
     const currentMessage = useMessageStore.getState().message;

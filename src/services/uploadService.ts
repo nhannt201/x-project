@@ -140,7 +140,7 @@ export const uploadFilesStrapi = async (
     try {
       const currentUserMedia = await getUserMediaAction();
       if (currentUserMedia && totalNewSizes > 0) {
-        await updateUserMediaAction(currentUserMedia.id, {
+        await updateUserMediaAction({
           uploaded_media: [
             ...currentUserMedia.uploaded_media,
             ...newUploadedMediaIds,
@@ -250,7 +250,7 @@ export const uploadFileStrapi = async (file: File, refs: UploadRefs) => {
 
     const currentUserMedia = await getUserMediaAction();
     if (currentUserMedia) {
-      await updateUserMediaAction(currentUserMedia.id, {
+      await updateUserMediaAction({
         uploaded_media: [
           ...currentUserMedia.uploaded_media,
           ...newUploadedMediaIds,
@@ -293,7 +293,7 @@ export const deleteFileStrapi = async (fileId: number) => {
         newUserMedia.uploaded_media === null ||
         newUserMedia.uploaded_media.length === 0;
 
-      await updateUserMediaAction(newUserMedia.id, {
+      await updateUserMediaAction({
         total_media_sizes: isEmptyMedia ? 0 : newTotalSizes,
       });
     } else {

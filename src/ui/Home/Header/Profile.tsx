@@ -3,17 +3,16 @@
 import React from "react";
 import { FaBell, FaCog, FaSignOutAlt, FaArrowUp } from "react-icons/fa";
 import Tooltip from "@mui/material/Tooltip";
-import { HeaderHomeProps } from "@/types/header";
 import { logoutUser } from "@/app/actions/logoutActions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { DEFAULT_FREE_PLAN } from "@/utils/constant";
+import { useUserContext } from "@/contexts/UserContext";
 
-interface ProfileProps {
-  userProfile: HeaderHomeProps;
-}
+const Profile: React.FC = () => {
+  const { plan, name, email } = useUserContext();
 
-const Profile: React.FC<ProfileProps> = ({ userProfile }) => {
   const notifications = [] as { id: string | number; message: string }[] | [];
 
   const [isAvatarPopoverOpen, setIsAvatarPopoverOpen] = React.useState(false);
@@ -22,8 +21,7 @@ const Profile: React.FC<ProfileProps> = ({ userProfile }) => {
   const [isLoading, setIsLoading] = React.useState(false);
   const router = useRouter();
 
-  const { email = "G", name = "Khách hàng mới" } = userProfile;
-  const subscriptionPlan = "Gói Tiêu Chuẩn";
+  const subscriptionPlan = `Gói ${plan?.name || DEFAULT_FREE_PLAN.name}`;
   const avatarUrl = "";
   const avatarLetter = (name || email).charAt(0).toUpperCase();
 

@@ -1,6 +1,9 @@
 "use client";
 
-import { createInvoice, cancelInvoice } from "@/app/actions/paymentActions";
+import {
+  cancelInvoice,
+  createInvoiceDefault,
+} from "@/app/actions/paymentActions";
 import { PaymentConfig } from "@/types/payment";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, Suspense } from "react";
@@ -37,7 +40,7 @@ function RechargePage({ config }: { config: PaymentConfig }) {
     setIsLoading(true);
     try {
       // Gọi API để tạo hóa đơn
-      const invoice = await createInvoice(selectedAmount);
+      const invoice = await createInvoiceDefault(selectedAmount);
       const code = invoice.paymentId; // Giả sử API trả về paymentId
       if (!code) {
         console.error("Failed to retrieve payment ID");

@@ -26,7 +26,7 @@ export default function MessageWrapper({ children }: { children: ReactNode }) {
       {children}
       <Snackbar
         open={message.shown}
-        autoHideDuration={2500}
+        autoHideDuration={message.duration || 2500}
         onClose={handleCloseMessage}
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
       >

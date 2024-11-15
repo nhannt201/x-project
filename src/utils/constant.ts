@@ -1,4 +1,5 @@
 import { ProjectConfig } from "@/types/project";
+import { PlanUpgradeResponse } from "@/types/user";
 
 export const DEFAULT_PAGE_CONFIG = {
   title: "Trang chủ",
@@ -111,3 +112,22 @@ export const allowedExtensions = [
 ];
 
 export const MAX_BODY_UPLOAD = 50; // 50MB
+
+export const DEFAULT_FREE_PLAN: PlanUpgradeResponse = {
+  code: "free",
+  name: "Miễn phí",
+  priceMonthly: 0,
+  features: {
+    freeDomain: true, // Di chuyển lên đầu
+    uyuSubdomain: true, // Tên miền phụ .uyu.vn
+    unlimitedBandwidth: true, // Không giới hạn băng thông
+    storage: 50, // MB
+    componentLimit: 20,
+    maxWebsites: 1,
+    basicComponents: true,
+    advancedComponents: false,
+    componentReuse: false,
+    pages: 10,
+    seoTools: false, // Không hỗ trợ SEO
+  },
+};

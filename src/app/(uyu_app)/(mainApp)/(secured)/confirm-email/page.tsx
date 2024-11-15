@@ -1,13 +1,11 @@
-
-import ConfirmEmail from '@/ui/Secured/ConfirmEmail';
-export const experimental_ppr = true
+import ConfirmEmail from "@/ui/Secured/ConfirmEmail";
 
 function ConfirmEmailPage() {
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-primary-light">
-            <ConfirmEmail />
-        </div>
-    );
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-primary-light">
+      <ConfirmEmail />
+    </div>
+  );
 }
 
-export default ConfirmEmailPage
+export default ConfirmEmailPage;

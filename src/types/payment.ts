@@ -22,4 +22,5 @@ export interface PaymentInvoice {
   note?: string;
   invoiceGUID?: string;
   users_permissions_user?: UserResponseData;
+  isRefund: boolean;
 }

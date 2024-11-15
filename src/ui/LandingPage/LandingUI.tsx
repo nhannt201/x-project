@@ -35,6 +35,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
 // Interface for DroppedItem
 interface DroppedItem {
   id: number;
@@ -72,8 +73,8 @@ export default function LandingPageUI() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Xác định href dựa trên kích thước màn hình
-  const linkHref = isMobile ? "#features" : "#experience";
+  // Cập nhật href dựa trên kích thước màn hình sau khi đổi thứ tự các phần
+  const linkHref = "#features";
 
   // State to manage dropped items
   const [droppedItems, setDroppedItems] = useState<DroppedItem[]>([]);
@@ -296,16 +297,16 @@ export default function LandingPageUI() {
               Giới thiệu
             </a>
             <a
-              href="#experience"
-              className="text-white hover:text-blue-400 transition"
-            >
-              Trải nghiệm
-            </a>
-            <a
               href="#features"
               className="text-white hover:text-blue-400 transition"
             >
               Tính Năng
+            </a>
+            <a
+              href="#experience"
+              className="text-white hover:text-blue-400 transition"
+            >
+              Trải nghiệm
             </a>
             <a
               href="#about"
@@ -366,6 +367,12 @@ export default function LandingPageUI() {
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Tính Năng
+            </a>
+            <a
+              href="#experience"
+              className="block px-4 py-2 text-white hover:bg-gray-700"
+            >
+              Trải nghiệm
             </a>
             <a
               href="#about"
@@ -456,6 +463,112 @@ export default function LandingPageUI() {
               ></path>
             </svg>
           </Link>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section id="features" className="py-16 bg-gray-100 scroll-mt-20">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl font-bold mb-12 text-center text-black">
+            Tính Năng Nổi Bật của Trình Tạo Website Tùy Chỉnh UYU
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* Feature 1 */}
+            <div className="p-4">
+              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
+                <div className="flex justify-center mb-4 text-blue-600">
+                  <FaRegSmile size={48} />
+                </div>
+                <h3 className="text-xl font-semibold mb-2 text-gray-800">
+                  Kéo Thả Trực Quan
+                </h3>
+                <p className="text-gray-600">
+                  Dễ dàng tạo layout bằng cách kéo thả các thành phần trong
+                  trình tạo.
+                </p>
+              </div>
+            </div>
+
+            {/* Feature 2 - URL Tùy Chỉnh Thoải Mái */}
+            <div className="p-4">
+              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
+                <div className="flex justify-center mb-4 text-blue-600">
+                  <FaLink size={48} />
+                </div>
+                <h3 className="text-xl font-semibold mb-2 text-gray-800">
+                  URL Tùy Chỉnh Thoải Mái
+                </h3>
+                <p className="text-gray-600">
+                  Dễ dàng tạo và chỉnh sửa đường dẫn website, giúp người dùng dễ
+                  nhớ và tìm kiếm hơn.
+                </p>
+              </div>
+            </div>
+
+            {/* Feature 3 - Tạo Component */}
+            <div className="p-4">
+              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
+                <div className="flex justify-center mb-4 text-blue-600">
+                  <FaCubes size={48} />
+                </div>
+                <h3 className="text-xl font-semibold mb-2 text-gray-800">
+                  Tạo Component
+                </h3>
+                <p className="text-gray-600">
+                  Tự do xây dựng và tái sử dụng các component tùy chỉnh cho
+                  website của bạn.
+                </p>
+              </div>
+            </div>
+
+            {/* Feature 4 - Thiết Kế Đáp Ứng */}
+            <div className="p-4">
+              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
+                <div className="flex justify-center mb-4 text-blue-600">
+                  <FaMobileAlt size={48} />
+                </div>
+                <h3 className="text-xl font-semibold mb-2 text-gray-800">
+                  Thiết Kế Đáp Ứng
+                </h3>
+                <p className="text-gray-600">
+                  Đảm bảo website của bạn hiển thị tốt trên mọi thiết bị, từ máy
+                  tính để bàn đến di động.
+                </p>
+              </div>
+            </div>
+
+            {/* Feature 5 - Tối Ưu SEO */}
+            <div className="p-4">
+              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
+                <div className="flex justify-center mb-4 text-blue-600">
+                  <FaSearch size={48} />
+                </div>
+                <h3 className="text-xl font-semibold mb-2 text-gray-800">
+                  Tối Ưu SEO
+                </h3>
+                <p className="text-gray-600">
+                  Các trang web được tạo ra với trình tạo website tùy chỉnh đều
+                  tối ưu hóa cho công cụ tìm kiếm.
+                </p>
+              </div>
+            </div>
+
+            {/* Feature 6 - Bảo Mật Cao */}
+            <div className="p-4">
+              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
+                <div className="flex justify-center mb-4 text-blue-600">
+                  <FaShieldAlt size={48} />
+                </div>
+                <h3 className="text-xl font-semibold mb-2 text-gray-800">
+                  Bảo Mật Cao
+                </h3>
+                <p className="text-gray-600">
+                  Bảo vệ dữ liệu và thông tin người dùng với các tiêu chuẩn bảo
+                  mật tiên tiến trong trình tạo.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -603,112 +716,6 @@ export default function LandingPageUI() {
         </div>
       </section>
 
-      {/* Features Section */}
-      <section id="features" className="py-16 bg-gray-100 scroll-mt-20">
-        <div className="container mx-auto px-6">
-          <h2 className="text-4xl font-bold mb-12 text-center text-black">
-            Tính Năng Nổi Bật của Trình Tạo Website Tùy Chỉnh UYU
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Feature 1 */}
-            <div className="p-4">
-              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
-                <div className="flex justify-center mb-4 text-blue-600">
-                  <FaRegSmile size={48} />
-                </div>
-                <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                  Kéo Thả Trực Quan
-                </h3>
-                <p className="text-gray-600">
-                  Dễ dàng tạo layout bằng cách kéo thả các thành phần trong
-                  trình tạo.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 2 - URL Tùy Chỉnh Thoải Mái */}
-            <div className="p-4">
-              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
-                <div className="flex justify-center mb-4 text-blue-600">
-                  <FaLink size={48} />
-                </div>
-                <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                  URL Tùy Chỉnh Thoải Mái
-                </h3>
-                <p className="text-gray-600">
-                  Dễ dàng tạo và chỉnh sửa đường dẫn website, giúp người dùng dễ
-                  nhớ và tìm kiếm hơn.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 3 - Tạo Component */}
-            <div className="p-4">
-              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
-                <div className="flex justify-center mb-4 text-blue-600">
-                  <FaCubes size={48} />
-                </div>
-                <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                  Tạo Component
-                </h3>
-                <p className="text-gray-600">
-                  Tự do xây dựng và tái sử dụng các component tùy chỉnh cho
-                  website của bạn.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 4 - Thiết Kế Đáp Ứng */}
-            <div className="p-4">
-              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
-                <div className="flex justify-center mb-4 text-blue-600">
-                  <FaMobileAlt size={48} />
-                </div>
-                <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                  Thiết Kế Đáp Ứng
-                </h3>
-                <p className="text-gray-600">
-                  Đảm bảo website của bạn hiển thị tốt trên mọi thiết bị, từ máy
-                  tính để bàn đến di động.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 5 - Tối Ưu SEO */}
-            <div className="p-4">
-              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
-                <div className="flex justify-center mb-4 text-blue-600">
-                  <FaSearch size={48} />
-                </div>
-                <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                  Tối Ưu SEO
-                </h3>
-                <p className="text-gray-600">
-                  Các trang web được tạo ra với trình tạo website tùy chỉnh đều
-                  tối ưu hóa cho công cụ tìm kiếm.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 6 - Bảo Mật Cao */}
-            <div className="p-4">
-              <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
-                <div className="flex justify-center mb-4 text-blue-600">
-                  <FaShieldAlt size={48} />
-                </div>
-                <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                  Bảo Mật Cao
-                </h3>
-                <p className="text-gray-600">
-                  Bảo vệ dữ liệu và thông tin người dùng với các tiêu chuẩn bảo
-                  mật tiên tiến trong trình tạo.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* About Section */}
       <section id="about" className="py-16 bg-white scroll-mt-20">
         <div className="container mx-auto px-6">
@@ -748,6 +755,9 @@ export default function LandingPageUI() {
           </div>
         </div>
       </section>
+
+      {/* Experience Section */}
+      {/* Đã được di chuyển lên trên Features */}
 
       {/* FAQ Section */}
       <section id="faq" className="py-16 bg-gray-100 scroll-mt-20">
@@ -864,9 +874,8 @@ export default function LandingPageUI() {
               alt="Logo 5Canh"
               width={350}
               height={60}
-              className="mb-4 rounded-lg object-contain"
+              className="mb-4 rounded-lg object-contain pointer-events-none"
             />
-            <p className="mt-4 text-gray-500">UYU là một sản phẩm của 5Canh</p>
 
             <p className="text-white font-semibold">
               Công ty TNHH Công Nghệ Phần Mềm 5Canh
@@ -909,8 +918,8 @@ export default function LandingPageUI() {
                 </a>
               </li>
               <li className="mb-2">
-                <a href="#about" className="hover:text-white">
-                  Về UYU
+                <a href="#experience" className="hover:text-white">
+                  Trải nghiệm
                 </a>
               </li>
               <li className="mb-2">
@@ -963,13 +972,13 @@ export default function LandingPageUI() {
             <h3 className="text-lg font-semibold mb-4 text-white">
               Chứng Nhận
             </h3>
-            {/*<Image*/}
-            {/*  src="https://i.imgur.com/5jfPlTF.png"*/}
-            {/*  alt="Chứng nhận 1"*/}
-            {/*  width={150}*/}
-            {/*  height={100}*/}
-            {/*  className="mb-4"*/}
-            {/*/>*/}
+            {/*<Image
+              src="https://i.imgur.com/5jfPlTF.png"
+              alt="Chứng nhận 1"
+              width={150}
+              height={100}
+              className="mb-4"
+            />*/}
 
             <Link
               href="//www.dmca.com/Protection/Status.aspx?ID=dcde88ce-ff29-4bc0-bf51-d97f46d6ee79"

@@ -7,6 +7,7 @@ import { PaymentInvoice } from "@/types/payment";
 import { useRouter } from "next/navigation";
 import { cancelInvoice } from "@/app/actions/paymentActions";
 import Image from "next/image";
+import { formatVNPrice } from "@/utils/paymentUltils";
 
 const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
   const route = useRouter();
@@ -18,29 +19,22 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
     );
   }
 
-  const amountFormatted = payment.amount.toLocaleString("vi-VN", {
-    style: "currency",
-    currency: "VND",
-  });
+  const amountFormatted = formatVNPrice(payment.amount);
   const createdAtFormatted = new Date(payment.createdAt).toLocaleString(
     "vi-VN",
   );
   const transactionName =
-    payment.types === "in"
+    payment.types === "in" && !payment.isRefund
       ? `Gói dịch vụ trả trước ${amountFormatted}`
       : "Thanh toán dịch vụ";
 
   const VAT = payment.amount * 0.1; // Tính VAT 10%
   const totalWithVAT =
-    payment.types === "in" ? payment.amount + VAT : payment.amount; // Tổng cộng sau khi thêm VAT
-  const VATFormatted = VAT.toLocaleString("vi-VN", {
-    style: "currency",
-    currency: "VND",
-  });
-  const totalWithVATFormatted = totalWithVAT.toLocaleString("vi-VN", {
-    style: "currency",
-    currency: "VND",
-  });
+    payment.types === "in" && !payment.isRefund
+      ? payment.amount + VAT
+      : payment.amount; // Tổng cộng sau khi thêm VAT
+  const VATFormatted = formatVNPrice(VAT);
+  const totalWithVATFormatted = formatVNPrice(totalWithVAT);
 
   const status = payment.isCancelled
     ? "Đã Hủy"
@@ -163,7 +157,7 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                   </td>
                 </tr>
                 {/* Hàng VAT */}
-                {payment.types === "in" && (
+                {payment.types === "in" && !payment.isRefund && (
                   <tr>
                     <td className="py-2 px-4 border text-center">2</td>
                     <td className="py-2 px-4 border">VAT (10%)</td>
@@ -216,15 +210,17 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                 >
                   Nạp thêm
                 </Link>
-                {payment.hasPaid && payment.types === "in" && (
-                  <Link
-                    href={`/einvoice/${payment.paymentId}/view`}
-                    target="_blank"
-                    className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition duration-200 text-sm"
-                  >
-                    Xem và tải xuống hóa đơn
-                  </Link>
-                )}
+                {payment.hasPaid &&
+                  payment.types === "in" &&
+                  !payment.isRefund && (
+                    <Link
+                      href={`/einvoice/${payment.paymentId}/view`}
+                      target="_blank"
+                      className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition duration-200 text-sm"
+                    >
+                      Xem và tải xuống hóa đơn
+                    </Link>
+                  )}
               </>
             )}
           </div>

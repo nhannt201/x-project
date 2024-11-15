@@ -109,11 +109,12 @@ export async function createHoaDonBkav(
   if (documentId) await updatePaymentOrder(documentId, { invoiceGUID });
 }
 
-export async function createInvoice(amount: number | string) {
+export async function createInvoiceDefault(amount: number) {
   const paymentId = generateTransactionCode();
   const user = await getUser();
   const invoice = await createPaymentOrder({
     paymentId,
+    types: "in",
     amount,
     users_permissions_user: user?.documentId,
   });
@@ -121,6 +122,26 @@ export async function createInvoice(amount: number | string) {
     paymentId,
     id: invoice.documentId,
   };
+}
+
+export async function createPlanInvoice(
+  amount: number,
+  types: "in" | "out",
+  note?: string,
+) {
+  const paymentId = generateTransactionCode();
+  const user = await getUser();
+  if (!user) return;
+
+  await createPaymentOrder({
+    paymentId,
+    amount,
+    types: types,
+    users_permissions_user: user.documentId,
+    hasPaid: true,
+    isRefund: true,
+    note,
+  });
 }
 
 export async function cancelInvoice(paymentId: string) {

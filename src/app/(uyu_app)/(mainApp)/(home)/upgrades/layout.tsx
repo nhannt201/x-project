@@ -1,23 +1,15 @@
 // app/layout.tsx
 
-import { Metadata } from 'next';
-
+import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: 'Services'
+  title: "Nâng cấp dịch vụ",
 };
-
-
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-
-
-
-  return children
-
-
+  return children;
 }

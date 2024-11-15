@@ -45,6 +45,7 @@ export const getUserBasics = async (): Promise<UserResponseData | null> => {
     const params = {
       populate: {
         uploaded_media: true,
+        plan_upgrade: true,
       },
     };
 
@@ -68,6 +69,8 @@ export const getUserBasics = async (): Promise<UserResponseData | null> => {
       "history_payments",
       "uploaded_media",
       "total_media_sizes",
+      "plan_upgrade",
+      "expiration_date",
     ]) as UserResponseData;
 
     await setKey(key, pickData);
@@ -163,19 +166,11 @@ export const getUserParams = async (
 };
 
 export const updateUserInfo = async (userId: number, userInfo: UserInfo) => {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
-
-  if (!token) {
-    return null;
-  }
-
-  const pattern = `user:${token}:*`;
   try {
     const response = await strapiApi.put(`/users/${userId}`, {
       user_info: userInfo,
     });
-    await delAll(pattern);
+    await deleteUserCache();
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error)) {
@@ -195,19 +190,35 @@ export const updateUserMedia = async (
   userId: number,
   userMedia: UserMediaUpdate,
 ) => {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
-
-  if (!token) {
-    return null;
-  }
-
-  const pattern = `user:${token}:*`;
   try {
     const response = await strapiApi.put(`/users/${userId}`, {
       ...userMedia,
     });
-    await delAll(pattern);
+    await deleteUserCache();
+    return response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+
+      if (axiosError.response?.status === 401) {
+        redirect("/block");
+      }
+    } else {
+      console.error("Unexpected error:", error);
+    }
+    return null;
+  }
+};
+
+export const updateUserPlan = async (
+  userId: number,
+  userData: { plan_upgrade: number; expiration_date: string },
+) => {
+  try {
+    const response = await strapiApi.put(`/users/${userId}`, {
+      ...userData,
+    });
+    await deleteUserCache();
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error)) {

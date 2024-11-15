@@ -19,7 +19,32 @@ export interface UserResponseData {
   projects?: Project[];
   uploaded_media?: ImageData[] | null;
   total_media_sizes: number;
+  plan_upgrade: PlanUpgradeResponse;
+  expiration_date: string | null;
 }
+
+export interface PlanUpgradeResponse {
+  id?: number;
+  documentId?: string;
+  name: string;
+  code: string;
+  priceMonthly: number;
+  features: PlanFeatures;
+}
+
+export type PlanFeatures = {
+  freeDomain: boolean;
+  uyuSubdomain: boolean;
+  unlimitedBandwidth: boolean;
+  storage: number; // 10GB = 10000MB
+  componentLimit: number;
+  maxWebsites: number;
+  basicComponents: boolean;
+  advancedComponents: boolean;
+  componentReuse: boolean;
+  pages: number;
+  seoTools: boolean;
+};
 
 export interface UserInfo {
   fullName: string;
@@ -30,6 +55,13 @@ export interface UserInfo {
   companyAddress?: string;
   companyEmail?: string;
   defaultInvoiceInfo: "personal" | "company";
+}
+
+export interface UserInfoShared extends UserInfo {
+  id: number;
+  email: string;
+  plan_upgrade: PlanUpgradeResponse;
+  expiration_date: string | null;
 }
 
 export interface UserMedia {

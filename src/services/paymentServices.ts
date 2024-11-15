@@ -30,6 +30,10 @@ export const createPaymentOrder = async (posts: {
   paymentId?: string;
   amount?: string | number;
   users_permissions_user?: string | number;
+  types: "in" | "out";
+  hasPaid?: boolean;
+  note?: string;
+  isRefund?: boolean;
 }): Promise<PaymentInvoice> => {
   const response = await strapiApi.post(`/history-payments`, {
     data: posts,
