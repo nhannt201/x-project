@@ -5,6 +5,7 @@ export type BaseUserType = {
   balance: number;
   plan: PlanUpgradeResponse;
   expiration_date: string | null;
+  start_plan_date: string | null;
   userId: number;
   name: string;
   email: string;

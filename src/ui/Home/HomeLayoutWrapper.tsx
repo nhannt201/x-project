@@ -20,9 +20,9 @@ export default function HomeLayoutWrapper({
     userId: userProfile.id ?? -1,
     name: userProfile.name ?? "Khách hàng mới",
     email: userProfile.email ?? "guest@uyu.vn",
+    start_plan_date: userProfile.start_plan_date || new Date().toISOString(),
   };
 
-  console.log(userProfile.expiration_date, " userProfile.expiration_datezz");
   return (
     <UserContext.Provider value={defaultUser}>
       <MessageWrapper>{children}</MessageWrapper>

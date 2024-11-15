@@ -1,7 +1,14 @@
 "use client";
 
 import { MouseEvent, useEffect, useState } from "react";
-import { FaCheck, FaTimes } from "react-icons/fa";
+import {
+  FaCheck,
+  FaTimes,
+  FaRegAddressCard,
+  FaRegCalendarAlt,
+  FaRegClock,
+  FaMoneyBill,
+} from "react-icons/fa";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { PlanFeatures, PlanUpgradeResponse } from "@/types/user";
@@ -16,6 +23,7 @@ import {
   calculateTotal,
   calculateTotalWithRefund,
   formatVNPrice,
+  calculateTimeRemaining,
 } from "@/utils/paymentUltils";
 import { useUserContext } from "@/contexts/UserContext";
 
@@ -41,7 +49,12 @@ function UpgradeUI({
 }: {
   servicePackages: PlanUpgradeResponse[];
 }) {
-  const { balance, plan, expiration_date: expirationDate } = useUserContext();
+  const {
+    balance,
+    plan,
+    expiration_date: expirationDate,
+    start_plan_date: startDate,
+  } = useUserContext();
   const setMessage = useMessageStore((state) => state.setMessage);
 
   const router = useRouter();
@@ -54,26 +67,50 @@ function UpgradeUI({
   const [currentPackage, setCurrentPackage] =
     useState<PlanUpgradeResponse>(plan);
 
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+  const [timeRemaining, setTimeRemaining] = useState<{
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+  }>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  // Thêm state để lưu trữ số tiền hoàn lại
+  const [refundAmount, setRefundAmount] = useState<number>(0);
+
   useEffect(() => {
     setCurrentPackage(plan);
   }, [plan, expirationDate]);
 
   useEffect(() => {
-    // Kiểm tra ngày hết hạn mỗi khi component render
-    const checkExpiration = () => {
-      if (expirationDate && dayjs().isAfter(dayjs(expirationDate))) {
-        // Chuyển sang gói miễn phí
-        handleCancelPackage(true);
+    // Cập nhật thời gian còn lại, số tiền hoàn lại và kiểm tra ngày hết hạn mỗi giây
+    const updateTimeRefundAndCheckExpiration = () => {
+      if (currentPackage.code !== "free" && expirationDate && startDate) {
+        // Cập nhật thời gian còn lại
+        setTimeRemaining(calculateTimeRemaining(expirationDate));
+
+        // Tính toán số tiền hoàn lại
+        const refund = calculateRefund(
+          startDate,
+          expirationDate,
+          currentPackage,
+        );
+        setRefundAmount(refund);
+
+        // Kiểm tra ngày hết hạn
+        if (dayjs().isAfter(dayjs(expirationDate))) {
+          handleCancelPackage(true);
+        }
       }
     };
 
-    checkExpiration();
+    updateTimeRefundAndCheckExpiration();
 
-    // Thêm interval để kiểm tra thường xuyên nếu cần
-    const interval = setInterval(checkExpiration, 60000); // Kiểm tra mỗi phút
+    const interval = setInterval(updateTimeRefundAndCheckExpiration, 1000); // Cập nhật mỗi giây
 
     return () => clearInterval(interval);
-  }, [currentPackage]);
+  }, [currentPackage, expirationDate, startDate]);
 
   const handleSelectPackage = (pkg: PlanUpgradeResponse) => {
     if (currentPackage.code !== "free") {
@@ -103,37 +140,34 @@ function UpgradeUI({
     setSelectedMonths(1); // Đặt mặc định là 1 tháng, người dùng có thể chọn thêm
   };
 
-  // Tạo hàm bọc để xử lý sự kiện onClick cho nút Hủy gói
+  // Sửa hàm handleCancelPackageClick để mở modal xác nhận
   const handleCancelPackageClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
-    handleCancelPackage(false);
+    setIsConfirmOpen(true);
+  };
+
+  const confirmCancelPackage = async () => {
+    setIsConfirmOpen(false);
+    await handleCancelPackage(false);
+  };
+
+  const closeConfirmModal = () => {
+    setIsConfirmOpen(false);
   };
 
   const handleCancelPackage = async (isAutoCancel: boolean = false) => {
     if (currentPackage.code === "free") return;
 
-    const refund = calculateRefund(expirationDate!, currentPackage);
+    const refund = calculateRefund(startDate!, expirationDate!, currentPackage);
 
-    if (refund > 0) {
-      await cancelPlanAction();
-      router.refresh();
-    }
+    await cancelPlanAction();
+    router.refresh();
 
-    // Đặt lại gói hiện tại thành Miễn phí
-    setCurrentPackage(servicePackages.find((pkg) => pkg.code === "free")!);
-
-    if (isAutoCancel) {
-      setMessage({
-        shown: true,
-        message: `Gói đã hết hạn và được chuyển sang gói miễn phí.`,
-        severity: "info",
-        duration: 4000,
-      });
-    } else {
+    if (!isAutoCancel) {
       setMessage({
         shown: true,
         message: `Hủy gói thành công! Bạn đã được hoàn lại ${formatVNPrice(refund)}.`,
-        severity: "info",
+        severity: "success",
         duration: 4000,
       });
     }
@@ -194,33 +228,70 @@ function UpgradeUI({
 
       {/* Thông Tin Gói Hiện Tại */}
       <div className="mb-12">
-        <div className="bg-white p-8 rounded-lg shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center">
-          <div>
-            <p className="text-xl">
-              <span className="font-semibold text-gray-700">Gói hiện tại:</span>{" "}
-              <span className="text-blue-600">{currentPackage.name}</span>
-            </p>
-            <p className="text-xl">
-              <span className="font-semibold text-gray-700">Ngày hết hạn:</span>{" "}
-              <span className="text-blue-600" suppressHydrationWarning>
-                {currentPackage.code !== "free"
-                  ? dayjs(expirationDate).format("HH:mm:ss DD/MM/YYYY")
-                  : "Không có hạn"}
-              </span>
-            </p>
+        <div className="bg-white p-6 rounded-lg shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between space-y-4 md:space-y-0">
+          <div className="flex items-center space-x-4">
+            {/* Tên Gói */}
+            <FaRegAddressCard className="text-blue-600 text-2xl" />
+            <div>
+              <p className="text-lg font-semibold text-gray-700">
+                Gói hiện tại
+              </p>
+              <p className="text-blue-600">{currentPackage.name}</p>
+            </div>
           </div>
+          <div className="flex items-center space-x-4">
+            {/* Ngày Hết Hạn */}
+            <FaRegCalendarAlt className="text-blue-600 text-2xl" />
+            <div>
+              <p className="text-lg font-semibold text-gray-700">
+                Ngày hết hạn
+              </p>
+              <p className="text-blue-600">
+                {currentPackage.code !== "free"
+                  ? dayjs(expirationDate).format("DD/MM/YYYY HH:mm:ss")
+                  : "Không có hạn"}
+              </p>
+            </div>
+          </div>
+          {currentPackage.code !== "free" && expirationDate && (
+            <>
+              <div className="flex items-center space-x-4">
+                {/* Số Ngày, Giờ và Phút Còn Lại */}
+                <FaRegClock className="text-blue-600 text-2xl" />
+                <div>
+                  <p className="text-lg font-semibold text-gray-700">Còn lại</p>
+                  <p className="text-blue-600">
+                    {timeRemaining.days} ngày {timeRemaining.hours} giờ{" "}
+                    {timeRemaining.minutes} phút {timeRemaining.seconds} giây
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center space-x-4">
+                {/* Số Tiền Hoàn Lại */}
+                <FaMoneyBill className="text-blue-600 text-2xl" />
+                <div>
+                  <p className="text-lg font-semibold text-gray-700">
+                    Số tiền còn lại
+                  </p>
+                  <p className="text-blue-600">{formatVNPrice(refundAmount)}</p>
+                </div>
+              </div>
+            </>
+          )}
           {currentPackage.code !== "free" && (
-            <div className="flex space-x-4 mt-4 md:mt-0">
+            <div className="flex space-x-4">
               <button
-                className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md"
+                className="flex items-center bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition-colors duration-300"
                 onClick={handleRenewal}
               >
+                <FaRegCalendarAlt className="mr-2" />
                 Gia hạn gói
               </button>
               <button
-                className="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md"
+                className="flex items-center bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition-colors duration-300"
                 onClick={handleCancelPackageClick}
               >
+                <FaTimes className="mr-2" />
                 Hủy gói
               </button>
             </div>
@@ -242,7 +313,7 @@ function UpgradeUI({
                   className={`px-6 py-4 border-b-2 border-gray-300 text-center ${
                     currentPackage.code === pkg.code
                       ? "bg-blue-100 border-2 border-blue-500"
-                      : "bg-gray-50 opacity-75"
+                      : "bg-gray-50 hover:bg-gray-100 transition-colors duration-300"
                   }`}
                 >
                   <div className="text-2xl font-semibold text-blue-600">
@@ -329,7 +400,7 @@ function UpgradeUI({
                       className={`w-full py-2 px-4 rounded-lg text-white ${
                         pkg.code === "free"
                           ? "bg-gray-400 cursor-not-allowed"
-                          : "bg-blue-500 hover:bg-blue-600"
+                          : "bg-blue-500 hover:bg-blue-600 transition-colors duration-300"
                       } ${
                         selectedPackage && selectedPackage.code === pkg.code
                           ? "ring-2 ring-blue-300"
@@ -458,7 +529,7 @@ function UpgradeUI({
             </div>
             <div className="flex justify-end space-x-6">
               <button
-                className={`bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md ${
+                className={`bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition-colors duration-300 ${
                   calculateTotalWithRefund(selectedPackage, selectedMonths) >
                   balance
                     ? "opacity-50 cursor-not-allowed"
@@ -473,11 +544,45 @@ function UpgradeUI({
                 Thanh toán
               </button>
               <button
-                className="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md"
+                className="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition-colors duration-300"
                 onClick={() => {
                   setSelectedPackage(null);
                 }}
               >
+                Hủy
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Xác Nhận Hủy Gói */}
+      {isConfirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-white rounded-lg shadow-lg w-full max-w-md mx-4 p-6">
+            <h3 className="text-xl font-semibold text-gray-800 mb-4">
+              Xác nhận hủy gói
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Bạn có chắc chắn muốn hủy gói{" "}
+              <span className="font-semibold text-blue-600">
+                {currentPackage.name}
+              </span>{" "}
+              không?
+            </p>
+            <div className="flex justify-end space-x-4">
+              <button
+                className="flex items-center bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded"
+                onClick={confirmCancelPackage}
+              >
+                <FaTimes className="mr-2" />
+                Xác nhận
+              </button>
+              <button
+                className="flex items-center bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded"
+                onClick={closeConfirmModal}
+              >
+                <FaCheck className="mr-2" />
                 Hủy
               </button>
             </div>

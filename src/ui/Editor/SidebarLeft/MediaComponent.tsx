@@ -1,5 +1,3 @@
-// src/components/MediaComponent.tsx
-
 import React, { useState, useEffect, ChangeEvent, DragEvent } from "react";
 import Image from "next/image";
 import { FiUpload, FiX, FiTrash } from "react-icons/fi";

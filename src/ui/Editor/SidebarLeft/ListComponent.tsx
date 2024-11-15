@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { FiFileText, FiSquare, FiImage, FiSearch } from "react-icons/fi";
+import { FiFileText, FiSquare, FiImage } from "react-icons/fi";
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight } from "react-icons/md";
 import { ComponentInitType } from "@/types/layout";

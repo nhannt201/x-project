@@ -1,5 +1,3 @@
-import { ImageData } from "@/types/strapi";
-
 export type PexelsImages = {
   id: number | string;
   src: { medium: string; large2x: string; [key: string]: unknown };

@@ -72,12 +72,20 @@ export async function getUserInfo(): Promise<UserInfoShared | null> {
   const user = await getUserBasics();
   if (!user) return null;
 
-  const { id, email, user_info, plan_upgrade, expiration_date } = user || {};
+  const {
+    id,
+    email,
+    user_info,
+    plan_upgrade,
+    expiration_date,
+    start_plan_date,
+  } = user || {};
   return {
     id,
     email,
     plan_upgrade,
     expiration_date,
+    start_plan_date,
     ...(user_info as UserInfo),
   };
 }
@@ -135,6 +143,7 @@ export async function upgradePlanAction(formData: {
   await updateUserPlan(userInfo.id, {
     plan_upgrade: selectedPlan.id,
     expiration_date: newExpirationDate.toISOString(),
+    start_plan_date: now.toISOString(),
   });
 }
 
@@ -150,8 +159,12 @@ export async function cancelPlanAction() {
     throw new Error("Gói đăng ký không tồn tại!");
   }
 
-  const { expiration_date, plan_upgrade } = userInfo;
-  const refund = calculateRefund(expiration_date!, plan_upgrade!);
+  const { expiration_date, plan_upgrade, start_plan_date } = userInfo;
+  const refund = calculateRefund(
+    start_plan_date!,
+    expiration_date!,
+    plan_upgrade!,
+  );
   if (refund > 0) {
     await createPlanInvoice(refund, "in", `Hoàn tiền gói ${plan_upgrade.name}`);
   }
@@ -159,6 +172,7 @@ export async function cancelPlanAction() {
   await updateUserPlan(userInfo.id, {
     plan_upgrade: selectedPlan.id,
     expiration_date: new Date().toISOString(),
+    start_plan_date: new Date().toISOString(),
   });
 }
 

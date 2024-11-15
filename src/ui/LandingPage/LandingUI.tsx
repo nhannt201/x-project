@@ -55,27 +55,6 @@ export default function LandingPageUI() {
     setMobileMenuOpen(!mobileMenuOpen);
   };
 
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    // Hàm kiểm tra kích thước màn hình
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768); // Bạn có thể điều chỉnh breakpoint tùy ý
-    };
-
-    // Kiểm tra kích thước khi component mount
-    handleResize();
-
-    // Thêm sự kiện lắng nghe khi kích thước cửa sổ thay đổi
-    window.addEventListener("resize", handleResize);
-
-    // Cleanup khi component unmount
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  // Cập nhật href dựa trên kích thước màn hình sau khi đổi thứ tự các phần
-  const linkHref = "#features";
-
   // State to manage dropped items
   const [droppedItems, setDroppedItems] = useState<DroppedItem[]>([]);
 
@@ -440,7 +419,7 @@ export default function LandingPageUI() {
             riêng bạn!
           </p>
           <Link
-            href={linkHref}
+            href={"#features"}
             className="inline-block px-6 py-3 bg-white hover:bg-gray-200 text-blue-600 rounded-lg transition text-lg cursor-pointer font-semibold"
           >
             Khám Phá Ngay
@@ -448,7 +427,7 @@ export default function LandingPageUI() {
         </div>
         {/* Down Arrow */}
         <div className="absolute bottom-10">
-          <Link href={linkHref}>
+          <Link href={"#features"}>
             <svg
               className="w-8 h-8 text-white animate-bounce cursor-pointer"
               fill="none"
@@ -622,6 +601,7 @@ export default function LandingPageUI() {
                     <div
                       ref={ref}
                       draggable
+                      key={`id-drop-${index}`}
                       onDragStart={(e) =>
                         handleDragStart(
                           e,

@@ -22,6 +22,7 @@ const fetchUserProfile = async () => {
     name: userInfo?.fullName,
     email: userInfo?.email,
     expiration_date: userInfo?.expiration_date,
+    start_plan_date: userInfo?.start_plan_date,
   };
 };
 

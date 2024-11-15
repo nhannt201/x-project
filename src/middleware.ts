@@ -81,7 +81,6 @@ export async function middleware(request: NextRequest) {
           await jwtVerify(token, secret, {
             algorithms: ["HS256"],
           });
-          console.log("Valid token. Redirecting to /projects.");
           return NextResponse.redirect(new URL("/projects", request.url));
         } catch (error: unknown) {
           if (error instanceof Error) {

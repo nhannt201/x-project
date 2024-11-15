@@ -5,7 +5,7 @@ import React, {
   ChangeEvent,
   useTransition,
 } from "react";
-import { FiFile, FiMoreVertical, FiSearch } from "react-icons/fi";
+import { FiFile, FiMoreVertical } from "react-icons/fi";
 import { Page } from "@/types/page";
 import filter from "lodash/filter";
 import { useRouter } from "next/navigation";

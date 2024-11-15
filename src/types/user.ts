@@ -21,6 +21,7 @@ export interface UserResponseData {
   total_media_sizes: number;
   plan_upgrade: PlanUpgradeResponse;
   expiration_date: string | null;
+  start_plan_date: string | null;
 }
 
 export interface PlanUpgradeResponse {
@@ -62,6 +63,7 @@ export interface UserInfoShared extends UserInfo {
   email: string;
   plan_upgrade: PlanUpgradeResponse;
   expiration_date: string | null;
+  start_plan_date: string | null;
 }
 
 export interface UserMedia {

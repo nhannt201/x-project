@@ -129,7 +129,7 @@ function EditorPage() {
         message: "Đã lưu bản nháp mới!",
         severity: "success",
       });
-    } catch (error) {
+    } catch {
       setShowMessage({
         shown: true,
         shownBackdrop: false,

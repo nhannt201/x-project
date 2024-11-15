@@ -71,6 +71,7 @@ export const getUserBasics = async (): Promise<UserResponseData | null> => {
       "total_media_sizes",
       "plan_upgrade",
       "expiration_date",
+      "start_plan_date",
     ]) as UserResponseData;
 
     await setKey(key, pickData);
@@ -212,7 +213,11 @@ export const updateUserMedia = async (
 
 export const updateUserPlan = async (
   userId: number,
-  userData: { plan_upgrade: number; expiration_date: string },
+  userData: {
+    plan_upgrade: number;
+    expiration_date: string;
+    start_plan_date: string;
+  },
 ) => {
   try {
     const response = await strapiApi.put(`/users/${userId}`, {
