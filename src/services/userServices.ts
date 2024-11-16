@@ -9,6 +9,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import _pick from "lodash/pick";
 import { getKey, setKey, delAll } from "@/lib/redis";
+import dayjs from "dayjs";
+import { cancelPlanAction } from "@/app/actions/usersActions";
 
 interface ErrorResponse {
   status: number;
@@ -39,7 +41,9 @@ export const getUserBasics = async (): Promise<UserResponseData | null> => {
     const cachedData = await getKey(key);
     if (cachedData) {
       const user = JSON.parse(cachedData);
-      return user as UserResponseData;
+      const userRepo = user as UserResponseData;
+      await validPlanUpgrade(userRepo);
+      return userRepo;
     }
 
     const params = {
@@ -74,6 +78,8 @@ export const getUserBasics = async (): Promise<UserResponseData | null> => {
       "start_plan_date",
     ]) as UserResponseData;
 
+    await validPlanUpgrade(pickData);
+
     await setKey(key, pickData);
     return pickData;
   } catch (error) {
@@ -102,7 +108,9 @@ export const getUser = async (): Promise<UserResponseData | null> => {
     const cachedData = await getKey(key);
     if (cachedData) {
       const user = JSON.parse(cachedData);
-      return user as UserResponseData;
+      const userRepo = user as UserResponseData;
+      await validPlanUpgrade(userRepo);
+      return userRepo;
     }
 
     const userResponse = await axios.get(
@@ -114,6 +122,7 @@ export const getUser = async (): Promise<UserResponseData | null> => {
       },
     );
     const user: UserResponseData = userResponse.data;
+    await validPlanUpgrade(user);
     await setKey(key, user);
     return user;
   } catch (error) {
@@ -146,10 +155,13 @@ export const getUserParams = async (
     const cachedData = await getKey(key);
     if (cachedData) {
       const user = JSON.parse(cachedData);
-      return user as UserResponseData;
+      const userRepo = user as UserResponseData;
+      await validPlanUpgrade(userRepo);
+      return userRepo;
     }
     const userResponse = await strapiApi.get(`/users/${userId}`, { params });
     const user: UserResponseData = userResponse.data;
+    await validPlanUpgrade(user);
     await setKey(key, user);
     return user;
   } catch (error) {
@@ -236,5 +248,16 @@ export const updateUserPlan = async (
       console.error("Unexpected error:", error);
     }
     return null;
+  }
+};
+
+export const validPlanUpgrade = async (user: UserResponseData) => {
+  if (!user.plan_upgrade || !user.expiration_date) return;
+
+  if (
+    dayjs().isAfter(dayjs(user.expiration_date)) &&
+    user.plan_upgrade?.code !== "free"
+  ) {
+    await cancelPlanAction();
   }
 };
