@@ -1,10 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Layout } from "react-grid-layout";
-import {
-  ComponentInitType,
-  ComponentType,
-  GroupItemData,
-} from "@/types/layout";
+import { ComponentInitType, ComponentType } from "@/types/layout";
 import {
   convertLayouts,
   createSelectionGroup,

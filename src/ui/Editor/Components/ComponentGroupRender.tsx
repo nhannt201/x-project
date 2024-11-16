@@ -1,6 +1,6 @@
 import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
-import GridLayout, { Layout } from "react-grid-layout";
-import React, { useEffect } from "react";
+import GridLayout from "react-grid-layout";
+import React from "react";
 import { ComponentType, GroupItemData } from "@/types/layout";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 
@@ -44,11 +44,19 @@ export default function ComponentGroupRender({
     >
       {currentLayout.map((comp) => (
         <div key={comp.id}>
-          <ComponentRenderer
-            component={comp}
-            pageOptions={pageOptions}
-            isEditMode={isEditMode}
-          />
+          {comp.type === "group" ? (
+            <ComponentGroupRender
+              pageOptions={pageOptions}
+              component={comp}
+              isEditMode={isEditMode}
+            />
+          ) : (
+            <ComponentRenderer
+              component={comp}
+              pageOptions={pageOptions}
+              isEditMode={isEditMode}
+            />
+          )}
         </div>
       ))}
     </GridLayout>
