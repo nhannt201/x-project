@@ -15,7 +15,6 @@ import "../Styles/gridLayout.css";
 import "../Styles/effect.css";
 import "react-resizable/css/styles.css";
 import LayoutToolbar from "./LayoutToolbar";
-import ComponentRenderer from "../Components/ComponentRenderer";
 import useContextMenu from "@/hooks/useContextMenu";
 import useUndoRedo from "@/hooks/useUndoRedo";
 import {
@@ -36,7 +35,23 @@ import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import _upperFirst from "lodash/upperFirst";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { useCommonState } from "@/stores/useCommonState";
-import ComponentGroupRender from "@/ui/Editor/Components/ComponentGroupRender";
+
+import dynamic from "next/dynamic";
+import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
+const ComponentGroupRender = dynamic(
+  () => import("@/ui/Editor/Components/ComponentGroupRender"),
+  {
+    loading: () => <LoadingFullSize />,
+    ssr: false,
+  },
+);
+const ComponentRenderer = dynamic(
+  () => import("@/ui/Editor/Components/ComponentRenderer"),
+  {
+    loading: () => <LoadingFullSize />,
+    ssr: false,
+  },
+);
 
 const PADDING = 20;
 

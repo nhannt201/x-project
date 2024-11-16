@@ -24,6 +24,7 @@ import { useProjectContext } from "@/contexts/ProjectContext";
 import { useSEOStore } from "@/stores/useSEOStore";
 import { useCommonState } from "@/stores/useCommonState";
 import PageSettingsDialog from "@/ui/Editor/Modal/PageSettingsDialog";
+import StorageComponent from "@/ui/Shared/StorageComponent";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -303,19 +304,23 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
 
       <div className="w-full h-px bg-gray-700 my-2"></div>
 
-      {/* Nút Check SEO */}
-      <Tooltip title="Kiểm tra SEO" placement="left" disableInteractive>
-        <button
-          onClick={() => {
-            setOpenSEO(true);
-            setShowPopup(true);
-          }}
-          className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
-          aria-label="Check SEO"
-        >
-          <TbSeo size={16} />
-        </button>
-      </Tooltip>
+      <div className="flex flex-col space-y-3 items-center">
+        {/* Nút Check SEO */}
+        <Tooltip title="Kiểm tra SEO" placement="left" disableInteractive>
+          <button
+            onClick={() => {
+              setOpenSEO(true);
+              setShowPopup(true);
+            }}
+            className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+            aria-label="Check SEO"
+          >
+            <TbSeo size={16} />
+          </button>
+        </Tooltip>
+
+        <StorageComponent />
+      </div>
 
       <div className="w-full h-px bg-gray-700 my-2"></div>
 

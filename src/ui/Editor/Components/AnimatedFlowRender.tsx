@@ -156,9 +156,9 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
         const rel = openInNewTab
           ? path.startsWith("http")
             ? "noopener noreferrer nofollow"
-            : "noopener noreferrer"
+            : undefined
           : path.startsWith("http")
-            ? "nofollow"
+            ? "noopener noreferrer nofollow"
             : undefined;
 
         return hasAppearEffect ? (

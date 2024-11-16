@@ -114,9 +114,11 @@ const Header: FC<HeaderProps> = ({
   ) => {
     if (isProcessing) return; // Ngăn chặn nhiều lần click liên tiếp
     setIsProcessing(true);
+    setMessage({
+      shownBackdrop: true,
+      backDropMessage: "Đang thực hiện yêu cầu...",
+    });
     try {
-      setMessage({ shownBackdrop: true });
-
       if (type === "web") {
         await publishProjectAction(dataId.projectId, action === "publish");
         setMessage({
@@ -158,12 +160,12 @@ const Header: FC<HeaderProps> = ({
     }
   };
 
-  // Thêm hàm xử lý cho "Xuất bản phiên bản mới nhất"
   const handlePublishLatestVersion = async () => {
     if (isProcessing || !isDraftPage) return; // Chỉ thực hiện nếu đang xử lý và trang là nháp
     setIsProcessing(true);
+    setMessage({ shownBackdrop: true, backDropMessage: "Đang xuất bản..." });
+
     try {
-      setMessage({ shownBackdrop: true });
       // Giả sử publishPageAction được sử dụng để xuất bản phiên bản mới nhất
       await publishPageAction(dataId.pageId, dataId.projectId, true); // Tham số 'true' để chỉ xuất bản
       setMessage({

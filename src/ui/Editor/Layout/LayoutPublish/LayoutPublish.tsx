@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import GridLayout from "react-grid-layout";
 import { LayoutResponsive } from "@/types/layout";
 import { Page, PageOption } from "@/types/page";
-import ComponentRenderer from "../../Components/ComponentRenderer";
 import "react-resizable/css/styles.css";
 import "../../Styles/gridLayout.css";
 import "../../Styles/effect.css";
@@ -18,6 +17,24 @@ import {
   DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
 import LayoutPublishFooter from "@/ui/Editor/Layout/LayoutPublish/Footer";
+
+import dynamic from "next/dynamic";
+import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
+
+const ComponentGroupRender = dynamic(
+  () => import("@/ui/Editor/Components/ComponentGroupRender"),
+  {
+    loading: () => <LoadingFullSize />,
+    ssr: true,
+  },
+);
+const ComponentRenderer = dynamic(
+  () => import("@/ui/Editor/Components/ComponentRenderer"),
+  {
+    loading: () => <LoadingFullSize />,
+    ssr: true,
+  },
+);
 
 const DEFAULT_SM_WIDTH_DETECT = 1024;
 const DEFAULT_XS_WIDTH_DETECT = 600;
@@ -122,10 +139,17 @@ const LayoutPublish: React.FC<PreviewProps> = ({
             >
               {currentLayout.map((comp) => (
                 <div key={comp.id}>
-                  <ComponentRenderer
-                    component={comp}
-                    pageOptions={pageOptions}
-                  />
+                  {comp.type === "group" ? (
+                    <ComponentGroupRender
+                      component={comp}
+                      pageOptions={pageOptions}
+                    />
+                  ) : (
+                    <ComponentRenderer
+                      component={comp}
+                      pageOptions={pageOptions}
+                    />
+                  )}
                 </div>
               ))}
             </GridLayout>

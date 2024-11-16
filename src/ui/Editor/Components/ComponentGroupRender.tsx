@@ -1,19 +1,19 @@
-import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import GridLayout from "react-grid-layout";
 import React from "react";
 import { ComponentType, GroupItemData } from "@/types/layout";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
-
 import { PageOption } from "@/types/page";
+import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
+
 type GroupRenderProps = {
   component: ComponentType;
   pageOptions: PageOption[];
-  isEditMode: boolean;
+  isEditMode?: boolean;
 };
 export default function ComponentGroupRender({
   pageOptions,
   component,
-  isEditMode,
+  isEditMode = false,
 }: GroupRenderProps) {
   const { data } = component;
   const { data: currentLayout, layout: fixedLayout } = data as GroupItemData;
