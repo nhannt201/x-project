@@ -1,9 +1,16 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Layout } from "react-grid-layout";
-import { ComponentInitType, ComponentType } from "@/types/layout";
+import {
+  ComponentInitType,
+  ComponentType,
+  GroupItemData,
+} from "@/types/layout";
 import {
   convertLayouts,
+  createSelectionGroup,
+  createUngroupItems,
   getDropComponent,
+  isGroupItems,
   isLayoutEqual,
   LAYOUT_STEP_SCALE,
 } from "@/utils/layoutUtils";
@@ -33,6 +40,7 @@ import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import _upperFirst from "lodash/upperFirst";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { useCommonState } from "@/stores/useCommonState";
+import GroupRender from "@/ui/Editor/Components/GroupRender";
 
 const PADDING = 20;
 
@@ -427,6 +435,37 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setZoom(1);
   };
 
+  const handleGroup = () => {
+    const newGroupComponent = createSelectionGroup(
+      layout,
+      components,
+      multiSelectedComponents,
+    );
+
+    const filteredComponents = components.filter(
+      (item) => !multiSelectedComponents.includes(item.id),
+    );
+
+    debouncedUpdateComponents([...filteredComponents, newGroupComponent]);
+    handleCloseContextMenu();
+  };
+
+  const handleUngroup = () => {
+    const selectedGroup = components.find(
+      (c) => c.id === clickComp && c.type === "group",
+    );
+    if (!selectedGroup) return;
+
+    const filteredComponents = components.filter(
+      (item) => item.id !== clickComp,
+    );
+
+    const newLayoutItems = createUngroupItems(selectedGroup);
+
+    debouncedUpdateComponents([...newLayoutItems, ...filteredComponents]);
+    handleCloseContextMenu();
+  };
+
   const gridItems = components.map((comp) => (
     <div
       key={comp.id}
@@ -471,11 +510,19 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         }
       }}
     >
-      <ComponentRenderer
-        component={comp}
-        isEditMode={!isPreview}
-        pageOptions={pageOptions}
-      />
+      {comp.type === "group" ? (
+        <GroupRender
+          pageOptions={pageOptions}
+          component={comp}
+          isEditMode={!isPreview}
+        />
+      ) : (
+        <ComponentRenderer
+          component={comp}
+          isEditMode={!isPreview}
+          pageOptions={pageOptions}
+        />
+      )}
     </div>
   ));
 
@@ -514,6 +561,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         bringToFront={bringToFront}
         sendBackward={sendBackward}
         handleCopy={handleCopy}
+        handleGroup={handleGroup}
+        handleUngroup={handleUngroup}
+        isGroupItems={isGroupItems(components, clickComp)}
         copiedComponent={
           Boolean(copiedComponent) ||
           Boolean(copiedMultiComponent && copiedMultiComponent.length > 0)

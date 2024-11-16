@@ -1,5 +1,10 @@
-import { ComponentInitType, ComponentType } from "@/types/layout";
+import {
+  ComponentInitType,
+  ComponentType,
+  GroupItemData,
+} from "@/types/layout";
 import { Layout } from "react-grid-layout";
+import { v4 as uuid } from "uuid";
 
 export const LAYOUT_STEP_SCALE = 10;
 
@@ -132,4 +137,75 @@ export const convertLayouts = (components: ComponentType[]) => {
     minW: 3,
     minH: 2,
   }));
+};
+
+export function createSelectionGroup(
+  layout: Layout[],
+  components: ComponentType[],
+  multiSelectedComponents: string[],
+): ComponentType {
+  const selectedComponents = components.filter((item) =>
+    multiSelectedComponents.includes(item.id),
+  );
+  const selectedLayouts = layout.filter((item) =>
+    multiSelectedComponents.includes(item.i),
+  );
+
+  const minX = Math.min(...selectedLayouts.map((item) => item.x));
+  const minY = Math.min(...selectedLayouts.map((item) => item.y));
+  const maxX = Math.max(...selectedLayouts.map((item) => item.x + item.w));
+  const maxY = Math.max(...selectedLayouts.map((item) => item.y + item.h));
+
+  const id = uuid();
+  const groupLayout = {
+    i: id,
+    x: minX,
+    y: minY,
+    w: (maxX - minX) / 10,
+    h: (maxY - minY) / 10,
+    isResizable: false,
+  };
+
+  return {
+    id,
+    type: "group",
+    layout: groupLayout,
+    data: {
+      data: selectedComponents,
+      layout: groupLayout,
+    },
+  };
+}
+
+export const createUngroupItems = (selectedGroup: ComponentType) => {
+  const { data: groupedItems, layout: oldLayoutGroup } =
+    selectedGroup.data as GroupItemData;
+  const { layout: newGroupLayout } = selectedGroup;
+  const newX = newGroupLayout.x - oldLayoutGroup.x;
+  const newY = newGroupLayout.y - oldLayoutGroup.y;
+  return groupedItems.map((i) => {
+    const { id, type, data, layout } = i;
+    return {
+      id,
+      type,
+      data,
+      layout: {
+        ...layout,
+        x: layout.x + newX,
+        y: layout.y + newY,
+      },
+    };
+  });
+};
+
+export const isGroupItems = (
+  components: ComponentType[],
+  compId: string | null,
+) => {
+  if (compId === null) return false;
+
+  const comp = components.find(
+    (comp) => comp.id === compId && comp.type === "group",
+  );
+  return Boolean(comp);
 };

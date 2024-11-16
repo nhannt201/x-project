@@ -10,6 +10,8 @@ interface MenuItemsProps {
   bringToFront: () => void;
   sendBackward: () => void;
   handleCopy: () => void;
+  handleGroup: () => void;
+  handleUngroup: () => void;
   copiedComponent: boolean;
   handlePaste: () => void;
   backgroundContextMenu: {
@@ -23,6 +25,7 @@ interface MenuItemsProps {
   redoHistory: ComponentType[][];
   isMultiSelect: boolean;
   isMultiCopied: boolean;
+  isGroupItems: boolean;
 }
 
 export default function MenuItems({
@@ -33,6 +36,8 @@ export default function MenuItems({
   sendBackward,
   handleCopy,
   handlePaste,
+  handleGroup,
+  handleUngroup,
   backgroundContextMenu,
   actionHistory,
   handleDelete,
@@ -42,6 +47,7 @@ export default function MenuItems({
   isMultiSelect,
   copiedComponent,
   isMultiCopied,
+  isGroupItems,
 }: MenuItemsProps) {
   return (
     <>
@@ -53,6 +59,14 @@ export default function MenuItems({
           onClose={handleCloseContextMenu}
         >
           <ul className="bg-white shadow-md rounded-md overflow-hidden">
+            {isGroupItems && (
+              <li
+                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                onClick={handleUngroup}
+              >
+                Tách các thành phần đã nhóm
+              </li>
+            )}
             {!isMultiSelect && (
               <>
                 <li
@@ -75,6 +89,15 @@ export default function MenuItems({
                 </li>
               </>
             )}
+            {isMultiSelect && (
+              <li
+                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                onClick={handleGroup}
+              >
+                Nhóm các thành phần đã chọn
+              </li>
+            )}
+
             <li
               className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
               onClick={handleCopy}

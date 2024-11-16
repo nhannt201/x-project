@@ -9,7 +9,7 @@ export interface PopulateOptions {
     | string
     | PopulateOptions
     | Array<string | PopulateOptions>
-    | { [key: string]: boolean };
+    | { [key: string]: boolean | PopulateOptions };
   filters?: Filter;
   fields?: string[];
 }

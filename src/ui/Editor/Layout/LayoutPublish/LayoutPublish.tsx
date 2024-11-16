@@ -41,7 +41,6 @@ const LayoutPublish: React.FC<PreviewProps> = ({
 
   // State để xác định khi nào component đã mount
   const [isMounted, setIsMounted] = useState(false);
-  const [isReportModalOpen, setReportModalOpen] = useState(false);
 
   // Sử dụng hook đã cập nhật để lấy kích thước cửa sổ và devicePixelRatio
   const { width: windowWidth = DEFAULT_LG_WIDTH, devicePixelRatio } =

@@ -284,7 +284,11 @@ export async function getProjectStorage() {
           is_deleted: false,
         },
         populate: {
-          page_layouts: true,
+          page_layouts: {
+            filters: {
+              is_deleted: false,
+            },
+          },
           cover: true,
           favicon: true,
         },

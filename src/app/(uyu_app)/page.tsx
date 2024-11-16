@@ -19,6 +19,7 @@ export const metadata: Metadata = {
     "xây dựng website nhanh chóng",
     "giải pháp tạo website cá nhân",
     "trình tạo website trực quan",
+    "uyu thiết kế web",
   ],
   robots: "index, follow",
   alternates: {

@@ -15,7 +15,13 @@ export type ComponentData =
   | TextType
   | ButtonType
   | FlowType
-  | EffectType;
+  | EffectType
+  | GroupItemData;
+
+export type GroupItemData = {
+  data: ComponentType[];
+  layout: Layout;
+};
 
 export type ComponentInitType = {
   type: string;
