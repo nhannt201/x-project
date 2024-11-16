@@ -41,7 +41,6 @@ const MediaComponent: React.FC = () => {
     const { total_media_sizes, media } = mediaData;
     setMediaList(media);
     setDisplayedMedia(media.slice(0, itemsPerLoad));
-    console.log(projectStorage, total_media_sizes);
     // Chuyển đổi từ KB sang MB bằng cách chia cho 1000 thay vì 1024
     setUsedStorage((total_media_sizes + projectStorage) / 1000); // Đảm bảo đơn vị là MB
   }, [mediaData, projectStorage]);

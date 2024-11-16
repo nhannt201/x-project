@@ -4,10 +4,10 @@ import React, { useState, useEffect } from "react";
 import GridLayout from "react-grid-layout";
 import { LayoutResponsive } from "@/types/layout";
 import { Page, PageOption } from "@/types/page";
-import ComponentRenderer from "../Components/ComponentRenderer";
+import ComponentRenderer from "../../Components/ComponentRenderer";
 import "react-resizable/css/styles.css";
-import "../Styles/gridLayout.css";
-import "../Styles/effect.css";
+import "../../Styles/gridLayout.css";
+import "../../Styles/effect.css";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import useWindowSize from "@/hooks/useWindowSize";
 import {
@@ -17,6 +17,7 @@ import {
   DEFAULT_SM_WIDTH,
   DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
+import LayoutPublishFooter from "@/ui/Editor/Layout/LayoutPublish/Footer";
 
 const DEFAULT_SM_WIDTH_DETECT = 1024;
 const DEFAULT_XS_WIDTH_DETECT = 600;
@@ -40,6 +41,7 @@ const LayoutPublish: React.FC<PreviewProps> = ({
 
   // State để xác định khi nào component đã mount
   const [isMounted, setIsMounted] = useState(false);
+  const [isReportModalOpen, setReportModalOpen] = useState(false);
 
   // Sử dụng hook đã cập nhật để lấy kích thước cửa sổ và devicePixelRatio
   const { width: windowWidth = DEFAULT_LG_WIDTH, devicePixelRatio } =
@@ -88,45 +90,52 @@ const LayoutPublish: React.FC<PreviewProps> = ({
   const scale = (windowWidth / layoutWidthByDevice) * zoomLevel;
 
   return (
-    <div
-      className={`flex-1 overflow-hidden relative font-${layoutFont ?? "sans"}`}
-    >
-      {/* Chỉ render layout sau khi component đã mount để tránh hydration issues */}
-      {isMounted && (
-        <div
-          className="mx-auto relative"
-          style={{
-            backgroundColor: layoutColor,
-            width: `${layoutWidthByDevice}px`,
-            height: `${layoutHeight}px`,
-            transform: `scale(${scale})`,
-            transformOrigin: "top center",
-          }}
-        >
-          <GridLayout
-            className="layout"
-            layout={layout}
-            cols={DEFAULT_COLS}
-            rowHeight={DEFAULT_ROWS_HEIGHT}
-            width={layoutWidthByDevice}
-            isResizable={false}
-            isDraggable={false}
-            compactType={null} // Cho phép grid items đè lên nhau
-            margin={[0, 0]} // Không có margin giữa các items
-            containerPadding={[0, 0]}
-            allowOverlap={true}
-            autoSize={false}
-            useCSSTransforms={true}
+    <>
+      <div
+        className={`flex-1 overflow-hidden relative font-${layoutFont ?? "sans"}`}
+      >
+        {/* Chỉ render layout sau khi component đã mount để tránh hydration issues */}
+        {isMounted && (
+          <div
+            className="mx-auto relative"
+            style={{
+              backgroundColor: layoutColor,
+              width: `${layoutWidthByDevice}px`,
+              height: `${layoutHeight}px`,
+              transform: `scale(${scale})`,
+              transformOrigin: "top center",
+            }}
           >
-            {currentLayout.map((comp) => (
-              <div key={comp.id}>
-                <ComponentRenderer component={comp} pageOptions={pageOptions} />
-              </div>
-            ))}
-          </GridLayout>
-        </div>
-      )}
-    </div>
+            <GridLayout
+              className="layout"
+              layout={layout}
+              cols={DEFAULT_COLS}
+              rowHeight={DEFAULT_ROWS_HEIGHT}
+              width={layoutWidthByDevice}
+              isResizable={false}
+              isDraggable={false}
+              compactType={null} // Cho phép grid items đè lên nhau
+              margin={[0, 0]} // Không có margin giữa các items
+              containerPadding={[0, 0]}
+              allowOverlap={true}
+              autoSize={false}
+              useCSSTransforms={true}
+            >
+              {currentLayout.map((comp) => (
+                <div key={comp.id}>
+                  <ComponentRenderer
+                    component={comp}
+                    pageOptions={pageOptions}
+                  />
+                </div>
+              ))}
+            </GridLayout>
+          </div>
+        )}
+      </div>
+
+      <LayoutPublishFooter pageBgColor={layoutColor} />
+    </>
   );
 };
 

@@ -4,7 +4,7 @@ import { Metadata } from "next";
 import _trimStart from "lodash/trimStart";
 import _isEmpty from "lodash/isEmpty";
 
-import LayoutPublish from "../../../ui/Editor/Layout/LayoutPublish";
+import LayoutPublish from "@/ui/Editor/Layout/LayoutPublish/LayoutPublish";
 import { convertPageOptions } from "@/utils/projectUltils";
 import { determineDomainInfo, fetchProject } from "@/utils/subdomainUltils";
 import { OpenGraphType } from "next/dist/lib/metadata/types/opengraph-types";

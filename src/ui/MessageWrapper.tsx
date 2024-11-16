@@ -13,7 +13,7 @@ export default function MessageWrapper({ children }: { children: ReactNode }) {
   };
 
   return (
-    <>
+    <div>
       <Backdrop
         sx={{ color: "#fff", zIndex: (theme) => theme.zIndex.drawer + 1 }}
         open={Boolean(message.shownBackdrop)}
@@ -38,6 +38,6 @@ export default function MessageWrapper({ children }: { children: ReactNode }) {
           {message.message}
         </Alert>
       </Snackbar>
-    </>
+    </div>
   );
 }

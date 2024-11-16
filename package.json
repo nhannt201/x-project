@@ -17,6 +17,7 @@
     "@mui/icons-material": "^6.1.6",
     "@mui/material": "^6.1.5",
     "@types/inline-style-prefixer": "^5.0.3",
+    "@types/tinycolor2": "^1.4.6",
     "aws-sdk": "^2.1692.0",
     "axios": "^1.7.7",
     "bcrypt": "^5.1.1",
@@ -43,6 +44,7 @@
     "react-select": "^5.8.2",
     "react-selecto": "^1.26.3",
     "tailwind-scrollbar": "^3.1.0",
+    "tinycolor2": "^1.6.0",
     "uuid": "^11.0.2",
     "winston": "^3.17.0",
     "zustand": "^5.0.1"
