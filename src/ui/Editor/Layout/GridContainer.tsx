@@ -58,7 +58,7 @@ export default function GridContainer({
         setShowPopup(true);
       }}
       onPointerEnter={() => {
-        setShowPopup(true);
+        setShowPopup(false);
       }}
     >
       <div
