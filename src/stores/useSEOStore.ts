@@ -1,6 +1,11 @@
 import { create } from "zustand";
 import { Project } from "@/types/project";
-import { ComponentType, DataSEO, TextType } from "@/types/layout";
+import {
+  ComponentType,
+  DataSEO,
+  GroupItemData,
+  TextType,
+} from "@/types/layout";
 import { Page } from "@/types/page";
 
 type SEOStoreType = {
@@ -32,16 +37,28 @@ export const useSEOStore = create<SEOStoreType>((set) => ({
     currentPage: Page,
     currentComponents: ComponentType[],
   ) => {
+    const textComps = currentComponents
+      .filter((comp) => comp.type === "text")
+      .map((comp) => (comp.data as TextType).content);
+    const textCompsInGroups = currentComponents.filter(
+      (comp) =>
+        comp.type === "group" &&
+        (comp.data as GroupItemData).data.filter((d) => d.type === "text"),
+    );
+    const textInGroups = textCompsInGroups.map((g) => {
+      const textFilters = (g.data as GroupItemData).data.filter(
+        (d) => d.type === "text",
+      );
+      return textFilters.map((t) => (t.data as TextType).content).join(" ");
+    });
+    const content = [...textComps, ...textInGroups].join(" ");
     const dataSEO = {
       siteName: projectData.name,
       title: currentPage.config.title,
       path: currentPage.config.path,
       description: currentPage.config.description ?? "",
       keywords: currentPage.config.keywords,
-      content: currentComponents
-        .filter((comp) => comp.type === "text")
-        .map((comp) => (comp.data as TextType).content)
-        .join(" "),
+      content,
       hasThumbnail: Boolean(currentPage.thumbnail || currentPage.avatar),
       hasFavicon: projectData.favicon !== null,
       domain: projectData.domain,

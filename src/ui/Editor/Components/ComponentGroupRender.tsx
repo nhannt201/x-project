@@ -10,7 +10,7 @@ type GroupRenderProps = {
   pageOptions: PageOption[];
   isEditMode: boolean;
 };
-export default function GroupRender({
+export default function ComponentGroupRender({
   pageOptions,
   component,
   isEditMode,
@@ -41,7 +41,6 @@ export default function GroupRender({
       allowOverlap={true}
       autoSize={false}
       useCSSTransforms={true}
-      style={{ transition: "none" }}
     >
       {currentLayout.map((comp) => (
         <div key={comp.id}>

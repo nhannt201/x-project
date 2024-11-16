@@ -40,7 +40,7 @@ import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import _upperFirst from "lodash/upperFirst";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { useCommonState } from "@/stores/useCommonState";
-import GroupRender from "@/ui/Editor/Components/GroupRender";
+import ComponentGroupRender from "@/ui/Editor/Components/ComponentGroupRender";
 
 const PADDING = 20;
 
@@ -446,7 +446,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       (item) => !multiSelectedComponents.includes(item.id),
     );
 
-    debouncedUpdateComponents([...filteredComponents, newGroupComponent]);
+    debouncedUpdateComponents([newGroupComponent, ...filteredComponents]);
     handleCloseContextMenu();
   };
 
@@ -511,7 +511,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       }}
     >
       {comp.type === "group" ? (
-        <GroupRender
+        <ComponentGroupRender
           pageOptions={pageOptions}
           component={comp}
           isEditMode={!isPreview}

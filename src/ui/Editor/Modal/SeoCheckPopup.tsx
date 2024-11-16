@@ -669,8 +669,8 @@ const SeoCheckPopup: React.FC<SeoCheckPopupProps> = ({
             {/* Disclaimer */}
             <div className="mt-6 text-sm text-gray-600 dark:text-gray-400">
               <p>
-                Kết quả này chỉ mang tính chất tham khảo. Vui lòng tham khảo
-                thêm tài liệu SEO:{" "}
+                Kết quả chỉ mang tính chất tham khảo. Vui lòng tham khảo thêm
+                tài liệu:{" "}
                 <Link
                   href="https://developers.google.com/search?hl=vi"
                   target="_blank"
