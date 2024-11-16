@@ -79,6 +79,7 @@ export async function getUserInfo(): Promise<UserInfoShared | null> {
     plan_upgrade,
     expiration_date,
     start_plan_date,
+    total_media_sizes,
   } = user || {};
   return {
     id,
@@ -86,6 +87,7 @@ export async function getUserInfo(): Promise<UserInfoShared | null> {
     plan_upgrade,
     expiration_date,
     start_plan_date,
+    total_media_sizes,
     ...(user_info as UserInfo),
   };
 }

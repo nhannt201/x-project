@@ -25,14 +25,14 @@ async function Editor({
     },
   });
 
-  const userMedia = await geMyMedia();
-
   const { page_layouts } = project.data;
 
   const listPageIds = page_layouts.map((p: Page) => p.documentId);
   if (!listPageIds.includes(pageId)) {
     notFound();
   }
+
+  const userMedia = await geMyMedia();
 
   return (
     <Suspense fallback={<EditorPageSkeleton />}>

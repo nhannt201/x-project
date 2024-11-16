@@ -8,9 +8,11 @@ import { BaseUserType, UserContext } from "@/contexts/UserContext";
 
 export default function HomeLayoutWrapper({
   userProfile,
+  projectStorage = 0,
   children,
 }: {
   userProfile: HeaderHomeProps;
+  projectStorage: number;
   children: React.ReactNode;
 }) {
   const defaultUser: BaseUserType = {
@@ -21,6 +23,8 @@ export default function HomeLayoutWrapper({
     name: userProfile.name ?? "Khách hàng mới",
     email: userProfile.email ?? "guest@uyu.vn",
     start_plan_date: userProfile.start_plan_date || new Date().toISOString(),
+    total_media_sizes: userProfile.total_media_sizes || 0,
+    projectStorage,
   };
 
   return (

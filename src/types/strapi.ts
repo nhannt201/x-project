@@ -5,7 +5,11 @@ export interface Filter {
 
 // Interface cho các tùy chọn populate
 export interface PopulateOptions {
-  populate?: string | PopulateOptions | Array<string | PopulateOptions>;
+  populate?:
+    | string
+    | PopulateOptions
+    | Array<string | PopulateOptions>
+    | { [key: string]: boolean };
   filters?: Filter;
   fields?: string[];
 }

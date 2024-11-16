@@ -13,13 +13,14 @@ import {
   isValidSubdomain,
 } from "@/utils/projectUltils";
 import isEmpty from "lodash/isEmpty";
+import _isEmpty from "lodash/isEmpty";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
-import { getUser, getUserParams } from "@/services/userServices";
+import { getUser, getUserBasics, getUserParams } from "@/services/userServices";
 import { updateProjectCover, uploadFileStrapi } from "@/services/uploadService";
 import _truncate from "lodash/truncate";
 import { ListProject, Project, ProjectConfig } from "@/types/project";
-import _isEmpty from "lodash/isEmpty";
 import { ImageData } from "@/types/strapi";
+import _sum from "lodash/sum";
 
 function convertProjectClient(projects: Project[]) {
   if (_isEmpty(projects)) {
@@ -268,4 +269,42 @@ export async function checkDomainAction(domain: string) {
 
   const exists = !isEmpty(projects.data);
   return { exists, domain };
+}
+
+export async function getProjectStorage() {
+  const user = await getUserBasics();
+  if (!user) return 0;
+
+  const { id } = user || {};
+
+  const params = {
+    populate: {
+      projects: {
+        filters: {
+          is_deleted: false,
+        },
+        populate: {
+          page_layouts: true,
+          cover: true,
+          favicon: true,
+        },
+      },
+    },
+  };
+  const getProjects = await getUserParams(id, params);
+  if (!getProjects) return 0;
+
+  const coverSize = (getProjects.projects || [])?.map(
+    (p) => (p.cover?.size ?? 0) + (p.cover?.formats?.thumbnail.size ?? 0),
+  );
+  const faviconSize = (getProjects.projects || [])?.map(
+    (p) => (p.favicon?.size ?? 0) + (p.favicon?.formats?.thumbnail.size ?? 0),
+  );
+
+  const mediaSize = _sum(coverSize) + _sum(faviconSize);
+
+  const jsonString = JSON.stringify(getProjects);
+  const sizeInBytes = Buffer.byteLength(jsonString, "utf8");
+  const bytesToKB = sizeInBytes / 1024; // KB
+  return bytesToKB + mediaSize;
 }

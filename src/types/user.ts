@@ -64,6 +64,7 @@ export interface UserInfoShared extends UserInfo {
   plan_upgrade: PlanUpgradeResponse;
   expiration_date: string | null;
   start_plan_date: string | null;
+  total_media_sizes: number;
 }
 
 export interface UserMedia {

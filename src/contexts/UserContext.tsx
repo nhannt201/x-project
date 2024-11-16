@@ -9,6 +9,8 @@ export type BaseUserType = {
   userId: number;
   name: string;
   email: string;
+  projectStorage: number;
+  total_media_sizes: number;
 };
 
 export const UserContext = createContext<BaseUserType | undefined>(undefined);

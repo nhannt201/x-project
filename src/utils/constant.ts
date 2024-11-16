@@ -111,7 +111,8 @@ export const allowedExtensions = [
   ".ogg",
 ];
 
-export const MAX_BODY_UPLOAD = 50; // 50MB
+export const MAX_BODY_UPLOAD = 100; // 100MB
+export const MAX_FILE_SIZE_UPLOAD = 20; // 100MB
 
 export const DEFAULT_FREE_PLAN: PlanUpgradeResponse = {
   code: "free",

@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { getUserBalance, getUserInfo } from "@/app/actions/usersActions";
 import { HeaderHomeProps } from "@/types/header";
 import HomeLayoutWrapper from "@/ui/Home/HomeLayoutWrapper";
+import { getProjectStorage } from "@/app/actions/projectActions";
 
 export const metadata: Metadata = {
   title: {
@@ -23,6 +24,7 @@ const fetchUserProfile = async () => {
     email: userInfo?.email,
     expiration_date: userInfo?.expiration_date,
     start_plan_date: userInfo?.start_plan_date,
+    total_media_sizes: userInfo?.total_media_sizes,
   };
 };
 
@@ -32,7 +34,14 @@ export default async function Layout({
   children: React.ReactNode;
 }) {
   const userProfile = (await fetchUserProfile()) as HeaderHomeProps;
+
+  const projectStorage = await getProjectStorage();
   return (
-    <HomeLayoutWrapper userProfile={userProfile}>{children}</HomeLayoutWrapper>
+    <HomeLayoutWrapper
+      userProfile={userProfile}
+      projectStorage={projectStorage}
+    >
+      {children}
+    </HomeLayoutWrapper>
   );
 }

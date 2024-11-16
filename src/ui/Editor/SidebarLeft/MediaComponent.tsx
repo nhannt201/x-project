@@ -13,30 +13,38 @@ import { useMessageStore } from "@/stores/useMessageStore";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { useCommonState } from "@/stores/useCommonState";
 import Tooltip from "@mui/material/Tooltip";
-import { allowedExtensions, allowedFileTypes } from "@/utils/constant";
+import {
+  allowedExtensions,
+  allowedFileTypes,
+  MAX_FILE_SIZE_UPLOAD,
+} from "@/utils/constant";
+import { useUserContext } from "@/contexts/UserContext";
 
 const MediaComponent: React.FC = () => {
   const router = useRouter();
+  const { plan, projectStorage } = useUserContext();
   const [mediaList, setMediaList] = useState<MediaType[]>([]);
   const [displayedMedia, setDisplayedMedia] = useState<MediaType[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [usedStorage, setUsedStorage] = useState<number>(0); // MB
-  const totalStorage = 22; // Tổng dung lượng là 50MB
+  const totalStorage = plan.features.storage;
   const itemsPerLoad = 8;
   const [isDragging, setIsDragging] = useState(false);
   const setMessage = useMessageStore((state) => state.setMessage);
   const setShowPopup = useCommonState((state) => state.setShowPopup);
   const totalUsedStorage = (usedStorage / totalStorage) * 100;
-
   const { mediaData } = useProjectContext();
+
   useEffect(() => {
     const { total_media_sizes, media } = mediaData;
     setMediaList(media);
     setDisplayedMedia(media.slice(0, itemsPerLoad));
-    setUsedStorage(total_media_sizes / 1024); // Đảm bảo đơn vị là MB
-  }, [mediaData]);
+    console.log(projectStorage, total_media_sizes);
+    // Chuyển đổi từ KB sang MB bằng cách chia cho 1000 thay vì 1024
+    setUsedStorage((total_media_sizes + projectStorage) / 1000); // Đảm bảo đơn vị là MB
+  }, [mediaData, projectStorage]);
 
   const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -177,21 +185,24 @@ const MediaComponent: React.FC = () => {
 
       // Kiểm tra nếu tổng kích thước vượt quá dung lượng lưu trữ còn lại
       if (
-        (selectedFilesSize + newFilesTotalSize) / (1024 * 1024) >
+        (selectedFilesSize + newFilesTotalSize) / (1000 * 1000) >
         remainingStorage
       ) {
         setMessage({
-          message: `Tổng dung lượng tệp tải lên vượt quá dung lượng lưu trữ còn lại (${remainingStorage.toFixed(3)} MB).`,
+          message: `Tổng dung lượng tệp tải lên vượt quá dung lượng lưu trữ còn lại (${remainingStorage.toFixed(2)} MB).`,
           severity: "error",
           shown: true,
         });
         return;
       }
 
-      // Giới hạn kích thước mỗi tệp không vượt quá 10MB hoặc dung lượng lưu trữ còn lại
-      const maxUploadSize = remainingStorage < 10 ? remainingStorage : 10;
+      const maxUploadSize =
+        remainingStorage < MAX_FILE_SIZE_UPLOAD
+          ? remainingStorage
+          : MAX_FILE_SIZE_UPLOAD;
+
       const sizeValidFiles = validFiles.filter((file) => {
-        const fileSizeMB = file.size / (1024 * 1024);
+        const fileSizeMB = file.size / (1000 * 1000); // Chuyển đổi từ byte sang MB
         return fileSizeMB <= maxUploadSize;
       });
 
@@ -598,7 +609,7 @@ const MediaComponent: React.FC = () => {
                 </p>
 
                 <p className="text-gray-500 text-sm mt-2">
-                  Tối đa 5 tệp mỗi lần. Tối đa 10MB/tệp.
+                  Tối đa 5 tệp mỗi lần. Tối đa {MAX_FILE_SIZE_UPLOAD}MB/tệp.
                 </p>
                 <p className="text-gray-500 text-sm mt-2">
                   {allowedExtensions.join(", ")}
@@ -640,7 +651,7 @@ const MediaComponent: React.FC = () => {
                               {file.name}
                             </p>
                             <p className="text-gray-600 text-sm">
-                              {(file.size / (1024 * 1024)).toFixed(3)} MB
+                              {(file.size / (1000 * 1000)).toFixed(2)} MB
                             </p>
                           </div>
                         </div>
@@ -657,11 +668,11 @@ const MediaComponent: React.FC = () => {
                     <>
                       <div>
                         <strong>Dung lượng đã sử dụng:</strong>{" "}
-                        {usedStorage.toFixed(3)} MB / {totalStorage} MB
+                        {usedStorage.toFixed(2)} MB / {totalStorage} MB
                       </div>
                       <div>
                         <strong>Dung lượng còn lại:</strong>{" "}
-                        {(totalStorage - usedStorage).toFixed(3)} MB
+                        {(totalStorage - usedStorage).toFixed(2)} MB
                       </div>
                     </>
                   }
