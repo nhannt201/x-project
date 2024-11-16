@@ -215,6 +215,7 @@ const Header: FC<HeaderProps> = ({
             alt="Logo UYU"
             width={50}
             height={19}
+            priority
           />
         </div>
 

@@ -19,6 +19,7 @@ const Header: React.FC = () => {
             alt="Logo UYU"
             width={50}
             height={19}
+            priority
           />
         </Link>
         {/* Sử dụng Suspense cho Balance */}

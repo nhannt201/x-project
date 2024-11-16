@@ -113,7 +113,7 @@ const Footer: React.FC<FooterProps> = ({ pageBgColor }) => {
           className="text-xs transition-colors duration-200"
           onClick={() => setReportModalOpen(true)}
         >
-          Phản hồi vi phạm
+          Báo cáo vi phạm
         </button>
       </div>
 

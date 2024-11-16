@@ -23,11 +23,11 @@ export default function StorageComponent() {
   const projectUsagePercent = ((projectStorageMB * 10) / totalStorageMB) * 100;
   const remainingPercent = 100 - (mediaUsagePercent + projectUsagePercent);
 
-  // Hàm xác định lớp CSS dựa trên phần trăm sử dụng
+  // Hàm xác định lớp CSS dựa trên phần trăm sử dụng cho nút button
   const getUsageClass = (usage: number) => {
     const isMax = usage >= 90;
     return isMax
-      ? "bg-red-500 animate-pulse hover:bg-red-600"
+      ? "bg-red-500 hover:bg-red-600"
       : "bg-gray-700 hover:bg-gray-600";
   };
 
@@ -76,7 +76,7 @@ export default function StorageComponent() {
   return (
     <>
       <Tooltip
-        title={`Sử dụng lưu trữ: ${storageUsagePercent.toFixed(2)}% / 100%`}
+        title={`Lưu trữ: ${storageUsagePercent.toFixed(2)}% / 100%`}
         placement="left"
         arrow
       >
@@ -95,7 +95,9 @@ export default function StorageComponent() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 h-full">
           <div
             ref={modalRef}
-            className="bg-white text-gray-800 rounded-lg shadow-xl p-6 w-80 max-w-full relative"
+            className={`bg-white text-gray-800 rounded-lg shadow-xl p-6 w-80 max-w-full relative border-4 ${
+              storageUsagePercent >= 90 ? "border-red-500" : "border-gray-300"
+            }`}
           >
             {/* Nút đóng */}
             <button
@@ -110,6 +112,19 @@ export default function StorageComponent() {
               Chi tiết Lưu trữ
             </h3>
             <div className="space-y-4">
+              {/* Cảnh báo đầy bộ nhớ */}
+              {usedStorageMB > totalStorageMB ? (
+                <div className="text-red-600 text-center font-bold">
+                  Bộ nhớ đã vượt quá giới hạn, vui lòng nâng cấp lên gói cao hơn
+                  để tiếp tục sử dụng.
+                </div>
+              ) : storageUsagePercent >= 90 ? (
+                <div className="text-red-600 text-center font-bold">
+                  Bộ nhớ sắp đầy, vui lòng giải phóng bớt dung lượng hoặc nâng
+                  cấp lên gói cao hơn.
+                </div>
+              ) : null}
+
               {/* Tổng Dung Lượng */}
               <div className="flex justify-between items-center">
                 <span className="font-medium">Tổng Dung Lượng:</span>
@@ -118,25 +133,38 @@ export default function StorageComponent() {
                   {formatStorage(totalStorageMB)}
                 </span>
               </div>
+
               {/* Thanh Tiến Trình */}
               <div className="w-full bg-gray-200 rounded-full h-4 flex overflow-hidden">
                 {/* Lưu trữ Media */}
                 <Tooltip
-                  title={`Media: ${mediaUsagePercent.toFixed(2)}%`}
+                  title={
+                    mediaStorageMB > totalStorageMB
+                      ? `Media: ${mediaUsagePercent.toFixed(2)}% (Vượt quá ${formatStorage(mediaStorageMB - totalStorageMB)})`
+                      : `Media: ${mediaUsagePercent.toFixed(2)}%`
+                  }
                   placement="top"
                 >
                   <div
-                    className="h-4 bg-blue-500"
+                    className={`h-4 ${
+                      storageUsagePercent >= 90 ? "bg-red-500" : "bg-blue-500"
+                    }`}
                     style={{ width: `${mediaUsagePercent}%` }}
                   ></div>
                 </Tooltip>
                 {/* Lưu trữ Dự án */}
                 <Tooltip
-                  title={`Website: ${projectUsagePercent.toFixed(2)}%`}
+                  title={
+                    projectStorageMB > totalStorageMB
+                      ? `Website: ${projectUsagePercent.toFixed(2)}% (Vượt quá ${formatStorage(projectStorageMB - totalStorageMB)})`
+                      : `Website: ${projectUsagePercent.toFixed(2)}%`
+                  }
                   placement="top"
                 >
                   <div
-                    className="h-4 bg-green-500"
+                    className={`h-4 ${
+                      storageUsagePercent >= 90 ? "bg-red-500" : "bg-green-500"
+                    }`}
                     style={{ width: `${projectUsagePercent}%` }}
                   ></div>
                 </Tooltip>
@@ -156,15 +184,15 @@ export default function StorageComponent() {
               <div className="flex justify-between items-center">
                 <span className="font-medium">Lưu trữ Media:</span>
                 <span>
-                  {mediaStorageMB.toFixed(2)} MB ({mediaUsagePercent.toFixed(2)}
-                  %)
+                  {formatStorage(mediaStorageMB)} (
+                  {mediaUsagePercent.toFixed(2)}%)
                 </span>
               </div>
               {/* Lưu trữ Dự án */}
               <div className="flex justify-between items-center">
                 <span className="font-medium">Lưu trữ Website:</span>
                 <span>
-                  {projectStorageMB.toFixed(2)} MB (
+                  {formatStorage(projectStorageMB)} (
                   {projectUsagePercent.toFixed(2)}%)
                 </span>
               </div>

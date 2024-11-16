@@ -16,10 +16,17 @@ import {
   DEFAULT_SM_WIDTH,
   DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
-import LayoutPublishFooter from "@/ui/Editor/Layout/LayoutPublish/Footer";
 
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
+
+const LayoutPublishFooter = dynamic(
+  () => import("@/ui/Editor/Layout/LayoutPublish/Footer"),
+  {
+    loading: () => <LoadingFullSize />,
+    ssr: false,
+  },
+);
 
 const ComponentGroupRender = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),

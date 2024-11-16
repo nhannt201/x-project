@@ -61,6 +61,7 @@ export async function GET(
       },
     });
   } catch (error) {
+    // Bsung them anh gi do neu tai khong co o day.
     console.error("Media not found", error);
     return new NextResponse(null, {
       status: 404,
