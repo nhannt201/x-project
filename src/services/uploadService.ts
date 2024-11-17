@@ -22,7 +22,7 @@ import {
 
 export const updateProjectCover = async (
   blob: Blob,
-  oldCoverId: number | undefined,
+  oldImageId: number | undefined,
 ) => {
   const isTypeAllowed = allowedFileTypes.includes(blob.type);
 
@@ -40,7 +40,6 @@ export const updateProjectCover = async (
   formData.append("files", blob, `cover_thumbnail.png`);
 
   try {
-    if (typeof oldCoverId === "number") await deleteAnyFileStrapi(oldCoverId);
     const response = await axios.post(
       `${process.env.STRAPI_API_URL}/api/upload`,
       formData,
@@ -51,6 +50,7 @@ export const updateProjectCover = async (
         },
       },
     );
+    if (typeof oldImageId === "number") await deleteAnyFileStrapi(oldImageId);
 
     return _head(response.data) as ImageData;
   } catch (error) {
@@ -304,7 +304,7 @@ export const deleteFileStrapi = async (fileId: number) => {
   }
 };
 
-const deleteAnyFileStrapi = async (fileId: number) => {
+export const deleteAnyFileStrapi = async (fileId: number) => {
   const res = await axios.delete(
     `${process.env.STRAPI_API_URL}/api/upload/files/${fileId}`,
     {

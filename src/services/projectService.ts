@@ -5,6 +5,7 @@ import { AxiosError } from "axios";
 import { delAll, delKey, getKey, setKey } from "@/lib/redis";
 import { cookies } from "next/headers";
 import { DEFAULT_PROJECT_CONFIG } from "@/utils/constant";
+import { deleteUserCache } from "@/services/userServices";
 
 export const getProjects = async (params?: ProjectParams) => {
   const { domain, subdomain, is_deleted } = params?.filters || {};
@@ -99,7 +100,6 @@ export const updateProject = async (
   }
 
   const keyProject = `projects:${id}`;
-  const pattern = `user:${token}:*`;
   const response = await strapiApi.put(`/projects/${id}`, {
     data: post,
   });
@@ -107,12 +107,13 @@ export const updateProject = async (
     data: { subdomain, domain },
   } = response.data;
   await delKey(keyProject);
-  await delAll(pattern);
   if (subdomain) {
     await delKey(`projects:${subdomain}`);
   }
   if (domain) {
     await delKey(`projects:${domain}`);
   }
+  await deleteUserCache();
+
   return response.data;
 };

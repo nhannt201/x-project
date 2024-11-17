@@ -124,6 +124,7 @@ export async function updateCoverAction(
   projectId: string,
   oldImageId: number | undefined,
   blob: Blob,
+  //todo: check dung project cua minh.
 ) {
   const blobSizeInMB = blob.size / (1024 * 1024);
 
@@ -142,6 +143,7 @@ export async function deleteProjectAction(
     is_deleted?: boolean;
   },
 ) {
+  //todo: check dung project cua minh.
   await updateProject(projectId, data);
 
   return {
@@ -166,6 +168,8 @@ export async function updateProjectAction(
       data: {},
     };
   }
+
+  //todo: check dung project cua minh.
 
   // Đảm bảo subdomain lun lớn hơn 5 kí tự.
   const subdomain =
@@ -204,6 +208,7 @@ export async function saveProjectAction({
   projectIndex: number;
   fileIcon: File | null;
 }) {
+  //todo: check dung project cua minh.
   if (!isValidSubdomain(payload.subdomain)) {
     return {
       status: false,
@@ -232,6 +237,7 @@ export async function saveProjectAction({
 }
 
 export async function publishProjectAction(projectId: string, status: boolean) {
+  //todo:  check dung project cua minh.
   await updateProject(projectId, {
     is_published: status,
   });

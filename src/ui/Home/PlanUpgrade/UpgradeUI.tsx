@@ -34,7 +34,7 @@ const featuresList: Array<{ name: string; key: keyof PlanFeatures }> = [
   { name: "Trỏ tên miền miễn phí", key: "freeDomain" },
   { name: "Tên miền phụ .uyu.vn", key: "uyuSubdomain" },
   { name: "Không giới hạn băng thông", key: "unlimitedBandwidth" },
-  { name: "Lưu trữ (MB)", key: "storage" },
+  { name: "Lưu trữ", key: "storage" },
   { name: "Giới hạn thành phần mỗi trang", key: "componentLimit" },
   { name: "Số lượng website", key: "maxWebsites" },
   { name: "Component cơ bản", key: "basicComponents" },

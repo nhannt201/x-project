@@ -56,6 +56,9 @@ function EditorPage() {
   );
   const [activeTab, setActiveTab] = useState<ActiveEditorTab>(null);
 
+  // Thêm trạng thái để theo dõi quá trình lưu
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+
   // Mapping các components và setState tương ứng với view hiện tại
   const componentsMap: Record<ViewType, ComponentType[]> = {
     desktop: lgComponents,
@@ -111,8 +114,14 @@ function EditorPage() {
     setSelectedComponent(null);
   };
 
-  // Hàm lưu dữ liệu
+  // Hàm lưu dữ liệu với kiểm tra trạng thái isSaving
   const handleSave = async () => {
+    if (isSaving) {
+      // Nếu đang lưu, không làm gì cả
+      return;
+    }
+
+    setIsSaving(true); // Đặt trạng thái đang lưu
     try {
       setShowMessage({
         shownBackdrop: true,
@@ -134,9 +143,11 @@ function EditorPage() {
         shown: true,
         shownBackdrop: false,
         message:
-          "Đã xảy ra sự cố, không thể lưu bản nháp ngay bây giờ. Vui lòng thử lại sao!",
+          "Đã xảy ra sự cố, không thể lưu bản nháp ngay bây giờ. Vui lòng thử lại sau!",
         severity: "error",
       });
+    } finally {
+      setIsSaving(false); // Đặt lại trạng thái sau khi lưu xong
     }
   };
 

@@ -24,13 +24,43 @@ const nextConfig: NextConfig = {
       // Accept any url
       {
         protocol: "https",
-        hostname: "**",
+        hostname: "s3-hcm5-r1.longvan.net",
+        port: "",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.uyu.vn",
+        port: "",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "api.pexels.com",
+        port: "",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "images.pexels.com",
+        port: "",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "picsum.photos",
+        port: "",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "images.dmca.com",
         port: "",
         pathname: "**",
       },
       {
         protocol: "http",
-        hostname: "**",
+        hostname: "cdn.localhost",
         port: "3000",
         pathname: "**",
       },

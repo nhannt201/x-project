@@ -18,6 +18,9 @@ export async function GET(request: Request) {
   if (hostWithoutPort === mainDomain) {
     const defaultRobots = `
 User-agent: *
+Disallow: /api/
+Disallow: /_next/
+Disallow: /static/
 Allow: /
 Sitemap: https://${mainDomain}/sitemap.xml
     `.trim();
@@ -46,6 +49,9 @@ Sitemap: https://${mainDomain}/sitemap.xml
   // Tạo nội dung robots.txt dựa trên project
   const robotsContent = `
 User-agent: *
+Disallow: /api/
+Disallow: /_next/
+Disallow: /static/
 ${is_show_search_engine ? "Allow" : "Disallow"}: /
 ${is_show_search_engine ? `Sitemap: https://${hostWithoutPort}/sitemap.xml` : ""}
     `.trim();

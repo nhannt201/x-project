@@ -290,14 +290,6 @@ const EditProjectModal: React.FC<EditProjectModalProps> = ({
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-md p-6 w-1/3 relative">
-        <button
-          onClick={handleClose}
-          className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 transition-colors duration-200"
-          aria-label={strings.close}
-        >
-          &#x2715;
-        </button>
-
         <h2 className="text-xl font-bold mb-4">{strings.editProject}</h2>
 
         <div className="mb-4">

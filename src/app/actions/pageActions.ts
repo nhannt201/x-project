@@ -21,6 +21,8 @@ export async function duplicatePageAction({
   title: string;
   pageId: string;
 }) {
+  //todo: check dung page cua minh.
+
   const currentPage = await getPage(pageId);
   const { data, config } = currentPage.data;
   const page = await createPage({
@@ -59,6 +61,8 @@ export async function createPageAction({
   projectId: string;
   title: string;
 }) {
+  //todo: check dung project cua minh.
+
   const page = await createPage({
     project: projectId,
     config: {
@@ -97,6 +101,7 @@ async function savePageConfigAction(
   projectId: string,
   data: { config: PageSettings },
 ) {
+  //todo: check dung page cua minh.
   if (
     !isValidKeywordPath(data.config.path) ||
     !isValidCustomPath(data.config.path)
@@ -134,6 +139,7 @@ export async function saveComponentsAction(
   projectId: string,
   data: { data: LayoutResponsive },
 ) {
+  //todo: check dung page cua minh.
   await updatePage(pageId, projectId, data);
   return { status: true, message: "Đã lưu các components!" };
 }
@@ -143,6 +149,7 @@ export async function publishPageAction(
   projectId: string,
   status: boolean,
 ) {
+  //todo: check dung page cua minh.
   if (status) {
     await updatePage(
       pageId,
@@ -169,6 +176,8 @@ export async function saveThumbnailAction(
   fileList: FileItem[],
   referenceId: string | number,
 ) {
+  //todo: check dung page cua minh.
+
   // Kiểm tra rằng mỗi loại chỉ có một tệp duy nhất
   const typeSet = new Set<string>();
   for (const item of fileList) {
@@ -209,6 +218,8 @@ export async function saveThumbnailAndConfigAction({
   projectId: string;
   pageId: string;
 }) {
+  //todo: check dung page cua minh.
+
   if (_isEmpty(fileList)) {
     await savePageConfigAction(pageId, projectId, {
       config: settings,

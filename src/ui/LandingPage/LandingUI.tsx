@@ -849,13 +849,13 @@ export default function LandingPageUI() {
         <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8 text-gray-400">
           {/* Logo và thông tin công ty */}
           <div className="space-y-4">
-            <Image
-              src="/images/coop.png"
-              alt="Logo 5Canh"
-              width={350}
-              height={60}
-              className="mb-4 rounded-lg object-contain pointer-events-none"
-            />
+            {/*<Image*/}
+            {/*  src="/images/coop.png"*/}
+            {/*  alt="Logo 5Canh"*/}
+            {/*  width={350}*/}
+            {/*  height={60}*/}
+            {/*  className="mb-4 rounded-lg object-contain pointer-events-none"*/}
+            {/*/>*/}
 
             <p className="text-white font-semibold">
               Công ty TNHH Công Nghệ Phần Mềm 5Canh
@@ -865,6 +865,7 @@ export default function LandingPageUI() {
               Giấy phép kinh doanh số: 1402199210 do Sở Kế hoạch và Đầu tư tỉnh
               Đồng Tháp cấp ngày 20/09/2024
             </p>
+
             <p className="text-gray-500">
               Copyright &copy; 2024 - 2025 5Canh Software Technology Company.
               All Rights Reserved.
