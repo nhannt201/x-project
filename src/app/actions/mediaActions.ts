@@ -13,6 +13,8 @@ import { Page } from "@/types/page";
 
 import { ComponentType, ImageType, LayoutResponsive } from "@/types/layout";
 import { ImageData } from "@/types/strapi";
+import _isEmpty from "lodash/isEmpty";
+import _flatten from "lodash/flatten";
 
 export async function getMyMedia(): Promise<MyMediaType> {
   const user = await getUserBasics();
@@ -143,4 +145,24 @@ export async function unPublishMediaOnPage(
   await Promise.all([...privatePromises]);
 
   return [];
+}
+
+export async function publishMediaOnWeb(
+  pageList: Page[],
+  mode: "private" | "public-read",
+) {
+  if (_isEmpty(pageList)) return;
+
+  const publishedMedia = pageList
+    .filter((p) => !_isEmpty(p.published_media))
+    .map((p) => p.published_media);
+
+  const listItems = _flatten(publishedMedia).filter(
+    (p) => typeof p === "object" && p !== null,
+  );
+  const privatePromises = listItems.map((m) =>
+    updateFileAcl(`${m.hash}${m.ext}`, mode),
+  );
+
+  await Promise.all([...privatePromises]);
 }
