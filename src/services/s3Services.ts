@@ -6,8 +6,9 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { getKey, setKey } from "@/lib/redis";
-
-// const endpointTest = "https://cdn.uyu.vn"; // s3-hcm5-r1.longvan.net // cdn.uyu.vn
+import { NodeHttpHandler } from "@smithy/node-http-handler";
+import { DEFAULT_EXPIRES_IN } from "@/utils/constant";
+import { cookies } from "next/headers";
 
 const getS3Client = () => {
   return new S3Client({
@@ -15,19 +16,29 @@ const getS3Client = () => {
     endpoint: process.env.S3_ENDPOINT,
     forcePathStyle: true,
     maxAttempts: 10,
-    // logger: console,
+    requestHandler: new NodeHttpHandler({
+      connectionTimeout: 30000,
+      requestTimeout: 30000,
+    }),
   });
 };
 
 export const getSignedUrlForPrivateFile = async (
   fileKey: string,
-  expiresIn: number = 3600,
+  expiresIn: number = DEFAULT_EXPIRES_IN,
 ) => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+
+  if (!token) {
+    return null;
+  }
+
   const params = {
     Bucket: process.env.S3_BUCKET_NAME as string,
     Key: fileKey,
   };
-  const cacheKey = `media:cdn:self:private:${fileKey}`;
+  const cacheKey = `user:${token}:media:signedUrl:${fileKey}`;
   const cachedData = await getKey(cacheKey);
 
   if (cachedData) {
@@ -39,7 +50,7 @@ export const getSignedUrlForPrivateFile = async (
     expiresIn: expiresIn,
   });
 
-  await setKey(cacheKey, { signedUrl }, expiresIn);
+  await setKey(cacheKey, { signedUrl }, Math.round((3600 * 80) / 100)); // Đảm bảo signedUrl được làm mới trước khi cache hết hạn.
 
   return signedUrl;
 };

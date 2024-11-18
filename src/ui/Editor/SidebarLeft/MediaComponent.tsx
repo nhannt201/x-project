@@ -19,6 +19,8 @@ import {
   MAX_FILE_SIZE_UPLOAD,
 } from "@/utils/constant";
 import { useUserContext } from "@/contexts/UserContext";
+import { ComponentInitType } from "@/types/layout";
+import { getMediaNameDefault, getMediaType } from "@/utils/commonUltils";
 
 const MediaComponent: React.FC = () => {
   const router = useRouter();
@@ -467,6 +469,24 @@ const MediaComponent: React.FC = () => {
     setIsDeleteConfirmInEdit(false);
   };
 
+  const handleDragStart = (
+    event: React.DragEvent<HTMLDivElement>,
+    component: ComponentInitType,
+  ) => {
+    const { type, data, name } = component;
+    event.dataTransfer.setData(
+      "componentData",
+      JSON.stringify({
+        type,
+        data,
+        name: `${getMediaNameDefault(type)} ${name}`,
+        height: 12,
+        width: 3,
+      }),
+    );
+    event.dataTransfer.effectAllowed = "move";
+  };
+
   return (
     <div className="flex flex-col h-full">
       {/* Thanh Tìm Kiếm */}
@@ -510,6 +530,19 @@ const MediaComponent: React.FC = () => {
                 key={media.id}
                 className="relative cursor-pointer"
                 onClick={() => openEditPopup(media)}
+                onDragStart={(e) => {
+                  const detectType = getMediaType(media.type); // mimetype to type.
+                  handleDragStart(e, {
+                    type: detectType,
+                    data: {
+                      src: media.url,
+                      ...(detectType === "image" && { objectFit: "contain" }),
+                    },
+                    name: media.name,
+                    height: 12,
+                    width: 3,
+                  });
+                }}
               >
                 {/* Container cho media */}
                 <div className="relative aspect-square overflow-hidden rounded-md">
@@ -522,7 +555,7 @@ const MediaComponent: React.FC = () => {
                         width: "100%",
                         height: "100%",
                       }}
-                      className="object-cover rounded-md pointer-events-none"
+                      className="object-cover rounded-md"
                       loading="lazy"
                       placeholder="blur"
                       blurDataURL={`data:image/svg+xml;base64,${btoa(`
@@ -535,7 +568,7 @@ const MediaComponent: React.FC = () => {
                     />
                   ) : media.type.startsWith("video/") ? (
                     <video
-                      className="w-full h-full object-cover rounded-md pointer-events-none"
+                      className="w-full h-full object-cover rounded-md"
                       src={media.url}
                       muted
                       loop
@@ -545,7 +578,7 @@ const MediaComponent: React.FC = () => {
                       Your browser does not support the video tag.
                     </video>
                   ) : media.type.startsWith("audio/") ? (
-                    <div className="flex items-center justify-center h-full bg-gray-100 pointer-events-none">
+                    <div className="flex items-center justify-center h-full bg-gray-100 ">
                       <audio controls className="w-full">
                         <source src={media.url} type={media.type} />
                         Your browser does not support the audio element.

@@ -22,3 +22,20 @@ export const deleteAndGetNextItem = (items: Page[], idToDelete: string) => {
 
   return { newItems, nextId };
 };
+
+export const getMediaType = (mimeType: string) => {
+  return mimeType.startsWith("image")
+    ? "image"
+    : mimeType.startsWith("video")
+      ? "video"
+      : "audio";
+};
+
+export const getMediaNameDefault = (type: string) => {
+  const name: Record<string, string> = {
+    video: "Đoạn phim",
+    audio: "Âm thanh",
+    image: "Hình ảnh",
+  };
+  return name[type] || "Không xác định";
+};

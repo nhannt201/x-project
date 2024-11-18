@@ -1,5 +1,6 @@
 // src/lib/redis.ts
 import Redis from "ioredis";
+import { DEFAULT_EXPIRES_IN } from "@/utils/constant";
 export const cacheKey = "next";
 const redis = new Redis({
   host: process.env.REDIS_HOST || "127.0.0.1",
@@ -28,7 +29,7 @@ export const getKey = async (key: string) => {
 export const setKey = async (
   key: string,
   data: string | object,
-  ex: number = 3600,
+  ex: number = DEFAULT_EXPIRES_IN,
 ) => {
   const customKey = `${cacheKey}:${key}`;
   return redis.set(customKey, JSON.stringify(data), "EX", ex);

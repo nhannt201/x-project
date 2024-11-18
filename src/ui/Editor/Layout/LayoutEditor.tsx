@@ -231,7 +231,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const newComponent: ComponentType = {
       id,
       type,
-      name: `${_upperFirst(name || type)} ${countTypeIndex + 1}`,
+      name: `${_upperFirst(name?.length ? name : type)} ${countTypeIndex + 1}`,
       data,
       layout: {
         i: id,
@@ -244,6 +244,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       },
     };
     debouncedUpdateComponents([...components, newComponent]);
+    setClickComp(id);
   };
 
   const handleBackgroundClick = (e: React.MouseEvent) => {

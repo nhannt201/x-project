@@ -5,6 +5,7 @@ import { MyMediaType } from "@/types/media";
 import _last from "lodash/last";
 import _split from "lodash/split";
 import { getSignedUrlForPrivateFile } from "@/services/s3Services";
+import { DEFAULT_EXPIRES_IN } from "@/utils/constant";
 
 export async function geMyMedia(): Promise<MyMediaType> {
   const user = await getUserBasics();
@@ -30,9 +31,9 @@ export async function geMyMedia(): Promise<MyMediaType> {
         id: m.id,
         alternativeText: m.alternativeText,
         caption: m.caption,
-        url: await getTempMediaUrl(m.url),
+        url: await getTempMediaUrl(m.url, 1800),
         thumbnail: m.formats?.thumbnail?.url
-          ? await getTempMediaUrl(m.formats.thumbnail.url)
+          ? await getTempMediaUrl(m.formats.thumbnail.url, 1800)
           : undefined,
         name: m.name,
         type: m.mime,
@@ -48,9 +49,10 @@ export async function geMyMedia(): Promise<MyMediaType> {
 
 export async function getTempMediaUrl(
   url: string | undefined,
+  expiresIn: number = DEFAULT_EXPIRES_IN,
 ): Promise<string> {
   const key = _last(_split(url, "/"));
   if (!url || !key) return "#";
 
-  return getSignedUrlForPrivateFile(key);
+  return getSignedUrlForPrivateFile(key, expiresIn);
 }

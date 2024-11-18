@@ -13,7 +13,6 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     hoverBackgroundColor,
     backgroundColor,
     priority,
-    src,
     objectFit,
   } = data as ImageType;
   const [isWidthAuto, setIsWidthAuto] = useState<boolean>(

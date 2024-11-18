@@ -130,3 +130,5 @@ export const DEFAULT_FREE_PLAN: PlanUpgradeResponse = {
     seoTools: false, // Không hỗ trợ SEO
   },
 };
+
+export const DEFAULT_EXPIRES_IN = 3600; // 1h
