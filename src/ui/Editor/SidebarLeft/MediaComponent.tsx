@@ -33,6 +33,7 @@ const MediaComponent: React.FC = () => {
   const itemsPerLoad = 8;
   const [isDragging, setIsDragging] = useState(false);
   const setMessage = useMessageStore((state) => state.setMessage);
+  const message = useMessageStore((state) => state.message);
   const setShowPopup = useCommonState((state) => state.setShowPopup);
   const totalUsedStorage = (usedStorage / totalStorage) * 100;
   const { mediaData } = useProjectContext();
@@ -269,6 +270,8 @@ const MediaComponent: React.FC = () => {
   };
 
   useEffect(() => {
+    if (message.shownBackdrop) return;
+
     const handlePasteEvent = (e: ClipboardEvent) => {
       handlePaste(e);
     };
@@ -537,6 +540,7 @@ const MediaComponent: React.FC = () => {
                       muted
                       loop
                       preload="metadata"
+                      controls={false}
                     >
                       Your browser does not support the video tag.
                     </video>

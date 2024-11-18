@@ -91,7 +91,6 @@ export const WEB_TYPES = {
 export const allowedFileTypes = [
   "image/png",
   "image/jpeg",
-  "image/svg+xml",
   "image/x-icon",
   "video/mp4",
   "audio/mpeg",
@@ -103,7 +102,6 @@ export const allowedExtensions = [
   ".png",
   ".jpg",
   ".jpeg",
-  ".svg",
   ".ico",
   ".mp4",
   ".mp3",

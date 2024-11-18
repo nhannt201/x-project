@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "cdn.uyu.vn",
+        hostname: "*.uyu.vn",
         port: "",
         pathname: "**",
       },

@@ -43,6 +43,7 @@ const Header: FC<HeaderProps> = ({
   const initialize = useProjectSettingsStore((state) => state.initialize);
   const setMessage = useMessageStore((state) => state.setMessage);
   const setShowPopup = useCommonState((state) => state.setShowPopup);
+  const isShowPopup = useCommonState((state) => state.isShowPopup);
 
   const pageListOptions = pageList.map((page) => ({
     value: page.documentId,
@@ -82,8 +83,6 @@ const Header: FC<HeaderProps> = ({
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey) {
-        if (showPreview || isSettingsOpen) return;
-
         switch (event.key) {
           case "s":
             handleSave();
@@ -98,13 +97,13 @@ const Header: FC<HeaderProps> = ({
   );
 
   useEffect(() => {
-    if (showPreview) return;
+    if (showPreview || isSettingsOpen || isShowPopup) return;
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [handleKeyDown, showPreview]);
+  }, [handleKeyDown, showPreview, isSettingsOpen, isShowPopup]);
 
   const [isProcessing, setIsProcessing] = useState(false);
 

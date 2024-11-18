@@ -170,6 +170,7 @@ export function createSelectionGroup(
     id,
     type: "group",
     layout: groupLayout,
+    name: `Nhóm ${multiSelectedComponents.length} thành phần`,
     data: {
       data: selectedComponents,
       layout: groupLayout,
@@ -184,11 +185,12 @@ export const createUngroupItems = (selectedGroup: ComponentType) => {
   const newX = newGroupLayout.x - oldLayoutGroup.x;
   const newY = newGroupLayout.y - oldLayoutGroup.y;
   return groupedItems.map((i) => {
-    const { id, type, data, layout } = i;
+    const { id, type, data, layout, name } = i;
     return {
       id,
       type,
       data,
+      name,
       layout: {
         ...layout,
         x: layout.x + newX,

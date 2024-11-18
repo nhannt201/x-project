@@ -21,6 +21,7 @@ import _truncate from "lodash/truncate";
 import { ListProject, Project, ProjectConfig } from "@/types/project";
 import { ImageData } from "@/types/strapi";
 import _sum from "lodash/sum";
+import { getTempMediaUrl } from "@/app/actions/mediaActions";
 
 function convertProjectClient(projects: Project[]) {
   if (_isEmpty(projects)) {
@@ -28,6 +29,7 @@ function convertProjectClient(projects: Project[]) {
   }
 
   return projects.map(async (project) => {
+    const getCoverLink = await getTempMediaUrl(project.cover?.url);
     return {
       documentId: project.documentId,
       domain: project.domain,
@@ -39,7 +41,7 @@ function convertProjectClient(projects: Project[]) {
       default_page: {
         documentId: project.default_page.documentId,
       },
-      cover: project.cover?.url || "",
+      cover: getCoverLink || "",
       is_published: project.is_published,
     };
   });

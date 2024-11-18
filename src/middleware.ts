@@ -29,15 +29,15 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  const isCdnSubdomain = isDev
-    ? hostWithoutPort === "cdn.localhost"
-    : hostWithoutPort === `cdn.${mainDomain}`;
-
-  if (isCdnSubdomain) {
-    const url = request.nextUrl.clone();
-    url.pathname = `/cdn-handler${pathname}`;
-    return NextResponse.rewrite(url);
-  }
+  // const isCdnSubdomain = isDev
+  //   ? hostWithoutPort === "cdn.localhost"
+  //   : hostWithoutPort === `cdn.${mainDomain}`;
+  //
+  // if (isCdnSubdomain) {
+  //   const url = request.nextUrl.clone();
+  //   url.pathname = `/cdn-handler${pathname}`;
+  //   return NextResponse.rewrite(url);
+  // }
 
   const isMainDomain = hostWithoutPort === mainDomain;
   if (!isMainDomain) {

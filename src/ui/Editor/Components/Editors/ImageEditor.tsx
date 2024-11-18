@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { ImageType } from "@/types/layout";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
+import PopupSelectMedia from "@/ui/Editor/Modal/PopupSelectMedia";
 
 const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   const {
@@ -21,6 +22,8 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   const [isHeightAuto, setIsHeightAuto] = useState<boolean>(
     customHeight === "auto" || customHeight === undefined,
   );
+
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
 
   const debounceChange = useCallback(
     debounce((property: keyof ImageType, value: string | number | boolean) => {
@@ -100,24 +103,28 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     updateData({ priority: checked });
   };
 
+  const handleOpenPopup = () => {
+    setIsPopupOpen(true);
+  };
+
+  const handleClosePopup = () => {
+    setIsPopupOpen(false);
+  };
+
+  const handleSelectFile = (fileUrl: string) => {
+    debounceChange("src", fileUrl);
+  };
+
   return (
     <div className="space-y-4">
       {/* Chỉnh sửa URL Hình Ảnh */}
       <div>
-        <label className="block text-sm font-medium text-gray-700">
-          URL Hình Ảnh:
-        </label>
-        <input
-          type="text"
-          name="src"
-          value={src || ""}
-          onChange={(e) => {
-            const value = e.target.value || "";
-            debounceChange("src", value);
-          }}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-          placeholder="Nhập URL hình ảnh..."
-        />
+        <button
+          onClick={handleOpenPopup}
+          className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+        >
+          Chọn ảnh mới
+        </button>
       </div>
 
       {/* Chỉnh sửa Object Fit */}
@@ -277,6 +284,14 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           thiện trải nghiệm người dùng.
         </p>
       </div>
+
+      {/* PopupSelectMedia Component */}
+      <PopupSelectMedia
+        isOpen={isPopupOpen}
+        onClose={handleClosePopup}
+        mediaType="image" // Specify the desired media type here: "image" | "video" | "audio"
+        onSelect={handleSelectFile}
+      />
     </div>
   );
 };
