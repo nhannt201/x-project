@@ -23,7 +23,6 @@ import { ListProject, Project, ProjectConfig } from "@/types/project";
 import { ImageData } from "@/types/strapi";
 import _sum from "lodash/sum";
 import { getTempMediaUrl, publishMediaOnWeb } from "@/app/actions/mediaActions";
-import _head from "lodash/head";
 
 function convertProjectClient(projects: Project[]) {
   if (_isEmpty(projects)) {
