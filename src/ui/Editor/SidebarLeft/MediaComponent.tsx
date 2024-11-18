@@ -535,7 +535,8 @@ const MediaComponent: React.FC = () => {
                   handleDragStart(e, {
                     type: detectType,
                     data: {
-                      src: media.url,
+                      hashName: media.hashName,
+                      alt: media.alternativeText ?? media.name,
                       ...(detectType === "image" && { objectFit: "contain" }),
                     },
                     name: media.name,

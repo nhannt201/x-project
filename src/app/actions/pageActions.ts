@@ -11,6 +11,10 @@ import { PageSettings } from "@/types/settings";
 import { uploadFileStrapi } from "@/services/uploadService";
 import _isEmpty from "lodash/isEmpty";
 import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
+import {
+  publishMediaOnPage,
+  unPublishMediaOnPage,
+} from "@/app/actions/mediaActions";
 
 export async function duplicatePageAction({
   projectId,
@@ -149,22 +153,58 @@ export async function publishPageAction(
   projectId: string,
   status: boolean,
 ) {
-  //todo: check dung page cua minh.
-  if (status) {
-    await updatePage(
-      pageId,
-      projectId,
-      { is_published: true, is_draft: false },
-      "published",
-    );
-  } else {
-    const objectUpdate = { is_published: false, is_draft: true };
-    await updatePage(pageId, projectId, objectUpdate, "published");
-    await updatePage(pageId, projectId, objectUpdate, "draft");
-  }
-  await updateProject(projectId, { is_published: true });
+  try {
+    // todo: kiểm tra quyền sở hữu của trang (page).
 
-  return { status: true, message: "Đã cập nhật trang!" };
+    const params = {
+      populate: { published_media: true },
+    };
+
+    // Lấy dữ liệu của trang
+    const pageData = await getPage(pageId, params);
+    if (!pageData) {
+      throw new Error(`Không tìm thấy dữ liệu cho trang với ID: ${pageId}`);
+    }
+
+    if (status) {
+      // Xuất bản media liên quan đến trang
+      const mediaPublishedIds = await publishMediaOnPage(pageData.data);
+
+      // Cập nhật trạng thái của trang
+      await updatePage(
+        pageId,
+        projectId,
+        {
+          is_published: true,
+          is_draft: false,
+          published_media: mediaPublishedIds,
+        },
+        "published",
+      );
+    } else {
+      const objectUpdate = {
+        is_published: false,
+        is_draft: true,
+        published_media: [],
+      };
+
+      // Gỡ xuất bản media liên quan đến trang
+      await unPublishMediaOnPage(pageData.data.published_media);
+
+      // Cập nhật trạng thái của trang
+      await updatePage(pageId, projectId, objectUpdate, "published");
+      await updatePage(pageId, projectId, objectUpdate, "draft");
+    }
+
+    // Cập nhật trạng thái của dự án
+    await updateProject(projectId, { is_published: true });
+
+    return { status: true };
+  } catch (error) {
+    throw new Error(
+      "Đã xảy ra lỗi, không thể thực hiện yêu cầu của bạn ngay bây giờ. Vui lòng thử lại sau.",
+    );
+  }
 }
 
 interface FileItem {

@@ -150,12 +150,13 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
   }
 
   const pageOptions = convertPageOptions(page_layouts);
-
+  const baseCDNUrl = process.env.CDN_URL! + "/" + process.env.S3_BUCKET_NAME!;
   return (
     <LayoutPublish
       components={pageData.data}
       pageData={pageData}
       pageOptions={pageOptions}
+      baseCDNUrl={baseCDNUrl}
     />
   );
 };

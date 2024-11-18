@@ -13,7 +13,7 @@ interface PopupSelectMediaProps {
   isOpen: boolean;
   onClose: () => void;
   mediaType: "image" | "video" | "audio"; // Specify the media type
-  onSelect: (fileUrl: string) => void;
+  onSelect: (selectedValue: string, isHashName: boolean) => void;
 }
 
 const PopupSelectMedia: React.FC<PopupSelectMediaProps> = ({
@@ -181,10 +181,10 @@ const PopupSelectMedia: React.FC<PopupSelectMediaProps> = ({
 
   const handleSelect = () => {
     if (activeTab === "internal" && selectedInternalMedia) {
-      onSelect(selectedInternalMedia.url);
+      onSelect(selectedInternalMedia.hashName, true);
       onClose();
     } else if (activeTab === "pexels" && selectedPexelsImage) {
-      onSelect(selectedPexelsImage.full);
+      onSelect(selectedPexelsImage.full, false);
       onClose();
     } else {
       setMessage({

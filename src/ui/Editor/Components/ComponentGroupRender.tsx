@@ -8,12 +8,12 @@ import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 type GroupRenderProps = {
   component: ComponentType;
   pageOptions: PageOption[];
-  isEditMode?: boolean;
+  baseCDNUrl?: string;
 };
 export default function ComponentGroupRender({
   pageOptions,
   component,
-  isEditMode = false,
+  baseCDNUrl,
 }: GroupRenderProps) {
   const { data } = component;
   const { data: currentLayout, layout: fixedLayout } = data as GroupItemData;
@@ -48,13 +48,13 @@ export default function ComponentGroupRender({
             <ComponentGroupRender
               pageOptions={pageOptions}
               component={comp}
-              isEditMode={isEditMode}
+              baseCDNUrl={baseCDNUrl}
             />
           ) : (
             <ComponentRenderer
               component={comp}
               pageOptions={pageOptions}
-              isEditMode={isEditMode}
+              baseCDNUrl={baseCDNUrl}
             />
           )}
         </div>

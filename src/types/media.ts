@@ -45,6 +45,7 @@ export type MediaType = {
   alternativeText: string | null;
   caption: string | null;
   url: string;
+  hashName: string;
   thumbnail: string | undefined;
   name: string;
   type: string;

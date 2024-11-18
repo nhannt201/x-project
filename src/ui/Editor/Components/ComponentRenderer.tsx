@@ -15,6 +15,7 @@ type ComponentRendererProps = {
   isEditPopup?: boolean;
   containerWidth?: number;
   pageOptions: PageOption[];
+  baseCDNUrl?: string;
 };
 
 const ComponentRenderer: React.FC<ComponentRendererProps> = ({
@@ -23,6 +24,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   isEditPopup = false,
   containerWidth = 0,
   pageOptions,
+  baseCDNUrl,
 }) => {
   const { data, layout, type } = component;
   const renderComponent = () => {
@@ -34,7 +36,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       case "shape":
         return <ShapeRenderer data={data} />;
       case "image":
-        return <ImageRenderer data={data} />;
+        return <ImageRenderer data={data} baseCDNUrl={baseCDNUrl} />;
       case "line":
         return <LineRenderer data={data} />;
       // Thêm các case khác cho các component khác

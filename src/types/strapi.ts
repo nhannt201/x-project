@@ -18,7 +18,7 @@ export interface PopulateOptions {
 export type Populate =
   | string
   | {
-      [key: string]: PopulateOptions;
+      [key: string]: PopulateOptions | boolean;
     };
 
 export interface StrapiParams {

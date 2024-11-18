@@ -4,7 +4,7 @@ import EditorPageSkeleton from "@/ui/Editor/EditorPageSkeleton";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import EditorWrapper from "@/ui/Editor/EditorWrapper";
-import { geMyMedia } from "@/app/actions/mediaActions";
+import { getMyMedia } from "@/app/actions/mediaActions";
 
 export const experimental_ppr = true;
 
@@ -32,7 +32,7 @@ async function Editor({
     notFound();
   }
 
-  const userMedia = await geMyMedia();
+  const userMedia = await getMyMedia();
 
   return (
     <Suspense fallback={<EditorPageSkeleton />}>

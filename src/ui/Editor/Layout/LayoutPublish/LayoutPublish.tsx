@@ -50,12 +50,14 @@ type PreviewProps = {
   components: LayoutResponsive;
   pageData: Page;
   pageOptions: PageOption[];
+  baseCDNUrl: string;
 };
 
 const LayoutPublish: React.FC<PreviewProps> = ({
   components,
   pageData,
   pageOptions,
+  baseCDNUrl,
 }) => {
   const {
     height: layoutHeight,
@@ -150,11 +152,13 @@ const LayoutPublish: React.FC<PreviewProps> = ({
                     <ComponentGroupRender
                       component={comp}
                       pageOptions={pageOptions}
+                      baseCDNUrl={baseCDNUrl}
                     />
                   ) : (
                     <ComponentRenderer
                       component={comp}
                       pageOptions={pageOptions}
+                      baseCDNUrl={baseCDNUrl}
                     />
                   )}
                 </div>

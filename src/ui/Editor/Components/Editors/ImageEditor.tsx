@@ -6,6 +6,7 @@ import PopupSelectMedia from "@/ui/Editor/Modal/PopupSelectMedia";
 
 const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   const {
+    alt,
     customWidth,
     customHeight,
     borderRadius,
@@ -110,13 +111,16 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     setIsPopupOpen(false);
   };
 
-  const handleSelectFile = (fileUrl: string) => {
-    debounceChange("src", fileUrl);
+  const handleSelectFile = (selectedValue: string, isHashName: boolean) => {
+    if (isHashName) {
+      updateData({ hashName: selectedValue, src: undefined });
+    } else {
+      updateData({ src: selectedValue, hashName: undefined });
+    }
   };
 
   return (
     <div className="space-y-4">
-      {/* Chỉnh sửa URL Hình Ảnh */}
       <div>
         <button
           onClick={handleOpenPopup}
@@ -145,6 +149,24 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           <option value="none">Không (None)</option>
           <option value="scale-down">Thu nhỏ (Scale Down)</option>
         </select>
+      </div>
+
+      {/* Alternative Text */}
+      <div>
+        <label htmlFor="alternativeText" className="block text-gray-700">
+          Văn bản thay thế
+        </label>
+        <input
+          type="text"
+          id="alternativeText"
+          name="alternativeText"
+          value={alt ?? ""}
+          onChange={(e) => {
+            updateData({ alt: e.target.value });
+          }}
+          className="mt-1 w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          maxLength={300}
+        />
       </div>
 
       {/* Chỉnh sửa Bo Tròn */}

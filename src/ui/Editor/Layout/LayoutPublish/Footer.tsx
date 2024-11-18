@@ -8,27 +8,10 @@ interface FooterProps {
   pageBgColor: string;
 }
 
-const footerTexts = [
-  "Được xây dựng bởi",
-  "Cung cấp bởi",
-  "Hỗ trợ phát triển từ",
-  "Được vận hành bởi",
-  "Được phát triển từ",
-  "Khởi tạo bởi",
-  "Powered by",
-  "Tạo bởi",
-  "Tạo miễn phí từ",
-  "Quản lý bởi",
-];
-
 const anchorTexts = [
-  "UYU - Tạo website miễn phí",
-  "Nền tảng thiết kế web miễn phí UYU",
-  "UYU - Công cụ tạo web kéo thả",
-  "Trình tạo trang web tùy chỉnh UYU",
-  "UYU - Giải pháp tạo web kéo thả",
-  "UYU",
-  "UYU - Biến ý tưởng thành web nhanh chóng",
+  "UYU - Trình tạo website tùy chỉnh",
+  "Trang này được tạo miễn phí từ UYU",
+  "Trang này được quản lý bởi UYU",
 ];
 
 /**
@@ -80,18 +63,14 @@ function getFooterColors(bgColor: string): {
 const Footer: React.FC<FooterProps> = ({ pageBgColor }) => {
   const [isReportModalOpen, setReportModalOpen] = useState(false);
   const [footerText, setFooterText] = useState<string>("");
-  const [anchorText, setAnchorText] = useState<string>("");
   const [colors, setColors] = useState<{ bgFooter: string; textColor: string }>(
     { bgFooter: "#ffffff", textColor: "#000000" },
   );
 
   useEffect(() => {
-    const randomText =
-      footerTexts[Math.floor(Math.random() * footerTexts.length)];
     const randomAnchor =
       anchorTexts[Math.floor(Math.random() * anchorTexts.length)];
-    setFooterText(randomText);
-    setAnchorText(randomAnchor);
+    setFooterText(randomAnchor);
     setColors(getFooterColors(pageBgColor));
   }, [pageBgColor]);
 
@@ -104,7 +83,7 @@ const Footer: React.FC<FooterProps> = ({ pageBgColor }) => {
         {footerText && (
           <>
             <Link href="https://uyu.vn" rel="nofollow" passHref>
-              {footerText} <span className="cursor-pointer">{anchorText}</span>
+              <span className="cursor-pointer">{footerText}</span>
             </Link>
             <span>|</span>
           </>

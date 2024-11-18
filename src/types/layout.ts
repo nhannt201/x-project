@@ -42,6 +42,8 @@ export type ComponentType = {
 
 export type ImageType = {
   src?: string;
+  hashName?: string;
+  alt?: string | null;
   objectFit?: "fill" | "contain" | "cover" | "none" | "scale-down";
   customWidth?: number | "auto";
   customHeight?: number | "auto";
