@@ -1,3 +1,4 @@
+"use server";
 import { ProjectParams } from "@/types/project";
 import strapiApi from "../lib/strapiApi";
 import { notFound } from "next/navigation";

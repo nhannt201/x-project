@@ -1,12 +1,11 @@
 "use server";
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from "axios";
 import strapiApi from "../lib/strapiApi";
 import { PaymentInvoice } from "@/types/payment";
 import { getInvoice } from "@/app/actions/paymentActions";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
-import { delAll } from "@/lib/redis";
+import { deleteUserCache } from "@/services/userServices";
 
 // Dùng SePay Payment.
 export async function getConfirmPayment(paymentId: string) {
@@ -15,8 +14,7 @@ export async function getConfirmPayment(paymentId: string) {
 
   const { hasPaid } = await getInvoice(paymentId);
   if (token && hasPaid) {
-    const pattern = `user:${token}:*`;
-    await delAll(pattern);
+    await deleteUserCache();
   }
   return hasPaid;
 }
@@ -54,14 +52,14 @@ export const updatePaymentOrder = async (
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
 
+  if (!token) return null;
+
   const response = await strapiApi.put(`/history-payments/${documentId}`, {
     data: posts,
   });
 
-  if (token) {
-    const pattern = `user:${token}:*`;
-    await delAll(pattern);
-  }
+  await deleteUserCache();
+
   return response.data;
 };
 
