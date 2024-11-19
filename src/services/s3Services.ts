@@ -11,6 +11,7 @@ import { NodeHttpHandler } from "@smithy/node-http-handler";
 import { DEFAULT_EXPIRES_IN } from "@/utils/constant";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { checkIsValidMyFile } from "@/app/actions/mediaActions";
 
 // Khởi tạo S3Client một lần để tái sử dụng
 const s3Client = new S3Client({
@@ -65,6 +66,11 @@ export const getSignedUrlForPrivateFile = async (
 
   if (!token) {
     return null;
+  }
+
+  const isValidFile = await checkIsValidMyFile(fileKey);
+  if (!isValidFile) {
+    throw new Error("Bạn không có quyền thực hiện thao tác này!");
   }
 
   const params = {

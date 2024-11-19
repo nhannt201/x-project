@@ -4,6 +4,7 @@ import TextRenderer from "./Renders/TextRenderer";
 import ButtonRenderer from "./Renders/ButtonRenderer";
 import ShapeRenderer from "./Renders/ShapeRenderer";
 import ImageRenderer from "./Renders/ImageRenderer";
+import VideoRenderer from "./Renders/VideoRenderer";
 import LineRenderer from "./Renders/LineRenderer";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 import AnimatedFlowRender from "./AnimatedFlowRender";
@@ -38,6 +39,14 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         return <ShapeRenderer data={data} />;
       case "image":
         return <ImageRenderer data={data} baseCDNUrl={baseCDNUrl} />;
+      case "video":
+        return (
+          <VideoRenderer
+            data={data}
+            baseCDNUrl={baseCDNUrl}
+            isEditMode={isEditMode}
+          />
+        );
       case "line":
         return <LineRenderer data={data} />;
       case "group": //Component dac biet.

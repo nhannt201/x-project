@@ -1,7 +1,15 @@
 import { ComponentType, ImageType, LayoutResponsive } from "@/types/layout";
 
+type HashDataType = {
+  hashName?: string;
+};
+
 function isImageComponent(item: ComponentType) {
-  return item.type === "image" && item.data;
+  return (
+    (item.type === "image" && item.data) ||
+    (item.type === "video" && item.data) ||
+    (item.type === "audio" && item.data)
+  );
 }
 
 export function extractHashNames(obj: LayoutResponsive): string[] {
@@ -13,7 +21,7 @@ export function extractHashNames(obj: LayoutResponsive): string[] {
     } else if (typeof item === "object" && item !== null) {
       const comp = item as ComponentType;
       if (isImageComponent(comp)) {
-        const hashName = (comp.data as ImageType).hashName;
+        const hashName = (comp.data as HashDataType).hashName;
         if (hashName && hashName.length > 0) hashNames.push(hashName);
       }
 

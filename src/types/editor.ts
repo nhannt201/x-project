@@ -22,4 +22,5 @@ export type EditorComponentProps = {
 export type RenderComponentProps = {
   data: ComponentData;
   baseCDNUrl?: string;
+  isEditMode?: boolean;
 };

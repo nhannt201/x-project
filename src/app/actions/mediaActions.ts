@@ -77,7 +77,7 @@ async function getUserUploadedMedia() {
   return uploaded_media;
 }
 
-async function checkIsValidMyFile(hashName: string) {
+export async function checkIsValidMyFile(hashName: string) {
   const uploaded_media = await getUserUploadedMedia();
   const isValidMedia = uploaded_media.find((m) => m.hash + m.ext !== hashName);
   return Boolean(isValidMedia);
