@@ -43,7 +43,7 @@ const Popup: React.FC<PopupProps> = ({
 
   const [isVerticalLayout, setIsVerticalLayout] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
-
+  const isGroupComponent = selectedComp?.type === "group";
   const [activeTab, setActiveTab] = useState<
     "general" | "flow" | "effect" | "advanced"
   >("general");
@@ -53,7 +53,7 @@ const Popup: React.FC<PopupProps> = ({
     if (isPopupOpen) {
       setIsVerticalLayout(false);
       setIsFullScreen(false);
-      setActiveTab("general");
+      setActiveTab(isGroupComponent ? "flow" : "general");
     }
   }, [isPopupOpen]);
 
@@ -189,16 +189,18 @@ const Popup: React.FC<PopupProps> = ({
                 {/* Tabs */}
                 <div className="mb-4 border-b border-gray-200">
                   <nav className="flex space-x-4">
-                    <button
-                      className={`px-3 py-2 font-medium text-sm ${
-                        activeTab === "general"
-                          ? "border-b-2 border-blue-500 text-blue-600"
-                          : "text-gray-500 hover:text-gray-700"
-                      }`}
-                      onClick={() => setActiveTab("general")}
-                    >
-                      Chung
-                    </button>
+                    {!isGroupComponent && (
+                      <button
+                        className={`px-3 py-2 font-medium text-sm ${
+                          activeTab === "general"
+                            ? "border-b-2 border-blue-500 text-blue-600"
+                            : "text-gray-500 hover:text-gray-700"
+                        }`}
+                        onClick={() => setActiveTab("general")}
+                      >
+                        Chung
+                      </button>
+                    )}
                     <button
                       className={`px-3 py-2 font-medium text-sm ${
                         activeTab === "flow"
@@ -234,7 +236,7 @@ const Popup: React.FC<PopupProps> = ({
 
                 {/* Tab Content */}
                 <div className="flex-1 overflow-y-auto p-6">
-                  {activeTab === "general" && (
+                  {activeTab === "general" && !isGroupComponent && (
                     <ComponentEditor
                       component={selectedCompTemp}
                       editComponent={(newProps) => {

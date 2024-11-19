@@ -150,19 +150,11 @@ const LayoutPublish: React.FC<PreviewProps> = ({
             >
               {currentLayout.map((comp) => (
                 <div key={comp.id}>
-                  {comp.type === "group" ? (
-                    <ComponentGroupRender
-                      component={comp}
-                      pageOptions={pageOptions}
-                      baseCDNUrl={baseCDNUrl}
-                    />
-                  ) : (
-                    <ComponentRenderer
-                      component={comp}
-                      pageOptions={pageOptions}
-                      baseCDNUrl={baseCDNUrl}
-                    />
-                  )}
+                  <ComponentRenderer
+                    component={comp}
+                    pageOptions={pageOptions}
+                    baseCDNUrl={baseCDNUrl}
+                  />
                 </div>
               ))}
             </GridLayout>

@@ -9,6 +9,7 @@ type GroupRenderProps = {
   component: ComponentType;
   pageOptions: PageOption[];
   baseCDNUrl?: string;
+  isEditMode?: boolean;
 };
 export default function ComponentGroupRender({
   pageOptions,
@@ -44,19 +45,11 @@ export default function ComponentGroupRender({
     >
       {currentLayout.map((comp) => (
         <div key={comp.id}>
-          {comp.type === "group" ? (
-            <ComponentGroupRender
-              pageOptions={pageOptions}
-              component={comp}
-              baseCDNUrl={baseCDNUrl}
-            />
-          ) : (
-            <ComponentRenderer
-              component={comp}
-              pageOptions={pageOptions}
-              baseCDNUrl={baseCDNUrl}
-            />
-          )}
+          <ComponentRenderer
+            component={comp}
+            pageOptions={pageOptions}
+            baseCDNUrl={baseCDNUrl}
+          />
         </div>
       ))}
     </GridLayout>

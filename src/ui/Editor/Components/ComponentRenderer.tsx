@@ -8,6 +8,7 @@ import LineRenderer from "./Renders/LineRenderer";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 import AnimatedFlowRender from "./AnimatedFlowRender";
 import { PageOption } from "@/types/page";
+import ComponentGroupRender from "@/ui/Editor/Components/ComponentGroupRender";
 
 type ComponentRendererProps = {
   component: ComponentType;
@@ -39,7 +40,14 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         return <ImageRenderer data={data} baseCDNUrl={baseCDNUrl} />;
       case "line":
         return <LineRenderer data={data} />;
-      // Thêm các case khác cho các component khác
+      case "group": //Component dac biet.
+        return (
+          <ComponentGroupRender
+            component={component}
+            pageOptions={pageOptions}
+            baseCDNUrl={baseCDNUrl}
+          />
+        );
       default:
         return <div>Cannot render this component</div>;
     }

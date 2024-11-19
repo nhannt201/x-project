@@ -41,7 +41,7 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
         return <LineEditor data={data} updateData={updateData} />;
       // Thêm các case khác cho các component khác
       default:
-        return <div>No editor available for this component</div>;
+        return <div>Bạn không thể chỉnh sửa thành phần này!</div>;
     }
   };
 

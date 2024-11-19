@@ -72,7 +72,7 @@ export async function generateMetadata({
     });
   }
 
-  const url = `https://${subdomain}${path === "/" ? "" : (path ?? "")}`;
+  const url = `https://${isSubdomain ? subdomain + "." + process.env.MAIN_DOMAIN : subdomain}${path === "/" ? "" : (path ?? "")}`;
 
   const icon = [];
   if (favicon?.hash) {

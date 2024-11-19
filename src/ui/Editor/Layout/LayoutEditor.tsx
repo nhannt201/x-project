@@ -524,9 +524,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     >
       {comp.type === "group" ? (
         <ComponentGroupRender
-          pageOptions={pageOptions}
           component={comp}
           isEditMode={!isPreview}
+          pageOptions={pageOptions}
         />
       ) : (
         <ComponentRenderer
