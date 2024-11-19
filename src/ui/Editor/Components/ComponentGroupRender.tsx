@@ -15,6 +15,7 @@ export default function ComponentGroupRender({
   pageOptions,
   component,
   baseCDNUrl,
+  isEditMode = false,
 }: GroupRenderProps) {
   const { data } = component;
   const { data: currentLayout, layout: fixedLayout } = data as GroupItemData;
@@ -49,6 +50,7 @@ export default function ComponentGroupRender({
             component={comp}
             pageOptions={pageOptions}
             baseCDNUrl={baseCDNUrl}
+            isEditMode={isEditMode}
           />
         </div>
       ))}

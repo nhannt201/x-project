@@ -6,6 +6,7 @@ import ShapeRenderer from "./Renders/ShapeRenderer";
 import ImageRenderer from "./Renders/ImageRenderer";
 import VideoRenderer from "./Renders/VideoRenderer";
 import LineRenderer from "./Renders/LineRenderer";
+import AudioRenderer from "./Renders/AudioRenderer";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 import AnimatedFlowRender from "./AnimatedFlowRender";
 import { PageOption } from "@/types/page";
@@ -42,6 +43,14 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       case "video":
         return (
           <VideoRenderer
+            data={data}
+            baseCDNUrl={baseCDNUrl}
+            isEditMode={isEditMode}
+          />
+        );
+      case "audio":
+        return (
+          <AudioRenderer
             data={data}
             baseCDNUrl={baseCDNUrl}
             isEditMode={isEditMode}

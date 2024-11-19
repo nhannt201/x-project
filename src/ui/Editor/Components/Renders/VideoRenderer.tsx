@@ -10,14 +10,13 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
   isEditMode = false,
 }) => {
   const {
-    src,
     hashName,
-    objectFit,
     borderColor,
     borderThickness,
     customWidth,
     customHeight,
     borderRadius,
+    objectFit,
     controls,
     autoPlay,
     loop,
@@ -32,7 +31,7 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
       : `${customWidth}px`;
   const height =
     customHeight === "auto" || customHeight === undefined
-      ? "100%"
+      ? "auto"
       : `${customHeight}px`;
 
   // Trạng thái cho videoPath, lỗi và loading
@@ -47,14 +46,11 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
     if (baseCDNUrl) {
       if (!(_isEmpty(hashName) || hashName === undefined)) {
         return `${baseCDNUrl}/${hashName}`;
-      } else if (!(_isEmpty(src) || src === undefined)) {
-        return src;
-      } else {
-        return null;
       }
+      return null;
     }
     return videoPathState;
-  }, [baseCDNUrl, hashName, src, videoPathState]);
+  }, [baseCDNUrl, hashName, videoPathState]);
 
   // Hàm fetchVideoPath được định nghĩa với useCallback để có thể gọi lại từ handleError
   const fetchVideoPath = useCallback(async () => {
@@ -65,11 +61,8 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
         // Lấy URL đã ký từ S3 nếu có hashName
         const signedUrl = await getSignedUrlForPrivateFile(hashName);
         setVideoPathState(signedUrl);
-      } else if (!(_isEmpty(src) || src === undefined)) {
-        // Sử dụng src nếu không có hashName
-        setVideoPathState(src);
       } else {
-        // Không có videoPath
+        // Không có hashName, không có videoPath
         setVideoPathState(null);
       }
     } catch {
@@ -79,7 +72,7 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
     } finally {
       setIsLoading(false);
     }
-  }, [hashName, src]);
+  }, [hashName]);
 
   // Sử dụng useEffect chỉ khi không có baseCDNUrl
   useEffect(() => {

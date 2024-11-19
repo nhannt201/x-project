@@ -6,6 +6,7 @@ import ShapeEditor from "./Editors/ShapeEditor";
 import ImageEditor from "./Editors/ImageEditor";
 import LineEditor from "./Editors/LineEditor";
 import VideoEditor from "./Editors/VideoEditor";
+import AudioEditor from "./Editors/AudioEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -42,6 +43,8 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
         return <LineEditor data={data} updateData={updateData} />;
       case "video":
         return <VideoEditor data={data} updateData={updateData} />;
+      case "audio":
+        return <AudioEditor data={data} updateData={updateData} />;
       // Thêm các case khác cho các component khác
       default:
         return <div>Bạn không thể chỉnh sửa thành phần này!</div>;

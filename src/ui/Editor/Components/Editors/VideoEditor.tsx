@@ -17,7 +17,6 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     loop,
     muted,
     priority,
-    alt,
   } = data as VideoType;
 
   const [isWidthAuto, setIsWidthAuto] = useState<boolean>(
@@ -29,8 +28,9 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
 
   const [isPopupOpen, setIsPopupOpen] = useState(false);
 
+  // debounceChange chỉ áp dụng cho borderColor
   const debounceChange = useCallback(
-    debounce((property: keyof VideoType, value: string | number | boolean) => {
+    debounce((property: keyof VideoType, value: string) => {
       updateData({ [property]: value });
     }, 200),
     [updateData],
@@ -64,9 +64,6 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     if (borderColor === undefined || borderColor === null) {
       defaultProps.borderColor = "transparent";
     }
-    if (objectFit === undefined || objectFit === null) {
-      defaultProps.objectFit = "cover";
-    }
     if (controls === undefined || controls === null) {
       defaultProps.controls = true;
     }
@@ -81,6 +78,9 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     }
     if (priority === undefined || priority === null) {
       defaultProps.priority = false;
+    }
+    if (objectFit === undefined || objectFit === null) {
+      defaultProps.objectFit = "cover";
     }
 
     // Cập nhật các thuộc tính mặc định nếu cần
@@ -137,9 +137,7 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
 
   const handleSelectFile = (selectedValue: string, isHashName: boolean) => {
     if (isHashName) {
-      updateData({ hashName: selectedValue, src: undefined });
-    } else {
-      updateData({ src: selectedValue, hashName: undefined });
+      updateData({ hashName: selectedValue });
     }
   };
 
@@ -163,7 +161,7 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           name="objectFit"
           value={objectFit || "cover"}
           onChange={(e) => {
-            debounceChange("objectFit", e.target.value);
+            updateData({ objectFit: e.target.value as VideoType["objectFit"] });
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
         >
@@ -187,10 +185,10 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           onChange={(e) => {
             const value = parseInt(e.target.value);
             if (!isNaN(value)) {
-              debounceChange("borderRadius", value);
+              updateData({ borderRadius: value });
             } else {
               // Nếu người dùng xóa giá trị, đặt borderRadius về mặc định
-              debounceChange("borderRadius", 0);
+              updateData({ borderRadius: 0 });
             }
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
@@ -226,33 +224,15 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           onChange={(e) => {
             const value = parseInt(e.target.value);
             if (!isNaN(value)) {
-              debounceChange("borderThickness", value);
+              updateData({ borderThickness: value });
             } else {
               // Nếu người dùng xóa giá trị, đặt borderThickness về mặc định
-              debounceChange("borderThickness", 0);
+              updateData({ borderThickness: 0 });
             }
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
           min={0}
           placeholder="Nhập độ dày bo viền..."
-        />
-      </div>
-
-      {/* Alternative Text */}
-      <div>
-        <label htmlFor="alternativeText" className="block text-gray-700">
-          Văn bản thay thế
-        </label>
-        <input
-          type="text"
-          id="alt"
-          name="alt"
-          value={alt ?? ""}
-          onChange={(e) => {
-            updateData({ alt: e.target.value });
-          }}
-          className="mt-1 w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          maxLength={300}
         />
       </div>
 
@@ -270,7 +250,7 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
               if (e.target.checked) {
                 handleWidthChange("auto");
               } else {
-                handleWidthChange(100); // Giá trị mặc định khi không tự động
+                handleWidthChange(300); // Giá trị mặc định khi không tự động
               }
             }}
             className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
@@ -286,7 +266,7 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
                 ? ""
                 : typeof customWidth === "number"
                   ? customWidth
-                  : 100
+                  : 300
             }
             onChange={(e) => {
               handleWidthChange(e.target.value);
@@ -313,7 +293,7 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
               if (e.target.checked) {
                 handleHeightChange("auto");
               } else {
-                handleHeightChange(100); // Giá trị mặc định khi không tự động
+                handleHeightChange(50); // Giá trị mặc định khi không tự động
               }
             }}
             className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
@@ -329,7 +309,7 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
                 ? ""
                 : typeof customHeight === "number"
                   ? customHeight
-                  : 100
+                  : 50
             }
             onChange={(e) => {
               handleHeightChange(e.target.value);

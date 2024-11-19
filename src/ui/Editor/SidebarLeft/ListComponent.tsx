@@ -1,5 +1,11 @@
 import React, { useState, useMemo } from "react";
-import { FiFileText, FiSquare, FiImage, FiVideo } from "react-icons/fi";
+import {
+  FiFileText,
+  FiSquare,
+  FiImage,
+  FiVideo,
+  FiMusic,
+} from "react-icons/fi";
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight } from "react-icons/md";
 import { ComponentInitType } from "@/types/layout";
@@ -55,8 +61,14 @@ function ListComponent() {
       width: 4,
       height: 10,
     },
-    // { type: 'video', content: 'Insert Video', icon: <FiVideo />, width: 4, height: 3 },
-    // { type: 'audio', content: 'Insert Audio', icon: <FiMusic />, width: 4, height: 2 },
+    {
+      type: "audio",
+      name: "Đoạn nhạc",
+      data: {},
+      icon: FiMusic,
+      width: 4,
+      height: 3,
+    },
     // { type: 'checkbox', content: 'Checkbox', icon: <FiCheckSquare />, width: 1, height: 1 },
     // { type: 'radio', content: 'Radio Button', icon: <FiRadio />, width: 1, height: 1 },
     // { type: 'heading', subtype: 'h2', content: 'Heading 2', icon: <FaHeading />, width: 4, height: 2 },

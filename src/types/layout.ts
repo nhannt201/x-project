@@ -11,6 +11,7 @@ export interface LayoutResponsive {
 export type ComponentData =
   | ImageType
   | VideoType
+  | AudioType
   | LineType
   | ShapeType
   | TextType
@@ -41,10 +42,22 @@ export type ComponentType = {
   data: ComponentData;
 };
 
-export interface VideoType {
-  src?: string;
+export interface AudioType {
   hashName?: string;
-  alt?: string; // Thay thế cho thuộc tính alt của hình ảnh, nếu cần
+  customWidth?: number | "auto";
+  customHeight?: number | "auto";
+  borderRadius?: number;
+  borderColor?: string;
+  borderThickness?: number;
+  controls?: boolean;
+  autoPlay?: boolean;
+  loop?: boolean;
+  muted?: boolean;
+  priority?: boolean;
+}
+
+export interface VideoType {
+  hashName?: string;
   customWidth?: number | "auto";
   customHeight?: number | "auto";
   borderRadius?: number;
