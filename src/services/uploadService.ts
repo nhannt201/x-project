@@ -334,5 +334,6 @@ export const deleteAnyFileStrapi = async (fileId: number) => {
 const deleteDelayFileStrapi = (fileId: number, delaySecond: number = 0) => {
   setTimeout(async () => {
     await deleteAnyFileStrapi(fileId);
+    console.info(`Đã tự động xóa file ${fileId} sau ${delaySecond} giây.`);
   }, delaySecond * 1000);
 };

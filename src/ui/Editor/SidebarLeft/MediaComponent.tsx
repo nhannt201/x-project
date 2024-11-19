@@ -80,15 +80,15 @@ const MediaComponent: React.FC = () => {
     event: React.DragEvent<HTMLDivElement>,
     component: ComponentInitType,
   ) => {
-    const { type, data, name } = component;
+    const { type, data, name, width, height } = component;
     event.dataTransfer.setData(
       "componentData",
       JSON.stringify({
         type,
         data,
         name: `${getMediaNameDefault(type)} ${name}`,
-        height: 12,
-        width: 3,
+        height,
+        width,
       }),
     );
     event.dataTransfer.effectAllowed = "move";
@@ -136,6 +136,7 @@ const MediaComponent: React.FC = () => {
               <div
                 key={media.id}
                 className="relative cursor-pointer"
+                draggable={true} // Thêm thuộc tính draggable
                 onClick={() => openEditPopup(media)}
                 onDragStart={(e) => {
                   const detectType = getMediaType(media.type);
@@ -145,10 +146,11 @@ const MediaComponent: React.FC = () => {
                       hashName: media.hashName,
                       alt: media.alternativeText ?? media.name,
                       ...(detectType === "image" && { objectFit: "contain" }),
+                      ...(detectType === "audio" && { controls: true }),
                     },
                     name: media.name,
-                    height: 12,
-                    width: 3,
+                    height: detectType === "image" ? 12 : 3, // Tùy chỉnh kích thước nếu cần
+                    width: detectType === "image" ? 3 : 2, // Tùy chỉnh kích thước nếu cần
                   });
                 }}
               >
