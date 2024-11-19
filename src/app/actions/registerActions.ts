@@ -1,6 +1,4 @@
-// src/app/actions/registerActions.ts
-
-"use server";
+import "server-only";
 
 import axios, { AxiosError } from "axios";
 import { cookies } from "next/headers";
@@ -37,12 +35,12 @@ export const registerUser = async (form: RegisterForm) => {
   try {
     // Register user with Strapi, setting username as email
     const response = await axios.post(
-        `${process.env.STRAPI_API_URL}/api/auth/local/register`,
-        {
-          username: form.email, // Set username as email
-          email: form.email,
-          password: form.password,
-        }
+      `${process.env.STRAPI_API_URL}/api/auth/local/register`,
+      {
+        username: form.email, // Set username as email
+        email: form.email,
+        password: form.password,
+      },
     );
 
     const { jwt: strapiToken } = response.data;
@@ -65,7 +63,9 @@ export const registerUser = async (form: RegisterForm) => {
     if (error instanceof AxiosError) {
       console.error(error.response?.data || error.message);
       throw new Error(
-          error.response?.data?.message || error.message || "Registration failed."
+        error.response?.data?.message ||
+          error.message ||
+          "Registration failed.",
       );
     } else if (error instanceof Error) {
       console.error(error.message);

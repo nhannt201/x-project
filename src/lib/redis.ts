@@ -1,4 +1,4 @@
-// src/lib/redis.ts
+import "server-only";
 import Redis from "ioredis";
 import { DEFAULT_EXPIRES_IN } from "@/utils/constant";
 export const cacheKey = "next";

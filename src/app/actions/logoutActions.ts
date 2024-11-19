@@ -1,6 +1,4 @@
-// src/app/actions/logoutActions.ts
-
-"use server";
+import "server-only";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";

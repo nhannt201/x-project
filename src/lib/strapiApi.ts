@@ -1,3 +1,4 @@
+import "server-only";
 import axios from "axios";
 
 const strapiApi = axios.create({

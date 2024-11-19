@@ -1,3 +1,4 @@
+import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { getProjects } from "@/services/projectService";
 import _head from "lodash/head";

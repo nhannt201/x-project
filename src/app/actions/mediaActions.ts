@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 
 import { getUserBasics } from "@/services/userServices";
 import { MediaType, MyMediaType } from "@/types/media";

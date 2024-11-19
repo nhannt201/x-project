@@ -1,5 +1,4 @@
-"use server";
-
+import "server-only";
 import { createPage, getPage, updatePage } from "@/services/pageServices";
 
 import { LayoutResponsive } from "@/types/layout";

@@ -1,3 +1,4 @@
+import "server-only";
 import { checkAccessPayment } from "@/app/actions/paymentActions";
 import ehoadonConfig from "@/utils/ehoadonConfig";
 import { execCommand } from "ehoadon-bkav";

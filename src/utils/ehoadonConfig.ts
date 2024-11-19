@@ -1,3 +1,4 @@
+import "server-only";
 import { Config } from "ehoadon-bkav/dist/types";
 
 const ehoadonConfig: Config = {

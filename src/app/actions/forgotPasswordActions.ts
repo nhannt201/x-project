@@ -1,6 +1,4 @@
-// src/app/actions/forgotPasswordActions.ts
-
-"use server";
+import "server-only";
 
 import axios, { AxiosError } from "axios";
 
@@ -14,12 +12,13 @@ export const forgotPassword = async (form: ForgotPasswordForm) => {
       email: form.email,
     });
     return {
-      message: "Nếu email này tồn tại, một liên kết đặt lại mật khẩu đã được gửi.",
+      message:
+        "Nếu email này tồn tại, một liên kết đặt lại mật khẩu đã được gửi.",
     };
   } catch (error: unknown) {
     if (error instanceof AxiosError) {
       console.error(error.response?.data || error.message);
-        throw new Error("Đã xảy ra lỗi khi gửi liên kết đặt lại.");
+      throw new Error("Đã xảy ra lỗi khi gửi liên kết đặt lại.");
     } else if (error instanceof Error) {
       console.error(error.message);
       throw new Error("Đã xảy ra lỗi không mong muốn. Vui lòng thử lại sau.");

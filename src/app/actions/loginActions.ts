@@ -1,7 +1,4 @@
-// src/app/actions/loginActions.ts
-
-"use server";
-
+import "server-only";
 import axios, { AxiosError } from "axios";
 import { cookies } from "next/headers";
 
@@ -54,7 +51,7 @@ export const loginUser = async (form: LoginForm) => {
       {
         identifier: form.email,
         password: form.password,
-      }
+      },
     );
 
     const { jwt: strapiToken, user } = response.data;
@@ -90,7 +87,7 @@ export const loginUser = async (form: LoginForm) => {
           "Your account has been blocked by an administrator"
       ) {
         throw new Error(
-          "Tài khoản của bạn đã bị chặn do vi phạm chính sách của chúng tôi. Vui lòng liên hệ bộ phận hỗ trợ."
+          "Tài khoản của bạn đã bị chặn do vi phạm chính sách của chúng tôi. Vui lòng liên hệ bộ phận hỗ trợ.",
         );
       }
 
@@ -104,7 +101,7 @@ export const loginUser = async (form: LoginForm) => {
 
       // Xử lý các lỗi khác
       throw new Error(
-        translateErrorMessage(axiosError.response?.data?.error?.message)
+        translateErrorMessage(axiosError.response?.data?.error?.message),
       );
     } else {
       // Xử lý các lỗi không phải của Axios

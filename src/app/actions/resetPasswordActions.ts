@@ -1,7 +1,4 @@
-// src/app/actions/resetPasswordActions.ts
-
-"use server";
-
+import "server-only";
 import axios, { AxiosError } from "axios";
 
 interface ResetPasswordForm {
@@ -39,13 +36,16 @@ export const resetPassword = async (form: ResetPasswordForm) => {
       passwordConfirmation: form.password, // Ensure password confirmation matches
     });
     return {
-      message: "Mật khẩu đã được đặt lại thành công. Bây giờ bạn có thể đăng nhập.",
+      message:
+        "Mật khẩu đã được đặt lại thành công. Bây giờ bạn có thể đăng nhập.",
     };
   } catch (error: unknown) {
     if (error instanceof AxiosError) {
       console.error(error.response?.data || error.message);
       throw new Error(
-          error.response?.data?.message || error.message || "Password reset failed."
+        error.response?.data?.message ||
+          error.message ||
+          "Password reset failed.",
       );
     } else if (error instanceof Error) {
       console.error(error.message);

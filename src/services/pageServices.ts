@@ -1,6 +1,7 @@
+import "server-only";
 import strapiApi from "../lib/strapiApi";
 import { LayoutResponsive } from "@/types/layout";
-import { delAll, delKey } from "@/lib/redis";
+import { delAll } from "@/lib/redis";
 import { PageSettings } from "@/types/settings";
 import { StrapiParams } from "@/types/strapi";
 

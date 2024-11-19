@@ -1,3 +1,4 @@
+import "server-only";
 import { ComponentType, LayoutResponsive } from "@/types/layout";
 
 type HashDataType = {
