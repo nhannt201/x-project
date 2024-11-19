@@ -1,4 +1,4 @@
-import "server-only";
+"use server";
 import strapiApi from "../lib/strapiApi";
 import { LayoutResponsive } from "@/types/layout";
 import { delAll } from "@/lib/redis";

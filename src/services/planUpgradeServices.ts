@@ -1,4 +1,4 @@
-import "server-only";
+"use server";
 import { getKey, setKey } from "@/lib/redis";
 import strapiApi from "@/lib/strapiApi";
 import { AxiosError } from "axios";

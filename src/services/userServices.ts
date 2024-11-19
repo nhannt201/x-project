@@ -1,4 +1,4 @@
-import "server-only";
+"use server";
 import { StrapiParams } from "@/types/strapi";
 import strapiApi from "../lib/strapiApi";
 

@@ -1,4 +1,4 @@
-import "server-only";
+"use server";
 import axios from "axios";
 import {
   getUserMediaAction,

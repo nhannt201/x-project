@@ -1,4 +1,4 @@
-import "server-only";
+"use server";
 import axios from "axios";
 import strapiApi from "../lib/strapiApi";
 import { PaymentInvoice } from "@/types/payment";

@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "100mb",
     },
+    webpackMemoryOptimizations: true,
   },
   // compiler: {
   //   removeConsole: {
