@@ -6,6 +6,8 @@ import {
   FiVideo,
   FiMusic,
 } from "react-icons/fi";
+import { MdWebAsset } from "react-icons/md";
+
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight } from "react-icons/md";
 import { ComponentInitType } from "@/types/layout";
@@ -66,6 +68,14 @@ function ListComponent() {
       name: "Đoạn nhạc",
       data: {},
       icon: FiMusic,
+      width: 4,
+      height: 3,
+    },
+    {
+      type: "iframe",
+      name: "Nhúng",
+      data: {},
+      icon: MdWebAsset,
       width: 4,
       height: 3,
     },

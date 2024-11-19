@@ -11,6 +11,7 @@ import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 import AnimatedFlowRender from "./AnimatedFlowRender";
 import { PageOption } from "@/types/page";
 import ComponentGroupRender from "@/ui/Editor/Components/ComponentGroupRender";
+import IframeRenderer from "@/ui/Editor/Components/Renders/IframeRenderer";
 
 type ComponentRendererProps = {
   component: ComponentType;
@@ -58,6 +59,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         );
       case "line":
         return <LineRenderer data={data} />;
+      case "iframe":
+        return <IframeRenderer data={data} />;
       case "group": //Component dac biet.
         return (
           <ComponentGroupRender

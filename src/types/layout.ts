@@ -18,7 +18,8 @@ export type ComponentData =
   | ButtonType
   | FlowType
   | EffectType
-  | GroupItemData;
+  | GroupItemData
+  | IframeType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -41,6 +42,15 @@ export type ComponentType = {
   layout: Layout;
   data: ComponentData;
 };
+
+export interface IframeType {
+  url: string;
+  borderRadius?: number;
+  customWidth?: number | "auto";
+  customHeight?: number | "auto";
+  borderThickness?: number;
+  borderColor?: string;
+}
 
 export interface AudioType {
   hashName?: string;
