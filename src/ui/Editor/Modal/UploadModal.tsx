@@ -225,9 +225,9 @@ const UploadModal: React.FC<UploadModalProps> = ({
         shownBackdrop: false,
       });
       onClose();
-    } catch (error: any) {
+    } catch (error: unknown) {
       setMessage({
-        message: `${error.message || "Có lỗi xảy ra khi tải lên."}`,
+        message: `${(error as Error).message || "Có lỗi xảy ra khi tải lên."}`,
         severity: "error",
         shown: true,
         shownBackdrop: false,

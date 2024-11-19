@@ -119,11 +119,7 @@ async function savePageConfigAction(
 async function getListPages(projectDocId: string) {
   const projectResponse = await getProject(projectDocId, {
     populate: {
-      page_layouts: {
-        populate: {
-          published_media: true,
-        },
-      },
+      page_layouts: true,
     },
   });
   if (!projectResponse) {
@@ -174,7 +170,7 @@ export async function publishPageAction(
     // todo: kiểm tra quyền sở hữu của trang (page).
 
     const params = {
-      populate: { published_media: true, thumbnail: true, avatar: true },
+      populate: { thumbnail: true, avatar: true },
     };
 
     // Lấy dữ liệu của trang
@@ -185,7 +181,7 @@ export async function publishPageAction(
 
     if (status) {
       // Xuất bản media liên quan đến trang
-      const mediaPublishedIds = await publishMediaOnPage(pageData.data);
+      await publishMediaOnPage(pageData.data);
 
       // Cập nhật trạng thái của trang
       await updatePage(
@@ -194,7 +190,6 @@ export async function publishPageAction(
         {
           is_published: true,
           is_draft: false,
-          published_media: mediaPublishedIds,
         },
         "published",
       );
@@ -202,16 +197,7 @@ export async function publishPageAction(
       const objectUpdate = {
         is_published: false,
         is_draft: true,
-        published_media: [],
       };
-
-      // Để người dùng tự chủ trong quản lý media, không auto.
-      // Gỡ xuất bản media liên quan đến trang
-      // await unPublishMediaOnPage(
-      //   pageData.data.published_media,
-      //   // Lấy media xuất bản của trang khác để so sánh chuyển media cũ sang private nếu không trang nào dùng.
-      //   pageLayouts.filter((p) => p.documentId !== pageId),
-      // );
 
       // Cập nhật trạng thái của trang
       await updatePage(pageId, projectId, objectUpdate, "published");
@@ -223,6 +209,7 @@ export async function publishPageAction(
 
     return { status: true };
   } catch (error) {
+    console.error(error);
     throw new Error(
       "Đã xảy ra lỗi, không thể thực hiện yêu cầu của bạn ngay bây giờ. Vui lòng thử lại sau.",
     );

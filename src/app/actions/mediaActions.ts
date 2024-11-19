@@ -67,17 +67,36 @@ export async function getTempMediaUrl(
   return getSignedUrlForPrivateFile(key, expiresIn);
 }
 
+async function getUserUploadedMedia() {
+  const user = await getUserBasics();
+  if (!user) return [];
+
+  const { uploaded_media = [] } = user || {};
+  if (uploaded_media === null) return [];
+
+  return uploaded_media;
+}
+
+async function checkIsValidMyFile(hashName: string) {
+  const uploaded_media = await getUserUploadedMedia();
+  const isValidMedia = uploaded_media.find((m) => m.hash + m.ext !== hashName);
+  return Boolean(isValidMedia);
+}
+
 export async function updateFilePublicStatus(
   media: MediaType,
   type: boolean,
 ): Promise<void> {
+  const isValidFile = await checkIsValidMyFile(media.hashName);
+  if (!isValidFile) {
+    throw new Error("Bạn không có quyền thực hiện hành động này!");
+  }
+
   await updateFileAcl(media.hashName, type ? "public-read" : "private");
 }
 
-export async function publishMediaOnPage(pageData: Page): Promise<number[]> {
-  const { data: component, published_media = [], thumbnail, avatar } = pageData;
-  const publishedMedia = published_media ?? [];
-  const oldPublishedMediaIds = new Set(publishedMedia.map((m) => m.id));
+export async function publishMediaOnPage(pageData: Page) {
+  const { data: component, thumbnail, avatar } = pageData;
 
   const metaThumbnailHashName = [];
   if (thumbnail?.url) {
@@ -87,71 +106,16 @@ export async function publishMediaOnPage(pageData: Page): Promise<number[]> {
     metaThumbnailHashName.push(avatar.hash + avatar.ext);
   }
 
-  const userMedia = await getMyMedia();
+  const userMedia = await getUserUploadedMedia();
   const hashNames = [...extractHashNames(component), ...metaThumbnailHashName];
-  const mediaToPublish = userMedia.media.filter((m) =>
-    hashNames.includes(m.hashName),
+  const mediaToPublish = userMedia.filter((m) =>
+    hashNames.includes(m.hash + m.ext),
   );
-  const listPublishedId = mediaToPublish.map((m) => m.id);
-
-  // Xác định media cần công khai (public-read) và media cần giữ riêng tư (private)
-  const mediaNeedToPublish = mediaToPublish.filter(
-    (m) => !oldPublishedMediaIds.has(m.id),
-  );
-
-  // const mediaNeedToPrivate = publishedMedia.filter(
-  //   (m) => !listPublishedId.includes(m.id),
-  // );
 
   // Cập nhật ACL cho media cần công khai
-  const publishPromises = mediaNeedToPublish.map((m) =>
-    updateFileAcl(m.hashName, "public-read"),
+  const publishPromises = mediaToPublish.map((m) =>
+    updateFileAcl(m.hash + m.ext, "public-read"),
   );
 
-  // Cập nhật ACL cho media cần giữ riêng tư
-  // const privatePromises = mediaNeedToPrivate.map((m) =>
-  //   updateFileAcl(`${m.hash}${m.ext}`, "private"),
-  // );
-
-  // Thực thi tất cả các cập nhật đồng thời
   await Promise.all([...publishPromises]);
-
-  return listPublishedId;
 }
-
-// Để người dùng chủ động tự quản lý, không auto.
-// export async function unPublishMediaOnPage(
-//   published_media: ImageData[] | null,
-//   page_layouts: Page[],
-// ): Promise<number[]> {
-//   if (published_media === null) return [];
-//
-//   const listPublishedMediaOnWeb = getAllPublicMediaOnWeb(page_layouts);
-//   const listPublishedMediaWebIds = listPublishedMediaOnWeb.map((p) => p.id);
-//
-//   const listMediaToPrivate = published_media.filter(
-//     (p) => !listPublishedMediaWebIds.includes(p.id),
-//   );
-//
-//   const privatePromises = listMediaToPrivate.map((m) =>
-//     updateFileAcl(`${m.hash}${m.ext}`, "private"),
-//   );
-//
-//   console.log(listMediaToPrivate, "unpublish");
-//
-//   await Promise.all([...privatePromises]);
-//
-//   return [];
-// }
-//
-// export async function publishMediaOnWeb(
-//   pageList: Page[],
-//   mode: "private" | "public-read",
-// ) {
-//   const listItems = getAllPublicMediaOnWeb(pageList);
-//   const privatePromises = listItems.map((m) =>
-//     updateFileAcl(`${m.hash}${m.ext}`, mode),
-//   );
-//
-//   await Promise.all([...privatePromises]);
-// }

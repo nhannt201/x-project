@@ -967,9 +967,12 @@ export default function LandingPageUI() {
               className="dmca-badge"
               target="_blank"
             >
-              <img
+              <Image
                 src="https://images.dmca.com/Badges/dmca_protected_sml_120l.png?ID=dcde88ce-ff29-4bc0-bf51-d97f46d6ee79"
                 alt="DMCA.com Protection Status"
+                width={121}
+                height={24}
+                loading="lazy"
               />
             </Link>
           </div>

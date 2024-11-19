@@ -3,9 +3,9 @@
 import React, { FC, useMemo, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import GeneralTab from "./ProjectSetting/GeneralTab";
-import AdvancedTab from "./ProjectSetting/AdvancedTab";
-import ActionButtons from "./ProjectSetting/ActionButtons";
+import GeneralTab from "./GeneralTab";
+import AdvancedTab from "./AdvancedTab";
+import ActionButtons from "./ActionButtons";
 import useProjectSettingsStore from "@/stores/useProjectSettingsStore"; // Import store
 import { saveProjectAction } from "@/app/actions/projectActions";
 import { isValidDomain, isValidSubdomain } from "@/utils/projectUltils";

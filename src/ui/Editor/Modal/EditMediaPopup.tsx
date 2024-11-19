@@ -71,7 +71,7 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
 
       router.refresh();
       onClose();
-    } catch (error: any) {
+    } catch (error: unknown) {
       setMessage({
         message: `${error ? error : "Có lỗi xảy ra khi cập nhật. Vui lòng thử lại sau!"}`,
         severity: "error",
@@ -99,7 +99,7 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
 
       router.refresh();
       onClose();
-    } catch (error: any) {
+    } catch (error: unknown) {
       setMessage({
         message: `${error ? error : "Có lỗi xảy ra khi xóa. Vui lòng thử lại sau!"}`,
         severity: "error",

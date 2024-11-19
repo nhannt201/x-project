@@ -1,7 +1,6 @@
 "use server";
 
 import axios from "axios";
-import { delKey } from "@/lib/redis";
 import {
   getUserMediaAction,
   updateUserMediaAction,

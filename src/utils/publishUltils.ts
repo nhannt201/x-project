@@ -1,19 +1,4 @@
-import { Page } from "@/types/page";
-import _isEmpty from "lodash/isEmpty";
-import _flatten from "lodash/flatten";
 import { ComponentType, ImageType, LayoutResponsive } from "@/types/layout";
-
-export function getAllPublicMediaOnWeb(pages: Page[]) {
-  if (_isEmpty(pages)) return [];
-
-  const publishedMedia = pages
-    .filter((p) => !_isEmpty(p.published_media))
-    .map((p) => p.published_media);
-
-  return _flatten(publishedMedia).filter(
-    (p) => typeof p === "object" && p !== null,
-  );
-}
 
 function isImageComponent(item: ComponentType) {
   return item.type === "image" && item.data;

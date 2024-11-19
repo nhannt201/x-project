@@ -54,7 +54,7 @@ function EditorPage() {
   const [selectedComponent, setSelectedComponent] = useState<string | null>(
     null,
   );
-  const [activeTab, setActiveTab] = useState<ActiveEditorTab>(null);
+  const [activeTab, setActiveTab] = useState<ActiveEditorTab>("pageList");
 
   // Thêm trạng thái để theo dõi quá trình lưu
   const [isSaving, setIsSaving] = useState<boolean>(false);

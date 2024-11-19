@@ -10,7 +10,7 @@ import {
   FiSend,
 } from "react-icons/fi";
 
-import ProjectSettingsModal from "./Modal/ProjectSettingsModal";
+import ProjectSettingsModal from "./Modal/ProjectSetting/ProjectSettingsModal";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";

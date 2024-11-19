@@ -17,7 +17,6 @@ export interface Page {
   is_draft: boolean;
   thumbnail: ImageData | null;
   avatar: ImageData | null;
-  published_media?: ImageData[] | null;
 }
 
 export interface PageParams {

@@ -48,26 +48,15 @@ export async function generateMetadata({
     return pageByPath;
   };
 
-  const {
-    config,
-    is_published,
-    publishedAt,
-    thumbnail,
-    avatar,
-    published_media,
-  } = getPage();
+  const { config, is_published, publishedAt, thumbnail, avatar } = getPage();
   if (!is_published) {
     return notFound();
   }
 
-  const publishedMedia = _isEmpty(published_media)
-    ? []
-    : (published_media ?? []);
-
   const baseCDNPath =
     process.env.CDN_URL + "/" + process.env.S3_BUCKET_NAME + "/";
   const images = [];
-  if (thumbnail?.url && publishedMedia.find((p) => p.id === thumbnail.id)) {
+  if (thumbnail?.url) {
     images.push({
       url: baseCDNPath + thumbnail.hash + thumbnail.ext,
       width: 1200,
@@ -75,7 +64,7 @@ export async function generateMetadata({
     });
   }
 
-  if (avatar?.url && publishedMedia.find((p) => p.id === avatar.id)) {
+  if (avatar?.url) {
     images.push({
       url: baseCDNPath + avatar.hash + avatar.ext,
       width: 1200,

@@ -23,7 +23,7 @@ import SeoCheckPopup from "@/ui/Editor/Modal/SeoCheckPopup";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { useSEOStore } from "@/stores/useSEOStore";
 import { useCommonState } from "@/stores/useCommonState";
-import PageSettingsDialog from "@/ui/Editor/Modal/PageSettingsDialog";
+import PageSettingsDialog from "@/ui/Editor/Modal/PageSetting/PageSettingsDialog";
 import StorageComponent from "@/ui/Shared/StorageComponent";
 
 interface LayoutToolbarProps {

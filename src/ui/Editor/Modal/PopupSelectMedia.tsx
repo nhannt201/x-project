@@ -1,12 +1,10 @@
-// components/PopupSelectMedia.tsx
-
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { MediaType, PexelsImageFile } from "@/types/media";
+import { MediaType, PexelsImageFile, PexelsImages } from "@/types/media";
 import { FiCheck, FiPlay, FiX } from "react-icons/fi";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useProjectContext } from "@/contexts/ProjectContext";
-import { getPexelsImages, getPexelsCurated } from "@/services/pexelsServices"; // Đảm bảo đường dẫn đúng
+import { getPexelsImages, getPexelsCurated } from "@/services/pexelsServices";
 import SearchInput from "@/ui/Shared/SearchInput";
 
 interface PopupSelectMediaProps {
@@ -132,16 +130,18 @@ const PopupSelectMedia: React.FC<PopupSelectMediaProps> = ({
 
       if (res === null) return;
 
-      const { photos = [], total_results } = res || {};
-      const fetchedImages: PexelsImageFile[] = photos.map((photo: any) => ({
-        id: photo.id,
-        preview: photo.src.medium,
-        full: photo.src.large2x,
-        width: photo.width,
-        height: photo.height,
-        photographer: photo.photographer, // Loại bỏ khi render
-        url: photo.url,
-      }));
+      const { photos = [] } = res || {};
+      const fetchedImages: PexelsImageFile[] = photos.map(
+        (photo: PexelsImages) => ({
+          id: photo.id,
+          preview: photo.src.medium,
+          full: photo.src.large2x,
+          width: photo.width,
+          height: photo.height,
+          photographer: photo.photographer, // Loại bỏ khi render
+          url: photo.url,
+        }),
+      );
 
       console.log(
         `Fetched ${fetchedImages.length} images from Pexels for page ${page} and query "${query}"`,

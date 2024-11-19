@@ -252,7 +252,7 @@ export async function publishProjectAction(projectId: string, status: boolean) {
 
     // Người dùng chủ động phân quyền về private nếu cần.
     // await publishMediaOnWeb(page_layouts, status ? "public-read" : "private");
-  } catch (error) {
+  } catch {
     throw new Error(
       `Có lỗi xảy ra, không thể thực hiện yêu cầu của bạn ngay bây giờ. Vui lòng thử lại sao.`,
     );

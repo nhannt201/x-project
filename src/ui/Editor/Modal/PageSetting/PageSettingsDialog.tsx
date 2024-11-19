@@ -4,8 +4,8 @@ import debounce from "lodash/debounce";
 import { saveThumbnailAndConfigAction } from "@/app/actions/pageActions";
 import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
 
-import GeneralSettings from "./PageSetting/GeneralSettings";
-import AdvancedSettings from "./PageSetting/AdvancedSettings";
+import GeneralSettings from "./GeneralSettings";
+import AdvancedSettings from "./AdvancedSettings";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { usePageSettingsStore } from "@/stores/usePageSettingsStore";
 import { useMessageStore } from "@/stores/useMessageStore";

@@ -1,10 +1,8 @@
 import React, { useState, useEffect, ChangeEvent } from "react";
 import Image from "next/image";
-import { FiUpload, FiCheckCircle, FiLock } from "react-icons/fi";
+import { FiUpload, FiCheckCircle, FiLock, FiMusic } from "react-icons/fi"; // Thêm FiMusic vào import
 import { MediaType } from "@/types/media";
 import SearchInput from "@/ui/Shared/SearchInput";
-import { useRouter } from "next/navigation";
-import { useMessageStore } from "@/stores/useMessageStore";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { useCommonState } from "@/stores/useCommonState";
 
@@ -16,7 +14,6 @@ import UploadModal from "@/ui/Editor/Modal/UploadModal";
 import EditMediaPopup from "@/ui/Editor/Modal/EditMediaPopup";
 
 const MediaComponent: React.FC = () => {
-  const router = useRouter();
   const { plan, projectStorage } = useUserContext();
   const [mediaList, setMediaList] = useState<MediaType[]>([]);
   const [displayedMedia, setDisplayedMedia] = useState<MediaType[]>([]);
@@ -25,7 +22,6 @@ const MediaComponent: React.FC = () => {
   const [usedStorage, setUsedStorage] = useState<number>(0); // MB
   const totalStorage = plan.features.storage;
   const itemsPerLoad = 8;
-  const setMessage = useMessageStore((state) => state.setMessage);
   const { mediaData } = useProjectContext();
 
   useEffect(() => {
@@ -96,20 +92,6 @@ const MediaComponent: React.FC = () => {
       }),
     );
     event.dataTransfer.effectAllowed = "move";
-  };
-
-  // Hàm để cập nhật media sau khi chỉnh sửa
-  const handleUpdateMedia = (updatedMedia: MediaType) => {
-    setMediaList((prev) =>
-      prev.map((media) =>
-        media.id === updatedMedia.id ? { ...media, ...updatedMedia } : media,
-      ),
-    );
-  };
-
-  // Hàm để xóa media sau khi xóa
-  const handleDeleteMedia = (deletedMediaId: number) => {
-    setMediaList((prev) => prev.filter((media) => media.id !== deletedMediaId));
   };
 
   return (
@@ -205,10 +187,8 @@ const MediaComponent: React.FC = () => {
                     </video>
                   ) : media.type.startsWith("audio/") ? (
                     <div className="flex items-center justify-center h-full bg-gray-100 ">
-                      <audio controls className="w-full">
-                        <source src={media.url} type={media.type} />
-                        Your browser does not support the audio element.
-                      </audio>
+                      <FiMusic className="text-gray-500" size={40} />{" "}
+                      {/* Hiển thị biểu tượng âm thanh */}
                     </div>
                   ) : null}
                 </div>
@@ -253,11 +233,7 @@ const MediaComponent: React.FC = () => {
 
       {/* Popup Chỉnh sửa Media */}
       {selectedMedia && (
-        <EditMediaPopup
-          media={selectedMedia}
-          onClose={closeEditPopup}
-          onDelete={handleDeleteMedia}
-        />
+        <EditMediaPopup media={selectedMedia} onClose={closeEditPopup} />
       )}
     </div>
   );

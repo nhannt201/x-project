@@ -33,7 +33,6 @@ export const updatePage = async (
     is_deleted?: boolean;
     is_published?: boolean;
     is_draft?: boolean;
-    published_media?: number[];
   },
   status: "published" | "draft" = "draft",
 ) => {

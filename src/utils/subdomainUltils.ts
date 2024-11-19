@@ -20,9 +20,6 @@ export const fetchProject = async (
           thumbnail: {
             fields: ["hash", "ext"],
           },
-          published_media: {
-            fields: ["hash", "ext"],
-          },
         },
       },
       favicon: true,
@@ -39,9 +36,6 @@ export const fetchProject = async (
             fields: ["hash", "ext"],
           },
           thumbnail: {
-            fields: ["hash", "ext"],
-          },
-          published_media: {
             fields: ["hash", "ext"],
           },
         },

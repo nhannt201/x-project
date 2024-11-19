@@ -69,7 +69,7 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
         // Không có imagePath
         setImagePathState(null);
       }
-    } catch (err) {
+    } catch {
       // Xử lý lỗi khi không thể lấy imagePath
       setError("Không thể tải hình ảnh.");
       setImagePathState(null);

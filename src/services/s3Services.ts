@@ -10,19 +10,51 @@ import { getKey, setKey } from "@/lib/redis";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 import { DEFAULT_EXPIRES_IN } from "@/utils/constant";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
-const getS3Client = () => {
-  return new S3Client({
-    region: process.env.S3_REGION,
-    endpoint: process.env.S3_ENDPOINT,
-    forcePathStyle: true,
-    maxAttempts: 10,
-    requestHandler: new NodeHttpHandler({
-      connectionTimeout: 30000,
-      requestTimeout: 30000,
-    }),
-  });
-};
+// Khởi tạo S3Client một lần để tái sử dụng
+const s3Client = new S3Client({
+  region: process.env.S3_REGION,
+  endpoint: process.env.S3_ENDPOINT,
+  forcePathStyle: true,
+  maxAttempts: 3, // Giảm số lần thử lại để tránh làm quá tải
+  requestHandler: new NodeHttpHandler({
+    connectionTimeout: 5000,
+    requestTimeout: 5000,
+  }),
+});
+
+// Hàm callback khi phát hiện lỗi
+function onS3ErrorDetected(error: Error) {
+  console.error("S3 Error Detected:", error);
+
+  if (
+    error.name === "TimeoutError" ||
+    error.message.includes("Socket timed out")
+  ) {
+    console.log("Lỗi timeout hoặc endpoint không khả dụng!");
+    // Tự động thực hiện hành động khác
+    redirect("/maintenance");
+  }
+}
+
+// Thêm Middleware để xử lý lỗi
+s3Client.middlewareStack.add(
+  (next) => async (args) => {
+    try {
+      // Tiếp tục thực thi request
+      return await next(args);
+    } catch (error) {
+      // Gọi callback xử lý lỗi
+      onS3ErrorDetected(error as Error);
+      throw error; // Nếu cần, tiếp tục throw để thông báo lỗi cho caller
+    }
+  },
+  {
+    step: "finalizeRequest", // Xử lý lỗi sau khi request đã được gửi
+    name: "errorHandlerMiddleware",
+  },
+);
 
 export const getSignedUrlForPrivateFile = async (
   fileKey: string,
@@ -46,12 +78,14 @@ export const getSignedUrlForPrivateFile = async (
     const { signedUrl } = JSON.parse(cachedData);
     return signedUrl;
   }
+
   const command = new GetObjectCommand(params);
-  const signedUrl = await getSignedUrl(getS3Client(), command, {
+  const signedUrl = await getSignedUrl(s3Client, command, {
     expiresIn: expiresIn,
   });
 
-  await setKey(cacheKey, { signedUrl }, Math.round((3600 * 80) / 100)); // Đảm bảo signedUrl được làm mới trước khi cache hết hạn.
+  // Đảm bảo signedUrl được làm mới trước khi cache hết hạn.
+  await setKey(cacheKey, { signedUrl }, Math.round((3600 * 90) / 100));
 
   return signedUrl;
 };
@@ -60,38 +94,28 @@ export const updateFileAcl = async (
   fileKey: string,
   aclType: "public-read" | "private" = "private",
 ) => {
-  try {
-    const command = new PutObjectAclCommand({
-      Bucket: process.env.S3_BUCKET_NAME as string,
-      Key: fileKey,
-      ACL: aclType,
-    });
+  const command = new PutObjectAclCommand({
+    Bucket: process.env.S3_BUCKET_NAME as string,
+    Key: fileKey,
+    ACL: aclType,
+  });
 
-    await getS3Client().send(command);
-  } catch (error) {
-    console.error("Lỗi khi thay đổi quyền:", error);
-  }
+  await s3Client.send(command);
 };
 
 export const checkIsPublicFile = async (fileName: string) => {
-  try {
-    const aclCommand = new GetObjectAclCommand({
-      Bucket: process.env.S3_BUCKET_NAME as string,
-      Key: fileName,
-    });
+  const aclCommand = new GetObjectAclCommand({
+    Bucket: process.env.S3_BUCKET_NAME as string,
+    Key: fileName,
+  });
 
-    const aclResponse = await getS3Client().send(aclCommand);
+  const aclResponse = await s3Client.send(aclCommand);
 
-    const grants = aclResponse.Grants || [];
-    return grants.some(
-      (grant) =>
-        grant.Grantee?.URI ===
-          "http://acs.amazonaws.com/groups/global/AllUsers" &&
-        grant.Permission === "READ",
-    );
-  } catch (error) {
-    console.error("Error checking file access:", error);
-
-    return false;
-  }
+  const grants = aclResponse.Grants || [];
+  return grants.some(
+    (grant) =>
+      grant.Grantee?.URI ===
+        "http://acs.amazonaws.com/groups/global/AllUsers" &&
+      grant.Permission === "READ",
+  );
 };
