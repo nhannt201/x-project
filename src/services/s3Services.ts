@@ -1,8 +1,9 @@
 "use server";
 import {
-  S3Client,
+  GetObjectAclCommand,
   GetObjectCommand,
   PutObjectAclCommand,
+  S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { getKey, setKey } from "@/lib/redis";
@@ -69,5 +70,28 @@ export const updateFileAcl = async (
     await getS3Client().send(command);
   } catch (error) {
     console.error("Lỗi khi thay đổi quyền:", error);
+  }
+};
+
+export const checkIsPublicFile = async (fileName: string) => {
+  try {
+    const aclCommand = new GetObjectAclCommand({
+      Bucket: process.env.S3_BUCKET_NAME as string,
+      Key: fileName,
+    });
+
+    const aclResponse = await getS3Client().send(aclCommand);
+
+    const grants = aclResponse.Grants || [];
+    return grants.some(
+      (grant) =>
+        grant.Grantee?.URI ===
+          "http://acs.amazonaws.com/groups/global/AllUsers" &&
+        grant.Permission === "READ",
+    );
+  } catch (error) {
+    console.error("Error checking file access:", error);
+
+    return false;
   }
 };

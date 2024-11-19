@@ -11,10 +11,9 @@ import { PageSettings } from "@/types/settings";
 import { uploadFileStrapi } from "@/services/uploadService";
 import _isEmpty from "lodash/isEmpty";
 import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
-import {
-  publishMediaOnPage,
-  unPublishMediaOnPage,
-} from "@/app/actions/mediaActions";
+import { publishMediaOnPage } from "@/app/actions/mediaActions";
+
+import { Project } from "@/types/project";
 
 export async function duplicatePageAction({
   projectId,
@@ -117,6 +116,23 @@ async function savePageConfigAction(
   return { status: true };
 }
 
+async function getListPages(projectDocId: string) {
+  const projectResponse = await getProject(projectDocId, {
+    populate: {
+      page_layouts: {
+        populate: {
+          published_media: true,
+        },
+      },
+    },
+  });
+  if (!projectResponse) {
+    throw new Error(`Không tìm thấy dữ liệu cho web với ID: ${projectDocId}`);
+  }
+  const { page_layouts = [] } = projectResponse.data as Project;
+  return page_layouts;
+}
+
 export async function deletePageAction({
   projectId,
   pageId,
@@ -124,12 +140,13 @@ export async function deletePageAction({
   pageId: string;
   projectId: string;
 }) {
-  await updatePage(pageId, projectId, { is_deleted: true });
+  const pageLists = await getListPages(projectId);
+  const listPageId = pageLists.map((p: Page) => p.documentId);
 
-  const projectData = await getProject(projectId, { populate: "page_layouts" });
-  const listPageId = projectData.data.page_layouts.map(
-    (p: Page) => p.documentId,
-  );
+  await updatePage(pageId, projectId, {
+    is_deleted: true,
+    is_published: false,
+  });
 
   await updateProject(projectId, {
     page_layouts: listPageId.filter((p: string) => p !== pageId),
@@ -188,8 +205,13 @@ export async function publishPageAction(
         published_media: [],
       };
 
+      // Để người dùng tự chủ trong quản lý media, không auto.
       // Gỡ xuất bản media liên quan đến trang
-      await unPublishMediaOnPage(pageData.data.published_media);
+      // await unPublishMediaOnPage(
+      //   pageData.data.published_media,
+      //   // Lấy media xuất bản của trang khác để so sánh chuyển media cũ sang private nếu không trang nào dùng.
+      //   pageLayouts.filter((p) => p.documentId !== pageId),
+      // );
 
       // Cập nhật trạng thái của trang
       await updatePage(pageId, projectId, objectUpdate, "published");

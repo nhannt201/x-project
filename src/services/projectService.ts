@@ -6,6 +6,7 @@ import { delAll, delKey, getKey, setKey } from "@/lib/redis";
 import { cookies } from "next/headers";
 import { DEFAULT_PROJECT_CONFIG } from "@/utils/constant";
 import { deleteUserCache } from "@/services/userServices";
+import { StrapiParams } from "@/types/strapi";
 
 export const getProjects = async (params?: ProjectParams) => {
   const { domain, subdomain, is_deleted } = params?.filters || {};
@@ -28,18 +29,22 @@ export const getProjects = async (params?: ProjectParams) => {
 
 export const getProject = async (
   id: string | string[],
-  params?: ProjectParams,
+  params?: StrapiParams,
+  status: boolean = false,
 ) => {
   try {
-    const key = `projects:${id}`;
+    const key = `projects:${id}:${JSON.stringify(params)}`;
     const cachedData = await getKey(key);
     if (cachedData) {
       return JSON.parse(cachedData);
     }
 
-    const response = await strapiApi.get(`/projects/${id}?status=draft`, {
-      params,
-    });
+    const response = await strapiApi.get(
+      `/projects/${id}?status=${status ? "published" : "draft"}`,
+      {
+        params,
+      },
+    );
     const data = response.data;
     await setKey(key, data);
     return data;
@@ -83,7 +88,7 @@ export const updateProject = async (
     name?: string;
     subdomain?: string;
     domain?: string;
-    page_layouts?: { connect?: string | string[] };
+    page_layouts?: { connect?: string | string[] } | string[];
     default_page?: { connect?: string };
     cover?: number | string | null;
     is_deleted?: boolean;
@@ -99,14 +104,14 @@ export const updateProject = async (
     return null;
   }
 
-  const keyProject = `projects:${id}`;
+  const keyProject = `projects:${id}*`;
   const response = await strapiApi.put(`/projects/${id}`, {
     data: post,
   });
   const {
     data: { subdomain, domain },
   } = response.data;
-  await delKey(keyProject);
+  await delAll(keyProject);
   if (subdomain) {
     await delKey(`projects:${subdomain}`);
   }

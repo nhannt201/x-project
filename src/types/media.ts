@@ -49,6 +49,7 @@ export type MediaType = {
   thumbnail: string | undefined;
   name: string;
   type: string;
+  isPublic: boolean;
 };
 
 export type MyMediaType = {

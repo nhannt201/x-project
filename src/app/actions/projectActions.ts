@@ -2,7 +2,6 @@
 
 import {
   createProject,
-  getProject,
   getProjects,
   updateProject,
 } from "@/services/projectService";
@@ -22,8 +21,7 @@ import _truncate from "lodash/truncate";
 import { ListProject, Project, ProjectConfig } from "@/types/project";
 import { ImageData } from "@/types/strapi";
 import _sum from "lodash/sum";
-import { getTempMediaUrl, publishMediaOnWeb } from "@/app/actions/mediaActions";
-import { updateFileAcl } from "@/services/s3Services";
+import { getTempMediaUrl } from "@/app/actions/mediaActions";
 
 function convertProjectClient(projects: Project[]) {
   if (_isEmpty(projects)) {
@@ -252,18 +250,8 @@ export async function publishProjectAction(projectId: string, status: boolean) {
       is_published: status,
     });
 
-    const params = {
-      populate: {
-        page_layouts: {
-          populate: {
-            published_media: true,
-          },
-        },
-      },
-    };
-    const projectResponse = await getProject(projectId, params);
-    const { page_layouts = [] } = projectResponse.data as Project;
-    await publishMediaOnWeb(page_layouts, status ? "public-read" : "private");
+    // Người dùng chủ động phân quyền về private nếu cần.
+    // await publishMediaOnWeb(page_layouts, status ? "public-read" : "private");
   } catch (error) {
     throw new Error(
       `Có lỗi xảy ra, không thể thực hiện yêu cầu của bạn ngay bây giờ. Vui lòng thử lại sao.`,
