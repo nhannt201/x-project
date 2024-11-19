@@ -101,7 +101,7 @@ const YouTubeEmbedEditor: React.FC<EditorComponentProps> = ({
           name="url"
           value={url || ""}
           onChange={(e) => {
-            debounceUpdate("url", e.target.value);
+            updateData({ url: e.target.value });
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
           placeholder="https://www.youtube.com/watch?v=..."
