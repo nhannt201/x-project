@@ -32,7 +32,7 @@ const YouTubeEmbedRenderer: React.FC<RenderComponentProps> = ({ data }) => {
       }
 
       return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
-    } catch (error) {
+    } catch {
       return null;
     }
   };

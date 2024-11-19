@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useReducer } from "react";
 import { useRouter } from "next/navigation";
 import debounce from "lodash/debounce";
 import { saveThumbnailAndConfigAction } from "@/app/actions/pageActions";
@@ -7,8 +7,75 @@ import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
 import GeneralSettings from "./GeneralSettings";
 import AdvancedSettings from "./AdvancedSettings";
 import { useProjectContext } from "@/contexts/ProjectContext";
-import { usePageSettingsStore } from "@/stores/usePageSettingsStore";
 import { useMessageStore } from "@/stores/useMessageStore";
+import { PageSettings } from "@/types/settings";
+import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
+
+// Định nghĩa các tab có thể chọn
+type ActiveTab = "general" | "advanced";
+
+// Định nghĩa kiểu trạng thái cho reducer
+interface SettingsState {
+  settings: PageSettings;
+  activeTab: ActiveTab;
+  customPathValid: boolean;
+  customPathError: string;
+  isCheckingPath: boolean;
+  titleValid: boolean;
+  titleError: string;
+  isSaving: boolean;
+}
+
+// Định nghĩa các hành động cho reducer
+type Action =
+  | { type: "SET_SETTINGS"; payload: Partial<PageSettings> }
+  | { type: "SET_ACTIVE_TAB"; payload: ActiveTab }
+  | { type: "SET_CUSTOM_PATH_VALID"; payload: boolean }
+  | { type: "SET_CUSTOM_PATH_ERROR"; payload: string }
+  | { type: "SET_IS_CHECKING_PATH"; payload: boolean }
+  | { type: "SET_TITLE_VALID"; payload: boolean }
+  | { type: "SET_TITLE_ERROR"; payload: string }
+  | { type: "SET_IS_SAVING"; payload: boolean }
+  | { type: "RESET_SETTINGS"; payload: PageSettings };
+
+const initialState: SettingsState = {
+  settings: DEFAULT_PAGE_CONFIG,
+  activeTab: "general",
+  customPathValid: true,
+  customPathError: "",
+  isCheckingPath: false,
+  titleValid: true,
+  titleError: "",
+  isSaving: false,
+};
+
+const reducer = (state: SettingsState, action: Action): SettingsState => {
+  switch (action.type) {
+    case "SET_SETTINGS":
+      return { ...state, settings: { ...state.settings, ...action.payload } };
+    case "SET_ACTIVE_TAB":
+      return { ...state, activeTab: action.payload };
+    case "SET_CUSTOM_PATH_VALID":
+      return { ...state, customPathValid: action.payload };
+    case "SET_CUSTOM_PATH_ERROR":
+      return { ...state, customPathError: action.payload };
+    case "SET_IS_CHECKING_PATH":
+      return { ...state, isCheckingPath: action.payload };
+    case "SET_TITLE_VALID":
+      return { ...state, titleValid: action.payload };
+    case "SET_TITLE_ERROR":
+      return { ...state, titleError: action.payload };
+    case "SET_IS_SAVING":
+      return { ...state, isSaving: action.payload };
+    case "RESET_SETTINGS":
+      return {
+        ...initialState,
+        settings: action.payload,
+      };
+    default:
+      return state;
+  }
+};
 
 interface PageSettingsDialogProps {
   open: boolean;
@@ -20,11 +87,11 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   onClose,
 }) => {
   const router = useRouter();
-
   const { currentPage, dataId, pageOptions } = useProjectContext();
   const { projectId, pageId } = dataId;
+  const setMessage = useMessageStore((state) => state.setMessage);
 
-  // Lấy các hàm từ settingsStore
+  const [state, dispatch] = useReducer(reducer, initialState);
   const {
     settings,
     activeTab,
@@ -34,18 +101,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     titleValid,
     titleError,
     isSaving,
-    setSettings,
-    setActiveTab,
-    setCustomPathValid,
-    setCustomPathError,
-    setIsCheckingPath,
-    setTitleValid,
-    setTitleError,
-    setIsSaving,
-    resetSettings,
-  } = usePageSettingsStore();
-
-  const setMessage = useMessageStore((state) => state.setMessage);
+  } = state;
 
   // State tạm cho file
   const [tempFile, setTempFile] = useState<
@@ -55,32 +111,21 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     }[]
   >([]);
 
-  // Effect để reset trạng thái khi mở dialog
+  // Effect để reset trạng thái khi mở dialog hoặc currentPage thay đổi
   useEffect(() => {
     if (open) {
-      setSettings(currentPage.config);
-      setActiveTab("general");
+      dispatch({ type: "SET_SETTINGS", payload: currentPage.config });
+      dispatch({ type: "SET_ACTIVE_TAB", payload: "general" });
 
       // Reset các trạng thái liên quan đến đường dẫn tùy chỉnh và tiêu đề
-      setCustomPathValid(true);
-      setCustomPathError("");
-      setIsCheckingPath(false);
-      setTitleValid(true);
-      setTitleError("");
-      setIsSaving(false);
+      dispatch({ type: "SET_CUSTOM_PATH_VALID", payload: true });
+      dispatch({ type: "SET_CUSTOM_PATH_ERROR", payload: "" });
+      dispatch({ type: "SET_IS_CHECKING_PATH", payload: false });
+      dispatch({ type: "SET_TITLE_VALID", payload: true });
+      dispatch({ type: "SET_TITLE_ERROR", payload: "" });
+      dispatch({ type: "SET_IS_SAVING", payload: false });
     }
-  }, [
-    open,
-    currentPage.config,
-    setSettings,
-    setActiveTab,
-    setCustomPathValid,
-    setCustomPathError,
-    setIsCheckingPath,
-    setTitleValid,
-    setTitleError,
-    setIsSaving,
-  ]);
+  }, [open, currentPage.config]);
 
   // Hàm validate đường dẫn tùy chỉnh với debounce
   const validateCustomPath = useCallback(
@@ -89,57 +134,62 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
       // Nếu đường dẫn chưa thay đổi so với đường dẫn hiện tại, bỏ qua kiểm tra
       if (trimmedPath === currentPage.config.path) {
-        setCustomPathValid(true);
-        setCustomPathError("");
-        setIsCheckingPath(false);
+        dispatch({ type: "SET_CUSTOM_PATH_VALID", payload: true });
+        dispatch({ type: "SET_CUSTOM_PATH_ERROR", payload: "" });
+        dispatch({ type: "SET_IS_CHECKING_PATH", payload: false });
         return;
       }
 
       if (!isValidKeywordPath(trimmedPath)) {
-        setCustomPathValid(false);
-        setCustomPathError(
-          "Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Không sử dụng các từ khóa đặt biệt như robots.txt, sitemap.xml, image.png, video.mp4, music.mp3, file.exe, cmd.bat, run.js, v.v.",
-        );
-        setIsCheckingPath(false);
+        dispatch({ type: "SET_CUSTOM_PATH_VALID", payload: false });
+        dispatch({
+          type: "SET_CUSTOM_PATH_ERROR",
+          payload:
+            "Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Không sử dụng các từ khóa đặt biệt như robots.txt, sitemap.xml, image.png, video.mp4, music.mp3, file.exe, cmd.bat, run.js, v.v.",
+        });
+        dispatch({ type: "SET_IS_CHECKING_PATH", payload: false });
         return;
       }
 
       if (!isValidCustomPath(trimmedPath)) {
-        setCustomPathValid(false);
-        setCustomPathError(
-          "Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Chỉ sử dụng chữ cái, số, dấu gạch ngang (-), dấu gạch dưới (_), dấu chấm (.), và dấu gạch chéo (/) không nằm đầu.",
-        );
-        setIsCheckingPath(false);
+        dispatch({ type: "SET_CUSTOM_PATH_VALID", payload: false });
+        dispatch({
+          type: "SET_CUSTOM_PATH_ERROR",
+          payload:
+            "Vui lòng nhập một đường dẫn tùy chỉnh hợp lệ. Chỉ sử dụng chữ cái, số, dấu gạch ngang (-), dấu gạch dưới (_), dấu chấm (.), và dấu gạch chéo (/) không nằm đầu.",
+        });
+        dispatch({ type: "SET_IS_CHECKING_PATH", payload: false });
         return;
       }
 
-      setIsCheckingPath(true);
+      dispatch({ type: "SET_IS_CHECKING_PATH", payload: true });
       try {
         // Kiểm tra xem đường dẫn đã tồn tại chưa
         const exists = pageOptions.find((page) => page.path === trimmedPath);
         if (exists && currentPage.config.path !== trimmedPath) {
-          setCustomPathValid(false);
-          setCustomPathError(
-            "Đường dẫn đã tồn tại, vui lòng nhập một đường dẫn khác.",
-          );
+          dispatch({ type: "SET_CUSTOM_PATH_VALID", payload: false });
+          dispatch({
+            type: "SET_CUSTOM_PATH_ERROR",
+            payload: "Đường dẫn đã tồn tại, vui lòng nhập một đường dẫn khác.",
+          });
         } else {
-          setCustomPathValid(true);
-          setCustomPathError("");
+          dispatch({ type: "SET_CUSTOM_PATH_VALID", payload: true });
+          dispatch({ type: "SET_CUSTOM_PATH_ERROR", payload: "" });
         }
       } catch {
-        setCustomPathValid(false);
-        setCustomPathError("Lỗi kiểm tra đường dẫn. Vui lòng thử lại sau.");
+        dispatch({ type: "SET_CUSTOM_PATH_VALID", payload: false });
+        dispatch({
+          type: "SET_CUSTOM_PATH_ERROR",
+          payload: "Lỗi kiểm tra đường dẫn. Vui lòng thử lại sau.",
+        });
       } finally {
-        setIsCheckingPath(false);
+        dispatch({ type: "SET_IS_CHECKING_PATH", payload: false });
       }
     }, 500),
     [
-      projectId,
       currentPage.config.path,
       pageOptions,
-      setCustomPathValid,
-      setCustomPathError,
-      setIsCheckingPath,
+      projectId, // Dường như projectId không được sử dụng, có thể loại bỏ nếu không cần
     ],
   );
 
@@ -151,7 +201,8 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     }
 
     validateCustomPath(settings.path.trim());
-    // Hủy debounce khi component unmount
+
+    // Hủy debounce khi component unmount hoặc khi open thay đổi
     return () => {
       validateCustomPath.cancel();
     };
@@ -161,15 +212,18 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   const validateTitle = useCallback(() => {
     const trimmedTitle = settings.title.trim();
     if (trimmedTitle === "") {
-      setTitleValid(false);
-      setTitleError("Tiêu đề trang không được để trống.");
+      dispatch({ type: "SET_TITLE_VALID", payload: false });
+      dispatch({
+        type: "SET_TITLE_ERROR",
+        payload: "Tiêu đề trang không được để trống.",
+      });
       return false;
     } else {
-      setTitleValid(true);
-      setTitleError("");
+      dispatch({ type: "SET_TITLE_VALID", payload: true });
+      dispatch({ type: "SET_TITLE_ERROR", payload: "" });
       return true;
     }
-  }, [settings.title, setTitleValid, setTitleError]);
+  }, [settings.title]);
 
   // Gọi hàm validateTitle khi settings.title thay đổi
   useEffect(() => {
@@ -206,7 +260,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       return;
     }
 
-    setIsSaving(true);
+    dispatch({ type: "SET_IS_SAVING", payload: true });
 
     try {
       setMessage({ shownBackdrop: true });
@@ -220,7 +274,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
       router.refresh();
       onClose();
-      resetSettings();
+      dispatch({ type: "RESET_SETTINGS", payload: DEFAULT_PAGE_CONFIG });
       setMessage({
         shown: true,
         shownBackdrop: false,
@@ -236,13 +290,13 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         severity: "error",
       });
     } finally {
-      setIsSaving(false);
+      dispatch({ type: "SET_IS_SAVING", payload: false });
     }
   };
 
   const handleCancel = () => {
     onClose();
-    resetSettings(); // Reset settings khi hủy
+    dispatch({ type: "RESET_SETTINGS", payload: DEFAULT_PAGE_CONFIG });
   };
 
   // Xác định xem có thể lưu hay không
@@ -264,7 +318,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
             <div className="border-b border-gray-200 mb-4">
               <nav className="-mb-px flex space-x-8">
                 <button
-                  onClick={() => setActiveTab("general")}
+                  onClick={() =>
+                    dispatch({ type: "SET_ACTIVE_TAB", payload: "general" })
+                  }
                   className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${
                     activeTab === "general"
                       ? "border-blue-500 text-blue-600"
@@ -274,7 +330,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                   Chung
                 </button>
                 <button
-                  onClick={() => setActiveTab("advanced")}
+                  onClick={() =>
+                    dispatch({ type: "SET_ACTIVE_TAB", payload: "advanced" })
+                  }
                   className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${
                     activeTab === "advanced"
                       ? "border-blue-500 text-blue-600"
@@ -290,7 +348,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
               {activeTab === "general" && (
                 <GeneralSettings
                   settings={settings}
-                  setSettings={setSettings}
+                  setSettings={(newSettings) =>
+                    dispatch({ type: "SET_SETTINGS", payload: newSettings })
+                  }
                   customPathValid={customPathValid}
                   customPathError={customPathError}
                   isCheckingPath={isCheckingPath}
@@ -305,7 +365,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
               {activeTab === "advanced" && (
                 <AdvancedSettings
                   settings={settings}
-                  setSettings={setSettings}
+                  setSettings={(newSettings) =>
+                    dispatch({ type: "SET_SETTINGS", payload: newSettings })
+                  }
                 />
               )}
             </div>

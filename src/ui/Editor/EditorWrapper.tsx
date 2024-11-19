@@ -8,7 +8,7 @@ import EditorPageSkeleton from "@/ui/Editor/EditorPageSkeleton";
 
 const EditorPage = dynamic(() => import("@/ui/Editor/EditorPage"), {
   loading: () => <EditorPageSkeleton />,
-  ssr: false,
+  ssr: true,
 });
 
 export default function EditorWrapper({

@@ -1,6 +1,6 @@
 import strapiApi from "../lib/strapiApi";
 import { LayoutResponsive } from "@/types/layout";
-import { delKey } from "@/lib/redis";
+import { delAll, delKey } from "@/lib/redis";
 import { PageSettings } from "@/types/settings";
 import { StrapiParams } from "@/types/strapi";
 
@@ -36,13 +36,13 @@ export const updatePage = async (
   },
   status: "published" | "draft" = "draft",
 ) => {
-  const key = `projects:${projectId}`;
+  const keyProject = `projects:${projectId}*`;
   const response = await strapiApi.put(`/page-layouts/${id}?status=${status}`, {
     data: {
       is_draft: status === "draft",
       ...post,
     },
   });
-  await delKey(key);
+  await delAll(keyProject);
   return response.data;
 };

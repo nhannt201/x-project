@@ -17,7 +17,6 @@ import {
   DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
 
-import ComponentGroupRender from "@/ui/Editor/Components/ComponentGroupRender";
 import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";

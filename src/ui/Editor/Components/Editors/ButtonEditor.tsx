@@ -1,5 +1,7 @@
+// src/components/ButtonEditor.tsx
+
 import React, { useCallback, useEffect, useState } from "react";
-import { ButtonType } from "@/types/layout";
+import { ButtonType, FontWeight } from "@/types/layout";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
 
@@ -14,6 +16,8 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     content,
     textColor,
     borderColor,
+    fontSize,
+    fontWeight,
   } = data as ButtonType;
 
   const [isWidthAuto, setIsWidthAuto] = useState<boolean>(
@@ -23,9 +27,9 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     customHeight === "auto" || customHeight === undefined,
   );
 
-  // Tạo một hàm debounce cho việc chỉnh sửa màu
-  const debounceColor = useCallback(
-    debounce((property: keyof ButtonType, value: string) => {
+  // Tạo một hàm debounce cho việc chỉnh sửa màu và font
+  const debounceUpdate = useCallback(
+    debounce((property: keyof ButtonType, value: unknown) => {
       updateData({ [property]: value });
     }, 200),
     [updateData],
@@ -34,32 +38,53 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   // Dọn dẹp debounce khi component bị unmount
   useEffect(() => {
     return () => {
-      debounceColor.cancel();
+      debounceUpdate.cancel();
     };
-  }, [debounceColor]);
+  }, [debounceUpdate]);
 
   // Đảm bảo các thuộc tính mặc định
   useEffect(() => {
+    const defaultValues: Partial<ButtonType> = {};
+
     if (borderRadius === undefined || borderRadius === null) {
-      updateData({ borderRadius: 0 }); // Giá trị mặc định cho borderRadius là 0
+      defaultValues.borderRadius = 0;
     }
     if (borderThickness === undefined || borderThickness === null) {
-      updateData({ borderThickness: 0 }); // Giá trị mặc định cho borderThickness là 0
+      defaultValues.borderThickness = 0;
     }
     if (customWidth === undefined || customWidth === null) {
-      updateData({ customWidth: "auto" }); // Giá trị mặc định cho customWidth là 'auto'
+      defaultValues.customWidth = "auto";
       setIsWidthAuto(true);
     }
     if (customHeight === undefined || customHeight === null) {
-      updateData({ customHeight: "auto" }); // Giá trị mặc định cho customHeight là 'auto'
+      defaultValues.customHeight = "auto";
       setIsHeightAuto(true);
     }
     if (hoverBackgroundColor === undefined || hoverBackgroundColor === null) {
-      updateData({
-        hoverBackgroundColor: backgroundColor || "#000000",
-      }); // Giá trị mặc định cho hoverBackgroundColor
+      defaultValues.hoverBackgroundColor = backgroundColor || "#000000";
     }
-  }, [data, updateData, backgroundColor]);
+    if (fontSize === undefined || fontSize === null) {
+      defaultValues.fontSize = 16; // Giá trị mặc định cho fontSize là 16px
+    }
+    if (fontWeight === undefined || fontWeight === null) {
+      defaultValues.fontWeight = "normal"; // Giá trị mặc định cho fontWeight là 'normal'
+    }
+
+    if (Object.keys(defaultValues).length > 0) {
+      updateData(defaultValues);
+    }
+  }, [
+    data,
+    updateData,
+    backgroundColor,
+    borderRadius,
+    borderThickness,
+    customWidth,
+    customHeight,
+    hoverBackgroundColor,
+    fontSize,
+    fontWeight,
+  ]);
 
   const handleWidthChange = (value: string | number) => {
     if (value === "auto") {
@@ -84,6 +109,28 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         customHeight: isNaN(numericValue) ? "auto" : numericValue,
       });
       setIsHeightAuto(false);
+    }
+  };
+
+  const handleFontSizeChange = (value: string | number) => {
+    const numericValue = typeof value === "string" ? parseInt(value) : value;
+    updateData({
+      fontSize: isNaN(numericValue) ? 16 : numericValue, // Giá trị mặc định là 16px
+    });
+  };
+
+  const handleFontWeightChange = (value: string) => {
+    const validWeights = ["normal", "bold", "bolder", "lighter"];
+    const numericValue = Number(value);
+    if (
+      validWeights.includes(value) ||
+      (!isNaN(numericValue) && numericValue >= 100 && numericValue <= 900)
+    ) {
+      updateData({
+        fontWeight: (validWeights.includes(value)
+          ? value
+          : numericValue) as FontWeight,
+      });
     }
   };
 
@@ -115,7 +162,7 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           name="backgroundColor"
           value={backgroundColor || "#000000"}
           onChange={(e) => {
-            debounceColor("backgroundColor", e.target.value);
+            debounceUpdate("backgroundColor", e.target.value);
           }}
           className="mt-1 block w-full"
         />
@@ -131,12 +178,13 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           name="hoverBackgroundColor"
           value={hoverBackgroundColor || backgroundColor || "#000000"}
           onChange={(e) => {
-            debounceColor("hoverBackgroundColor", e.target.value);
+            debounceUpdate("hoverBackgroundColor", e.target.value);
           }}
           className="mt-1 block w-full"
         />
       </div>
 
+      {/* Chỉnh sửa Màu Viền */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
           Màu Viền:
@@ -146,12 +194,13 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           name="borderColor"
           value={borderColor || "#000000"}
           onChange={(e) => {
-            debounceColor("borderColor", e.target.value);
+            debounceUpdate("borderColor", e.target.value);
           }}
           className="mt-1 block w-full"
         />
       </div>
 
+      {/* Chỉnh sửa Độ dày đường viền */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
           Độ dày đường viền (px):
@@ -184,7 +233,7 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           name="textColor"
           value={textColor || "#ffffff"}
           onChange={(e) => {
-            debounceColor("textColor", e.target.value);
+            debounceUpdate("textColor", e.target.value);
           }}
           className="mt-1 block w-full"
         />
@@ -211,6 +260,52 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
           min={0}
         />
+      </div>
+
+      {/* Chỉnh sửa Kích Thước Font */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Kích Thước Font (px):
+        </label>
+        <input
+          type="number"
+          name="fontSize"
+          value={fontSize || 16}
+          onChange={(e) => {
+            handleFontSizeChange(e.target.value);
+          }}
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          min={1}
+        />
+      </div>
+
+      {/* Chỉnh sửa Trọng Lượng Font */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Trọng Lượng Font:
+        </label>
+        <select
+          name="fontWeight"
+          value={fontWeight || "normal"}
+          onChange={(e) => {
+            handleFontWeightChange(e.target.value);
+          }}
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        >
+          <option value="normal">Normal</option>
+          <option value="bold">Bold</option>
+          <option value="bolder">Bolder</option>
+          <option value="lighter">Lighter</option>
+          <option value="100">100</option>
+          <option value="200">200</option>
+          <option value="300">300</option>
+          <option value="400">400</option>
+          <option value="500">500</option>
+          <option value="600">600</option>
+          <option value="700">700</option>
+          <option value="800">800</option>
+          <option value="900">900</option>
+        </select>
       </div>
 
       {/* Chỉnh sửa Chiều Rộng */}

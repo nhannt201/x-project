@@ -1,4 +1,4 @@
-import { ComponentType, ImageType, LayoutResponsive } from "@/types/layout";
+import { ComponentType, LayoutResponsive } from "@/types/layout";
 
 type HashDataType = {
   hashName?: string;

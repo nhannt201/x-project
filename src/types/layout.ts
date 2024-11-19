@@ -53,7 +53,7 @@ export interface IframeType {
   borderColor?: string;
 }
 
-export interface YouTubeEmbedType extends IframeType {}
+export type YouTubeEmbedType = IframeType;
 
 export interface AudioType {
   hashName?: string;
@@ -145,6 +145,7 @@ export type TextType = {
   paragraphSpacing?: "none" | "small" | "medium" | "large"; // Thêm thuộc tính khoảng cách đoạn văn
 };
 
+export type FontWeight = "normal" | "bold" | "bolder" | "lighter" | number;
 export type ButtonType = {
   content?: string;
   backgroundColor?: string;
@@ -154,7 +155,9 @@ export type ButtonType = {
   customHeight?: number | "auto";
   borderColor?: string; // Đã loại bỏ việc chỉnh sửa này sau
   borderThickness?: number;
-  hoverBackgroundColor?: string; // Thêm thuộc tính màu nền khi hover
+  hoverBackgroundColor?: string;
+  fontSize?: number; // Kích thước font (px)
+  fontWeight?: FontWeight; // Trọng lượng font
 };
 
 export type FlowActionType = "none" | "openPage" | "sendEmail" | "makeCall";

@@ -53,7 +53,7 @@ const AudioRenderer: React.FC<RenderComponentProps> = ({
 
     const handleUserInteraction = () => {
       if (audioRef.current && !isAudioPlayed.current) {
-        audioRef.current.play().catch((error) => {});
+        audioRef.current.play().catch();
         isAudioPlayed.current = true;
       }
     };

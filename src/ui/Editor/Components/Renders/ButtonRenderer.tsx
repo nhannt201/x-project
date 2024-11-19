@@ -13,6 +13,8 @@ const ButtonRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     borderColor,
     borderThickness,
     hoverBackgroundColor,
+    fontSize,
+    fontWeight,
   } = data as ButtonType;
 
   // Xác định kích thước width và height
@@ -35,13 +37,15 @@ const ButtonRenderer: React.FC<RenderComponentProps> = ({ data }) => {
           ? hoverBackgroundColor || backgroundColor || "#000000"
           : backgroundColor || "#000000",
         color: textColor || "#ffffff",
-        borderRadius: borderRadius ? `${borderRadius}px` : "0px", // Mặc định borderRadius là 0
+        borderRadius: borderRadius ? `${borderRadius}px` : "0px",
         width: width,
         height: height,
         border: borderColor
           ? `${borderThickness || 0}px solid ${borderColor}`
-          : "0px solid transparent", // Mặc định borderThickness là 0
-        transition: "background-color 0.3s ease", // Thêm hiệu ứng chuyển đổi màu nền
+          : "0px solid transparent",
+        transition: "background-color 0.3s ease",
+        fontSize: fontSize ? `${fontSize}px` : "16px",
+        fontWeight: fontWeight || "normal",
       }}
       className="p-2 rounded-md"
       onMouseEnter={() => setIsHovered(true)}
