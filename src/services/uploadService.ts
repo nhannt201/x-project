@@ -19,6 +19,7 @@ import {
   allowedFileTypes,
   MAX_BODY_UPLOAD,
 } from "@/utils/constant";
+import { updateFileAcl } from "@/services/s3Services";
 
 export const updateProjectCover = async (
   blob: Blob,
@@ -203,7 +204,11 @@ export const updateFileInfo = async (
   }
 };
 
-export const uploadFileStrapi = async (file: File, refs: UploadRefs) => {
+export const uploadFileStrapi = async (
+  file: File,
+  refs: UploadRefs,
+  isPublic: boolean = false,
+) => {
   const isTypeAllowed = allowedFileTypes.includes(file.type);
   const isExtensionAllowed = allowedExtensions.some((ext) =>
     file.name.toLowerCase().endsWith(ext),
@@ -242,18 +247,19 @@ export const uploadFileStrapi = async (file: File, refs: UploadRefs) => {
 
     const uploadedFile: ImageData = response.data[0];
 
-    const { size, id, formats = {} } = uploadedFile;
-    const thumbnailFormatSize = (formats as Formats).thumbnail?.size || 0;
+    const { size = 0, id, formats = {}, hash, ext } = uploadedFile;
+    const thumbnailFormatSize =
+      formats === null ? 0 : ((formats as Formats).thumbnail?.size ?? 0);
     const totalNewSizes = size + thumbnailFormatSize;
-    const newUploadedMediaIds = [id];
+
+    if (isPublic) {
+      await updateFileAcl(hash + ext, "public-read");
+    }
 
     const currentUserMedia = await getUserMediaAction();
     if (currentUserMedia) {
       await updateUserMediaAction({
-        uploaded_media: [
-          ...currentUserMedia.uploaded_media,
-          ...newUploadedMediaIds,
-        ],
+        uploaded_media: [...currentUserMedia.uploaded_media, id],
         total_media_sizes: currentUserMedia.total_media_sizes + totalNewSizes,
       });
     }

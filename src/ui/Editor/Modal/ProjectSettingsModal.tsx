@@ -231,7 +231,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
 
     if (valid) {
       try {
-        setMessage({ shownBackdrop: true });
+        setMessage({ shownBackdrop: true, backDropMessage: "Đang lưu..." });
         const payload = {
           name: projectName,
           subdomain: customSubdomain,

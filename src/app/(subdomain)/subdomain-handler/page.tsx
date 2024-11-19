@@ -48,25 +48,36 @@ export async function generateMetadata({
     return pageByPath;
   };
 
-  const { config, is_published, publishedAt, thumbnail, avatar } = getPage();
-
+  const {
+    config,
+    is_published,
+    publishedAt,
+    thumbnail,
+    avatar,
+    published_media,
+  } = getPage();
   if (!is_published) {
     return notFound();
   }
 
-  const images = [];
+  const publishedMedia = _isEmpty(published_media)
+    ? []
+    : (published_media ?? []);
 
-  if (thumbnail?.url) {
+  const baseCDNPath =
+    process.env.CDN_URL + "/" + process.env.S3_BUCKET_NAME + "/";
+  const images = [];
+  if (thumbnail?.url && publishedMedia.find((p) => p.id === thumbnail.id)) {
     images.push({
-      url: thumbnail.url,
+      url: baseCDNPath + thumbnail.hash + thumbnail.ext,
       width: 1200,
       height: 630,
     });
   }
 
-  if (avatar?.url) {
+  if (avatar?.url && publishedMedia.find((p) => p.id === avatar.id)) {
     images.push({
-      url: avatar.url,
+      url: baseCDNPath + avatar.hash + avatar.ext,
       width: 1200,
       height: 1200,
     });
@@ -75,9 +86,9 @@ export async function generateMetadata({
   const url = `https://${subdomain}${path === "/" ? "" : (path ?? "")}`;
 
   const icon = [];
-  if (favicon?.url) {
+  if (favicon?.hash) {
     icon.push({
-      url: favicon.url,
+      url: baseCDNPath + favicon.hash + favicon.ext,
       sizes: "32x32",
       type: "image/x-icon",
     });

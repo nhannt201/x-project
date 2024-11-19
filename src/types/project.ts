@@ -16,7 +16,7 @@ export interface Project {
   locale: null | string;
   cover: ImageData | null;
   is_published: boolean;
-  favicon: ImageData | null;
+  favicon: ImageData | Partial<ImageData> | null;
   type: OpenGraphType;
   config: ProjectConfig;
 }

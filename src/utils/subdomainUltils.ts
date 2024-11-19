@@ -13,11 +13,38 @@ export const fetchProject = async (
   const params = {
     populate: {
       default_page: {
-        populate: ["avatar", "thumbnail"],
+        populate: {
+          avatar: {
+            fields: ["hash", "ext"],
+          },
+          thumbnail: {
+            fields: ["hash", "ext"],
+          },
+          published_media: {
+            fields: ["hash", "ext"],
+          },
+        },
       },
       favicon: true,
       page_layouts: {
-        populate: ["avatar", "thumbnail"],
+        fields: [
+          "publishedAt",
+          "config",
+          "data",
+          "publishedAt",
+          "is_published",
+        ],
+        populate: {
+          avatar: {
+            fields: ["hash", "ext"],
+          },
+          thumbnail: {
+            fields: ["hash", "ext"],
+          },
+          published_media: {
+            fields: ["hash", "ext"],
+          },
+        },
       },
     },
     fields: ["name", "subdomain", "domain", "config", "is_published"],

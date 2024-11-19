@@ -23,6 +23,7 @@ import { ListProject, Project, ProjectConfig } from "@/types/project";
 import { ImageData } from "@/types/strapi";
 import _sum from "lodash/sum";
 import { getTempMediaUrl, publishMediaOnWeb } from "@/app/actions/mediaActions";
+import { updateFileAcl } from "@/services/s3Services";
 
 function convertProjectClient(projects: Project[]) {
   if (_isEmpty(projects)) {
@@ -226,11 +227,15 @@ export async function saveProjectAction({
 
   if (fileIcon) {
     const ref = "api::project.project";
-    await uploadFileStrapi(fileIcon, {
-      ref,
-      refId: projectIndex.toString(),
-      field: "favicon",
-    });
+    await uploadFileStrapi(
+      fileIcon,
+      {
+        ref,
+        refId: projectIndex.toString(),
+        field: "favicon",
+      },
+      true,
+    );
   }
 
   await updateProjectAction(projectId, payload);
@@ -322,6 +327,8 @@ export async function getProjectStorage() {
   };
   const getProjects = await getUserParams(id, params);
   if (!getProjects) return 0;
+
+  if (_isEmpty(getProjects.projects)) return 0;
 
   const coverSize = (getProjects.projects || [])?.map(
     (p) => (p.cover?.size ?? 0) + (p.cover?.formats?.thumbnail.size ?? 0),

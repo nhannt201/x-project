@@ -17,6 +17,8 @@ import {
   DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
 
+import ComponentGroupRender from "@/ui/Editor/Components/ComponentGroupRender";
+import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 
@@ -28,20 +30,20 @@ const LayoutPublishFooter = dynamic(
   },
 );
 
-const ComponentGroupRender = dynamic(
-  () => import("@/ui/Editor/Components/ComponentGroupRender"),
-  {
-    loading: () => <LoadingFullSize />,
-    ssr: true,
-  },
-);
-const ComponentRenderer = dynamic(
-  () => import("@/ui/Editor/Components/ComponentRenderer"),
-  {
-    loading: () => <LoadingFullSize />,
-    ssr: true,
-  },
-);
+// const ComponentGroupRender = dynamic(
+//   () => import("@/ui/Editor/Components/ComponentGroupRender"),
+//   {
+//     loading: () => <LoadingFullSize />,
+//     ssr: true,
+//   },
+// );
+// const ComponentRenderer = dynamic(
+//   () => import("@/ui/Editor/Components/ComponentRenderer"),
+//   {
+//     loading: () => <LoadingFullSize />,
+//     ssr: true,
+//   },
+// );
 
 const DEFAULT_SM_WIDTH_DETECT = 1024;
 const DEFAULT_XS_WIDTH_DETECT = 600;

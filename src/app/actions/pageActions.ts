@@ -157,7 +157,7 @@ export async function publishPageAction(
     // todo: kiểm tra quyền sở hữu của trang (page).
 
     const params = {
-      populate: { published_media: true },
+      populate: { published_media: true, thumbnail: true, avatar: true },
     };
 
     // Lấy dữ liệu của trang

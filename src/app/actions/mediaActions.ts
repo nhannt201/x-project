@@ -98,12 +98,20 @@ function extractHashNames(obj: LayoutResponsive): string[] {
 }
 
 export async function publishMediaOnPage(pageData: Page): Promise<number[]> {
-  const { data: component, published_media = [] } = pageData;
+  const { data: component, published_media = [], thumbnail, avatar } = pageData;
   const publishedMedia = published_media ?? [];
   const oldPublishedMediaIds = new Set(publishedMedia.map((m) => m.id));
 
+  const metaThumbnailHashName = [];
+  if (thumbnail?.url) {
+    metaThumbnailHashName.push(thumbnail.hash + thumbnail.ext);
+  }
+  if (avatar?.url) {
+    metaThumbnailHashName.push(avatar.hash + avatar.ext);
+  }
+
   const userMedia = await getMyMedia();
-  const hashNames = extractHashNames(component);
+  const hashNames = [...extractHashNames(component), ...metaThumbnailHashName];
   const mediaToPublish = userMedia.media.filter((m) =>
     hashNames.includes(m.hashName),
   );
