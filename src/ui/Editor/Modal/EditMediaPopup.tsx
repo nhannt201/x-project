@@ -1,5 +1,4 @@
 import React, { useState, ChangeEvent } from "react";
-import { FiX } from "react-icons/fi";
 import Image from "next/image";
 import { MediaType } from "@/types/media";
 import { updateFileInfo, deleteFileStrapi } from "@/services/uploadService";
@@ -117,12 +116,6 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
           <h3 className="text-xl font-semibold text-gray-800">
             Chỉnh sửa đa phương tiện
           </h3>
-          <button
-            onClick={onClose}
-            className="text-gray-600 hover:text-gray-800"
-          >
-            <FiX size={24} />
-          </button>
         </div>
 
         {/* Nội dung Popup - Có thể cuộn */}

@@ -247,12 +247,6 @@ const UploadModal: React.FC<UploadModalProps> = ({
           <h3 className="text-xl font-semibold text-gray-800">
             Tải lên đa phương tiện
           </h3>
-          <button
-            onClick={onClose}
-            className="text-gray-600 hover:text-gray-800"
-          >
-            <FiX size={24} />
-          </button>
         </div>
 
         {/* Nội dung Modal - Có thể cuộn */}

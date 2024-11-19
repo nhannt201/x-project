@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { MediaType, PexelsImageFile, PexelsImages } from "@/types/media";
-import { FiCheck, FiPlay, FiX } from "react-icons/fi";
+import { FiCheck, FiPlay } from "react-icons/fi";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { getPexelsImages, getPexelsCurated } from "@/services/pexelsServices";
@@ -212,12 +212,6 @@ const PopupSelectMedia: React.FC<PopupSelectMediaProps> = ({
                   ? "Video"
                   : "Âm Thanh"}
             </h3>
-            <button
-              onClick={onClose}
-              className="text-gray-500 hover:text-gray-700"
-            >
-              <FiX size={24} />
-            </button>
           </div>
 
           {/* Tabs */}
@@ -231,7 +225,7 @@ const PopupSelectMedia: React.FC<PopupSelectMediaProps> = ({
                 }`}
                 onClick={() => setActiveTab("internal")}
               >
-                Media Nội Bộ
+                Media của tôi
               </button>
               <button
                 className={`px-4 py-2 -mb-px border-b-2 font-medium text-sm ${
