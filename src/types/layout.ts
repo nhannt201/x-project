@@ -19,7 +19,8 @@ export type ComponentData =
   | FlowType
   | EffectType
   | GroupItemData
-  | IframeType;
+  | IframeType
+  | YouTubeEmbedType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -51,6 +52,8 @@ export interface IframeType {
   borderThickness?: number;
   borderColor?: string;
 }
+
+export interface YouTubeEmbedType extends IframeType {}
 
 export interface AudioType {
   hashName?: string;

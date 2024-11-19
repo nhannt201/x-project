@@ -7,7 +7,7 @@ import {
   FiMusic,
 } from "react-icons/fi";
 import { MdWebAsset } from "react-icons/md";
-
+import { FaYoutube } from "react-icons/fa";
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight } from "react-icons/md";
 import { ComponentInitType } from "@/types/layout";
@@ -79,13 +79,14 @@ function ListComponent() {
       width: 4,
       height: 3,
     },
-    // { type: 'checkbox', content: 'Checkbox', icon: <FiCheckSquare />, width: 1, height: 1 },
-    // { type: 'radio', content: 'Radio Button', icon: <FiRadio />, width: 1, height: 1 },
-    // { type: 'heading', subtype: 'h2', content: 'Heading 2', icon: <FaHeading />, width: 4, height: 2 },
-    // { type: 'heading', subtype: 'h3', content: 'Heading 3', icon: <FaHeading />, width: 4, height: 2 },
-    // { type: 'list', subtype: 'unordered', content: 'Unordered List', icon: <FiList />, width: 3, height: 2 },
-    // { type: 'list', subtype: 'ordered', content: 'Ordered List', icon: <FiList />, width: 3, height: 2 },
-    // { type: "table", content: "Bảng", icon: <FaTable />, width: 5, height: 3 },
+    {
+      type: "youtube",
+      name: "Youtube",
+      data: {},
+      icon: FaYoutube,
+      width: 4,
+      height: 3,
+    },
     // { type: 'map', content: 'Map', icon: <FiMap />, width: 5, height: 3 },
     // { type: 'chart', content: 'Chart', icon: <FiBarChart2 />, width: 5, height: 3 },
     {

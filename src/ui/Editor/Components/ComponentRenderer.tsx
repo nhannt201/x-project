@@ -12,6 +12,7 @@ import AnimatedFlowRender from "./AnimatedFlowRender";
 import { PageOption } from "@/types/page";
 import ComponentGroupRender from "@/ui/Editor/Components/ComponentGroupRender";
 import IframeRenderer from "@/ui/Editor/Components/Renders/IframeRenderer";
+import YouTubeEmbedRenderer from "@/ui/Editor/Components/Renders/YouTubeEmbedRenderer";
 
 type ComponentRendererProps = {
   component: ComponentType;
@@ -59,8 +60,6 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         );
       case "line":
         return <LineRenderer data={data} />;
-      case "iframe":
-        return <IframeRenderer data={data} />;
       case "group": //Component dac biet.
         return (
           <ComponentGroupRender
@@ -69,6 +68,10 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             baseCDNUrl={baseCDNUrl}
           />
         );
+      case "iframe":
+        return <IframeRenderer data={data} />;
+      case "youtube":
+        return <YouTubeEmbedRenderer data={data} />;
       default:
         return <div>Cannot render this component</div>;
     }

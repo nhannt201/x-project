@@ -8,6 +8,7 @@ import LineEditor from "./Editors/LineEditor";
 import VideoEditor from "./Editors/VideoEditor";
 import AudioEditor from "./Editors/AudioEditor";
 import IframeEditor from "@/ui/Editor/Components/Editors/IframeEditor";
+import YouTubeEmbedEditor from "@/ui/Editor/Components/Editors/YouTubeEmbedEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -48,6 +49,8 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
         return <AudioEditor data={data} updateData={updateData} />;
       case "iframe":
         return <IframeEditor data={data} updateData={updateData} />;
+      case "youtube":
+        return <YouTubeEmbedEditor data={data} updateData={updateData} />;
       // Thêm các case khác cho các component khác
       default:
         return <div>Bạn không thể chỉnh sửa thành phần này!</div>;
