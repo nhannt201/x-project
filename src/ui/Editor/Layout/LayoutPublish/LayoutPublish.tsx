@@ -12,6 +12,7 @@ import useWindowSize from "@/hooks/useWindowSize";
 import {
   DEFAULT_COLS,
   DEFAULT_LG_WIDTH,
+  DEFAULT_PAGE_CONFIG,
   DEFAULT_ROWS_HEIGHT,
   DEFAULT_SM_WIDTH,
   DEFAULT_XS_WIDTH,
@@ -61,7 +62,9 @@ const LayoutPublish: React.FC<PreviewProps> = ({
   baseCDNUrl,
 }) => {
   const {
-    height: layoutHeight,
+    heightDesktop = DEFAULT_PAGE_CONFIG.heightDesktop,
+    heightTablet = DEFAULT_PAGE_CONFIG.heightTablet,
+    heightMobile = DEFAULT_PAGE_CONFIG.heightMobile,
     backgroundColor: layoutColor,
     font: layoutFont,
   } = pageData.config;
@@ -92,6 +95,12 @@ const LayoutPublish: React.FC<PreviewProps> = ({
     useMediaQuery(`(max-width:${DEFAULT_SM_WIDTH_DETECT}px)`, {
       noSsr: true,
     }) && !isMobile;
+
+  const layoutHeight: number = isMobile
+    ? heightMobile
+    : isTablet
+      ? heightTablet
+      : heightDesktop;
 
   // Xác định loại thiết bị
   const deviceType = isMobile ? "xs" : isTablet ? "sm" : "lg";

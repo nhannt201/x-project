@@ -1,12 +1,15 @@
 import { ProjectConfig } from "@/types/project";
 import { PlanUpgradeResponse } from "@/types/user";
+import { PageSettings } from "@/types/settings";
 
-export const DEFAULT_PAGE_CONFIG = {
+export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
   description: "",
   path: "trang-chu",
   backgroundColor: "#ffffff",
-  height: 1811,
+  heightDesktop: 1811,
+  heightTablet: 1300,
+  heightMobile: 960,
 };
 
 export const DEFAULT_PROJECT_CONFIG: ProjectConfig = {
@@ -132,3 +135,6 @@ export const DEFAULT_FREE_PLAN: PlanUpgradeResponse = {
 };
 
 export const DEFAULT_EXPIRES_IN = 3600; // 1h
+
+export const MIN_LAYOUT_HEIGHT = 100;
+export const MAX_LAYOUT_HEIGHT = 5000;

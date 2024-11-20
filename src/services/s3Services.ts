@@ -70,7 +70,8 @@ export const getSignedUrlForPrivateFile = async (
 
   const isValidFile = await checkIsValidMyFile(fileKey);
   if (!isValidFile) {
-    throw new Error("Bạn không có quyền thực hiện thao tác này!");
+    console.info(`Tệp đã bị xóa, hoặc không có quyền truy cập vào: ${fileKey}`);
+    return null;
   }
 
   const params = {

@@ -20,6 +20,7 @@ import useUndoRedo from "@/hooks/useUndoRedo";
 import {
   DEFAULT_COLS,
   DEFAULT_LG_WIDTH,
+  DEFAULT_PAGE_CONFIG,
   DEFAULT_SM_WIDTH,
   DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
@@ -149,8 +150,19 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     }
   };
 
-  const { height: layoutHeight, backgroundColor: layoutColor } =
-    pageData.config;
+  const {
+    heightDesktop = DEFAULT_PAGE_CONFIG.heightDesktop,
+    heightTablet = DEFAULT_PAGE_CONFIG.heightTablet,
+    heightMobile = DEFAULT_PAGE_CONFIG.heightMobile,
+    backgroundColor: layoutColor,
+  } = pageData.config;
+
+  const layoutHeight: number =
+    activeView === "desktop"
+      ? heightDesktop
+      : activeView === "tablet"
+        ? heightTablet
+        : heightMobile;
 
   const layoutWidthComputed =
     activeView === "desktop"
