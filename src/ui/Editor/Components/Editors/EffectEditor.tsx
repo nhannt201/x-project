@@ -54,6 +54,16 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     { value: "shrink", label: "Giảm kích thước" },
   ];
 
+  const hideEffectOptions = [
+    { value: "none", label: "Không có" },
+    { value: "zoomOut", label: "Thu nhỏ ra" },
+    { value: "fadeOut", label: "Mờ dần" },
+    { value: "slideOutLeft", label: "slideOutLeft" },
+    { value: "slideOutRight", label: "slideOutRight" },
+    { value: "slideOutUp", label: "slideOutUp" },
+    { value: "slideOutDown", label: "slideOutDown" },
+  ];
+
   useEffect(() => {
     updateData({
       appearEffect,
@@ -111,7 +121,7 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           value={hideEffect}
           onChange={(e) => setHideEffect(e.target.value as EffectList)}
         >
-          {effectOptions.map((option) => (
+          {hideEffectOptions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>

@@ -1,5 +1,6 @@
 import {
   ComponentInitType,
+  ComponentOption,
   ComponentType,
   GroupItemData,
 } from "@/types/layout";
@@ -242,4 +243,13 @@ export function extractCompState(components: ComponentType[]): {
   traverse(components);
 
   return result;
+}
+
+export function convertComponentOptions(
+  components: ComponentType[],
+): ComponentOption[] {
+  return components.map((c) => ({
+    value: c.id,
+    label: c.name ?? "(Chưa có tên)",
+  }));
 }

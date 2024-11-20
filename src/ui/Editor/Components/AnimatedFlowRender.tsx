@@ -1,12 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ComponentData, EffectType, FlowType } from "@/types/layout";
 import { PageOption } from "@/types/page";
 import Link from "next/link";
 import { useCompStateStore } from "@/stores/useCompStateStore";
-import { state } from "@aws-sdk/core";
 
 interface AnimatedComponentProps {
   data?: ComponentData & FlowType;
@@ -25,11 +24,47 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
 }) => {
   const router = useRouter(); // Khởi tạo router
 
+  const setCompState = useCompStateStore((state) => state.setCompState);
   const compState = useCompStateStore((state) => state.compState);
-  const isShow = compState[id];
+  const isShowInitial = compState[id] !== undefined ? compState[id] : true; // Mặc định là hiển thị nếu không định nghĩa
 
-  if (!isShow && !modeEdit) {
-    return <div className="invisible">{children}</div>;
+  // Trạng thái cục bộ để xử lý render component
+  const [shouldRender, setShouldRender] = useState(isShowInitial);
+  const [currentEffect, setCurrentEffect] = useState<string>("");
+
+  // Destructure các thuộc tính từ EffectType ngay từ đầu
+  const { appearEffect, hoverEffect, clickEffect, hideEffect } =
+    data as EffectType;
+
+  useEffect(() => {
+    if (isShowInitial) {
+      setShouldRender(true);
+      if (appearEffect && appearEffect !== "none") {
+        setCurrentEffect(`effect-${appearEffect}`);
+      } else {
+        setCurrentEffect("");
+      }
+    } else {
+      if (hideEffect && hideEffect !== "none") {
+        setCurrentEffect(`effect-hide-${hideEffect}`);
+        // Sau khi hiệu ứng ẩn hoàn thành, ẩn component
+        const animationDuration = 1000; // Thời gian trùng với thời gian animation của hideEffect (1s)
+        const timeout = setTimeout(() => {
+          setShouldRender(false);
+          setCurrentEffect("");
+        }, animationDuration);
+        return () => clearTimeout(timeout);
+      } else {
+        // Nếu không có hideEffect, ẩn component ngay lập tức
+        setShouldRender(false);
+        setCurrentEffect("");
+      }
+    }
+  }, [isShowInitial, appearEffect, hideEffect]);
+
+  // Nếu không nên render component, trả về null
+  if (!shouldRender && !modeEdit) {
+    return null;
   }
 
   if (!data) {
@@ -37,10 +72,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
     return <>{children}</>;
   }
 
-  // Destructure EffectType properties
-  const { appearEffect, hoverEffect, clickEffect } = data as EffectType;
-
-  // Destructure FlowType properties
+  // Destructure các thuộc tính từ FlowType
   const {
     actionType,
     triggerType,
@@ -49,6 +81,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
     openInNewTab,
     url,
     pageId,
+    targetComponentIds,
   } = data as FlowType;
 
   // Kiểm tra sự tồn tại của từng hiệu ứng
@@ -61,10 +94,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
     return <>{children}</>;
   }
 
-  // Xây dựng className cho appearEffect
-  const appearClass = hasAppearEffect ? `effect-${appearEffect}` : "";
-
-  // Xây dựng className cho hoverEffect và clickEffect
+  // Lấy lớp CSS tương ứng với hoverEffect và clickEffect
   const hoverClickClass = [
     hasHoverEffect ? `effect-hover-${hoverEffect}` : "",
     hasClickEffect ? `effect-click-${clickEffect} cursor-pointer` : "",
@@ -124,6 +154,26 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
         }
         break;
 
+      case "hide":
+        if (targetComponentIds && targetComponentIds.length > 0) {
+          const newState: { [key: string]: boolean } = {};
+          targetComponentIds.forEach((targetId) => {
+            newState[targetId] = false;
+          });
+          setCompState(newState);
+        }
+        break;
+
+      case "show":
+        if (targetComponentIds && targetComponentIds.length > 0) {
+          const newState: { [key: string]: boolean } = {};
+          targetComponentIds.forEach((targetId) => {
+            newState[targetId] = true;
+          });
+          setCompState(newState);
+        }
+        break;
+
       default:
         break;
     }
@@ -131,7 +181,11 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
 
   // Xác định sự kiện dựa trên triggerType
   const eventHandlers =
-    triggerType === "onDoubleClick" ? { onDoubleClick: handleAction } : {}; // Đối với onClick, sẽ xử lý riêng trong render
+    triggerType === "onDoubleClick"
+      ? { onDoubleClick: handleAction }
+      : triggerType === "onClick"
+        ? { onClick: handleAction }
+        : {};
 
   // Conditionally wrap children với hover/click effects
   const wrappedWithHoverClick =
@@ -141,13 +195,13 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
       children
     );
 
-  // Render nội dung dựa trên actionType và triggerType
+  // Hàm render nội dung dựa trên actionType và triggerType
   const renderFlowAction = () => {
-    if (triggerType === "onDoubleClick") {
-      // Khi triggerType là onDoubleClick, sử dụng div với eventHandlers
+    if (triggerType === "onDoubleClick" || triggerType === "onClick") {
+      // Sử dụng div với eventHandlers
       return (
         <div
-          className={`block ${getSizeClass} ${appearClass}`}
+          className={`block ${getSizeClass} ${currentEffect}`}
           {...eventHandlers}
         >
           {wrappedWithHoverClick}
@@ -155,7 +209,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
       );
     }
 
-    // Khi triggerType là onClick
+    // Khi triggerType là "none"
     switch (actionType) {
       case "openPage": {
         const path = getPath();
@@ -173,7 +227,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
             : undefined;
 
         return hasAppearEffect ? (
-          <div className={`${getSizeClass} ${appearClass}`}>
+          <div className={`${getSizeClass} ${currentEffect}`}>
             <Link
               href={path}
               target={openInNewTab ? "_blank" : "_self"}
@@ -203,7 +257,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
             href={`mailto:${emailAddress}`}
             className={
               hasAppearEffect
-                ? `block ${getSizeClass} ${appearClass}`
+                ? `block ${getSizeClass} ${currentEffect}`
                 : `block ${getSizeClass}`
             }
           >
@@ -217,7 +271,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
             href={`tel:${phoneNumber}`}
             className={
               hasAppearEffect
-                ? `block ${getSizeClass} ${appearClass}`
+                ? `block ${getSizeClass} ${currentEffect}`
                 : `block ${getSizeClass}`
             }
           >
@@ -225,14 +279,44 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
           </a>
         );
 
+      case "hide":
+      case "show":
+        // Xử lý hide và show bằng cách cập nhật trạng thái
+        return (
+          <div
+            className={`block ${getSizeClass} ${hasAppearEffect ? currentEffect : ""}`}
+            onClick={handleAction}
+          >
+            {wrappedWithHoverClick}
+          </div>
+        );
+
       default:
         return wrappedWithHoverClick;
     }
   };
 
-  // Conditionally wrap với appear effect
-  return hasAppearEffect && triggerType !== "onDoubleClick" ? (
-    <div className={`${getSizeClass} ${appearClass}`}>{renderFlowAction()}</div>
+  // Conditionally apply appearEffect or hideEffect class when in edit mode
+  const finalClassName = modeEdit
+    ? actionType === "show"
+      ? hasAppearEffect
+        ? `effect-${appearEffect} ${getSizeClass}`
+        : `${getSizeClass}`
+      : actionType === "hide"
+        ? hideEffect && hideEffect !== "none"
+          ? `effect-hide-${hideEffect} ${getSizeClass}`
+          : `invisible ${getSizeClass}`
+        : hasAppearEffect
+          ? `${getSizeClass} ${currentEffect}`
+          : `${getSizeClass}`
+    : hasAppearEffect
+      ? `${getSizeClass} ${currentEffect}`
+      : `${getSizeClass}`;
+
+  return hasAppearEffect &&
+    triggerType !== "onDoubleClick" &&
+    triggerType !== "onClick" ? (
+    <div className={`${finalClassName}`}>{renderFlowAction()}</div>
   ) : (
     renderFlowAction()
   );

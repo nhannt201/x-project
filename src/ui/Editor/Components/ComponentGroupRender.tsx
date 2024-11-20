@@ -1,6 +1,6 @@
 import GridLayout from "react-grid-layout";
 import React from "react";
-import { ComponentType, GroupItemData } from "@/types/layout";
+import { ComponentOption, ComponentType, GroupItemData } from "@/types/layout";
 import {
   DEFAULT_COLS,
   DEFAULT_LG_WIDTH,
@@ -17,6 +17,7 @@ type GroupRenderProps = {
   pageOptions: PageOption[];
   baseCDNUrl?: string;
   isEditMode?: boolean;
+  componentOptions?: ComponentOption[];
 };
 export default function ComponentGroupRender({
   pageOptions,

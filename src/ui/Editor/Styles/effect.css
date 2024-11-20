@@ -545,3 +545,50 @@
     transform: translateX(20px);
     transition: transform 0.2s ease;
 }
+
+
+
+
+/* -------------------- Hide Effects -------------------- */
+
+/* Fade Out on Hide */
+.effect-hide-fadeOut {
+    animation: fadeOut 1s ease forwards;
+}
+
+/* Zoom Out on Hide */
+.effect-hide-zoomOut {
+    animation: zoomOut 1s ease forwards;
+}
+
+/* Slide Out Left on Hide */
+@keyframes slideOutLeft {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+}
+
+.effect-hide-slideOutLeft {
+    animation: slideOutLeft 1s ease forwards;
+}
+
+/* Slide Out Right on Hide */
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+.effect-hide-slideOutRight {
+    animation: slideOutRight 1s ease forwards;
+}

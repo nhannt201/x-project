@@ -178,6 +178,7 @@ export type FlowType = {
   openInNewTab?: boolean;
   url?: string;
   pageId?: string;
+  targetComponentIds?: string[];
 };
 
 export type EffectList =
@@ -224,3 +225,8 @@ export type DataSEO = {
   domain?: string | null;
   isIndexable?: boolean;
 };
+
+export interface ComponentOption {
+  value: string;
+  label: string;
+}

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Layout } from "react-grid-layout";
 import { ComponentInitType, ComponentType } from "@/types/layout";
 import {
+  convertComponentOptions,
   convertLayouts,
   createSelectionGroup,
   createUngroupItems,
@@ -89,9 +90,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const setCompState = useCompStateStore((state) => state.setCompState);
   useEffect(() => {
-    const componentState = extractCompState(components);
-    setCompState(componentState);
-  }, [components]);
+    setCompState(extractCompState(components));
+  }, [components, isPreview]);
 
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -212,6 +212,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         return {
           id: comp.id,
           type: comp.type,
+          name: comp.name,
           layout: {
             ...comp.layout,
             x: layoutItem.x,
@@ -491,6 +492,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleCloseContextMenu();
   };
 
+  const componentOptions = convertComponentOptions(components);
   const gridItems = components.map((comp) => (
     <div
       key={comp.id}
@@ -611,6 +613,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         containerWidth={layoutWidthComputed}
         font={font}
         pageOptions={pageOptions}
+        componentOptions={componentOptions}
       />
 
       <LayoutToolbar

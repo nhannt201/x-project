@@ -8,7 +8,7 @@ import {
 } from "react-icons/md";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ComponentEditor from "../Components/ComponentEditor";
-import { ComponentType } from "@/types/layout";
+import { ComponentOption, ComponentType } from "@/types/layout";
 import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import FlowEditor from "@/ui/Editor/Components/Editors/FlowEditor";
 import EffectEditor from "@/ui/Editor/Components/Editors/EffectEditor";
@@ -24,6 +24,7 @@ interface PopupProps {
   components: ComponentType[];
   font: string | undefined;
   pageOptions: PageOption[];
+  componentOptions: ComponentOption[];
 }
 
 const Popup: React.FC<PopupProps> = ({
@@ -35,6 +36,7 @@ const Popup: React.FC<PopupProps> = ({
   components,
   font,
   pageOptions,
+  componentOptions,
 }) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const [selectedCompTemp, setComponentTemp] = useState<
@@ -251,6 +253,7 @@ const Popup: React.FC<PopupProps> = ({
                   )}
                   {activeTab === "flow" && (
                     <FlowEditor
+                      componentOptions={componentOptions}
                       pageOptions={pageOptions}
                       data={selectedCompTemp.data}
                       updateData={(newProps) => {
