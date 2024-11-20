@@ -3,6 +3,7 @@ import { RenderComponentProps } from "@/types/editor";
 import { VideoType } from "@/types/layout";
 import _isEmpty from "lodash/isEmpty";
 import { getSignedUrlForPrivateFile } from "@/services/s3Services";
+import { FaExclamationTriangle, FaVideo } from "react-icons/fa";
 
 const VideoRenderer: React.FC<RenderComponentProps> = ({
   data,
@@ -105,9 +106,12 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
       }}
       className="rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
     >
-      {/* Hiển thị skeleton loading khi đang tải */}
+      {/* Hiển thị skeleton loading hoặc spinner khi đang tải */}
       {isLoading && (
-        <div className="absolute inset-0 bg-gray-200 animate-pulse"></div>
+        <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
+          {/*<FaSpinner className="text-gray-500 text-3xl animate-spin" />*/}
+          {/*<span className="ml-2 text-gray-500">Đang tải...</span>*/}
+        </div>
       )}
 
       {/* Hiển thị Video nếu videoPath tồn tại và không đang tải */}
@@ -131,16 +135,18 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
           Your browser does not support the video tag.
         </video>
       ) : !isLoading && error ? (
-        // Hiển thị thông báo lỗi nếu có lỗi
-        <span className="flex items-center justify-center w-full h-full text-red-500 text-sm">
-          {error}
-        </span>
+        // Hiển thị thông báo lỗi với biểu tượng
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-red-500">
+          <FaExclamationTriangle className="text-4xl mb-2" />
+          <span className="text-sm">{error}</span>
+        </div>
       ) : (
-        // Hiển thị thông báo không có video nếu không có videoPath
+        // Hiển thị thông báo không có video với biểu tượng
         !isLoading && (
-          <span className="flex items-center justify-center w-full h-full text-gray-500 text-sm">
-            Không có video có sẵn
-          </span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500">
+            <FaVideo className="text-4xl mb-2" />
+            <span className="text-sm">Không có video có sẵn</span>
+          </div>
         )
       )}
     </div>

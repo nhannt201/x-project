@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ImageType } from "@/types/layout";
+import { ImageType, ObjectFit } from "@/types/layout";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
 import PopupSelectMedia from "@/ui/Editor/Modal/PopupSelectMedia";
@@ -12,6 +12,7 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     borderRadius,
     borderThickness,
     hoverBackgroundColor,
+    borderColor,
     backgroundColor,
     priority,
     objectFit,
@@ -139,7 +140,7 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           name="objectFit"
           value={objectFit || "cover"}
           onChange={(e) => {
-            debounceChange("objectFit", e.target.value);
+            updateData({ objectFit: e.target.value as ObjectFit });
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
         >
@@ -181,15 +182,54 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           onChange={(e) => {
             const value = parseInt(e.target.value);
             if (!isNaN(value)) {
-              debounceChange("borderRadius", value);
+              updateData({ borderRadius: value });
             } else {
               // Nếu người dùng xóa giá trị, đặt borderRadius về mặc định
-              debounceChange("borderRadius", 0);
+              updateData({ borderRadius: 0 });
             }
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
           min={0}
           placeholder="Nhập bo góc..."
+        />
+      </div>
+
+      {/* Chỉnh sửa Bo Viền */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Màu Bo Viền:
+        </label>
+        <input
+          type="color"
+          name="borderColor"
+          value={borderColor || "#000000"}
+          onChange={(e) => {
+            debounceChange("borderColor", e.target.value);
+          }}
+          className="mt-1 block w-full h-10 p-0 border-0"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Độ Dày Bo Viền (px):
+        </label>
+        <input
+          type="number"
+          name="borderThickness"
+          value={borderThickness || 0}
+          onChange={(e) => {
+            const value = parseInt(e.target.value);
+            if (!isNaN(value)) {
+              updateData({ borderThickness: value });
+            } else {
+              // Nếu người dùng xóa giá trị, đặt borderThickness về mặc định
+              updateData({ borderThickness: 0 });
+            }
+          }}
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          min={0}
+          placeholder="Nhập độ dày bo viền..."
         />
       </div>
 

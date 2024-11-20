@@ -56,7 +56,7 @@ export interface IframeType {
 export type YouTubeEmbedType = IframeType;
 
 export interface AudioType {
-  hashName?: string;
+  hashName: string;
   customWidth?: number | "auto";
   customHeight?: number | "auto";
   borderRadius?: number;
@@ -69,14 +69,16 @@ export interface AudioType {
   priority?: boolean;
 }
 
+export type ObjectFit = "fill" | "contain" | "cover" | "none" | "scale-down";
+
 export interface VideoType {
-  hashName?: string;
+  hashName: string;
   customWidth?: number | "auto";
   customHeight?: number | "auto";
   borderRadius?: number;
   borderColor?: string;
   borderThickness?: number;
-  objectFit?: "fill" | "contain" | "cover" | "none" | "scale-down";
+  objectFit?: ObjectFit;
   controls?: boolean;
   autoPlay?: boolean;
   loop?: boolean;
@@ -88,7 +90,7 @@ export type ImageType = {
   src?: string;
   hashName?: string;
   alt?: string | null;
-  objectFit?: "fill" | "contain" | "cover" | "none" | "scale-down";
+  objectFit?: ObjectFit;
   customWidth?: number | "auto";
   customHeight?: number | "auto";
   borderColor?: string;

@@ -4,6 +4,7 @@ import { RenderComponentProps } from "@/types/editor";
 import { ImageType } from "@/types/layout";
 import _isEmpty from "lodash/isEmpty";
 import { getSignedUrlForPrivateFile } from "@/services/s3Services";
+import { FaExclamationTriangle, FaImage } from "react-icons/fa";
 
 const ImageRenderer: React.FC<RenderComponentProps> = ({
   data,
@@ -44,14 +45,15 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
     if (baseCDNUrl) {
       if (!(_isEmpty(hashName) || hashName === undefined)) {
         return `${baseCDNUrl}/${hashName}`;
-      } else if (!(_isEmpty(src) || src === undefined)) {
+      }
+      if (!(_isEmpty(src) || src === undefined)) {
         return src;
       } else {
         return null;
       }
     }
     return imagePathState;
-  }, [baseCDNUrl, hashName, src, imagePathState]);
+  }, [baseCDNUrl, src, hashName, imagePathState]);
 
   // Hàm fetchImagePath được định nghĩa với useCallback để có thể gọi lại từ handleError
   const fetchImagePath = useCallback(async () => {
@@ -62,8 +64,8 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
         // Lấy URL đã ký từ S3 nếu có hashName
         const signedUrl = await getSignedUrlForPrivateFile(hashName);
         setImagePathState(signedUrl);
-      } else if (!(_isEmpty(src) || src === undefined)) {
-        // Sử dụng src nếu không có hashName
+      }
+      if (!(_isEmpty(src) || src === undefined)) {
         setImagePathState(src);
       } else {
         // Không có imagePath
@@ -76,7 +78,7 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
     } finally {
       setIsLoading(false);
     }
-  }, [hashName, src]);
+  }, [hashName]);
 
   // Sử dụng useEffect chỉ khi không có baseCDNUrl
   useEffect(() => {
@@ -109,9 +111,12 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
       }}
       className="rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
     >
-      {/* Hiển thị skeleton loading khi đang tải */}
+      {/* Hiển thị skeleton loading hoặc spinner khi đang tải */}
       {isLoading && (
-        <div className="absolute inset-0 bg-gray-200 animate-pulse"></div>
+        <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
+          {/*<FaSpinner className="text-gray-500 text-2xl animate-spin" />*/}
+          {/*<span className="ml-2 text-gray-500">Đang tải...</span>*/}
+        </div>
       )}
 
       {/* Hiển thị Image nếu imagePath tồn tại và không đang tải */}
@@ -128,16 +133,18 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
           onError={handleError} // Xử lý lỗi khi hình ảnh không tải được
         />
       ) : !isLoading && error ? (
-        // Hiển thị thông báo lỗi nếu có lỗi
-        <span className="flex items-center justify-center w-full h-full text-red-500 text-sm">
-          {error}
-        </span>
+        // Hiển thị thông báo lỗi với biểu tượng
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-red-500">
+          <FaExclamationTriangle className="text-4xl mb-2" />
+          <span className="text-sm">{error}</span>
+        </div>
       ) : (
-        // Hiển thị thông báo không có hình ảnh nếu không có imagePath
+        // Hiển thị thông báo không có hình ảnh với biểu tượng
         !isLoading && (
-          <span className="flex items-center justify-center w-full h-full text-gray-500 text-sm">
-            Không có hình ảnh có sẵn
-          </span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500">
+            <FaImage className="text-4xl mb-2" />
+            <span className="text-sm">Không có hình ảnh để hiển thị</span>
+          </div>
         )
       )}
     </div>

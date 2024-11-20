@@ -9,6 +9,8 @@ import { RenderComponentProps } from "@/types/editor";
 import { AudioType } from "@/types/layout";
 import _isEmpty from "lodash/isEmpty";
 import { getSignedUrlForPrivateFile } from "@/services/s3Services";
+// Import các biểu tượng từ react-icons
+import { FaExclamationTriangle, FaMusic } from "react-icons/fa";
 
 const AudioRenderer: React.FC<RenderComponentProps> = ({
   data,
@@ -49,7 +51,7 @@ const AudioRenderer: React.FC<RenderComponentProps> = ({
   const isAudioPlayed = useRef(false); // Đảm bảo chỉ phát một lần
 
   useEffect(() => {
-    if (isEditMode) return;
+    if (isEditMode || !autoPlay) return;
 
     const handleUserInteraction = () => {
       if (audioRef.current && !isAudioPlayed.current) {
@@ -67,7 +69,7 @@ const AudioRenderer: React.FC<RenderComponentProps> = ({
       window.removeEventListener("touchstart", handleUserInteraction);
       window.removeEventListener("keydown", handleUserInteraction);
     };
-  }, []);
+  }, [isEditMode]);
 
   // Tính toán audioPath nếu baseCDNUrl được cung cấp
   const audioPath = useMemo(() => {
@@ -133,9 +135,12 @@ const AudioRenderer: React.FC<RenderComponentProps> = ({
       }}
       className="rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
     >
-      {/* Hiển thị skeleton loading khi đang tải */}
+      {/* Hiển thị skeleton loading hoặc spinner khi đang tải */}
       {isLoading && (
-        <div className="absolute inset-0 bg-gray-200 animate-pulse"></div>
+        <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
+          {/*<FaSpinner className="text-gray-500 text-3xl animate-spin" />*/}
+          {/*<span className="ml-2 text-gray-500">Đang tải...</span>*/}
+        </div>
       )}
 
       {/* Hiển thị Audio nếu audioPath tồn tại và không đang tải */}
@@ -146,7 +151,7 @@ const AudioRenderer: React.FC<RenderComponentProps> = ({
           controls={controls}
           autoPlay={isEditMode ? false : autoPlay}
           loop={loop}
-          muted={muted}
+          muted={isEditMode ? true : muted}
           style={{ width: "100%", height: "100%" }}
           onError={handleError} // Xử lý lỗi khi audio không tải được
           className="w-full h-full"
@@ -155,16 +160,18 @@ const AudioRenderer: React.FC<RenderComponentProps> = ({
           Your browser does not support the audio element.
         </audio>
       ) : !isLoading && error ? (
-        // Hiển thị thông báo lỗi nếu có lỗi
-        <span className="flex items-center justify-center w-full h-full text-red-500 text-sm">
-          {error}
-        </span>
+        // Hiển thị thông báo lỗi với biểu tượng
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-red-500">
+          <FaExclamationTriangle className="text-4xl mb-2" />
+          <span className="text-sm">{error}</span>
+        </div>
       ) : (
-        // Hiển thị thông báo không có audio nếu không có audioPath
+        // Hiển thị thông báo không có audio với biểu tượng
         !isLoading && (
-          <span className="flex items-center justify-center w-full h-full text-gray-500 text-sm">
-            Không có audio có sẵn
-          </span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500">
+            <FaMusic className="text-4xl mb-2" />
+            <span className="text-sm">Không có audio có sẵn</span>
+          </div>
         )
       )}
     </div>
