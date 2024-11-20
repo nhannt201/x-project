@@ -58,10 +58,10 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     { value: "none", label: "Không có" },
     { value: "zoomOut", label: "Thu nhỏ ra" },
     { value: "fadeOut", label: "Mờ dần" },
-    { value: "slideOutLeft", label: "slideOutLeft" },
-    { value: "slideOutRight", label: "slideOutRight" },
-    { value: "slideOutUp", label: "slideOutUp" },
-    { value: "slideOutDown", label: "slideOutDown" },
+    { value: "slideOutLeft", label: "Trượt Ra Trái" },
+    { value: "slideOutRight", label: "Trượt Ra Phải" },
+    { value: "slideOutUp", label: "Trượt Ra Trên" },
+    { value: "slideOutDown", label: "Trượt Ra Dưới" },
   ];
 
   useEffect(() => {

@@ -547,9 +547,8 @@
 }
 
 
-
-
 /* -------------------- Hide Effects -------------------- */
+
 
 /* Fade Out on Hide */
 .effect-hide-fadeOut {
@@ -591,4 +590,36 @@
 
 .effect-hide-slideOutRight {
     animation: slideOutRight 1s ease forwards;
+}
+
+/* Slide Out Up on Hide */
+@keyframes slideOutUp {
+    from {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+}
+
+.effect-hide-slideOutUp {
+    animation: slideOutUp 1s ease forwards;
+}
+
+/* Slide Out Down on Hide */
+@keyframes slideOutDown {
+    from {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+}
+
+.effect-hide-slideOutDown {
+    animation: slideOutDown 1s ease forwards;
 }
