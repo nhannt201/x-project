@@ -1,5 +1,5 @@
 import React from "react";
-import { ComponentOption, ComponentType } from "@/types/layout";
+import { ComponentType } from "@/types/layout";
 import TextRenderer from "./Renders/TextRenderer";
 import ButtonRenderer from "./Renders/ButtonRenderer";
 import ShapeRenderer from "./Renders/ShapeRenderer";

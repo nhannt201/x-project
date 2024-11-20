@@ -1,5 +1,5 @@
 // FlowEditor.tsx
-import React, { useEffect, useState, useRef } from "react";
+import React, { useState } from "react";
 import Select from "react-select";
 import { EditorComponentProps } from "@/types/editor";
 import {
@@ -26,7 +26,7 @@ interface FlowEditorProps {
 }
 
 // Hàm type guard để kiểm tra FlowActionType
-function isFlowActionType(value: any): value is FlowActionType {
+function isFlowActionType(value: string): value is FlowActionType {
   return ["none", "openPage", "sendEmail", "makeCall", "hide", "show"].includes(
     value,
   );
@@ -189,7 +189,7 @@ const FlowEditor: React.FC<EditorComponentProps & FlowEditorProps> = ({
                   onChange={(e) => {
                     const selectedType = e.target.value;
                     if (isFlowActionType(selectedType)) {
-                      let updatedAction: FlowAction = {
+                      const updatedAction: FlowAction = {
                         ...action,
                         actionType: selectedType,
                       };
