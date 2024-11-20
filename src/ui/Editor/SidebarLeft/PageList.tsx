@@ -17,11 +17,16 @@ import {
 import { deleteAndGetNextItem } from "@/utils/commonUltils";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import SearchInput from "@/ui/Shared/SearchInput";
+import { usePageStore } from "@/stores/usePageStore";
+import ConfirmLeavePage from "@/ui/Editor/Modal/ConfirmLeavePage";
 
 function PageList() {
   const router = useRouter();
 
   const { pageList, defaultPage, dataId } = useProjectContext();
+
+  const setEdited = usePageStore((state) => state.setEdited);
+  const isEdited = usePageStore((state) => state.edited);
 
   const [isPending, startTransition] = useTransition();
   const [pages, setPages] = useState<Page[]>(pageList || []);
@@ -38,6 +43,10 @@ function PageList() {
   const [openNewPageDialog, setOpenNewPageDialog] = useState<boolean>(false);
   const [newPageName, setNewPageName] = useState<string>("");
   const [pageToDuplicate, setPageToDuplicate] = useState<Page | null>(null);
+
+  // Thêm state mới cho hộp thoại xác nhận chuyển trang
+  const [openNavConfirm, setOpenNavConfirm] = useState<boolean>(false);
+  const [targetPageId, setTargetPageId] = useState<string | null>(null);
 
   const actionMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -80,7 +89,8 @@ function PageList() {
     if (pageToDelete) {
       await deletePageAction({ projectId, pageId: pageToDelete.documentId });
       const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId);
-      router.push(`/projects/${projectId}/${nextId}/edit`);
+      // Use router.replace instead of router.push to prevent adding to history
+      router.replace(`/projects/${projectId}/${nextId}/edit`);
       setPageToDelete(null);
       setOpenDialog(false);
       startTransition(() => {
@@ -112,11 +122,11 @@ function PageList() {
         projectId,
         pageId: pageToDuplicate.documentId,
       });
-      setPages([newPage.data, ...pages]);
+      setPages((prevPages) => [newPage.data, ...prevPages]);
       setPageToDuplicate(null);
     } else {
       const newPage = await createPageAction({ projectId, title: newPageName });
-      setPages([newPage.data, ...pages]);
+      setPages((prevPages) => [newPage.data, ...prevPages]);
     }
     setNewPageName("");
     setOpenNewPageDialog(false);
@@ -136,6 +146,16 @@ function PageList() {
   );
 
   const isPageDefaultToDelete = openActionMenuPageId === defaultPage.documentId;
+
+  // Hàm xử lý khi người dùng xác nhận chuyển trang
+  const handleConfirmNavigation = () => {
+    if (targetPageId) {
+      setEdited(false); // Đặt lại isEdited
+      setOpenNavConfirm(false);
+      router.push(`/projects/${projectId}/${targetPageId}/edit`);
+      setTargetPageId(null);
+    }
+  };
 
   return (
     <div className="flex flex-col h-full w-full transition-opacity duration-500 opacity-100">
@@ -158,7 +178,14 @@ function PageList() {
                   page.documentId === pageId ? "bg-gray-200" : ""
                 }`}
                 onClick={() => {
-                  router.push(`/projects/${projectId}/${page.documentId}/edit`);
+                  if (isEdited) {
+                    setTargetPageId(page.documentId);
+                    setOpenNavConfirm(true);
+                  } else {
+                    router.push(
+                      `/projects/${projectId}/${page.documentId}/edit`,
+                    );
+                  }
                 }}
               >
                 <div className="flex items-center space-x-3">
@@ -252,9 +279,9 @@ function PageList() {
                   isPageDefaultToDelete ? "You cannot delete page default!" : ""
                 }
                 className={`block px-4 py-2 text-sm text-red-700 w-full text-left
-                                    hover:bg-gray-100
-                                    disabled:opacity-50 disabled:cursor-not-allowed
-                                    disabled:hover:bg-transparent`}
+                  hover:bg-gray-100
+                  disabled:opacity-50 disabled:cursor-not-allowed
+                  disabled:hover:bg-transparent`}
               >
                 Xóa
               </button>
@@ -332,6 +359,16 @@ function PageList() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Hộp thoại xác nhận chuyển trang */}
+      {openNavConfirm && targetPageId && (
+        <ConfirmLeavePage
+          onConfirmLeavePage={handleConfirmNavigation}
+          onCancel={() => {
+            setOpenNavConfirm(false);
+          }}
+        />
       )}
     </div>
   );

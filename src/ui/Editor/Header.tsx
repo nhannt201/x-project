@@ -21,6 +21,8 @@ import { useProjectContext } from "@/contexts/ProjectContext";
 import useProjectSettingsStore from "@/stores/useProjectSettingsStore";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useCommonState } from "@/stores/useCommonState";
+import ConfirmLeavePage from "@/ui/Editor/Modal/ConfirmLeavePage";
+import { usePageStore } from "@/stores/usePageStore";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -44,6 +46,10 @@ const Header: FC<HeaderProps> = ({
   const setMessage = useMessageStore((state) => state.setMessage);
   const setShowPopup = useCommonState((state) => state.setShowPopup);
   const isShowPopup = useCommonState((state) => state.isShowPopup);
+
+  const setEdited = usePageStore((state) => state.setEdited);
+  const isEdited = usePageStore((state) => state.edited);
+  const [isShowConfirm, setShowConfirm] = useState(false); // Sử dụng đúng state
 
   const pageListOptions = pageList.map((page) => ({
     value: page.documentId,
@@ -195,6 +201,24 @@ const Header: FC<HeaderProps> = ({
     }
   };
 
+  // Hàm xử lý khi người dùng nhấp vào nút quay về
+  const handleBackClick = (
+    e: React.MouseEvent<HTMLAnchorElement, MouseEvent>,
+  ) => {
+    if (isEdited) {
+      e.preventDefault(); // Ngăn chặn chuyển hướng mặc định
+      setShowConfirm(true); // Hiển thị hộp thoại xác nhận
+    }
+    // Nếu không có chỉnh sửa, cho phép chuyển hướng tự nhiên
+  };
+
+  // Hàm xử lý khi người dùng xác nhận muốn rời trang
+  const handleConfirmLeavePage = () => {
+    setEdited(false); // Đặt lại trạng thái chỉnh sửa
+    setShowConfirm(false); // Đóng hộp thoại xác nhận
+    router.push("/projects"); // Chuyển hướng đến danh sách web
+  };
+
   return (
     <>
       <header className="flex justify-between items-center bg-gray-900 text-white px-3 py-2 relative">
@@ -204,6 +228,7 @@ const Header: FC<HeaderProps> = ({
             href="/projects"
             prefetch
             className="flex items-center space-x-2"
+            onClick={handleBackClick} // Thêm trình xử lý sự kiện
           >
             <Tooltip title="Quay về danh sách web">
               <FiArrowLeft className="text-lg cursor-pointer" />
@@ -386,6 +411,16 @@ const Header: FC<HeaderProps> = ({
           onClose={toggleSettings}
           initialSettings={initialSettings}
           projectIndex={projectData.id}
+        />
+      )}
+
+      {/* Hộp thoại xác nhận rời trang */}
+      {isShowConfirm && (
+        <ConfirmLeavePage
+          onConfirmLeavePage={handleConfirmLeavePage}
+          onCancel={() => {
+            setShowConfirm(false); // Sửa lại để sử dụng đúng state
+          }}
         />
       )}
     </>

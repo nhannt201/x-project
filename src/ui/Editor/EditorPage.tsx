@@ -20,6 +20,7 @@ import { useSEOStore } from "@/stores/useSEOStore";
 import { useCommonState } from "@/stores/useCommonState";
 import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
 import { useActiveViewStore } from "@/stores/useActiveViewStore";
+import { usePageStore } from "@/stores/usePageStore";
 
 const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
   const lg = Array.isArray(data.lg) ? data.lg : [];
@@ -34,6 +35,22 @@ function EditorPage() {
   const router = useRouter();
   const { projectData, dataId, currentPage } = useProjectContext();
   const { pageId, projectId } = dataId;
+
+  const isEdited = usePageStore((state) => state.edited);
+
+  useEffect(() => {
+    if (!isEdited) return;
+
+    function beforeUnload(e: BeforeUnloadEvent) {
+      e.preventDefault();
+    }
+
+    window.addEventListener("beforeunload", beforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", beforeUnload);
+    };
+  }, [isEdited]);
 
   const setShowMessage = useMessageStore((state) => state.setMessage);
   const setSEOData = useSEOStore((state) => state.setDataSEO);
