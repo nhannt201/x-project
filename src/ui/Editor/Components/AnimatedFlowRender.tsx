@@ -2,17 +2,22 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ComponentData, EffectType, FlowType } from "@/types/layout";
+import {
+  ComponentData,
+  EffectType,
+  FlowType,
+  FlowAction,
+} from "@/types/layout";
 import { PageOption } from "@/types/page";
-import Link from "next/link";
 import { useCompStateStore } from "@/stores/useCompStateStore";
 
 interface AnimatedComponentProps {
-  data?: ComponentData & FlowType;
-  pageOptions: PageOption[]; // Thêm pageOptions vào props
+  data: ComponentData;
+  pageOptions: PageOption[];
   children?: React.ReactNode;
   modeEdit?: boolean;
   id: string;
+  isPreview?: boolean;
 }
 
 const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
@@ -21,18 +26,17 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
   pageOptions,
   children,
   modeEdit = false,
+  isPreview = false,
 }) => {
-  const router = useRouter(); // Khởi tạo router
+  const router = useRouter();
 
   const setCompState = useCompStateStore((state) => state.setCompState);
   const compState = useCompStateStore((state) => state.compState);
-  const isShowInitial = compState[id] !== undefined ? compState[id] : true; // Mặc định là hiển thị nếu không định nghĩa
+  const isShowInitial = compState[id] !== undefined ? compState[id] : true;
 
-  // Trạng thái cục bộ để xử lý render component
   const [shouldRender, setShouldRender] = useState(isShowInitial);
   const [currentEffect, setCurrentEffect] = useState<string>("");
 
-  // Destructure các thuộc tính từ EffectType ngay từ đầu
   const { appearEffect, hoverEffect, clickEffect, hideEffect } =
     data as EffectType;
 
@@ -45,10 +49,8 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
       const hideDuration = 1000;
 
       const showTimeout = setTimeout(() => {
-        // Ẩn phần tử
         setCurrentEffect(`effect-hide-${hideEffect}`);
         const hideTimeout = setTimeout(() => {
-          // chạy qua ẩn hiện rồi trả về hiện như cũ
           setCurrentEffect(`effect-${appearEffect}`);
           setShouldRender(true);
         }, hideDuration);
@@ -74,56 +76,41 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
       if (hideEffect && hideEffect !== "none") {
         setCurrentEffect(`effect-hide-${hideEffect}`);
 
-        // Sau khi hiệu ứng ẩn hoàn thành, ẩn component
-        const animationDuration = 1000; // Thời gian trùng với thời gian animation của hideEffect (1s)
+        const animationDuration = 1000;
         const timeout = setTimeout(() => {
           setShouldRender(false);
           setCurrentEffect("");
         }, animationDuration);
         return () => clearTimeout(timeout);
       } else {
-        // Nếu không có hideEffect, ẩn component ngay lập tức
         setShouldRender(false);
         setCurrentEffect("");
       }
     }
   }, [isShowInitial, appearEffect, hideEffect, modeEdit]);
 
-  // Nếu không nên render component, trả về null
   if (!shouldRender && !modeEdit) {
-    return <>{children}</>;
+    return <div className="invisible">{children}</div>;
   }
 
   if (!data) {
-    // Không có prop component, trả về children trực tiếp
     return <>{children}</>;
   }
 
-  // Destructure các thuộc tính từ FlowType
-  const {
-    actionType,
-    triggerType,
-    emailAddress,
-    phoneNumber,
-    openInNewTab,
-    url,
-    pageId,
-    targetComponentIds,
-  } = data as FlowType;
+  // Update: Destructure triggerType and actions from data
+  const { triggerType, actions } = data as FlowType;
 
-  // Kiểm tra sự tồn tại của từng hiệu ứng
+  // Check for effects
   const hasAppearEffect = modeEdit
     ? appearEffect
     : appearEffect && appearEffect !== "none";
   const hasHoverEffect = hoverEffect && hoverEffect !== "none";
   const hasClickEffect = clickEffect && clickEffect !== "none";
 
-  // Nếu không có hiệu ứng nào và không có actionType, trả về children trực tiếp
-  if (!hasAppearEffect && !hasHoverEffect && !hasClickEffect && !actionType) {
+  if (!hasAppearEffect && !hasHoverEffect && !hasClickEffect && !actions) {
     return <>{children}</>;
   }
 
-  // Lấy lớp CSS tương ứng với hoverEffect và clickEffect
   const hoverClickClass = [
     hasHoverEffect ? `effect-hover-${hoverEffect}` : "",
     hasClickEffect ? `effect-click-${clickEffect} cursor-pointer` : "",
@@ -133,90 +120,102 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
 
   const getSizeClass = modeEdit ? "" : "w-full h-full";
 
-  // Function để tìm path từ pageOptions
-  const getPath = (): string => {
-    if (actionType === "openPage") {
-      if (pageId) {
-        const page = pageOptions.find((p) => p.id === pageId);
+  // Update: Function to get path from pageOptions based on action
+  const getPath = (action: FlowAction): string => {
+    if (action.actionType === "openPage") {
+      if (action.pageId) {
+        const page = pageOptions.find((p) => p.id === action.pageId);
         if (page) {
           return `/${page.path}`;
         } else {
-          console.warn(`Page with id "${pageId}" not found`);
+          console.warn(`Page with id "${action.pageId}" not found`);
           return "/";
         }
-      } else if (url) {
-        return url;
+      } else if (action.url) {
+        return action.url;
       } else {
         return "/";
       }
     }
-
-    // Đối với các actionType khác, không cần path
     return "";
   };
 
-  // Hàm xử lý hành động dựa trên actionType
-  const handleAction = () => {
-    switch (actionType) {
-      case "openPage":
-        {
-          const path = getPath();
-          if (path) {
-            if (openInNewTab) {
-              window.open(path, "_blank", "noopener,noreferrer");
-            } else {
-              router.push(path);
-            }
+  // Update: Function to execute individual actions
+  const executeAction = (action: FlowAction) => {
+    switch (action.actionType) {
+      case "openPage": {
+        const path = getPath(action);
+        if (!path) break;
+
+        const isInternalPath = path.startsWith("/");
+        const alertMessage = action.openInNewTab
+          ? `Hành động này sẽ mở link [${path}] trong tab mới sau khi bạn xuất bản.`
+          : isInternalPath
+            ? `Hành động này sẽ đi đến trang [${path}] sau khi bạn xuất bản.`
+            : `Hành động này sẽ chuyển hướng trang hiện tại đến [${path}] sau khi bạn xuất bản.`;
+
+        if (isPreview) {
+          alert(alertMessage);
+        } else {
+          if (action.openInNewTab) {
+            window.open(path, "_blank", "noopener,noreferrer");
+          } else if (isInternalPath) {
+            router.push(path);
+          } else {
+            window.open(path, "_self", "noopener,noreferrer");
           }
         }
         break;
-
+      }
       case "sendEmail":
-        if (emailAddress) {
-          window.location.href = `mailto:${emailAddress}`;
+        if (action.emailAddress) {
+          window.location.href = `mailto:${action.emailAddress}`;
         }
         break;
-
       case "makeCall":
-        if (phoneNumber) {
-          window.location.href = `tel:${phoneNumber}`;
+        if (action.phoneNumber) {
+          window.location.href = `tel:${action.phoneNumber}`;
         }
         break;
-
       case "hide":
-        if (targetComponentIds && targetComponentIds.length > 0) {
+        if (action.targetComponentIds && action.targetComponentIds.length > 0) {
           const newState: { [key: string]: boolean } = {};
-          targetComponentIds.forEach((targetId) => {
+          action.targetComponentIds.forEach((targetId) => {
             newState[targetId] = false;
           });
           setCompState(newState);
         }
         break;
-
       case "show":
-        if (targetComponentIds && targetComponentIds.length > 0) {
+        if (action.targetComponentIds && action.targetComponentIds.length > 0) {
           const newState: { [key: string]: boolean } = {};
-          targetComponentIds.forEach((targetId) => {
+          action.targetComponentIds.forEach((targetId) => {
             newState[targetId] = true;
           });
+
           setCompState(newState);
         }
         break;
-
       default:
         break;
     }
   };
 
-  // Xác định sự kiện dựa trên triggerType
+  // Update: Function to handle the trigger event
+  const handleTrigger = () => {
+    if (actions && actions.length > 0) {
+      console.log("dang hand;le");
+      actions.forEach((action) => executeAction(action));
+    }
+  };
+  // Update: Determine event handlers based on triggerType
   const eventHandlers =
     triggerType === "onDoubleClick"
-      ? { onDoubleClick: handleAction }
+      ? { onDoubleClick: handleTrigger }
       : triggerType === "onClick"
-        ? { onClick: handleAction }
+        ? { onClick: handleTrigger }
         : {};
 
-  // Conditionally wrap children với hover/click effects
   const wrappedWithHoverClick =
     hasHoverEffect || hasClickEffect ? (
       <div className={`${getSizeClass} ${hoverClickClass}`}>{children}</div>
@@ -224,10 +223,9 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
       children
     );
 
-  // Hàm render nội dung dựa trên actionType và triggerType
+  // Update: Function to render content based on actions and triggerType
   const renderFlowAction = () => {
-    if (triggerType === "onDoubleClick" || triggerType === "onClick") {
-      // Sử dụng div với eventHandlers
+    if (triggerType === "onClick" || triggerType === "onDoubleClick") {
       return (
         <div
           className={`block ${getSizeClass} ${currentEffect}`}
@@ -238,86 +236,26 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
       );
     }
 
-    // Khi triggerType là "none"
-    switch (actionType) {
-      case "openPage": {
-        const path = getPath();
-
-        if (!path) {
-          // Nếu không có path, chỉ render children mà không có Link
-          return wrappedWithHoverClick;
-        }
-        const rel = openInNewTab
-          ? path.startsWith("http")
-            ? "noopener noreferrer nofollow"
-            : undefined
-          : path.startsWith("http")
-            ? "noopener noreferrer nofollow"
-            : undefined;
-
-        return (
-          <div className={`${getSizeClass} ${currentEffect}`}>
-            <Link
-              href={path}
-              target={openInNewTab ? "_blank" : "_self"}
-              rel={rel}
-              className={`block ${getSizeClass}`}
-              prefetch
-            >
-              {wrappedWithHoverClick}
-            </Link>
-          </div>
-        );
-      }
-
-      case "sendEmail":
-        return (
-          <a
-            href={`mailto:${emailAddress}`}
-            className={`block ${getSizeClass} ${currentEffect}`}
-          >
-            {wrappedWithHoverClick}
-          </a>
-        );
-
-      case "makeCall":
-        return (
-          <a
-            href={`tel:${phoneNumber}`}
-            className={`block ${getSizeClass} ${currentEffect}`}
-          >
-            {wrappedWithHoverClick}
-          </a>
-        );
-
-      case "hide":
-      case "show":
-        // Xử lý hide và show bằng cách cập nhật trạng thái
-        return (
-          <div
-            className={`block ${getSizeClass} ${currentEffect}`}
-            onClick={handleAction}
-          >
-            {wrappedWithHoverClick}
-          </div>
-        );
-
-      default:
-        return wrappedWithHoverClick;
-    }
+    return (
+      <div
+        className={`block ${getSizeClass} ${currentEffect}`}
+        {...eventHandlers}
+      >
+        {wrappedWithHoverClick}
+      </div>
+    );
   };
 
-  // Cập nhật finalClassName để luôn bao gồm currentEffect
   const finalClassName = modeEdit
-    ? actionType === "show"
+    ? actions &&
+      actions.some(
+        (action) =>
+          action.actionType === "show" || action.actionType === "hide",
+      )
       ? hasAppearEffect
         ? `effect-${appearEffect} ${getSizeClass}`
         : `${getSizeClass}`
-      : actionType === "hide"
-        ? hideEffect && hideEffect !== "none"
-          ? `effect-hide-${hideEffect} ${getSizeClass}`
-          : `invisible ${getSizeClass}`
-        : `${getSizeClass} ${currentEffect}`.trim()
+      : `${getSizeClass} ${currentEffect}`.trim()
     : `${getSizeClass} ${currentEffect}`.trim();
 
   return <div className={`${finalClassName}`}>{renderFlowAction()}</div>;

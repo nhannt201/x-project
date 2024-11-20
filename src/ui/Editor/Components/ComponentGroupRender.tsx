@@ -18,12 +18,14 @@ type GroupRenderProps = {
   baseCDNUrl?: string;
   isEditMode?: boolean;
   componentOptions?: ComponentOption[];
+  isPreview?: boolean;
 };
 export default function ComponentGroupRender({
   pageOptions,
   component,
   baseCDNUrl,
   isEditMode = false,
+  isPreview = false,
 }: GroupRenderProps) {
   const { data } = component;
   const { data: currentLayout, layout: fixedLayout } = data as GroupItemData;
@@ -68,6 +70,7 @@ export default function ComponentGroupRender({
             pageOptions={pageOptions}
             baseCDNUrl={baseCDNUrl}
             isEditMode={isEditMode}
+            isPreview={isPreview}
           />
         </div>
       ))}

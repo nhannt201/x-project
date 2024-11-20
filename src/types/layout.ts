@@ -169,16 +169,23 @@ export type FlowActionType =
   | "makeCall"
   | "hide"
   | "show";
+
 export type FlowTriggerType = "onClick" | "onDoubleClick" | "none";
-export type FlowType = {
-  actionType?: FlowActionType;
-  triggerType?: FlowTriggerType;
+
+export type FlowAction = {
+  actionType: FlowActionType;
   emailAddress?: string;
   phoneNumber?: string | number;
   openInNewTab?: boolean;
   url?: string;
   pageId?: string;
   targetComponentIds?: string[];
+  urlOption?: "selectPage" | "customUrl"; // Thêm urlOption để quản lý lựa chọn URL cho từng hành động
+};
+
+export type FlowType = {
+  triggerType: FlowTriggerType;
+  actions: FlowAction[];
 };
 
 export type EffectList =

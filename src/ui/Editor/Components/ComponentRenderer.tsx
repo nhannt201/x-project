@@ -31,6 +31,7 @@ type ComponentRendererProps = {
   containerWidth?: number;
   pageOptions: PageOption[];
   baseCDNUrl?: string;
+  isPreview?: boolean;
 };
 
 const ComponentRenderer: React.FC<ComponentRendererProps> = ({
@@ -40,6 +41,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   containerWidth = 0,
   pageOptions,
   baseCDNUrl,
+  isPreview = false,
 }) => {
   const { data, layout, type, id } = component;
   const renderComponent = () => {
@@ -80,6 +82,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             pageOptions={pageOptions}
             baseCDNUrl={baseCDNUrl}
             isEditMode={isEditMode}
+            isPreview={isPreview}
           />
         );
       case "iframe":
@@ -100,6 +103,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         pageOptions={pageOptions}
         modeEdit
         id={id}
+        isPreview={isPreview}
       >
         <div
           style={{
@@ -125,7 +129,12 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     );
   }
   return (
-    <AnimatedFlowRender data={data} pageOptions={pageOptions} id={id}>
+    <AnimatedFlowRender
+      data={data}
+      pageOptions={pageOptions}
+      id={id}
+      isPreview={isPreview}
+    >
       <div className={`w-full h-full overflow-hidden`}>{renderComponent()}</div>
     </AnimatedFlowRender>
   );

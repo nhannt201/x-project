@@ -540,6 +540,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       <ComponentRenderer
         component={comp}
         isEditMode={!isPreview}
+        isPreview={isPreview}
         pageOptions={pageOptions}
       />
     </div>
