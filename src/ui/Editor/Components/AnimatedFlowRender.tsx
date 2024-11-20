@@ -91,7 +91,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
 
   // Nếu không nên render component, trả về null
   if (!shouldRender && !modeEdit) {
-    return null;
+    return <>{children}</>;
   }
 
   if (!data) {

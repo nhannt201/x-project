@@ -248,8 +248,27 @@ export function extractCompState(components: ComponentType[]): {
 export function convertComponentOptions(
   components: ComponentType[],
 ): ComponentOption[] {
-  return components.map((c) => ({
-    value: c.id,
-    label: c.name ?? "(Chưa có tên)",
-  }));
+  const result: { value: string; label: string }[] = [];
+
+  function traverse(currentComponents: ComponentType[]) {
+    for (const component of currentComponents) {
+      const { id, name, data } = component;
+
+      if (name) {
+        result.push({ value: id, label: name ?? "(Chưa có tên)" });
+      }
+
+      if (
+        data &&
+        typeof data === "object" &&
+        Array.isArray((data as GroupItemData).data)
+      ) {
+        traverse((data as GroupItemData).data);
+      }
+    }
+  }
+
+  traverse(components);
+
+  return result;
 }

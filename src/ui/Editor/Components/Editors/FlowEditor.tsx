@@ -340,6 +340,7 @@ const FlowEditor: React.FC<EditorComponentProps & FlowEditorProps> = ({
                 Chọn thành phần
               </label>
               <Select
+                menuPlacement="auto"
                 isMulti
                 options={componentOptions}
                 value={selectedComponents}
@@ -348,6 +349,10 @@ const FlowEditor: React.FC<EditorComponentProps & FlowEditorProps> = ({
                 }
                 className="mt-1"
                 placeholder="Chọn các thành phần..."
+                menuPortalTarget={document.body} // Thêm menuPortalTarget để đảm bảo dropdown hiển thị bên ngoài các phần tử khác
+                styles={{
+                  menuPortal: (base) => ({ ...base, zIndex: 9999 }), // Thiết lập z-index cao để dropdown luôn hiển thị trên cùng
+                }}
               />
             </div>
           )}
