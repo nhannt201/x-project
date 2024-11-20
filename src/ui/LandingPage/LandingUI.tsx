@@ -9,7 +9,7 @@ import {
   FaQuestionCircle,
   FaShieldAlt,
   FaCubes,
-  FaLink,
+  FaLink as FaLinkIcon,
   FaSearch,
   FaFacebookF,
   FaTwitter,
@@ -22,6 +22,12 @@ import {
   FaMousePointer,
   FaTimesCircle,
   FaArrowUp,
+  FaChevronDown,
+  FaChevronUp,
+  FaRocket,
+  FaPalette,
+  FaCheckCircle,
+  FaUsers,
 } from "react-icons/fa";
 
 import { Rnd } from "react-rnd";
@@ -208,6 +214,23 @@ export default function LandingPageUI() {
     }
   }, []);
 
+  // Scroll to top function
+  const scrollToTop = () => {
+    gsap.to(window, {
+      scrollTo: { y: 0, autoKill: true },
+      duration: 0,
+      ease: "power2.out",
+    });
+  };
+
+  // State for FAQ accordion
+  const [activeFAQ, setActiveFAQ] = useState<number | null>(null);
+
+  // Toggle FAQ item
+  const toggleFAQ = (index: number) => {
+    setActiveFAQ(activeFAQ === index ? null : index);
+  };
+
   // Default content for components
   const getDefaultContent = (component: DroppedItem["component"]) => {
     switch (component) {
@@ -245,14 +268,30 @@ export default function LandingPageUI() {
     }
   };
 
-  // Scroll to top function
-  const scrollToTop = () => {
-    gsap.to(window, {
-      scrollTo: { y: 0, autoKill: true },
-      duration: 0,
-      ease: "power2.out",
-    });
-  };
+  // Testimonials data
+  const testimonials = [
+    {
+      name: "Nguyễn Văn A",
+      title: "Chủ doanh nghiệp",
+      image: "https://randomuser.me/api/portraits/men/32.jpg",
+      quote:
+        "UYU đã giúp tôi tạo ra một website chuyên nghiệp trong thời gian ngắn. Giao diện kéo thả rất dễ sử dụng!",
+    },
+    {
+      name: "Trần Thị B",
+      title: "Blogger",
+      image: "https://randomuser.me/api/portraits/women/44.jpg",
+      quote:
+        "Tôi không có kiến thức lập trình nhưng với UYU, tôi có thể tự tạo blog cá nhân đẹp mắt và tùy chỉnh theo ý thích.",
+    },
+    {
+      name: "Lê Văn C",
+      title: "Nhà thiết kế",
+      image: "https://randomuser.me/api/portraits/men/65.jpg",
+      quote:
+        "Trình tạo website của UYU rất linh hoạt, cho phép tôi tạo ra các thiết kế độc đáo cho khách hàng của mình.",
+    },
+  ];
 
   return (
     <div className="font-sans antialiased text-black bg-gray-50">
@@ -269,52 +308,58 @@ export default function LandingPageUI() {
           />
 
           <div className="hidden md:flex space-x-6">
-            <a
+            <Link
               href="#intro"
               className="text-white hover:text-blue-400 transition"
             >
               Giới thiệu
-            </a>
-            <a
+            </Link>
+            <Link
               href="#features"
               className="text-white hover:text-blue-400 transition"
             >
               Tính Năng
-            </a>
-            <a
+            </Link>
+            <Link
+              href="#how-it-works"
+              className="text-white hover:text-blue-400 transition"
+            >
+              Cách Hoạt Động
+            </Link>
+            <Link
               href="#experience"
               className="text-white hover:text-blue-400 transition"
             >
               Trải nghiệm
-            </a>
-            <a
-              href="#about"
+            </Link>
+            <Link
+              href="#examples"
               className="text-white hover:text-blue-400 transition"
             >
-              Về UYU
-            </a>
-            <a
+              Trang Mẫu
+            </Link>
+            <Link
+              href="#testimonials"
+              className="text-white hover:text-blue-400 transition"
+            >
+              Khách Hàng
+            </Link>
+            <Link
               href="#faq"
               className="text-white hover:text-blue-400 transition"
             >
               FAQ
-            </a>
-            <a
-              href="#partners"
-              className="text-white hover:text-blue-400 transition"
-            >
-              Đối tác
-            </a>
+            </Link>
           </div>
           <div className="hidden md:flex space-x-4">
-            <Link href={"/sign-in"} prefetch>
+            <Link href="/sign-in" prefetch>
               <button className="px-4 py-2 border border-white text-white rounded hover:bg-white hover:text-black transition">
                 Đăng nhập
               </button>
             </Link>
-            <Link href={"/sign-up"} prefetch>
+            <Link href="/sign-up" prefetch>
               <button className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
-                Đăng ký miễn phí
+                Bắt đầu ngay
               </button>
             </Link>
           </div>
@@ -335,51 +380,57 @@ export default function LandingPageUI() {
         {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-gray-900 shadow">
-            <a
+            <Link
               href="#intro"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Giới thiệu
-            </a>
-            <a
+            </Link>
+            <Link
               href="#features"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Tính Năng
-            </a>
-            <a
+            </Link>
+            <Link
+              href="#how-it-works"
+              className="block px-4 py-2 text-white hover:bg-gray-700"
+            >
+              Cách Hoạt Động
+            </Link>
+            <Link
               href="#experience"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Trải nghiệm
-            </a>
-            <a
-              href="#about"
+            </Link>
+            <Link
+              href="#examples"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
-              Về UYU
-            </a>
-            <a
+              Trang Mẫu
+            </Link>
+            <Link
+              href="#testimonials"
+              className="block px-4 py-2 text-white hover:bg-gray-700"
+            >
+              Khách Hàng
+            </Link>
+            <Link
               href="#faq"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               FAQ
-            </a>
-            <a
-              href="#partners"
-              className="block px-4 py-2 text-white hover:bg-gray-700"
-            >
-              Đối tác
-            </a>
+            </Link>
             <div className="px-4 py-2 border-t border-gray-700">
-              <Link href={"/sign-in"} prefetch>
+              <Link href="/sign-in" prefetch>
                 <button className="w-full mb-2 px-4 py-2 border border-white text-white rounded hover:bg-white hover:text-black transition">
                   Đăng nhập
                 </button>
               </Link>
-              <Link href={"/sign-up"} prefetch>
+              <Link href="/sign-up" prefetch>
                 <button className="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
-                  Đăng ký miễn phí
+                  Bắt đầu hành trình
                 </button>
               </Link>
             </div>
@@ -419,15 +470,15 @@ export default function LandingPageUI() {
             riêng bạn!
           </p>
           <Link
-            href={"#features"}
+            href="/sign-up"
             className="inline-block px-6 py-3 bg-white hover:bg-gray-200 text-blue-600 rounded-lg transition text-lg cursor-pointer font-semibold"
           >
-            Khám Phá Ngay
+            Khởi tạo website
           </Link>
         </div>
         {/* Down Arrow */}
         <div className="absolute bottom-10">
-          <Link href={"#features"}>
+          <Link href="#features">
             <svg
               className="w-8 h-8 text-white animate-bounce cursor-pointer"
               fill="none"
@@ -449,7 +500,7 @@ export default function LandingPageUI() {
       <section id="features" className="py-16 bg-gray-100 scroll-mt-20">
         <div className="container mx-auto px-6">
           <h2 className="text-4xl font-bold mb-12 text-center text-black">
-            Tính Năng Nổi Bật của Trình Tạo Website Tùy Chỉnh UYU
+            Tính Năng Nổi Bật
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {/* Feature 1 */}
@@ -472,7 +523,7 @@ export default function LandingPageUI() {
             <div className="p-4">
               <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
                 <div className="flex justify-center mb-4 text-blue-600">
-                  <FaLink size={48} />
+                  <FaLinkIcon size={48} />
                 </div>
                 <h3 className="text-xl font-semibold mb-2 text-gray-800">
                   URL Tùy Chỉnh Thoải Mái
@@ -548,6 +599,70 @@ export default function LandingPageUI() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* How It Works Section */}
+      <section id="how-it-works" className="py-16 bg-white scroll-mt-20">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl font-bold mb-12 text-center text-black">
+            Cách Hoạt Động
+          </h2>
+          <div className="flex flex-col md:flex-row items-center">
+            {/* Step 1 */}
+            <div className="md:w-1/3 p-4 text-center">
+              <FaCheckCircle className="text-blue-600 text-6xl mx-auto mb-4" />
+              <h3 className="text-2xl font-semibold mb-2">Đăng Ký Tài Khoản</h3>
+              <p className="text-gray-700">
+                Tạo tài khoản miễn phí chỉ với vài bước đơn giản để bắt đầu hành
+                trình.
+              </p>
+            </div>
+            {/* Arrow */}
+            <div className="hidden md:block md:w-1/12 text-center">
+              <FaArrowUp className="text-gray-400 text-4xl transform rotate-90 mt-16" />
+            </div>
+            {/* Step 2 */}
+            <div className="md:w-1/3 p-4 text-center">
+              <FaPalette className="text-blue-600 text-6xl mx-auto mb-4" />
+              <h3 className="text-2xl font-semibold mb-2">
+                Chọn Mẫu & Tùy Chỉnh
+              </h3>
+              <p className="text-gray-700">
+                Lựa chọn từ mẫu đẹp mắt và tùy chỉnh theo phong cách riêng.
+              </p>
+            </div>
+            {/* Arrow */}
+            <div className="hidden md:block md:w-1/12 text-center">
+              <FaArrowUp className="text-gray-400 text-4xl transform rotate-90 mt-16" />
+            </div>
+            {/* Step 3 */}
+            <div className="md:w-1/3 p-4 text-center">
+              <FaRocket className="text-blue-600 text-6xl mx-auto mb-4" />
+              <h3 className="text-2xl font-semibold mb-2">Xuất Bản Website</h3>
+              <p className="text-gray-700">
+                Xuất bản website của bạn chỉ với một cú nhấp chuột và chia sẻ
+                với thế giới.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section id="cta" className="py-16 bg-gray-800 text-white">
+        <div className="container mx-auto px-6 text-center">
+          <h2 className="text-4xl font-bold mb-6">
+            Sẵn sàng xây dựng website của bạn?
+          </h2>
+          <p className="text-xl mb-8">
+            Tham gia cùng UYU và bắt đầu hành trình sáng tạo ngay hôm nay.
+          </p>
+          <Link href="/sign-up" prefetch>
+            <button className="px-8 py-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-300">
+              Tạo tài khoản miễn phí
+            </button>
+          </Link>
         </div>
       </section>
 
@@ -696,48 +811,72 @@ export default function LandingPageUI() {
         </div>
       </section>
 
-      {/* About Section */}
-      <section id="about" className="py-16 bg-white scroll-mt-20">
+      {/* Examples Section */}
+      <section id="examples" className="py-16 bg-white scroll-mt-20">
         <div className="container mx-auto px-6">
-          <h2 className="text-4xl font-bold mb-8 text-center text-black">
-            Về UYU - Trình Tạo Website Tùy Chỉnh
+          <h2 className="text-4xl font-bold text-center mb-12 text-black">
+            Trang Mẫu Được Tạo Bởi UYU
           </h2>
-          <div className="flex flex-col md:flex-row items-center">
-            <div className="md:w-1/2 md:pr-8">
-              <Image
-                src={"/images/about.png"}
-                width="600"
-                height="500"
-                alt="Sứ mệnh của trình tạo website tùy chỉnh UYU"
-                className="w-full md:max-w-xl rounded-lg shadow-lg mb-6 md:mb-0 object-cover"
-                priority
-              />
-            </div>
-            <div className="md:w-1/2">
-              <p className="mb-6 text-gray-700 text-lg">
-                UYU được thành lập với sứ mệnh mang đến giải pháp thiết kế
-                website đơn giản và hiệu quả cho mọi người. Chúng tôi tin rằng
-                bất kỳ ai cũng có thể tạo ra website của riêng mình mà không cần
-                kiến thức lập trình thông qua trình tạo website tùy chỉnh của
-                UYU.
-              </p>
-              <p className="mb-6 text-gray-700 text-lg">
-                Với giao diện kéo thả trực quan, thư viện mẫu phong phú và công
-                nghệ tiên tiến, trình tạo website tùy chỉnh UYU giúp bạn biến ý
-                tưởng thành hiện thực một cách nhanh chóng.
-              </p>
-              <p className="text-gray-700 text-lg">
-                Hãy cùng UYU khám phá và sáng tạo, xây dựng nên những website
-                độc đáo và chuyên nghiệp với trình tạo website tùy chỉnh của
-                chúng tôi.
-              </p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Mock examples */}
+            {[...Array(6)].map((_, index) => (
+              <div
+                key={index}
+                className="bg-gray-100 rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition transform hover:-translate-y-1"
+              >
+                <Image
+                  src={`https://picsum.photos/600/400?random=${index}`}
+                  alt={`Trang mẫu ${index + 1} - UYU`}
+                  width={600}
+                  height={400}
+                  className="w-full h-48 object-cover"
+                />
+                <div className="p-4">
+                  <h3 className="text-xl font-semibold text-gray-800 mb-2">
+                    Trang Mẫu {index + 1}
+                  </h3>
+                  <p className="text-gray-600">
+                    Mẫu website được tạo bởi UYU, thể hiện khả năng tùy chỉnh và
+                    sáng tạo không giới hạn.
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Experience Section */}
-      {/* Đã được di chuyển lên trên Features */}
+      {/* Testimonials Section */}
+      <section id="testimonials" className="py-16 bg-gray-100 scroll-mt-20">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl font-bold mb-12 text-center text-black">
+            Ý Kiến Khách Hàng
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {testimonials.map((testimonial, index) => (
+              <div
+                key={index}
+                className="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-xl transition transform hover:-translate-y-1"
+              >
+                <Image
+                  src={testimonial.image}
+                  alt={testimonial.name}
+                  width={80}
+                  height={80}
+                  className="mx-auto rounded-full mb-4"
+                />
+                <p className="text-gray-700 italic mb-4">
+                  "{testimonial.quote}"
+                </p>
+                <h3 className="text-lg font-semibold text-gray-800">
+                  {testimonial.name}
+                </h3>
+                <p className="text-gray-600">{testimonial.title}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* FAQ Section */}
       <section id="faq" className="py-16 bg-gray-100 scroll-mt-20">
@@ -745,134 +884,116 @@ export default function LandingPageUI() {
           <h2 className="text-4xl font-bold mb-12 text-center text-black">
             Câu Hỏi Thường Gặp về Trình Tạo Website Tùy Chỉnh UYU
           </h2>
-          <ul className="space-y-6">
-            {/* Question 1 */}
-            <li className="border-b border-gray-300 pb-4">
-              <h3 className="text-2xl font-semibold text-gray-800 flex items-center">
-                <FaQuestionCircle className="mr-2 text-blue-500" /> Trình tạo
-                website UYU có miễn phí không?
-              </h3>
-              <p className="mt-2 text-gray-600">
-                Vâng, trình tạo website UYU cung cấp gói miễn phí với đầy đủ các
-                tính năng cơ bản để bạn có thể bắt đầu tạo website của mình mà
-                không mất phí.
-              </p>
-            </li>
-            {/* Question 2 */}
-            <li className="border-b border-gray-300 pb-4">
-              <h3 className="text-2xl font-semibold text-gray-800 flex items-center">
-                <FaQuestionCircle className="mr-2 text-blue-500" /> Tôi có thể
-                tạo blog với trình tạo website UYU không?
-              </h3>
-              <p className="mt-2 text-gray-600">
-                Chắc chắn rồi! Trình tạo website UYU hỗ trợ việc tạo và quản lý
-                blog một cách dễ dàng với các mẫu thiết kế chuyên nghiệp và công
-                cụ quản lý nội dung mạnh mẽ.
-              </p>
-            </li>
-            {/* Question 3 */}
-            <li className="border-b border-gray-300 pb-4">
-              <h3 className="text-2xl font-semibold text-gray-800 flex items-center">
-                <FaQuestionCircle className="mr-2 text-blue-500" /> Tôi có thể
-                trình bày online với trình tạo website UYU không?
-              </h3>
-              <p className="mt-2 text-gray-600">
-                Vâng, bạn có thể tạo các trang trình bày chuyên nghiệp và chia
-                sẻ chúng trực tuyến một cách dễ dàng thông qua trình tạo website
-                UYU.
-              </p>
-            </li>
-            {/* Question 4 */}
-            <li className="border-b border-gray-300 pb-4">
-              <h3 className="text-2xl font-semibold text-gray-800 flex items-center">
-                <FaQuestionCircle className="mr-2 text-blue-500" /> Tôi cần kỹ
-                năng lập trình để sử dụng trình tạo website UYU không?
-              </h3>
-              <p className="mt-2 text-gray-600">
-                Không, trình tạo website UYU được thiết kế để mọi người đều có
-                thể sử dụng mà không cần kiến thức lập trình. Giao diện kéo thả
-                trực quan giúp bạn dễ dàng tạo và tùy chỉnh website theo ý muốn.
-              </p>
-            </li>
-            {/* Question 5 */}
-            <li className="border-b border-gray-300 pb-4">
-              <h3 className="text-2xl font-semibold text-gray-800 flex items-center">
-                <FaQuestionCircle className="mr-2 text-blue-500" /> Trình tạo
-                website UYU có hỗ trợ trỏ tên miền miễn phí không?
-              </h3>
-              <p className="mt-2 text-gray-600">
-                Vâng, UYU cung cấp dịch vụ trỏ tên miền miễn phí cho người dùng
-                sử dụng trình tạo website. Bạn có thể dễ dàng kết nối tên miền
-                cá nhân của mình với website được tạo ra thông qua UYU.
-              </p>
-            </li>
-            {/* Question 6 */}
-            <li className="border-b border-gray-300 pb-4">
-              <h3 className="text-2xl font-semibold text-gray-800 flex items-center">
-                <FaQuestionCircle className="mr-2 text-blue-500" /> Tôi có thể
-                sử dụng tên miền phụ `.uyu.vn` với trình tạo website UYU không?
-              </h3>
-              <p className="mt-2 text-gray-600">
-                Có, UYU hỗ trợ sử dụng tên miền phụ `.uyu.vn` cho các website
-                được tạo ra miễn phí theo mặc định, tuy nhiên cần tuân thủ chính
-                sách.
-              </p>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      {/* Partners Section */}
-      <section id="partners" className="py-16 bg-white scroll-mt-20">
-        <div className="container mx-auto px-6">
-          <h2 className="text-4xl font-bold text-center mb-12 text-black">
-            Đối tác của chúng tôi với Trình Tạo Website Tùy Chỉnh UYU
-          </h2>
-          <div className="flex flex-wrap justify-center">
-            {/* Partner Logos */}
-            {[...Array(12)].map((_, index) => (
-              <div key={index} className="w-1/2 md:w-1/4 p-4">
-                <Image
-                  src={`https://picsum.photos/200/100?random=${index}`}
-                  alt={`Đối tác ${index + 1} - Trình tạo website tùy chỉnh UYU`}
-                  width={200} // chiều rộng của hình ảnh
-                  height={100} // chiều cao của hình ảnh
-                  className="mx-auto grayscale hover:grayscale-0 transition transform hover:scale-105"
-                />
+          <div className="space-y-4">
+            {[
+              {
+                question: "Trình tạo website UYU có miễn phí không?",
+                answer:
+                  "Vâng, trình tạo website UYU cung cấp gói miễn phí với đầy đủ các tính năng cơ bản, giúp bạn bắt đầu tạo website của mình mà không tốn chi phí.",
+              },
+              {
+                question:
+                  "Tôi có thể tạo blog với trình tạo website UYU không?",
+                answer:
+                  "Chắc chắn rồi! Với UYU, bạn có thể tạo và tùy chỉnh blog theo sở thích thông qua giao diện kéo thả trực quan. Đặc biệt, chúng tôi cung cấp công cụ hỗ trợ SEO giúp blog của bạn dễ dàng tiếp cận độc giả hơn.",
+              },
+              {
+                question:
+                  "Tôi có thể trình bày online với trình tạo website UYU không?",
+                answer:
+                  "Vâng, bạn hoàn toàn có thể tạo các trang trình bày chuyên nghiệp và chia sẻ chúng trực tuyến một cách dễ dàng thông qua trình tạo website UYU.",
+              },
+              {
+                question:
+                  "Tôi cần kỹ năng lập trình để sử dụng trình tạo website UYU không?",
+                answer:
+                  "Không, UYU được thiết kế để mọi người đều có thể sử dụng mà không cần kiến thức lập trình. Giao diện kéo thả trực quan giúp bạn dễ dàng tạo và tùy chỉnh website theo ý muốn.",
+              },
+              {
+                question:
+                  "Trình tạo website UYU có hỗ trợ trỏ tên miền miễn phí không?",
+                answer:
+                  "Vâng, UYU cung cấp dịch vụ trỏ tên miền miễn phí cho người dùng. Bạn có thể dễ dàng kết nối tên miền cá nhân của mình với website được tạo ra thông qua UYU.",
+              },
+              {
+                question:
+                  "Tôi có thể sử dụng tên miền phụ `.uyu.vn` với trình tạo website UYU không?",
+                answer:
+                  "Có, UYU hỗ trợ sử dụng tên miền phụ `.uyu.vn` cho các website được tạo ra miễn phí theo mặc định. Tuy nhiên, bạn cần tuân thủ các chính sách sử dụng của chúng tôi.",
+              },
+            ].map((item, index) => (
+              <div
+                key={index}
+                className="bg-white rounded-lg shadow-md overflow-hidden"
+              >
+                <button
+                  className="w-full text-left px-6 py-4 flex items-center justify-between focus:outline-none hover:bg-gray-100"
+                  onClick={() => toggleFAQ(index)}
+                >
+                  <h3 className="text-lg font-semibold text-gray-800 flex items-center">
+                    <FaQuestionCircle className="mr-2 text-blue-500" />{" "}
+                    {item.question}
+                  </h3>
+                  {activeFAQ === index ? (
+                    <FaChevronUp className="text-gray-500" />
+                  ) : (
+                    <FaChevronDown className="text-gray-500" />
+                  )}
+                </button>
+                {activeFAQ === index && (
+                  <div className="px-6 py-4 border-t border-gray-200">
+                    <p className="text-gray-600">{item.answer}</p>
+                  </div>
+                )}
               </div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* Final CTA Section */}
+      <section id="final-cta" className="py-16 bg-gray-800 text-white">
+        <div className="container mx-auto px-6 text-center">
+          <h2 className="text-3xl font-bold mb-6">
+            Đừng chần chừ, hãy bắt đầu với UYU ngay!
+          </h2>
+          <Link href="/sign-up" prefetch>
+            <button className="px-8 py-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-300">
+              Thử ngay miễn phí
+            </button>
+          </Link>
+        </div>
+      </section>
+
+      {/* Footer */}
       <footer className="bg-gray-900 py-10">
         <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8 text-gray-400">
-          {/* Logo và thông tin công ty */}
+          {/* Company Information */}
           <div className="space-y-4">
-            {/*<Image*/}
-            {/*  src="/images/coop.png"*/}
-            {/*  alt="Logo 5Canh"*/}
-            {/*  width={350}*/}
-            {/*  height={60}*/}
-            {/*  className="mb-4 rounded-lg object-contain pointer-events-none"*/}
-            {/*/>*/}
-
             <p className="text-white font-semibold">
               Công ty TNHH Công Nghệ Phần Mềm 5Canh
             </p>
-            <p className="text-gray-300">Đại diện: Ông Nguyễn Trung Nhẫn</p>
             <p className="text-gray-300">
-              Giấy phép kinh doanh số: 1402199210 do Sở Kế hoạch và Đầu tư tỉnh
-              Đồng Tháp cấp ngày 20/09/2024
+              Đại diện:{" "}
+              <span className="font-semibold">Ông Nguyễn Trung Nhẫn</span>
             </p>
-
+            <p className="text-gray-300">
+              Giấy phép kinh doanh số:{" "}
+              <span className="font-semibold">1402199210</span> do Sở Kế hoạch
+              và Đầu tư tỉnh Đồng Tháp cấp ngày{" "}
+              <span className="font-semibold">20/09/2024</span>
+            </p>
+            <p className="text-gray-300">
+              <span className="font-semibold">UYU</span> là sản phẩm của{" "}
+              <span className="font-semibold">5Canh</span>
+            </p>
             <p className="text-gray-500">
               Copyright &copy; 2024 - 2025 5Canh Software Technology Company.
               All Rights Reserved.
             </p>
           </div>
 
-          {/* Liên kết nhanh */}
+          {/* Quick Links */}
           <div>
             <h3 className="text-lg font-semibold mb-4 text-white">
               Liên Kết Nhanh
@@ -889,28 +1010,28 @@ export default function LandingPageUI() {
                 </Link>
               </li>
               <li className="mb-2">
-                <a href="#intro" className="hover:text-white">
+                <Link href="#intro" className="hover:text-white">
                   Giới thiệu
-                </a>
+                </Link>
               </li>
               <li className="mb-2">
-                <a href="#features" className="hover:text-white">
+                <Link href="#features" className="hover:text-white">
                   Tính Năng
-                </a>
+                </Link>
               </li>
               <li className="mb-2">
-                <a href="#experience" className="hover:text-white">
+                <Link href="#experience" className="hover:text-white">
                   Trải nghiệm
-                </a>
+                </Link>
               </li>
               <li className="mb-2">
-                <a href="#faq" className="hover:text-white">
+                <Link href="#faq" className="hover:text-white">
                   FAQ
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
-          {/* Mạng xã hội */}
+          {/* Social Media */}
           <div>
             <h3 className="text-lg font-semibold mb-4 text-white">
               Mạng Xã Hội
@@ -927,40 +1048,56 @@ export default function LandingPageUI() {
                 </Link>
               </li>
               <li className="mb-2">
-                <a href="#" className="hover:text-white flex items-center">
+                <Link
+                  href="https://twitter.com"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="hover:text-white flex items-center"
+                >
                   <FaTwitter className="mr-2" /> Twitter
-                </a>
+                </Link>
               </li>
               <li className="mb-2">
-                <a href="#" className="hover:text-white flex items-center">
+                <Link
+                  href="https://instagram.com"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="hover:text-white flex items-center"
+                >
                   <FaInstagram className="mr-2" /> Instagram
-                </a>
+                </Link>
               </li>
               <li className="mb-2">
-                <a href="#" className="hover:text-white flex items-center">
+                <Link
+                  href="https://youtube.com"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="hover:text-white flex items-center"
+                >
                   <FaYoutube className="mr-2" /> YouTube
-                </a>
+                </Link>
               </li>
               <li className="mb-2">
-                <a href="#" className="hover:text-white flex items-center">
+                <Link
+                  href="https://linkedin.com"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="hover:text-white flex items-center"
+                >
                   <FaLinkedinIn className="mr-2" /> LinkedIn
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
-          {/* Chứng nhận */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4 text-white">
-              Chứng Nhận
-            </h3>
-            {/*<Image
-              src="https://i.imgur.com/5jfPlTF.png"
-              alt="Chứng nhận 1"
-              width={150}
-              height={100}
-              className="mb-4"
-            />*/}
 
+          {/* Chứng nhận */}
+          <div className="flex flex-col gap-5">
+            {/* Sử dụng gap-8 để tạo khoảng cách */}
+            {/* Tiêu đề */}
+            <h3 className="text-lg font-semibold mb-4 text-white">
+              Đăng Ký và Chứng Nhận
+            </h3>
+            {/* Logo DMCA */}
             <Link
               href="//www.dmca.com/Protection/Status.aspx?ID=dcde88ce-ff29-4bc0-bf51-d97f46d6ee79"
               title="DMCA.com Protection Status"
@@ -975,6 +1112,22 @@ export default function LandingPageUI() {
                 loading="lazy"
               />
             </Link>
+            {/* Logo BCT */}
+            <Link
+              href="#"
+              title="Đã thông báo với bộ công thương"
+              className="dmca-badge"
+              target="_blank"
+            >
+              <Image
+                src="/images/bct.png"
+                alt="Đã thông báo với bộ công thương"
+                width={150}
+                height={40}
+                className="mt-2" /* Có thể điều chỉnh hoặc loại bỏ tùy ý */
+                loading="lazy"
+              />
+            </Link>
           </div>
         </div>
       </footer>
@@ -984,7 +1137,6 @@ export default function LandingPageUI() {
         ref={backToTopRef}
         onClick={scrollToTop}
         className="fixed bottom-8 right-8 bg-blue-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-opacity opacity-0"
-        style={{ display: "none" }}
       >
         <FaArrowUp />
       </button>

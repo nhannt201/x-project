@@ -31,10 +31,11 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "*.uyu.vn",
+        hostname: "randomuser.me",
         port: "",
         pathname: "**",
       },
+
       {
         protocol: "https",
         hostname: "api.pexels.com",
