@@ -212,3 +212,34 @@ export const isGroupItems = (
   );
   return Boolean(comp);
 };
+
+// true là show và false là ẩn comp theo mặc định.
+export function extractCompState(components: ComponentType[]): {
+  [id: string]: boolean;
+} {
+  const result: { [id: string]: boolean } = {};
+
+  function traverse(currentComponents: ComponentType[]) {
+    for (const component of currentComponents) {
+      const { id, data } = component;
+
+      if (data && typeof data === "object") {
+        if ("hiddenByDefault" in data) {
+          result[id] = !Boolean(data.hiddenByDefault);
+        } else {
+          result[id] = true;
+        }
+
+        if (Array.isArray((data as GroupItemData).data)) {
+          traverse((data as GroupItemData).data);
+        }
+      } else {
+        result[id] = true;
+      }
+    }
+  }
+
+  traverse(components);
+
+  return result;
+}

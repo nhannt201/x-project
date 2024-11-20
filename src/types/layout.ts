@@ -162,7 +162,13 @@ export type ButtonType = {
   fontWeight?: FontWeight; // Trọng lượng font
 };
 
-export type FlowActionType = "none" | "openPage" | "sendEmail" | "makeCall";
+export type FlowActionType =
+  | "none"
+  | "openPage"
+  | "sendEmail"
+  | "makeCall"
+  | "hide"
+  | "show";
 export type FlowTriggerType = "onClick" | "onDoubleClick" | "none";
 export type FlowType = {
   actionType?: FlowActionType;
@@ -202,6 +208,8 @@ export type EffectType = {
   appearEffect?: EffectList;
   hoverEffect?: EffectList;
   clickEffect?: EffectList;
+  hideEffect?: EffectList;
+  hiddenByDefault?: boolean;
 };
 
 export type DataSEO = {

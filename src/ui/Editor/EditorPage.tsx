@@ -19,6 +19,7 @@ import { useMessageStore } from "@/stores/useMessageStore";
 import { useSEOStore } from "@/stores/useSEOStore";
 import { useCommonState } from "@/stores/useCommonState";
 import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
+import { useActiveViewStore } from "@/stores/useActiveViewStore";
 
 const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
   const lg = Array.isArray(data.lg) ? data.lg : [];
@@ -48,7 +49,7 @@ function EditorPage() {
     initializeComponents(currentPage.data || {}).xs,
   );
 
-  const [activeView, setActiveView] = useState<ViewType>("desktop");
+  const activeView = useActiveViewStore((state) => state.activeView);
 
   const [showPreview, setShowPreview] = useState(false);
   const [selectedComponent, setSelectedComponent] = useState<string | null>(
@@ -162,12 +163,6 @@ function EditorPage() {
     setXsComponents([...lgComponents]);
   };
 
-  // Đặt view hiện tại
-  const handleSetActiveView = (view: ViewType) => {
-    setActiveView(view);
-    setSelectedComponent(null);
-  };
-
   return (
     <div className="flex flex-col h-screen w-full">
       {/* Header */}
@@ -219,8 +214,6 @@ function EditorPage() {
           setSelectedComponent={handleSelectedComponent}
           selectedComponent={selectedComponent}
           gridRef={gridRef}
-          activeView={activeView}
-          setActiveView={handleSetActiveView}
           onSyncClick={handleSyncClick}
           isPreview={showPreview}
         />

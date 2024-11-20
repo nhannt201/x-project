@@ -13,6 +13,16 @@ import { PageOption } from "@/types/page";
 import ComponentGroupRender from "@/ui/Editor/Components/ComponentGroupRender";
 import IframeRenderer from "@/ui/Editor/Components/Renders/IframeRenderer";
 import YouTubeEmbedRenderer from "@/ui/Editor/Components/Renders/YouTubeEmbedRenderer";
+import dynamic from "next/dynamic";
+import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
+
+const ComponentGroupRenderLazy = dynamic(
+  () => import("@/ui/Editor/Components/ComponentGroupRender"),
+  {
+    loading: () => <LoadingFullSize />,
+    ssr: false,
+  },
+);
 
 type ComponentRendererProps = {
   component: ComponentType;
@@ -31,7 +41,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   pageOptions,
   baseCDNUrl,
 }) => {
-  const { data, layout, type } = component;
+  const { data, layout, type, id } = component;
   const renderComponent = () => {
     switch (type) {
       case "text":
@@ -60,12 +70,16 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         );
       case "line":
         return <LineRenderer data={data} />;
-      case "group": //Component dac biet.
+      case "group":
+        const GroupRender = isEditMode
+          ? ComponentGroupRenderLazy
+          : ComponentGroupRender;
         return (
-          <ComponentGroupRender
+          <GroupRender
             component={component}
             pageOptions={pageOptions}
             baseCDNUrl={baseCDNUrl}
+            isEditMode={isEditMode}
           />
         );
       case "iframe":
@@ -73,7 +87,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       case "youtube":
         return <YouTubeEmbedRenderer data={data} />;
       default:
-        return <div>Cannot render this component</div>;
+        return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }
   };
 
@@ -81,7 +95,12 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     const width = (containerWidth / DEFAULT_COLS) * layout.w * 10;
     const height = DEFAULT_ROWS_HEIGHT * layout.h * 10;
     return (
-      <AnimatedFlowRender data={data} pageOptions={pageOptions} modeEdit>
+      <AnimatedFlowRender
+        data={data}
+        pageOptions={pageOptions}
+        modeEdit
+        id={id}
+      >
         <div
           style={{
             width: `${width}px`,
@@ -106,7 +125,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     );
   }
   return (
-    <AnimatedFlowRender data={data} pageOptions={pageOptions}>
+    <AnimatedFlowRender data={data} pageOptions={pageOptions} id={id}>
       <div className={`w-full h-full overflow-hidden`}>{renderComponent()}</div>
     </AnimatedFlowRender>
   );

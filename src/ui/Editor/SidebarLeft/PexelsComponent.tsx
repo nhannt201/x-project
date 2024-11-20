@@ -178,6 +178,7 @@ const PexelsComponent: React.FC = () => {
                     data: {
                       src: img.full,
                       objectFit: "contain",
+                      borderColor: "#fff",
                     },
                     height: img.height,
                     width: img.width,

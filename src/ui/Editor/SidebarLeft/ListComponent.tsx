@@ -50,7 +50,7 @@ function ListComponent() {
     {
       type: "image",
       name: "Hình ảnh",
-      data: {},
+      data: { borderColor: "#fff" },
       icon: FiImage,
       width: 4,
       height: 3,
@@ -58,7 +58,7 @@ function ListComponent() {
     {
       type: "video",
       name: "Đoạn phim",
-      data: {},
+      data: { borderColor: "#fff" },
       icon: FiVideo,
       width: 4,
       height: 10,
@@ -66,7 +66,7 @@ function ListComponent() {
     {
       type: "audio",
       name: "Đoạn nhạc",
-      data: {},
+      data: { borderColor: "#fff" },
       icon: FiMusic,
       width: 4,
       height: 3,
@@ -74,7 +74,7 @@ function ListComponent() {
     {
       type: "iframe",
       name: "Nhúng",
-      data: {},
+      data: { borderColor: "#fff" },
       icon: MdWebAsset,
       width: 4,
       height: 3,

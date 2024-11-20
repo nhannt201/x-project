@@ -5,21 +5,32 @@ import { useRouter } from "next/navigation";
 import { ComponentData, EffectType, FlowType } from "@/types/layout";
 import { PageOption } from "@/types/page";
 import Link from "next/link";
+import { useCompStateStore } from "@/stores/useCompStateStore";
+import { state } from "@aws-sdk/core";
 
 interface AnimatedComponentProps {
   data?: ComponentData & FlowType;
   pageOptions: PageOption[]; // Thêm pageOptions vào props
   children?: React.ReactNode;
   modeEdit?: boolean;
+  id: string;
 }
 
 const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
+  id,
   data,
   pageOptions,
   children,
   modeEdit = false,
 }) => {
   const router = useRouter(); // Khởi tạo router
+
+  const compState = useCompStateStore((state) => state.compState);
+  const isShow = compState[id];
+
+  if (!isShow && !modeEdit) {
+    return <div className="invisible">{children}</div>;
+  }
 
   if (!data) {
     // Không có prop component, trả về children trực tiếp

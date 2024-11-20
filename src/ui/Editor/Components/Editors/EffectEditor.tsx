@@ -1,3 +1,5 @@
+// src/ui/Editor/Components/EffectEditor.tsx
+
 import { EffectList, EffectType } from "@/types/layout";
 import React, { useEffect, useState } from "react";
 import { EditorComponentProps } from "@/types/editor";
@@ -5,11 +7,17 @@ import { EditorComponentProps } from "@/types/editor";
 const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   const {
     appearEffect: appearEffectData,
+    hideEffect: hideEffectData,
     hoverEffect: hoverEffectData,
     clickEffect: clickEffectData,
+    hiddenByDefault: hiddenByDefaultData, // Lấy hiddenByDefault từ dữ liệu
   } = data as EffectType;
+
   const [appearEffect, setAppearEffect] = useState<EffectList>(
     appearEffectData || "none",
+  );
+  const [hideEffect, setHideEffect] = useState<EffectList>(
+    hideEffectData || "none",
   );
   const [hoverEffect, setHoverEffect] = useState<EffectList>(
     hoverEffectData || "none",
@@ -17,6 +25,9 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   const [clickEffect, setClickEffect] = useState<EffectList>(
     clickEffectData || "none",
   );
+  const [hiddenByDefault, setHiddenByDefault] = useState<boolean>(
+    hiddenByDefaultData || false,
+  ); // Thêm state cho hiddenByDefault
 
   const effectOptions = [
     { value: "none", label: "Không có" },
@@ -44,11 +55,34 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   ];
 
   useEffect(() => {
-    updateData({ appearEffect, hoverEffect, clickEffect });
-  }, [appearEffect, hoverEffect, clickEffect]);
+    updateData({
+      appearEffect,
+      hideEffect,
+      hoverEffect,
+      clickEffect,
+      hiddenByDefault,
+    });
+  }, [appearEffect, hideEffect, hoverEffect, clickEffect, hiddenByDefault]);
 
   return (
     <div className="space-y-4">
+      {/* Checkbox chọn ẩn đi mặc định */}
+      <div className="flex items-center">
+        <input
+          id="hiddenByDefault"
+          type="checkbox"
+          checked={hiddenByDefault}
+          onChange={(e) => setHiddenByDefault(e.target.checked)}
+          className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+        />
+        <label
+          htmlFor="hiddenByDefault"
+          className="ml-2 block text-sm text-gray-900"
+        >
+          Mặc định ẩn thành phần này
+        </label>
+      </div>
+
       {/* Khu vực chỉnh hiệu ứng khi xuất hiện */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
@@ -58,6 +92,24 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
           value={appearEffect}
           onChange={(e) => setAppearEffect(e.target.value as EffectList)}
+        >
+          {effectOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Khu vực chỉnh hiệu ứng khi ẩn đi */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Hiệu ứng khi ẩn đi
+        </label>
+        <select
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          value={hideEffect}
+          onChange={(e) => setHideEffect(e.target.value as EffectList)}
         >
           {effectOptions.map((option) => (
             <option key={option.value} value={option.value}>

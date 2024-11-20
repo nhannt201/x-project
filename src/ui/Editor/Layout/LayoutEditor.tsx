@@ -5,6 +5,7 @@ import {
   convertLayouts,
   createSelectionGroup,
   createUngroupItems,
+  extractCompState,
   getDropComponent,
   isGroupItems,
   isLayoutEqual,
@@ -39,13 +40,8 @@ import { useCommonState } from "@/stores/useCommonState";
 
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
-const ComponentGroupRender = dynamic(
-  () => import("@/ui/Editor/Components/ComponentGroupRender"),
-  {
-    loading: () => <LoadingFullSize />,
-    ssr: false,
-  },
-);
+import { useCompStateStore } from "@/stores/useCompStateStore";
+import { useActiveViewStore } from "@/stores/useActiveViewStore";
 const ComponentRenderer = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
   {
@@ -62,8 +58,6 @@ type LayoutProps = {
   setSelectedComponent: (id: string | null) => void;
   selectedComponent: string | null;
   gridRef: React.RefObject<HTMLDivElement>;
-  activeView: ViewType;
-  setActiveView: (v: ViewType) => void;
   onSyncClick: () => void;
   isPreview: boolean;
 };
@@ -74,12 +68,13 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   setSelectedComponent,
   selectedComponent,
   gridRef,
-  activeView,
-  setActiveView,
   onSyncClick,
   isPreview = false,
 }) => {
   const { currentPage: pageData, pageOptions } = useProjectContext();
+
+  const setActiveView = useActiveViewStore((state) => state.setActiveView);
+  const activeView = useActiveViewStore((state) => state.activeView);
 
   const isShowPopup = useCommonState((state) => state.isShowPopup);
 
@@ -91,6 +86,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   } = useContextMenu();
 
   const font = pageData.config.font;
+
+  const setCompState = useCompStateStore((state) => state.setCompState);
+  useEffect(() => {
+    const componentState = extractCompState(components);
+    setCompState(componentState);
+  }, [components]);
 
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -534,19 +535,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         }
       }}
     >
-      {comp.type === "group" ? (
-        <ComponentGroupRender
-          component={comp}
-          isEditMode={!isPreview}
-          pageOptions={pageOptions}
-        />
-      ) : (
-        <ComponentRenderer
-          component={comp}
-          isEditMode={!isPreview}
-          pageOptions={pageOptions}
-        />
-      )}
+      <ComponentRenderer
+        component={comp}
+        isEditMode={!isPreview}
+        pageOptions={pageOptions}
+      />
     </div>
   ));
 
