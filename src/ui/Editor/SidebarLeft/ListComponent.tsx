@@ -32,6 +32,7 @@ function ListComponent() {
       name: "Nút bấm",
       data: {
         content: "Nút mới",
+        hoverBackgroundColor: "#3D3D3D",
       },
       icon: FiSquare,
       width: 3,

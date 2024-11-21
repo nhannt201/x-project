@@ -7,7 +7,7 @@ type PageStoreType = {
 
 export const usePageStore = create<PageStoreType>((set) => ({
   edited: false,
-  setEdited: (edited: boolean) => {
+  setEdited: (edited: boolean = false) => {
     set({ edited });
   },
 }));

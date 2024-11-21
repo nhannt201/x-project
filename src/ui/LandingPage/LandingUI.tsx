@@ -27,7 +27,6 @@ import {
   FaRocket,
   FaPalette,
   FaCheckCircle,
-  FaUsers,
 } from "react-icons/fa";
 
 import { Rnd } from "react-rnd";
@@ -866,7 +865,7 @@ export default function LandingPageUI() {
                   className="mx-auto rounded-full mb-4"
                 />
                 <p className="text-gray-700 italic mb-4">
-                  "{testimonial.quote}"
+                  &quot;{testimonial.quote}&quot;
                 </p>
                 <h3 className="text-lg font-semibold text-gray-800">
                   {testimonial.name}

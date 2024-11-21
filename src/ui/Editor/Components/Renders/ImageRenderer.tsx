@@ -64,8 +64,7 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
         // Lấy URL đã ký từ S3 nếu có hashName
         const signedUrl = await getSignedUrlForPrivateFile(hashName);
         setImagePathState(signedUrl);
-      }
-      if (!(_isEmpty(src) || src === undefined)) {
+      } else if (!(_isEmpty(src) || src === undefined)) {
         setImagePathState(src);
       } else {
         // Không có imagePath

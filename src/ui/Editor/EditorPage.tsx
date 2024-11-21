@@ -37,6 +37,7 @@ function EditorPage() {
   const { pageId, projectId } = dataId;
 
   const isEdited = usePageStore((state) => state.edited);
+  const setEdited = usePageStore((state) => state.setEdited);
 
   useEffect(() => {
     if (!isEdited) return;
@@ -149,6 +150,7 @@ function EditorPage() {
       await saveComponentsAction(pageId, projectId, {
         data: { lg: lgComponents, sm: smComponents, xs: xsComponents },
       });
+      setEdited(false);
       router.refresh();
       setShowMessage({
         shown: true,

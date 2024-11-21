@@ -15,6 +15,8 @@ import IframeRenderer from "@/ui/Editor/Components/Renders/IframeRenderer";
 import YouTubeEmbedRenderer from "@/ui/Editor/Components/Renders/YouTubeEmbedRenderer";
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
+import ErrorFallback from "@/ui/Shared/ErrorFallback";
+import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -105,27 +107,31 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         id={id}
         isPreview={isPreview}
       >
-        <div
-          style={{
-            width: `${width}px`,
-            maxWidth: `${width}px`,
-            height: `${height}px`,
-            padding: 8,
-          }}
-        >
-          {renderComponent()}
-        </div>
+        <ErrorBoundary errorComponent={ErrorFallback}>
+          <div
+            style={{
+              width: `${width}px`,
+              maxWidth: `${width}px`,
+              height: `${height}px`,
+              padding: 8,
+            }}
+          >
+            {renderComponent()}
+          </div>
+        </ErrorBoundary>
       </AnimatedFlowRender>
     );
   }
 
   if (isEditMode) {
     return (
-      <div
-        className={`w-full h-full overflow-hidden pointer-events-none select-none`}
-      >
-        {renderComponent()}
-      </div>
+      <ErrorBoundary errorComponent={ErrorFallback}>
+        <div
+          className={`w-full h-full overflow-hidden pointer-events-none select-none`}
+        >
+          {renderComponent()}
+        </div>
+      </ErrorBoundary>
     );
   }
   return (
@@ -135,7 +141,11 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       id={id}
       isPreview={isPreview}
     >
-      <div className={`w-full h-full overflow-hidden`}>{renderComponent()}</div>
+      <ErrorBoundary errorComponent={ErrorFallback}>
+        <div className={`w-full h-full overflow-hidden`}>
+          {renderComponent()}
+        </div>
+      </ErrorBoundary>
     </AnimatedFlowRender>
   );
 };

@@ -35,7 +35,12 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "**",
       },
-
+      {
+        protocol: "https",
+        hostname: "*.uyu.vn",
+        port: "",
+        pathname: "**",
+      },
       {
         protocol: "https",
         hostname: "api.pexels.com",

@@ -17,7 +17,6 @@ export default function useUndoRedo(
 
   const updateComponents = (newComponents: ComponentType[]) => {
     setActionHistory((prevHistory) => {
-      setEdited(true);
       const newHistory = [...prevHistory, components];
       if (newHistory.length > MAX_HISTORY) {
         newHistory.shift();
@@ -26,6 +25,7 @@ export default function useUndoRedo(
     });
     setRedoHistory([]); // Clear redo history when a new action is made
     setComponents(newComponents);
+    setEdited(true);
   };
 
   const handleUndo = () => {

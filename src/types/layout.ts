@@ -155,11 +155,11 @@ export type ButtonType = {
   borderRadius?: number;
   customWidth?: number | "auto";
   customHeight?: number | "auto";
-  borderColor?: string; // Đã loại bỏ việc chỉnh sửa này sau
+  borderColor?: string;
   borderThickness?: number;
   hoverBackgroundColor?: string;
-  fontSize?: number; // Kích thước font (px)
-  fontWeight?: FontWeight; // Trọng lượng font
+  fontSize?: number; //
+  fontWeight?: FontWeight;
 };
 
 export type FlowActionType =

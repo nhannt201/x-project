@@ -10,7 +10,6 @@ import { getKey, setKey } from "@/lib/redis";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 import { DEFAULT_EXPIRES_IN } from "@/utils/constant";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { checkIsValidMyFile } from "@/app/actions/mediaActions";
 
 // Khởi tạo S3Client một lần để tái sử dụng
@@ -26,36 +25,36 @@ const s3Client = new S3Client({
 });
 
 // Hàm callback khi phát hiện lỗi
-function onS3ErrorDetected(error: Error) {
-  console.error("S3 Error Detected:", error);
-
-  if (
-    error.name === "TimeoutError" ||
-    error.message.includes("Socket timed out")
-  ) {
-    console.log("Lỗi timeout hoặc endpoint không khả dụng!");
-    // Tự động thực hiện hành động khác
-    redirect("/maintenance");
-  }
-}
-
-// Thêm Middleware để xử lý lỗi
-s3Client.middlewareStack.add(
-  (next) => async (args) => {
-    try {
-      // Tiếp tục thực thi request
-      return await next(args);
-    } catch (error) {
-      // Gọi callback xử lý lỗi
-      onS3ErrorDetected(error as Error);
-      throw error; // Nếu cần, tiếp tục throw để thông báo lỗi cho caller
-    }
-  },
-  {
-    step: "finalizeRequest", // Xử lý lỗi sau khi request đã được gửi
-    name: "errorHandlerMiddleware",
-  },
-);
+// function onS3ErrorDetected(error: Error) {
+//   console.error("S3 Error Detected:", error);
+//
+//   if (
+//     error.name === "TimeoutError" ||
+//     error.message.includes("Socket timed out")
+//   ) {
+//     console.log("Lỗi timeout hoặc endpoint không khả dụng!");
+//     // Tự động thực hiện hành động khác
+//     redirect("/maintenance");
+//   }
+// }
+//
+// // Thêm Middleware để xử lý lỗi
+// s3Client.middlewareStack.add(
+//   (next) => async (args) => {
+//     try {
+//       // Tiếp tục thực thi request
+//       return await next(args);
+//     } catch (error) {
+//       // Gọi callback xử lý lỗi
+//       onS3ErrorDetected(error as Error);
+//       throw error; // Nếu cần, tiếp tục throw để thông báo lỗi cho caller
+//     }
+//   },
+//   {
+//     step: "finalizeRequest", // Xử lý lỗi sau khi request đã được gửi
+//     name: "errorHandlerMiddleware",
+//   },
+// );
 
 export const getSignedUrlForPrivateFile = async (
   fileKey: string,

@@ -5,6 +5,8 @@ import { HeaderHomeProps } from "@/types/header";
 import MessageWrapper from "@/ui/MessageWrapper";
 import { DEFAULT_FREE_PLAN } from "@/utils/constant";
 import { BaseUserType, UserContext } from "@/contexts/UserContext";
+import { ErrorBoundary } from "next/dist/client/components/error-boundary";
+import ErrorUI from "@/ui/ErrorUI";
 
 export default function HomeLayoutWrapper({
   userProfile,
@@ -29,7 +31,9 @@ export default function HomeLayoutWrapper({
 
   return (
     <UserContext.Provider value={defaultUser}>
-      <MessageWrapper>{children}</MessageWrapper>
+      <ErrorBoundary errorComponent={ErrorUI}>
+        <MessageWrapper>{children}</MessageWrapper>
+      </ErrorBoundary>
     </UserContext.Provider>
   );
 }
