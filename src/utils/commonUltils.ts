@@ -54,3 +54,11 @@ export function checkUrl(url: string) {
     req.end();
   });
 }
+
+export function sortLatestData<T extends { updatedAt: string }>(
+  array: T[],
+): T[] {
+  return array.sort(
+    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+  );
+}

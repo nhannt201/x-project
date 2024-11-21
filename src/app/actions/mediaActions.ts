@@ -13,6 +13,7 @@ import { DEFAULT_EXPIRES_IN } from "@/utils/constant";
 import { Page } from "@/types/page";
 
 import { extractHashNames } from "@/utils/publishUltils";
+import { sortLatestData } from "@/utils/commonUltils";
 
 export async function getMyMedia(): Promise<MyMediaType> {
   const user = await getUserBasics();
@@ -29,11 +30,8 @@ export async function getMyMedia(): Promise<MyMediaType> {
       total_media_sizes,
     };
   }
-  const sortLatest = uploaded_media.sort(
-    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-  );
   const media = await Promise.all(
-    sortLatest.map(async (m) => {
+    sortLatestData(uploaded_media).map(async (m) => {
       const isPublic = await checkIsPublicFile(m.hash + m.ext);
       return {
         id: m.id,

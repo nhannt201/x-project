@@ -2,7 +2,7 @@
 
 import React from "react";
 import GridLayout from "react-grid-layout";
-import { ComponentType, LayoutResponsive } from "@/types/layout";
+import { ComponentType } from "@/types/layout";
 import { Page, PageOption } from "@/types/page";
 import "react-resizable/css/styles.css";
 import "../../Styles/gridLayout.css";

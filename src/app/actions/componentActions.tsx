@@ -6,6 +6,7 @@ import {
   getReuseComponents,
   updateReuseComponent,
 } from "@/services/componentServices";
+import { sortLatestData } from "@/utils/commonUltils";
 
 export async function addGroupComponent(config: ComponentType) {
   const userInfo = await getUserInfo();
@@ -23,7 +24,8 @@ export async function getGroupComponent() {
   }
   const components = await getReuseComponents(userInfo.id);
   if (components === null) return [];
-  return components.data;
+
+  return sortLatestData(components.data);
 }
 
 export async function updateGroupComponent({
