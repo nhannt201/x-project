@@ -137,7 +137,7 @@ export const convertLayouts = (components: ComponentType[]) => {
     h: Math.round(comp.layout.h * LAYOUT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
     minW: 3,
     minH: 2,
-    isResizable: comp.layout.isResizable,
+    isResizable: comp.layout.isResizable ? comp.layout.isResizable : true,
   }));
 };
 

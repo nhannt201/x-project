@@ -199,6 +199,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   }, [setZoom]);
 
   const layout: Layout[] = convertLayouts(components);
+  console.log(layout, "convertLayoutszz");
   const maxRows = layoutHeight / 3;
   const onLayoutChange = (newLayout: Layout[]) => {
     if (isLayoutEqual(newLayout, components)) {
