@@ -3,9 +3,11 @@ import {
   ComponentOption,
   ComponentType,
   GroupItemData,
+  ReuseComponent,
 } from "@/types/layout";
 import { Layout } from "react-grid-layout";
 import { v4 as uuid } from "uuid";
+import { RxComponent1 } from "react-icons/rx";
 
 export const LAYOUT_STEP_SCALE = 10;
 
@@ -128,17 +130,23 @@ export const getDropComponent = (
   };
 };
 
-export const convertLayouts = (components: ComponentType[]) => {
-  return components.map((comp) => ({
-    i: comp.id,
-    x: comp.layout.x,
-    y: comp.layout.y,
-    w: Math.round(comp.layout.w * LAYOUT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
-    h: Math.round(comp.layout.h * LAYOUT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
-    minW: 3,
-    minH: 2,
-    isResizable: comp.layout.isResizable ? comp.layout.isResizable : true,
-  }));
+export const convertLayouts = (
+  components: ComponentType[],
+  isPreview: boolean = false,
+) => {
+  return components.map((comp) => {
+    const isGroup = comp.type === "group";
+    return {
+      i: comp.id,
+      x: comp.layout.x,
+      y: comp.layout.y,
+      w: Math.round(comp.layout.w * LAYOUT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
+      h: Math.round(comp.layout.h * LAYOUT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
+      minW: 3,
+      minH: 2,
+      isResizable: isPreview ? false : !isGroup,
+    };
+  });
 };
 
 export function createSelectionGroup(
@@ -159,6 +167,7 @@ export function createSelectionGroup(
   const maxY = Math.max(...selectedLayouts.map((item) => item.y + item.h));
 
   const id = uuid();
+
   const groupLayout = {
     i: id,
     x: minX,
@@ -271,4 +280,18 @@ export function convertComponentOptions(
   traverse(components);
 
   return result;
+}
+
+export function convertReuseList(
+  reuseList: ReuseComponent[],
+): ComponentInitType[] {
+  return reuseList.map((r) => ({
+    id: r.documentId,
+    type: "group",
+    name: r.name,
+    data: r.config.data,
+    icon: RxComponent1,
+    width: r.config.layout.w,
+    height: r.config.layout.h,
+  }));
 }

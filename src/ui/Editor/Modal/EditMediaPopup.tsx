@@ -51,6 +51,7 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
       setMessage({
         shownBackdrop: true,
         backDropMessage: `Đang cập nhật thông tin...`,
+        severity: "info",
       });
 
       await updateFileInfo(media.id, {
@@ -85,6 +86,7 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
       setMessage({
         shownBackdrop: true,
         backDropMessage: `Đang xóa đa phương tiện...`,
+        severity: "info",
       });
 
       await deleteFileStrapi(media.id);

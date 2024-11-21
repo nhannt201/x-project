@@ -28,6 +28,7 @@ export type GroupItemData = {
 };
 
 export type ComponentInitType = {
+  id?: string;
   type: string;
   name?: string;
   data: ComponentData;
@@ -42,6 +43,18 @@ export type ComponentType = {
   name?: string;
   layout: Layout;
   data: ComponentData;
+};
+
+export type ReuseComponent = {
+  id: number;
+  documentId: string;
+  name: string;
+  config: ComponentType;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt: string;
+  description: string | null;
+  is_deleted: boolean;
 };
 
 export interface IframeType {

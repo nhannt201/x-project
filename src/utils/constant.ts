@@ -1,6 +1,17 @@
 import { ProjectConfig } from "@/types/project";
 import { PlanUpgradeResponse } from "@/types/user";
 import { PageSettings } from "@/types/settings";
+import { ComponentInitType } from "@/types/layout";
+import {
+  FiFileText,
+  FiImage,
+  FiMusic,
+  FiSquare,
+  FiVideo,
+} from "react-icons/fi";
+import { LuShapes } from "react-icons/lu";
+import { MdLineWeight, MdWebAsset } from "react-icons/md";
+import { FaYoutube } from "react-icons/fa";
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
@@ -138,3 +149,89 @@ export const DEFAULT_EXPIRES_IN = 3600; // 1h
 
 export const MIN_LAYOUT_HEIGHT = 100;
 export const MAX_LAYOUT_HEIGHT = 5000;
+
+// Tách các nhóm component ra thành mảng riêng
+export const basicComponents: ComponentInitType[] = [
+  {
+    type: "text",
+    name: "Văn bản mới",
+    data: {
+      content: "Văn bản mới",
+    },
+    icon: FiFileText,
+    width: 3,
+    height: 2,
+  },
+  {
+    type: "button",
+    name: "Nút bấm",
+    data: {
+      content: "Nút mới",
+      hoverBackgroundColor: "#3D3D3D",
+    },
+    icon: FiSquare,
+    width: 3,
+    height: 2,
+  },
+  {
+    type: "shape",
+    name: "Hình dạng",
+    data: {
+      backgroundColor: "#000",
+    },
+    icon: LuShapes,
+    width: 3,
+    height: 3,
+  },
+  {
+    type: "image",
+    name: "Hình ảnh",
+    data: { borderColor: "#fff" },
+    icon: FiImage,
+    width: 4,
+    height: 3,
+  },
+  {
+    type: "line",
+    name: "Đường kẻ",
+    data: {},
+    icon: MdLineWeight,
+    width: 3,
+    height: 1,
+  },
+  {
+    type: "video",
+    name: "Đoạn phim",
+    data: { borderColor: "#fff" },
+    icon: FiVideo,
+    width: 4,
+    height: 10,
+  },
+  {
+    type: "audio",
+    name: "Đoạn nhạc",
+    data: { borderColor: "#fff" },
+    icon: FiMusic,
+    width: 4,
+    height: 3,
+  },
+  {
+    type: "youtube",
+    name: "Youtube",
+    data: {},
+    icon: FaYoutube,
+    width: 4,
+    height: 3,
+  },
+];
+
+export const advancedComponents: ComponentInitType[] = [
+  {
+    type: "iframe",
+    name: "Nhúng",
+    data: { borderColor: "#fff" },
+    icon: MdWebAsset,
+    width: 4,
+    height: 3,
+  },
+];

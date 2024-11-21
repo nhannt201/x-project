@@ -1,112 +1,23 @@
 import React, { useState, useMemo } from "react";
-import {
-  FiFileText,
-  FiSquare,
-  FiImage,
-  FiVideo,
-  FiMusic,
-} from "react-icons/fi";
-import { MdWebAsset } from "react-icons/md";
-import { FaYoutube } from "react-icons/fa";
-import { LuShapes } from "react-icons/lu";
-import { MdLineWeight } from "react-icons/md";
-import { ComponentInitType } from "@/types/layout";
+import { FiChevronDown, FiChevronRight, FiEdit } from "react-icons/fi";
+
 import SearchInput from "@/ui/Shared/SearchInput";
+import { ComponentInitType } from "@/types/layout";
+import { useProjectContext } from "@/contexts/ProjectContext";
+import { convertReuseList } from "@/utils/layoutUtils";
+import { advancedComponents, basicComponents } from "@/utils/constant";
+import EditReuseCompModal from "@/ui/Editor/Modal/EditResueCompModal";
+import { useCommonState } from "@/stores/useCommonState";
 
 function ListComponent() {
+  const { reuseComponents } = useProjectContext();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const components: ComponentInitType[] = [
-    {
-      type: "text",
-      name: "Văn bản mới",
-      data: {
-        content: "Văn bản mới",
-      },
-      icon: FiFileText,
-      width: 3,
-      height: 2,
-    },
-    {
-      type: "button",
-      name: "Nút bấm",
-      data: {
-        content: "Nút mới",
-        hoverBackgroundColor: "#3D3D3D",
-      },
-      icon: FiSquare,
-      width: 3,
-      height: 2,
-    },
-    {
-      type: "shape",
-      name: "Hình dạng",
-      data: {
-        backgroundColor: "#000",
-      },
-      icon: LuShapes,
-      width: 3,
-      height: 3,
-    },
-    {
-      type: "image",
-      name: "Hình ảnh",
-      data: { borderColor: "#fff" },
-      icon: FiImage,
-      width: 4,
-      height: 3,
-    },
-    {
-      type: "video",
-      name: "Đoạn phim",
-      data: { borderColor: "#fff" },
-      icon: FiVideo,
-      width: 4,
-      height: 10,
-    },
-    {
-      type: "audio",
-      name: "Đoạn nhạc",
-      data: { borderColor: "#fff" },
-      icon: FiMusic,
-      width: 4,
-      height: 3,
-    },
-    {
-      type: "iframe",
-      name: "Nhúng",
-      data: { borderColor: "#fff" },
-      icon: MdWebAsset,
-      width: 4,
-      height: 3,
-    },
-    {
-      type: "youtube",
-      name: "Youtube",
-      data: {},
-      icon: FaYoutube,
-      width: 4,
-      height: 3,
-    },
-    // { type: 'map', content: 'Map', icon: <FiMap />, width: 5, height: 3 },
-    // { type: 'chart', content: 'Chart', icon: <FiBarChart2 />, width: 5, height: 3 },
-    {
-      type: "line",
-      name: "Đường kẻ",
-      data: {},
-      icon: MdLineWeight,
-      width: 3,
-      height: 1,
-    },
-    // { type: 'code', content: 'Code Block', icon: <FiCode />, width: 5, height: 3 },
-    // { type: 'blockquote', content: 'Blockquote', icon: <FiMessageSquare />, width: 4, height: 2 },
-    // { type: 'horizontal-rule', content: 'Horizontal Rule', icon: <FiMinus />, width: 5, height: 1 },
-    // { type: 'spacer', content: 'Spacer', icon: <FiMinus />, width: 5, height: 1 },
-    // { type: 'social-media', content: 'Social Media Icons', icon: <FiShare2 />, width: 4, height: 2 },
-    // { type: 'embed', content: 'Embed', icon: <FiCode />, width: 5, height: 3 },
-    // { type: 'icon', content: 'Icon', icon: <FiType />, width: 1, height: 1 },
-    // Thêm nhiều component khác nếu cần
-  ];
+  const expandedGroups = useCommonState((state) => state.expandedGroups);
+  const setExpandedGroups = useCommonState((state) => state.setExpandedGroups);
+
+  // Quản lý mảng "Tái sử dụng" bằng state để có thể thêm/xóa
+  const reusableComponents = convertReuseList(reuseComponents);
 
   const handleDragStart = (
     event: React.DragEvent<HTMLLIElement>,
@@ -126,11 +37,41 @@ function ListComponent() {
     event.dataTransfer.effectAllowed = "move";
   };
 
-  const filteredComponents = useMemo(() => {
-    return components.filter((comp) =>
-      (comp.name ?? "").toLowerCase().includes(searchQuery.toLowerCase()),
-    );
-  }, [searchQuery]);
+  const handleToggleGroup = (groupName: GroupName) => {
+    setExpandedGroups({ [groupName]: !expandedGroups[groupName] });
+  };
+
+  // Định nghĩa kiểu cho tên nhóm
+  type GroupName = "Cơ bản" | "Nâng Cao" | "Tái sử dụng";
+
+  // Kết hợp các nhóm component vào một đối tượng
+  const groups: { [key in GroupName]: ComponentInitType[] } = useMemo(() => {
+    const filterComponents = (components: ComponentInitType[]) =>
+      components.filter((comp) =>
+        (comp.name ?? "").toLowerCase().includes(searchQuery.toLowerCase()),
+      );
+    return {
+      "Cơ bản": filterComponents(basicComponents),
+      "Nâng Cao": filterComponents(advancedComponents),
+      "Tái sử dụng": filterComponents(reusableComponents),
+    };
+  }, [searchQuery, reusableComponents]);
+
+  // State và hàm xử lý cho Modal
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState<string>("");
+
+  const openModal = (id: string) => {
+    setSelectedId(id);
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setSelectedId("");
+  };
+
+  const currentReuse = reuseComponents.find((r) => r.documentId === selectedId);
 
   return (
     <div className="flex flex-col h-full w-full">
@@ -140,39 +81,78 @@ function ListComponent() {
         placeholder="Tìm kiếm thành phần..."
       />
 
-      {/* Danh sách component với icon */}
       <div
         className="flex-grow overflow-y-auto"
         style={{ height: "calc(100vh - 300px)" }}
       >
-        <ul className="space-y-2">
-          {filteredComponents.map((comp, index) => {
-            const { icon: ComponentIcon, name } = comp;
-            return (
-              <li
-                key={index}
-                draggable
-                onDragStart={(e) => handleDragStart(e, comp)}
-                className="group flex items-center p-2 bg-gray-200 hover:bg-gray-300 rounded cursor-grab transition-colors duration-200 ease-in-out w-full"
-              >
-                <div className="flex items-center space-x-3 w-full">
-                  {/* Hiển thị icon */}
-                  <div className="flex items-center justify-center w-6 h-6 text-gray-600 group-hover:text-gray-800 flex-shrink-0">
-                    {ComponentIcon && <ComponentIcon />}
-                  </div>
-                  {/* Nội dung component */}
-                  <span
-                    className="flex-1 text-sm font-medium text-gray-700 group-hover:text-gray-900 truncate"
-                    title={name}
-                  >
-                    {name}
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        {(Object.keys(groups) as GroupName[]).map((groupName) => (
+          <div key={groupName} className="mb-2">
+            <div
+              className="flex items-center justify-between cursor-pointer hover:bg-gray-100 p-2 rounded-lg"
+              onClick={() => handleToggleGroup(groupName)}
+            >
+              <div className="flex items-center">
+                {expandedGroups[groupName] ? (
+                  <FiChevronDown className="mr-2" />
+                ) : (
+                  <FiChevronRight className="mr-2" />
+                )}
+                <h2 className="text-base font-semibold">
+                  {groupName} ({groups[groupName].length})
+                </h2>
+              </div>
+            </div>
+            {expandedGroups[groupName] && (
+              <ul className="space-y-2 mt-2">
+                {groups[groupName].map((comp, index) => {
+                  const { icon: ComponentIcon, name } = comp;
+                  return (
+                    <li
+                      key={`${groupName}-${index}`}
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, comp)}
+                      className="group flex items-center p-2 bg-gray-200 hover:bg-gray-300 rounded cursor-grab transition-colors duration-200 ease-in-out w-full"
+                    >
+                      <div className="flex items-center space-x-3 w-full">
+                        <div className="flex items-center justify-center w-6 h-6 text-gray-600 group-hover:text-gray-800 flex-shrink-0">
+                          {ComponentIcon && <ComponentIcon />}
+                        </div>
+                        <span
+                          className="flex-1 text-sm font-medium text-gray-700 group-hover:text-gray-900 truncate"
+                          title={name}
+                        >
+                          {name}
+                        </span>
+                        {/* Biểu tượng Edit */}
+                        {groupName === "Tái sử dụng" && (
+                          <button
+                            className="text-gray-600 hover:text-gray-800"
+                            onClick={(e) => {
+                              e.stopPropagation(); // Ngăn sự kiện click lan ra ngoài
+                              if (comp.id) openModal(comp.id);
+                            }}
+                          >
+                            <FiEdit />
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        ))}
       </div>
+
+      {/* Modal */}
+      {currentReuse && selectedId.length > 0 && (
+        <EditReuseCompModal
+          isOpen={isModalOpen}
+          onClose={closeModal}
+          currentReuse={currentReuse}
+        />
+      )}
     </div>
   );
 }

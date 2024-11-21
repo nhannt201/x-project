@@ -1,22 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import GridLayout from "react-grid-layout";
-import { LayoutResponsive } from "@/types/layout";
+import { ComponentType, LayoutResponsive } from "@/types/layout";
 import { Page, PageOption } from "@/types/page";
 import "react-resizable/css/styles.css";
 import "../../Styles/gridLayout.css";
 import "../../Styles/effect.css";
-import useMediaQuery from "@mui/material/useMediaQuery";
-import useWindowSize from "@/hooks/useWindowSize";
-import {
-  DEFAULT_COLS,
-  DEFAULT_LG_WIDTH,
-  DEFAULT_PAGE_CONFIG,
-  DEFAULT_ROWS_HEIGHT,
-  DEFAULT_SM_WIDTH,
-  DEFAULT_XS_WIDTH,
-} from "@/utils/constant";
+
+import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 
 import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import dynamic from "next/dynamic";
@@ -45,84 +37,36 @@ const LayoutPublishFooter = dynamic(
 //   },
 // );
 
-const DEFAULT_SM_WIDTH_DETECT = 1024;
-const DEFAULT_XS_WIDTH_DETECT = 600;
-
 type PreviewProps = {
-  components: LayoutResponsive;
   pageData: Page;
   pageOptions: PageOption[];
   baseCDNUrl: string;
+  currentComponent: ComponentType[];
+  isMounted: boolean;
+  height: number;
+  width: number;
+  scale: number;
 };
 
 const LayoutPublish: React.FC<PreviewProps> = ({
-  components,
   pageData,
   pageOptions,
   baseCDNUrl,
+  currentComponent,
+  isMounted,
+  height,
+  width,
+  scale,
 }) => {
-  const {
-    heightDesktop = DEFAULT_PAGE_CONFIG.heightDesktop,
-    heightTablet = DEFAULT_PAGE_CONFIG.heightTablet,
-    heightMobile = DEFAULT_PAGE_CONFIG.heightMobile,
-    backgroundColor: layoutColor,
-    font: layoutFont,
-  } = pageData.config;
+  const { backgroundColor: layoutColor, font: layoutFont } = pageData.config;
 
-  // State để xác định khi nào component đã mount
-  const [isMounted, setIsMounted] = useState(false);
-
-  // Sử dụng hook đã cập nhật để lấy kích thước cửa sổ và devicePixelRatio
-  const { width: windowWidth = DEFAULT_LG_WIDTH, devicePixelRatio } =
-    useWindowSize();
-
-  // State để lưu devicePixelRatio ban đầu
-  const [initialDevicePixelRatio, setInitialDevicePixelRatio] = useState(1);
-
-  useEffect(() => {
-    setIsMounted(true);
-    setInitialDevicePixelRatio(window.devicePixelRatio);
-  }, []);
-
-  // Tính toán tỉ lệ zoom dựa trên devicePixelRatio
-  const zoomLevel = devicePixelRatio / initialDevicePixelRatio;
-
-  // Sử dụng useMediaQuery với noSsr để tránh lỗi hydration
-  const isMobile = useMediaQuery(`(max-width:${DEFAULT_XS_WIDTH_DETECT}px)`, {
-    noSsr: true,
-  });
-  const isTablet =
-    useMediaQuery(`(max-width:${DEFAULT_SM_WIDTH_DETECT}px)`, {
-      noSsr: true,
-    }) && !isMobile;
-
-  const layoutHeight: number = isMobile
-    ? heightMobile
-    : isTablet
-      ? heightTablet
-      : heightDesktop;
-
-  // Xác định loại thiết bị
-  const deviceType = isMobile ? "xs" : isTablet ? "sm" : "lg";
-
-  // Lấy layout và components tương ứng với loại thiết bị
-  const currentLayout = components[deviceType] || [];
-  const layout = currentLayout.map((comp) => ({
+  const layout = currentComponent.map((comp) => ({
     i: comp.layout.i,
     x: comp.layout.x,
     y: comp.layout.y,
     w: Math.round(comp.layout.w * 10),
     h: Math.round(comp.layout.h * 10),
   }));
-
-  const layoutWidthByDevice = isMobile
-    ? DEFAULT_XS_WIDTH
-    : isTablet
-      ? DEFAULT_SM_WIDTH
-      : DEFAULT_LG_WIDTH;
-
-  // Tính toán tỉ lệ scale dựa trên windowWidth và zoomLevel
-  const scale = (windowWidth / layoutWidthByDevice) * zoomLevel;
 
   return (
     <>
@@ -135,8 +79,8 @@ const LayoutPublish: React.FC<PreviewProps> = ({
             className="mx-auto relative"
             style={{
               backgroundColor: layoutColor,
-              width: `${layoutWidthByDevice}px`,
-              height: `${layoutHeight}px`,
+              width: `${width}px`,
+              height: `${height}px`,
               transform: `scale(${scale})`,
               transformOrigin: "top center",
             }}
@@ -146,7 +90,7 @@ const LayoutPublish: React.FC<PreviewProps> = ({
               layout={layout}
               cols={DEFAULT_COLS}
               rowHeight={DEFAULT_ROWS_HEIGHT}
-              width={layoutWidthByDevice}
+              width={width}
               isResizable={false}
               isDraggable={false}
               compactType={null} // Cho phép grid items đè lên nhau
@@ -156,7 +100,7 @@ const LayoutPublish: React.FC<PreviewProps> = ({
               autoSize={false}
               useCSSTransforms={true}
             >
-              {currentLayout.map((comp) => (
+              {currentComponent.map((comp) => (
                 <div key={comp.id}>
                   <ComponentRenderer
                     component={comp}

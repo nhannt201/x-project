@@ -21,6 +21,8 @@ import { useCommonState } from "@/stores/useCommonState";
 import MediaComponent from "@/ui/Editor/SidebarLeft/MediaComponent";
 import { useActiveViewStore } from "@/stores/useActiveViewStore";
 import { usePageStore } from "@/stores/usePageStore";
+import { ErrorBoundary } from "next/dist/client/components/error-boundary";
+import ErrorFallback from "@/ui/Shared/ErrorFallback";
 
 const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
   const lg = Array.isArray(data.lg) ? data.lg : [];
@@ -226,16 +228,17 @@ function EditorPage() {
             )}
           </>
         )}
-
-        <LayoutEditor
-          components={currentComponents}
-          setComponents={setCurrentComponents}
-          setSelectedComponent={handleSelectedComponent}
-          selectedComponent={selectedComponent}
-          gridRef={gridRef}
-          onSyncClick={handleSyncClick}
-          isPreview={showPreview}
-        />
+        <ErrorBoundary errorComponent={ErrorFallback}>
+          <LayoutEditor
+            components={currentComponents}
+            setComponents={setCurrentComponents}
+            setSelectedComponent={handleSelectedComponent}
+            selectedComponent={selectedComponent}
+            gridRef={gridRef}
+            onSyncClick={handleSyncClick}
+            isPreview={showPreview}
+          />
+        </ErrorBoundary>
       </div>
     </div>
   );

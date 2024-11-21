@@ -4,10 +4,10 @@ import { Metadata } from "next";
 import _trimStart from "lodash/trimStart";
 import _isEmpty from "lodash/isEmpty";
 
-import LayoutPublish from "@/ui/Editor/Layout/LayoutPublish/LayoutPublish";
 import { convertPageOptions } from "@/utils/projectUltils";
 import { determineDomainInfo, fetchProject } from "@/utils/subdomainUltils";
 import { OpenGraphType } from "next/dist/lib/metadata/types/opengraph-types";
+import LayoutPublishWrapper from "@/ui/Editor/Layout/LayoutPublish/LayoutPublishWrapper";
 
 interface SubdomainHandlerProps {
   searchParams: Promise<{ path?: string; subdomain?: string }>;
@@ -152,7 +152,7 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
   const pageOptions = convertPageOptions(page_layouts);
   const baseCDNUrl = process.env.CDN_URL! + "/" + process.env.S3_BUCKET_NAME!;
   return (
-    <LayoutPublish
+    <LayoutPublishWrapper
       components={pageData.data}
       pageData={pageData}
       pageOptions={pageOptions}

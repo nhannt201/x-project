@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import EditorWrapper from "@/ui/Editor/EditorWrapper";
 import { getMyMedia } from "@/app/actions/mediaActions";
+import { getGroupComponent } from "@/app/actions/componentActions";
 
 export const experimental_ppr = true;
 
@@ -34,12 +35,15 @@ async function Editor({
 
   const userMedia = await getMyMedia();
 
+  const reuseComponents = await getGroupComponent();
+
   return (
     <Suspense fallback={<EditorPageSkeleton />}>
       <EditorWrapper
         projectData={project.data}
         dataId={{ projectId, pageId }}
         mediaData={userMedia}
+        reuseComponents={reuseComponents}
       />
     </Suspense>
   );

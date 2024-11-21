@@ -3,6 +3,7 @@ import { Project } from "@/types/project";
 import { Page, PageOption } from "@/types/page";
 import { convertPageOptions } from "@/utils/projectUltils";
 import { MyMediaType } from "@/types/media";
+import { ReuseComponent } from "@/types/layout";
 
 type ProjectContextProps = {
   projectData: Project;
@@ -13,6 +14,7 @@ type ProjectContextProps = {
   pageOptions: PageOption[] | [];
   currentDomain: DomainPath;
   mediaData: MyMediaType;
+  reuseComponents: ReuseComponent[];
 };
 
 type DomainPath = {
@@ -33,6 +35,7 @@ export const createProjectValues = (
   projectData: Project,
   dataId: DataId,
   mediaData: MyMediaType,
+  reuseComponents: ReuseComponent[],
 ) => {
   const {
     domain,
@@ -60,6 +63,7 @@ export const createProjectValues = (
     pageOptions,
     pageList,
     mediaData,
+    reuseComponents,
   };
 };
 

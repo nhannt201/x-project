@@ -43,6 +43,9 @@ import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 import { useCompStateStore } from "@/stores/useCompStateStore";
 import { useActiveViewStore } from "@/stores/useActiveViewStore";
+import { useMessageStore } from "@/stores/useMessageStore";
+import { addGroupComponent } from "@/app/actions/componentActions";
+import { useRouter } from "next/navigation";
 const ComponentRenderer = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
   {
@@ -77,7 +80,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const setActiveView = useActiveViewStore((state) => state.setActiveView);
   const activeView = useActiveViewStore((state) => state.activeView);
 
+  const setMessage = useMessageStore((state) => state.setMessage);
+
   const isShowPopup = useCommonState((state) => state.isShowPopup);
+
+  const router = useRouter();
 
   const {
     contextMenu,
@@ -198,8 +205,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setZoom(1);
   }, [setZoom]);
 
-  const layout: Layout[] = convertLayouts(components);
-  console.log(layout, "convertLayoutszz");
+  const layout: Layout[] = convertLayouts(components, isPreview);
+
   const maxRows = layoutHeight / 3;
   const onLayoutChange = (newLayout: Layout[]) => {
     if (isLayoutEqual(newLayout, components)) {
@@ -474,7 +481,74 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     );
 
     debouncedUpdateComponents([newGroupComponent, ...filteredComponents]);
+    setClickComp(newGroupComponent.id);
     handleCloseContextMenu();
+    return newGroupComponent;
+  };
+
+  const handleReuseGroup = async () => {
+    const newGroupComponent = handleGroup();
+    if (newGroupComponent.type !== "group") {
+      setMessage({
+        shown: true,
+        message: "Thành phần đang chọn không hỗ trợ tái sử dụng.",
+        severity: "error",
+      });
+      return;
+    }
+    try {
+      await addGroupComponent(newGroupComponent);
+      router.refresh();
+      handleCloseContextMenu();
+
+      setMessage({
+        shown: true,
+        message: "Đã tái sử dụng phần đã chọn!",
+        severity: "success",
+      });
+    } catch {
+      setMessage({
+        shown: true,
+        message:
+          "Có lỗi xảy ra, không thể tái sử dụng phần đã chọn. Vui lòng thử lại sao!",
+        severity: "error",
+      });
+    }
+  };
+
+  const handleReuseSingleGroup = async () => {
+    const currentSelectGroup = components.find((c) => c.id === clickComp);
+    if (!currentSelectGroup || currentSelectGroup.type !== "group") {
+      setMessage({
+        shown: true,
+        message: "Thành phần đang chọn không hỗ trợ tái sử dụng.",
+        severity: "error",
+      });
+      return;
+    }
+    try {
+      const newReuseComp = {
+        ...currentSelectGroup,
+        id: uuid(),
+        name: "Tái sử dụng 1 nhóm",
+      };
+      await addGroupComponent(newReuseComp);
+      router.refresh();
+      handleCloseContextMenu();
+
+      setMessage({
+        shown: true,
+        message: "Đã tái sử dụng một nhóm đã chọn!",
+        severity: "success",
+      });
+    } catch {
+      setMessage({
+        shown: true,
+        message:
+          "Có lỗi xảy ra, không thể tái sử dụng phần đã chọn. Vui lòng thử lại sao!",
+        severity: "error",
+      });
+    }
   };
 
   const handleUngroup = () => {
@@ -583,6 +657,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         sendBackward={sendBackward}
         handleCopy={handleCopy}
         handleGroup={handleGroup}
+        handleReuseGroup={handleReuseGroup}
+        handleReuseSingleGroup={handleReuseSingleGroup}
         handleUngroup={handleUngroup}
         isGroupItems={isGroupItems(components, clickComp)}
         copiedComponent={

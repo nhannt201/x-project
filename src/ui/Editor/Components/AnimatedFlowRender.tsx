@@ -204,7 +204,6 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
   // Update: Function to handle the trigger event
   const handleTrigger = () => {
     if (actions && actions.length > 0) {
-      console.log("dang hand;le");
       actions.forEach((action) => executeAction(action));
     }
   };

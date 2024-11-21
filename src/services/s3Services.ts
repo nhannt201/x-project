@@ -6,11 +6,13 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { getKey, setKey } from "@/lib/redis";
+import { delKey, getKey, setKey } from "@/lib/redis";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 import { DEFAULT_EXPIRES_IN } from "@/utils/constant";
 import { cookies } from "next/headers";
 import { checkIsValidMyFile } from "@/app/actions/mediaActions";
+
+import { checkUrl } from "@/utils/commonUltils";
 
 // Khởi tạo S3Client một lần để tái sử dụng
 const s3Client = new S3Client({
@@ -82,7 +84,13 @@ export const getSignedUrlForPrivateFile = async (
 
   if (cachedData) {
     const { signedUrl } = JSON.parse(cachedData);
-    return signedUrl;
+    const isValidUrl = await checkUrl(signedUrl);
+    if (isValidUrl) {
+      return signedUrl;
+    }
+
+    await delKey(cacheKey);
+    await getSignedUrlForPrivateFile(fileKey, expiresIn);
   }
 
   const command = new GetObjectCommand(params);

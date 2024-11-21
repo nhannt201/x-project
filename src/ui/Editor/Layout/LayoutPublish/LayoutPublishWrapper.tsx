@@ -1,0 +1,110 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { LayoutResponsive } from "@/types/layout";
+import { Page, PageOption } from "@/types/page";
+import "react-resizable/css/styles.css";
+import "../../Styles/gridLayout.css";
+import "../../Styles/effect.css";
+
+import LayoutPublish from "@/ui/Editor/Layout/LayoutPublish/LayoutPublish";
+import { useCompStateStore } from "@/stores/useCompStateStore";
+import { extractCompState } from "@/utils/layoutUtils";
+import {
+  DEFAULT_LG_WIDTH,
+  DEFAULT_PAGE_CONFIG,
+  DEFAULT_SM_WIDTH,
+  DEFAULT_XS_WIDTH,
+} from "@/utils/constant";
+import useWindowSize from "@/hooks/useWindowSize";
+import useMediaQuery from "@mui/material/useMediaQuery";
+
+const DEFAULT_SM_WIDTH_DETECT = 1024;
+const DEFAULT_XS_WIDTH_DETECT = 600;
+
+type PreviewProps = {
+  components: LayoutResponsive;
+  pageData: Page;
+  pageOptions: PageOption[];
+  baseCDNUrl: string;
+};
+
+const LayoutPublishWrapper: React.FC<PreviewProps> = ({
+  components,
+  pageData,
+  pageOptions,
+  baseCDNUrl,
+}) => {
+  const setCompState = useCompStateStore((state) => state.setCompState);
+
+  const {
+    heightDesktop = DEFAULT_PAGE_CONFIG.heightDesktop,
+    heightTablet = DEFAULT_PAGE_CONFIG.heightTablet,
+    heightMobile = DEFAULT_PAGE_CONFIG.heightMobile,
+  } = pageData.config;
+
+  // State để xác định khi nào component đã mount
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Sử dụng hook đã cập nhật để lấy kích thước cửa sổ và devicePixelRatio
+  const { width: windowWidth = DEFAULT_LG_WIDTH, devicePixelRatio } =
+    useWindowSize();
+
+  // State để lưu devicePixelRatio ban đầu
+  const [initialDevicePixelRatio, setInitialDevicePixelRatio] = useState(1);
+
+  useEffect(() => {
+    setIsMounted(true);
+    setInitialDevicePixelRatio(window.devicePixelRatio);
+  }, []);
+
+  // Tính toán tỉ lệ zoom dựa trên devicePixelRatio
+  const zoomLevel = devicePixelRatio / initialDevicePixelRatio;
+
+  // Sử dụng useMediaQuery với noSsr để tránh lỗi hydration
+  const isMobile = useMediaQuery(`(max-width:${DEFAULT_XS_WIDTH_DETECT}px)`, {
+    noSsr: true,
+  });
+  const isTablet =
+    useMediaQuery(`(max-width:${DEFAULT_SM_WIDTH_DETECT}px)`, {
+      noSsr: true,
+    }) && !isMobile;
+
+  const layoutHeight: number = isMobile
+    ? heightMobile
+    : isTablet
+      ? heightTablet
+      : heightDesktop;
+
+  const deviceType = isMobile ? "xs" : isTablet ? "sm" : "lg";
+
+  const currentComponent = components[deviceType] || [];
+
+  useEffect(() => {
+    setCompState(extractCompState(currentComponent));
+  }, [currentComponent]);
+
+  const layoutWidthByDevice = isMobile
+    ? DEFAULT_XS_WIDTH
+    : isTablet
+      ? DEFAULT_SM_WIDTH
+      : DEFAULT_LG_WIDTH;
+
+  // Tính toán tỉ lệ scale dựa trên windowWidth và zoomLevel
+  const scale = (windowWidth / layoutWidthByDevice) * zoomLevel;
+
+  return (
+    <LayoutPublish
+      pageData={pageData}
+      pageOptions={pageOptions}
+      baseCDNUrl={baseCDNUrl}
+      scale={scale}
+      width={layoutWidthByDevice}
+      height={layoutHeight}
+      currentComponent={currentComponent}
+      isMounted={isMounted}
+    />
+  );
+};
+
+export default LayoutPublishWrapper;

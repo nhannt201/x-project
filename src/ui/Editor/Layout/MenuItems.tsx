@@ -11,6 +11,8 @@ interface MenuItemsProps {
   sendBackward: () => void;
   handleCopy: () => void;
   handleGroup: () => void;
+  handleReuseGroup: () => void;
+  handleReuseSingleGroup: () => void;
   handleUngroup: () => void;
   copiedComponent: boolean;
   handlePaste: () => void;
@@ -37,6 +39,7 @@ export default function MenuItems({
   handleCopy,
   handlePaste,
   handleGroup,
+  handleReuseGroup,
   handleUngroup,
   backgroundContextMenu,
   actionHistory,
@@ -48,6 +51,7 @@ export default function MenuItems({
   copiedComponent,
   isMultiCopied,
   isGroupItems,
+  handleReuseSingleGroup,
 }: MenuItemsProps) {
   return (
     <>
@@ -59,15 +63,39 @@ export default function MenuItems({
           onClose={handleCloseContextMenu}
         >
           <ul className="bg-white shadow-md rounded-md overflow-hidden">
-            {isGroupItems && (
-              <li
-                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                onClick={handleUngroup}
-              >
-                Tách các thành phần đã nhóm
-              </li>
+            {isGroupItems && !isMultiSelect && (
+              <>
+                <li
+                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                  onClick={handleUngroup}
+                >
+                  Tách các thành phần đã nhóm
+                </li>
+                <li
+                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                  onClick={handleReuseSingleGroup}
+                >
+                  Tái sử dụng nhóm này
+                </li>
+              </>
             )}
-            {!isMultiSelect && (
+
+            {isMultiSelect ? (
+              <>
+                <li
+                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                  onClick={handleGroup}
+                >
+                  Nhóm các thành phần đã chọn
+                </li>
+                <li
+                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                  onClick={handleReuseGroup}
+                >
+                  Nhóm và tái sử dụng các thành phần đã chọn
+                </li>
+              </>
+            ) : (
               <>
                 <li
                   className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
@@ -88,14 +116,6 @@ export default function MenuItems({
                   Đưa xuống dưới cùng
                 </li>
               </>
-            )}
-            {isMultiSelect && (
-              <li
-                className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                onClick={handleGroup}
-              >
-                Nhóm các thành phần đã chọn
-              </li>
             )}
 
             <li

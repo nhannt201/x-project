@@ -2,6 +2,7 @@ import { Page } from "@/types/page";
 import findIndex from "lodash/findIndex";
 import get from "lodash/get";
 import remove from "lodash/remove";
+import https from "node:https";
 
 export const deleteAndGetNextItem = (items: Page[], idToDelete: string) => {
   // Tìm chỉ số của phần tử cần xóa
@@ -39,3 +40,17 @@ export const getMediaNameDefault = (type: string) => {
   };
   return name[type] || "Không xác định";
 };
+
+export function checkUrl(url: string) {
+  return new Promise((resolve) => {
+    const req = https.request(url, { method: "HEAD" }, (res) => {
+      resolve(res.statusCode === 200); // Trả về true nếu mã trạng thái là 200
+    });
+
+    req.on("error", () => {
+      resolve(false); // Trả về false nếu xảy ra lỗi
+    });
+
+    req.end();
+  });
+}

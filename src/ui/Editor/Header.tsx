@@ -122,6 +122,7 @@ const Header: FC<HeaderProps> = ({
     setMessage({
       shownBackdrop: true,
       backDropMessage: "Đang thực hiện yêu cầu...",
+      severity: "info",
     });
     try {
       if (type === "web") {
@@ -168,7 +169,11 @@ const Header: FC<HeaderProps> = ({
   const handlePublishLatestVersion = async () => {
     if (isProcessing || !isDraftPage) return; // Chỉ thực hiện nếu đang xử lý và trang là nháp
     setIsProcessing(true);
-    setMessage({ shownBackdrop: true, backDropMessage: "Đang xuất bản..." });
+    setMessage({
+      shownBackdrop: true,
+      backDropMessage: "Đang xuất bản...",
+      severity: "info",
+    });
 
     try {
       // Giả sử publishPageAction được sử dụng để xuất bản phiên bản mới nhất
