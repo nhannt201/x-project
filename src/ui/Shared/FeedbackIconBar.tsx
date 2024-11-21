@@ -66,7 +66,7 @@ const FeedbackIconBar: React.FC = () => {
         shown: true,
         severity: "error",
         message:
-          "Đã xảy ra lỗi, không thể gửi phản hồi vào lúc này. Vui lòng thử lại sao!",
+          "Đã xảy ra lỗi, không thể gửi phản hồi vào lúc này. Vui lòng thử lại sau!",
         shownBackdrop: false,
       });
     }
@@ -85,22 +85,19 @@ const FeedbackIconBar: React.FC = () => {
         </button>
       </Tooltip>
 
-      {/* Overlay */}
-      {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-40"></div>
-      )}
-
-      {/* Popup Nội Dung */}
+      {/* Overlay và Popup Nội Dung */}
       {isOpen && (
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="feedback-popup-title"
-          className="fixed z-50 inset-0 flex items-center justify-center"
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 flex items-center justify-center"
+          onClick={closePopup} // Khi nhấp vào overlay, đóng popup
         >
           <div
             ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="feedback-popup-title"
             className="bg-white w-11/12 max-w-md mx-auto p-6 rounded-lg shadow-lg relative"
+            onClick={(e) => e.stopPropagation()} // Ngăn sự kiện lan truyền khi nhấp vào nội dung popup
           >
             {/* Nút Đóng */}
             <button
