@@ -79,11 +79,7 @@ async function getUserUploadedMedia() {
 
 export async function checkIsValidMyFile(hashName: string) {
   const uploaded_media = await getUserUploadedMedia();
-  const isValidMedia = uploaded_media.find(
-    (m) =>
-      m.hash + m.ext === hashName ||
-      m.hash + m.ext === hashName.replace("thumbnail_", ""),
-  );
+  const isValidMedia = uploaded_media.find((m) => m.hash + m.ext === hashName);
   return Boolean(isValidMedia);
 }
 

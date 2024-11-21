@@ -68,7 +68,7 @@ export const getSignedUrlForPrivateFile = async (
   }
 
   const isValidFile = await checkIsValidMyFile(fileKey);
-  if (!isValidFile) {
+  if (!isValidFile && !fileKey.startsWith("cover_thumbnail_")) {
     console.info(`Tệp đã bị xóa, hoặc không có quyền truy cập vào: ${fileKey}`);
     return null;
   }
