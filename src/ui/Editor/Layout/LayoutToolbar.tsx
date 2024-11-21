@@ -24,7 +24,8 @@ import { useProjectContext } from "@/contexts/ProjectContext";
 import { useSEOStore } from "@/stores/useSEOStore";
 import { useCommonState } from "@/stores/useCommonState";
 import PageSettingsDialog from "@/ui/Editor/Modal/PageSetting/PageSettingsDialog";
-import StorageComponent from "@/ui/Shared/StorageComponent";
+import StorageIconBar from "@/ui/Shared/StorageIconBar";
+import FeedbackIconBar from "@/ui/Shared/FeedbackIconBar";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -319,7 +320,9 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
           </button>
         </Tooltip>
 
-        <StorageComponent />
+        <StorageIconBar />
+
+        <FeedbackIconBar />
       </div>
 
       <div className="w-full h-px bg-gray-700 my-2"></div>

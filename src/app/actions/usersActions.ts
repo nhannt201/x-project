@@ -22,6 +22,7 @@ import {
   calculateTotalWithRefund,
 } from "@/utils/paymentUltils";
 import { createPlanInvoice } from "@/app/actions/paymentActions";
+import { createFeedback } from "@/services/feedbackServices";
 
 export async function checkUserInfo(): Promise<boolean> {
   const user = await getUserBasics();
@@ -201,4 +202,21 @@ export async function getUserBalance() {
   return _sumBy(history_payments, (payment) => {
     return payment.types === "in" ? payment.amount : -payment.amount;
   });
+}
+
+export async function sendUserFeedback(feedback: string) {
+  if (feedback.length > 1000) {
+    throw new Error("Nội dung feedback quá dài, vui lòng ngắn hơn 1000 kí tự");
+  }
+
+  if (feedback.length < 10) {
+    throw new Error("Nội dung feedback quá ngắn, vui lòng viết dài hơn");
+  }
+
+  const userInfo = await getUserInfo();
+  if (!userInfo) {
+    throw new Error("Tài khoản không tồn tại");
+  }
+
+  await createFeedback({ userId: userInfo.id, feedback });
 }

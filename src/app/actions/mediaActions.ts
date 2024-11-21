@@ -37,10 +37,10 @@ export async function getMyMedia(): Promise<MyMediaType> {
         id: m.id,
         alternativeText: m.alternativeText,
         caption: m.caption,
-        url: await getTempMediaUrl(m.url, 1800),
+        url: await getTempMediaUrl(m.url, 3600 * 2),
         hashName: m.hash + m.ext,
         thumbnail: m.formats?.thumbnail?.url
-          ? await getTempMediaUrl(m.formats.thumbnail.url, 1800)
+          ? await getTempMediaUrl(m.formats.thumbnail.url, 3600 * 2)
           : undefined,
         name: m.name,
         type: m.mime,

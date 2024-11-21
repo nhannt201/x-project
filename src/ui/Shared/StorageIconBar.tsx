@@ -3,7 +3,7 @@ import Tooltip from "@mui/material/Tooltip";
 import React, { useEffect, useRef, useState } from "react";
 import { useUserContext } from "@/contexts/UserContext";
 
-export default function StorageComponent() {
+export default function StorageIconBar() {
   const { plan, projectStorage, total_media_sizes } = useUserContext();
 
   // Hàm chuyển đổi từ KB sang MB
