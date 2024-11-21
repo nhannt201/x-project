@@ -292,10 +292,10 @@ const ButtonEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
         >
-          <option value="normal">Normal</option>
-          <option value="bold">Bold</option>
-          <option value="bolder">Bolder</option>
-          <option value="lighter">Lighter</option>
+          <option value="normal">Bình thường</option>
+          <option value="bold">Đậm</option>
+          <option value="bolder">Đậm hơn</option>
+          <option value="lighter">Nhẹ hơn</option>
           <option value="100">100</option>
           <option value="200">200</option>
           <option value="300">300</option>

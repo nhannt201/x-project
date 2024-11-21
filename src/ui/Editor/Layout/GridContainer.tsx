@@ -23,6 +23,7 @@ interface GridContainerProps {
   zoom: number;
   onDragStart: () => void;
   onDragStop: (layout: Layout[]) => void;
+  onResizeStop: () => void;
   children: React.ReactNode;
 }
 
@@ -44,6 +45,7 @@ export default function GridContainer({
   zoom,
   onDragStart,
   onDragStop,
+  onResizeStop,
   children,
 }: GridContainerProps) {
   const setShowPopup = useCommonState((state) => state.setShowPopup);
@@ -86,6 +88,7 @@ export default function GridContainer({
           transformScale={zoom}
           onDragStart={onDragStart}
           onDragStop={onDragStop}
+          onResizeStop={onResizeStop}
           compactType={null}
           margin={[0, 0]}
           containerPadding={[0, 0]}

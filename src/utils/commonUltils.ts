@@ -2,7 +2,7 @@ import { Page } from "@/types/page";
 import findIndex from "lodash/findIndex";
 import get from "lodash/get";
 import remove from "lodash/remove";
-import https from "node:https";
+import https from "https";
 
 export const deleteAndGetNextItem = (items: Page[], idToDelete: string) => {
   // Tìm chỉ số của phần tử cần xóa

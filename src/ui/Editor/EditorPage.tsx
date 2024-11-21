@@ -7,7 +7,7 @@ import Collapsed from "./Collapsed";
 import PageList from "./SidebarLeft/PageList";
 import ListComponent from "./SidebarLeft/ListComponent";
 import LayoutEditor from "./Layout/LayoutEditor";
-import { ComponentType, LayoutResponsive } from "@/types/layout";
+import { ComponentType } from "@/types/layout";
 import { useRouter } from "next/navigation";
 import { saveComponentsAction } from "@/app/actions/pageActions";
 import html2canvas from "html2canvas-pro";
@@ -23,13 +23,7 @@ import { useActiveViewStore } from "@/stores/useActiveViewStore";
 import { usePageStore } from "@/stores/usePageStore";
 import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 import ErrorFallback from "@/ui/Shared/ErrorFallback";
-
-const initializeComponents = (data: LayoutResponsive): LayoutResponsive => {
-  const lg = Array.isArray(data.lg) ? data.lg : [];
-  const sm = Array.isArray(data.sm) && data.sm.length > 0 ? data.sm : lg;
-  const xs = Array.isArray(data.xs) && data.xs.length > 0 ? data.xs : lg;
-  return { lg, sm, xs };
-};
+import useComponentsStore from "@/stores/useComponentsStore";
 
 function EditorPage() {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -40,6 +34,13 @@ function EditorPage() {
 
   const isEdited = usePageStore((state) => state.edited);
   const setEdited = usePageStore((state) => state.setEdited);
+  const setShowMessage = useMessageStore((state) => state.setMessage);
+  const setSEOData = useSEOStore((state) => state.setDataSEO);
+  const setShowPopup = useCommonState((state) => state.setShowPopup);
+
+  const lgComponents = useComponentsStore((state) => state.lgComponents);
+  const smComponents = useComponentsStore((state) => state.smComponents);
+  const xsComponents = useComponentsStore((state) => state.xsComponents);
 
   useEffect(() => {
     if (!isEdited) return;
@@ -54,20 +55,6 @@ function EditorPage() {
       window.removeEventListener("beforeunload", beforeUnload);
     };
   }, [isEdited]);
-
-  const setShowMessage = useMessageStore((state) => state.setMessage);
-  const setSEOData = useSEOStore((state) => state.setDataSEO);
-  const setShowPopup = useCommonState((state) => state.setShowPopup);
-
-  const [lgComponents, setLgComponents] = useState<ComponentType[]>(
-    initializeComponents(currentPage.data || {}).lg,
-  );
-  const [smComponents, setSmComponents] = useState<ComponentType[]>(
-    initializeComponents(currentPage.data || {}).sm,
-  );
-  const [xsComponents, setXsComponents] = useState<ComponentType[]>(
-    initializeComponents(currentPage.data || {}).xs,
-  );
 
   const activeView = useActiveViewStore((state) => state.activeView);
 
@@ -87,17 +74,7 @@ function EditorPage() {
     mobile: xsComponents,
   };
 
-  const setComponentsMap: Record<
-    ViewType,
-    React.Dispatch<React.SetStateAction<ComponentType[]>>
-  > = {
-    desktop: setLgComponents,
-    tablet: setSmComponents,
-    mobile: setXsComponents,
-  };
-
   const currentComponents = componentsMap[activeView];
-  const setCurrentComponents = setComponentsMap[activeView];
 
   useEffect(() => {
     setSEOData(projectData, currentPage, currentComponents);
@@ -178,12 +155,6 @@ function EditorPage() {
     setShowPopup(!!id);
   };
 
-  // Đồng bộ sm và xs với lg
-  const handleSyncClick = () => {
-    setSmComponents([...lgComponents]);
-    setXsComponents([...lgComponents]);
-  };
-
   return (
     <div className="flex flex-col h-screen w-full">
       {/* Header */}
@@ -230,12 +201,9 @@ function EditorPage() {
         )}
         <ErrorBoundary errorComponent={ErrorFallback}>
           <LayoutEditor
-            components={currentComponents}
-            setComponents={setCurrentComponents}
             setSelectedComponent={handleSelectedComponent}
             selectedComponent={selectedComponent}
             gridRef={gridRef}
-            onSyncClick={handleSyncClick}
             isPreview={showPreview}
           />
         </ErrorBoundary>

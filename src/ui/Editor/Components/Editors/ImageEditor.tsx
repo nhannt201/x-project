@@ -12,7 +12,7 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     borderRadius,
     borderThickness,
     hoverBackgroundColor,
-    borderColor,
+    borderColor = "#fff",
     backgroundColor,
     priority,
     objectFit,

@@ -26,6 +26,7 @@ import { useCommonState } from "@/stores/useCommonState";
 import PageSettingsDialog from "@/ui/Editor/Modal/PageSetting/PageSettingsDialog";
 import StorageIconBar from "@/ui/Shared/StorageIconBar";
 import FeedbackIconBar from "@/ui/Shared/FeedbackIconBar";
+import useComponentsStore from "@/stores/useComponentsStore";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -34,7 +35,6 @@ interface LayoutToolbarProps {
   onReset: () => void;
   onFit: () => void;
   onChangeViewType: (viewType: ViewType) => void;
-  onSyncClick: () => void;
   onUndo: () => void;
   onRedo: () => void;
   canUndo: boolean;
@@ -50,7 +50,6 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   onFit,
   onReset,
   onChangeViewType,
-  onSyncClick,
   onUndo,
   onRedo,
   canUndo,
@@ -63,6 +62,10 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   const [openConfirm, setOpenConfirm] = useState(false);
   const [openSEO, setOpenSEO] = useState(false);
   const [openSettings, setOpenSettings] = useState<boolean>(false);
+
+  const lgComponents = useComponentsStore((state) => state.lgComponents);
+  const setSmComponents = useComponentsStore((state) => state.setSmComponents);
+  const setXsComponents = useComponentsStore((state) => state.setXsComponents);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -142,6 +145,11 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
 
   const { currentDomain } = useProjectContext();
   const dataSEO = useSEOStore((state) => state.dataSEO);
+
+  const onSyncClick = () => {
+    setSmComponents([...lgComponents]);
+    setXsComponents([...lgComponents]);
+  };
 
   const handleSyncClick = () => {
     setOpenConfirm(true);

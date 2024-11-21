@@ -3,9 +3,10 @@ import { Project } from "@/types/project";
 import { createProjectValues, ProjectContext } from "@/contexts/ProjectContext";
 import { MyMediaType } from "@/types/media";
 import dynamic from "next/dynamic";
-import React from "react";
+import React, { useEffect } from "react";
 import EditorPageSkeleton from "@/ui/Editor/EditorPageSkeleton";
 import { ReuseComponent } from "@/types/layout";
+import useComponentsStore from "@/stores/useComponentsStore";
 
 const EditorPage = dynamic(() => import("@/ui/Editor/EditorPage"), {
   loading: () => <EditorPageSkeleton />,
@@ -29,6 +30,15 @@ export default function EditorWrapper({
     mediaData,
     reuseComponents,
   );
+
+  const initializeComponents = useComponentsStore(
+    (state) => state.initializeComponents,
+  );
+
+  useEffect(() => {
+    initializeComponents(value.currentPage.data || {});
+  }, [value.currentPage.data, initializeComponents]);
+
   return (
     <ProjectContext.Provider value={value}>
       <EditorPage />

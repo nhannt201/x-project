@@ -8,6 +8,7 @@ import {
   createUngroupItems,
   extractCompState,
   getDropComponent,
+  isColorDark,
   isGroupItems,
   isLayoutEqual,
   LAYOUT_STEP_SCALE,
@@ -46,6 +47,9 @@ import { useActiveViewStore } from "@/stores/useActiveViewStore";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { addGroupComponent } from "@/app/actions/componentActions";
 import { useRouter } from "next/navigation";
+import _isEqual from "lodash/isEqual";
+import useComponentsStore from "@/stores/useComponentsStore";
+import { useShallow } from "zustand/react/shallow";
 const ComponentRenderer = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
   {
@@ -57,22 +61,16 @@ const ComponentRenderer = dynamic(
 const PADDING = 20;
 
 type LayoutProps = {
-  components: ComponentType[];
-  setComponents: (component: ComponentType[]) => void;
   setSelectedComponent: (id: string | null) => void;
   selectedComponent: string | null;
   gridRef: React.RefObject<HTMLDivElement>;
-  onSyncClick: () => void;
   isPreview: boolean;
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
-  components,
-  setComponents,
   setSelectedComponent,
   selectedComponent,
   gridRef,
-  onSyncClick,
   isPreview = false,
 }) => {
   const { currentPage: pageData, pageOptions } = useProjectContext();
@@ -86,6 +84,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const router = useRouter();
 
+  const latestLayoutRef = useRef<Layout[]>([]);
+
   const {
     contextMenu,
     backgroundContextMenu,
@@ -96,6 +96,24 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const font = pageData.config.font;
 
   const setCompState = useCompStateStore((state) => state.setCompState);
+
+  const { components, setComponents } = useComponentsStore(
+    useShallow((state) => ({
+      components:
+        activeView === "desktop"
+          ? state.lgComponents
+          : activeView === "tablet"
+            ? state.smComponents
+            : state.xsComponents,
+      setComponents:
+        activeView === "desktop"
+          ? state.setLgComponents
+          : activeView === "tablet"
+            ? state.setSmComponents
+            : state.setXsComponents,
+    })),
+  );
+
   useEffect(() => {
     setCompState(extractCompState(components));
   }, [components, isPreview]);
@@ -165,6 +183,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     backgroundColor: layoutColor,
   } = pageData.config;
 
+  const isDarkBackground = isColorDark(layoutColor || "#ffffff");
+
   const layoutHeight: number =
     activeView === "desktop"
       ? heightDesktop
@@ -207,34 +227,17 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const layout: Layout[] = convertLayouts(components, isPreview);
 
+  useEffect(() => {
+    latestLayoutRef.current = layout;
+  }, [layout]);
+
   const maxRows = layoutHeight / 3;
   const onLayoutChange = (newLayout: Layout[]) => {
     if (isLayoutEqual(newLayout, components)) {
       return;
     }
 
-    const updatedComponents = components.map((comp) => {
-      const layoutItem = newLayout.find((item) => item.i === comp.id);
-
-      if (layoutItem) {
-        return {
-          id: comp.id,
-          type: comp.type,
-          name: comp.name,
-          layout: {
-            ...comp.layout,
-            x: layoutItem.x,
-            y: layoutItem.y,
-            w: layoutItem.w / LAYOUT_STEP_SCALE, // Divide back to restore original size
-            h: layoutItem.h / LAYOUT_STEP_SCALE, // Divide back to restore original size
-            i: comp.id,
-          },
-          data: comp.data,
-        };
-      }
-      return comp;
-    });
-    debouncedUpdateComponents(updatedComponents);
+    latestLayoutRef.current = newLayout;
   };
   const onDrop = (layout: Layout[], layoutItem: Layout, _event: DragEvent) => {
     const componentInitType = getDropComponent(
@@ -458,11 +461,69 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleCloseContextMenu();
     setIsDragging(true);
   };
-  const onDragStop = (currentLayout: Layout[]) => {
+  const onDragStop = () => {
     if (isPreview) return;
     setIsDragging(false);
-    onLayoutChange(currentLayout);
+
+    // Cập nhật trạng thái components khi kết thúc kéo
+    const updatedComponents = components.map((comp) => {
+      const layoutItem = latestLayoutRef.current.find(
+        (item) => item.i === comp.id,
+      );
+
+      if (layoutItem) {
+        return {
+          ...comp,
+          layout: {
+            ...comp.layout,
+            x: layoutItem.x,
+            y: layoutItem.y,
+            w: layoutItem.w / LAYOUT_STEP_SCALE,
+            h: layoutItem.h / LAYOUT_STEP_SCALE,
+          },
+        };
+      }
+      return comp;
+    });
+    debouncedUpdateComponents(updatedComponents);
   };
+
+  const onResizeStop = () => {
+    if (isPreview) return;
+
+    const updatedComponents = components.map((comp) => {
+      const layoutItem = latestLayoutRef.current.find(
+        (item) => item.i === comp.id,
+      );
+
+      if (layoutItem) {
+        return {
+          ...comp,
+          layout: {
+            ...comp.layout,
+            x: layoutItem.x,
+            y: layoutItem.y,
+            w: layoutItem.w / LAYOUT_STEP_SCALE,
+            h: layoutItem.h / LAYOUT_STEP_SCALE,
+          },
+        };
+      }
+      return comp;
+    });
+    debouncedUpdateComponents(updatedComponents);
+  };
+
+  const MemoizedComponentRenderer = React.memo(
+    ComponentRenderer,
+    (prevProps, nextProps) => {
+      return (
+        _isEqual(prevProps.component, nextProps.component) &&
+        prevProps.isEditMode === nextProps.isEditMode &&
+        prevProps.isPreview === nextProps.isPreview &&
+        _isEqual(prevProps.pageOptions, nextProps.pageOptions)
+      );
+    },
+  );
 
   const handleChangeViewType = (activeType: ViewType) => {
     setActiveView(activeType);
@@ -480,7 +541,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       (item) => !multiSelectedComponents.includes(item.id),
     );
 
-    debouncedUpdateComponents([newGroupComponent, ...filteredComponents]);
+    debouncedUpdateComponents([...filteredComponents, newGroupComponent]);
     setClickComp(newGroupComponent.id);
     handleCloseContextMenu();
     return newGroupComponent;
@@ -563,7 +624,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
     const newLayoutItems = createUngroupItems(selectedGroup);
 
-    debouncedUpdateComponents([...newLayoutItems, ...filteredComponents]);
+    debouncedUpdateComponents([...filteredComponents, ...newLayoutItems]);
     handleCloseContextMenu();
   };
 
@@ -575,11 +636,15 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       className={
         isPreview
           ? ""
-          : `grid-item border-b hover:bg-gray-100 cursor-pointer bg-transparent ${
+          : `grid-item border-b cursor-pointer bg-transparent ${
               comp.id === clickComp || multiSelectedComponents.includes(comp.id)
-                ? "border border-gray-800"
-                : "border border-gray-300"
-            }`
+                ? isDarkBackground
+                  ? "border border-white"
+                  : "border border-black"
+                : isDarkBackground
+                  ? "border border-gray-200"
+                  : "border border-gray-800"
+            } ${isDarkBackground ? "hover:bg-white/20" : "hover:bg-black/20"}`
       }
       onDoubleClick={(e) => {
         e.stopPropagation();
@@ -612,7 +677,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         }
       }}
     >
-      <ComponentRenderer
+      <MemoizedComponentRenderer
         component={comp}
         isEditMode={!isPreview}
         isPreview={isPreview}
@@ -645,6 +710,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         zoom={zoom}
         onDragStart={onDragStart}
         onDragStop={onDragStop}
+        onResizeStop={onResizeStop}
       >
         {gridItems}
       </GridContainer>
@@ -701,7 +767,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         onFit={handleFit}
         onReset={resetZoom}
         onChangeViewType={handleChangeViewType}
-        onSyncClick={onSyncClick}
         onRedo={handleRedo}
         onUndo={handleUndo}
         canRedo={redoHistory.length > 0}

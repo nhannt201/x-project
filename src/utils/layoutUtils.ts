@@ -295,3 +295,26 @@ export function convertReuseList(
     height: r.config.layout.h,
   }));
 }
+
+export function isColorDark(hexColor: string): boolean {
+  // Loại bỏ ký tự '#' nếu có
+  const color = hexColor.replace("#", "");
+
+  // Chuyển mã màu 3 ký tự thành 6 ký tự nếu cần
+  const hex =
+    color.length === 3
+      ? color
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : color;
+
+  const r = parseInt(hex.substr(0, 2), 16);
+  const g = parseInt(hex.substr(2, 2), 16);
+  const b = parseInt(hex.substr(4, 2), 16);
+
+  // Tính toán độ sáng (luminance)
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+  return luminance < 0.5; // Trả về true nếu màu tối
+}
