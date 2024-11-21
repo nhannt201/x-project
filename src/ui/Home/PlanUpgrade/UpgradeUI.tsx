@@ -27,6 +27,9 @@ import {
 } from "@/utils/paymentUltils";
 import { useUserContext } from "@/contexts/UserContext";
 
+import _uniqWith from "lodash/uniqWith";
+import _isEqual from "lodash/isEqual";
+
 dayjs.extend(customParseFormat);
 dayjs.locale("vi");
 
@@ -58,6 +61,8 @@ function UpgradeUI({
   const setMessage = useMessageStore((state) => state.setMessage);
 
   const router = useRouter();
+
+  const allPlans = _uniqWith([...servicePackages, plan], _isEqual);
 
   const [selectedPackage, setSelectedPackage] =
     useState<PlanUpgradeResponse | null>(null);
@@ -307,7 +312,7 @@ function UpgradeUI({
               <th className="px-6 py-4 border-b-2 border-gray-300 text-left text-gray-700">
                 Đặc điểm
               </th>
-              {servicePackages.map((pkg) => (
+              {allPlans.map((pkg) => (
                 <th
                   key={pkg.code}
                   className={`px-6 py-4 border-b-2 border-gray-300 text-center ${
@@ -339,7 +344,7 @@ function UpgradeUI({
                 <td className="px-6 py-4 border-b border-gray-200 text-left text-gray-700">
                   {feature.name}
                 </td>
-                {servicePackages.map((pkg) => {
+                {allPlans.map((pkg) => {
                   const value = pkg.features[feature.key];
                   let displayValue;
 
@@ -389,7 +394,7 @@ function UpgradeUI({
             ))}
             <tr>
               <td className="px-6 py-4 border-b border-gray-200"></td>
-              {servicePackages.map((pkg) => (
+              {allPlans.map((pkg) => (
                 <td
                   key={pkg.code}
                   className="px-6 py-4 border-b border-gray-200 text-center"
