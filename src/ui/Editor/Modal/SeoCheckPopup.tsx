@@ -1,5 +1,5 @@
 // SeoCheckPopup.tsx
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { IconType } from "react-icons";
 import Link from "next/link";
@@ -350,6 +350,25 @@ const SeoCheckPopup: React.FC<SeoCheckPopupProps> = ({
   isIndexable = true,
   activeView = "desktop",
 }) => {
+  // Tham chiếu tới popup container
+  const popupRef = useRef<HTMLDivElement>(null);
+
+  // Hàm để xử lý việc nhấp chuột ra ngoài popup
+  const handleClickOutside = (event: MouseEvent) => {
+    if (popupRef.current && !popupRef.current.contains(event.target as Node)) {
+      onClose();
+    }
+  };
+
+  useEffect(() => {
+    // Thêm trình lắng nghe sự kiện click
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      // Gỡ bỏ trình lắng nghe khi component bị hủy
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
   const keywordArray = useMemo(
     () =>
       keywords
@@ -503,6 +522,7 @@ const SeoCheckPopup: React.FC<SeoCheckPopupProps> = ({
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-60">
       <div
+        ref={popupRef}
         className={`bg-white dark:bg-gray-800 rounded-lg shadow-2xl w-11/12 max-w-4xl ${
           activeView === "mobile" ? "h-5/6" : "h-auto"
         } max-h-[80vh] flex flex-col`}
