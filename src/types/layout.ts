@@ -20,7 +20,8 @@ export type ComponentData =
   | EffectType
   | GroupItemData
   | IframeType
-  | YouTubeEmbedType;
+  | YouTubeEmbedType
+  | HeaderType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -43,6 +44,27 @@ export type ComponentType = {
   name?: string;
   layout: Layout;
   data: ComponentData;
+};
+
+export type MenuItem = {
+  id: string;
+  label: string;
+  link: string;
+};
+
+export type HeaderType = {
+  logoText?: string;
+  logoPosition?: "left" | "center" | "right";
+  menuItems?: MenuItem[];
+  menuAlignment?: "left" | "center" | "right";
+  hoverEffect?: "underline" | "background" | "color" | "none";
+  linkTarget?: "_self" | "_blank";
+  headerBackgroundColor?: string;
+  headerTextColor?: string;
+  menuTextColor?: string;
+  menuFontSize?: number;
+  headerShadow?: boolean;
+  menuFontWeight?: "normal" | "bold" | "bolder" | "lighter";
 };
 
 export type ReuseComponent = {

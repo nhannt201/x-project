@@ -234,4 +234,12 @@ export const advancedComponents: ComponentInitType[] = [
     width: 4,
     height: 3,
   },
+  {
+    type: "header",
+    name: "Đầu trang",
+    data: {},
+    icon: MdWebAsset,
+    width: 4,
+    height: 3,
+  },
 ];

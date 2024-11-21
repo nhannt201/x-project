@@ -84,8 +84,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const router = useRouter();
 
-  const latestLayoutRef = useRef<Layout[]>([]);
-
   const {
     contextMenu,
     backgroundContextMenu,
@@ -227,17 +225,34 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const layout: Layout[] = convertLayouts(components, isPreview);
 
-  useEffect(() => {
-    latestLayoutRef.current = layout;
-  }, [layout]);
-
   const maxRows = layoutHeight / 3;
   const onLayoutChange = (newLayout: Layout[]) => {
     if (isLayoutEqual(newLayout, components)) {
       return;
     }
 
-    latestLayoutRef.current = newLayout;
+    const updatedComponents = components.map((comp) => {
+      const layoutItem = newLayout.find((item) => item.i === comp.id);
+
+      if (layoutItem) {
+        return {
+          id: comp.id,
+          type: comp.type,
+          name: comp.name,
+          layout: {
+            ...comp.layout,
+            x: layoutItem.x,
+            y: layoutItem.y,
+            w: layoutItem.w / LAYOUT_STEP_SCALE, // Divide back to restore original size
+            h: layoutItem.h / LAYOUT_STEP_SCALE, // Divide back to restore original size
+            i: comp.id,
+          },
+          data: comp.data,
+        };
+      }
+      return comp;
+    });
+    debouncedUpdateComponents(updatedComponents);
   };
   const onDrop = (layout: Layout[], layoutItem: Layout, _event: DragEvent) => {
     const componentInitType = getDropComponent(
@@ -461,56 +476,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleCloseContextMenu();
     setIsDragging(true);
   };
-  const onDragStop = () => {
+  const onDragStop = (layout: Layout[]) => {
     if (isPreview) return;
     setIsDragging(false);
-
-    // Cập nhật trạng thái components khi kết thúc kéo
-    const updatedComponents = components.map((comp) => {
-      const layoutItem = latestLayoutRef.current.find(
-        (item) => item.i === comp.id,
-      );
-
-      if (layoutItem) {
-        return {
-          ...comp,
-          layout: {
-            ...comp.layout,
-            x: layoutItem.x,
-            y: layoutItem.y,
-            w: layoutItem.w / LAYOUT_STEP_SCALE,
-            h: layoutItem.h / LAYOUT_STEP_SCALE,
-          },
-        };
-      }
-      return comp;
-    });
-    debouncedUpdateComponents(updatedComponents);
-  };
-
-  const onResizeStop = () => {
-    if (isPreview) return;
-
-    const updatedComponents = components.map((comp) => {
-      const layoutItem = latestLayoutRef.current.find(
-        (item) => item.i === comp.id,
-      );
-
-      if (layoutItem) {
-        return {
-          ...comp,
-          layout: {
-            ...comp.layout,
-            x: layoutItem.x,
-            y: layoutItem.y,
-            w: layoutItem.w / LAYOUT_STEP_SCALE,
-            h: layoutItem.h / LAYOUT_STEP_SCALE,
-          },
-        };
-      }
-      return comp;
-    });
-    debouncedUpdateComponents(updatedComponents);
+    onLayoutChange(layout);
   };
 
   const MemoizedComponentRenderer = React.memo(
@@ -710,7 +679,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         zoom={zoom}
         onDragStart={onDragStart}
         onDragStop={onDragStop}
-        onResizeStop={onResizeStop}
       >
         {gridItems}
       </GridContainer>

@@ -17,6 +17,7 @@ import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 import ErrorFallback from "@/ui/Shared/ErrorFallback";
 import { ErrorBoundary } from "next/dist/client/components/error-boundary";
+import HeaderRenderer from "@/ui/Editor/Components/Renders/HeaderRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -91,6 +92,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         return <IframeRenderer data={data} />;
       case "youtube":
         return <YouTubeEmbedRenderer data={data} />;
+      case "header":
+        return <HeaderRenderer data={data} />;
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }

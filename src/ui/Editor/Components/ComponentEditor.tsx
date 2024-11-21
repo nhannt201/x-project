@@ -9,6 +9,7 @@ import VideoEditor from "./Editors/VideoEditor";
 import AudioEditor from "./Editors/AudioEditor";
 import IframeEditor from "@/ui/Editor/Components/Editors/IframeEditor";
 import YouTubeEmbedEditor from "@/ui/Editor/Components/Editors/YouTubeEmbedEditor";
+import HeaderEditor from "@/ui/Editor/Components/Editors/HeaderEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -24,6 +25,7 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
   const { data, type } = component;
   const updateData = (newData: Partial<ComponentData>) => {
     editComponent({
+      // @ts-ignore
       data: {
         ...data,
         ...newData,
@@ -51,6 +53,8 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
         return <IframeEditor data={data} updateData={updateData} />;
       case "youtube":
         return <YouTubeEmbedEditor data={data} updateData={updateData} />;
+      case "header":
+        return <HeaderEditor data={data} updateData={updateData} />;
       // Thêm các case khác cho các component khác
       default:
         return <div>Bạn không thể chỉnh sửa thành phần này!</div>;
