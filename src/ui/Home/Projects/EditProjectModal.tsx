@@ -328,7 +328,7 @@ const EditProjectModal: React.FC<EditProjectModalProps> = ({
                 slugError
                   ? "border-red-500"
                   : slugStatus === "available" && slug !== project.subdomain
-                    ? "border-green-500"
+                    ? "border-blue-500"
                     : "border-gray-300"
               }`}
               value={slug}
@@ -350,7 +350,7 @@ const EditProjectModal: React.FC<EditProjectModalProps> = ({
               {slugStatus === "available" &&
                 slug !== project.subdomain &&
                 !slugError && (
-                  <p className="text-sm text-green-500">
+                  <p className="text-sm text-blue-500">
                     Tên miền phụ{" "}
                     <strong>
                       {slug}.{MAIN_DOMAIN}

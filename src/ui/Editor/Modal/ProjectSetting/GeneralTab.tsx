@@ -183,7 +183,7 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
           customSubdomain &&
           !isCheckingSubdomain &&
           !subdomainExists && (
-            <p className="mt-1 text-sm text-green-600 flex items-center">
+            <p className="mt-1 text-sm text-blue-500 flex items-center">
               <FiCheckCircle className="mr-1" />
               Tên miền phụ hợp lệ.
             </p>

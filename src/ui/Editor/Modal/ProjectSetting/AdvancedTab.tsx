@@ -116,7 +116,7 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
           customDomain &&
           !isCheckingDomain &&
           !domainExists && (
-            <p className="mt-1 text-sm text-green-600 flex items-center">
+            <p className="mt-1 text-sm text-blue-500 flex items-center">
               <FiCheckCircle className="mr-1" />
               Tên miền hợp lệ.
             </p>
