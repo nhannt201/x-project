@@ -19,6 +19,8 @@ import { useProjectContext } from "@/contexts/ProjectContext";
 import SearchInput from "@/ui/Shared/SearchInput";
 import { usePageStore } from "@/stores/usePageStore";
 import ConfirmLeavePage from "@/ui/Editor/Modal/ConfirmLeavePage";
+import { FaCopy, FaTrash } from "react-icons/fa";
+import { useMessageStore } from "@/stores/useMessageStore";
 
 function PageList() {
   const router = useRouter();
@@ -47,6 +49,8 @@ function PageList() {
   // Thêm state mới cho hộp thoại xác nhận chuyển trang
   const [openNavConfirm, setOpenNavConfirm] = useState<boolean>(false);
   const [targetPageId, setTargetPageId] = useState<string | null>(null);
+
+  const setMessage = useMessageStore((state) => state.setMessage);
 
   const actionMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -86,16 +90,37 @@ function PageList() {
   };
 
   const handleConfirmDelete = async () => {
+    setMessage({
+      shownBackdrop: true,
+      backDropMessage: "Đang xóa trang...",
+    });
     if (pageToDelete) {
-      await deletePageAction({ projectId, pageId: pageToDelete.documentId });
-      const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId);
-      // Use router.replace instead of router.push to prevent adding to history
-      router.replace(`/projects/${projectId}/${nextId}/edit`);
-      setPageToDelete(null);
-      setOpenDialog(false);
-      startTransition(() => {
-        router.refresh();
-      });
+      try {
+        await deletePageAction({ projectId, pageId: pageToDelete.documentId });
+        const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId);
+        // Use router.replace instead of router.push to prevent adding to history
+        router.replace(`/projects/${projectId}/${nextId}/edit`);
+        setPageToDelete(null);
+        setOpenDialog(false);
+        startTransition(() => {
+          router.refresh();
+        });
+
+        setMessage({
+          shownBackdrop: false,
+          severity: "success",
+          shown: true,
+          message: "Đã xóa trang thành công!",
+        });
+      } catch {
+        setMessage({
+          shownBackdrop: false,
+          severity: "error",
+          shown: true,
+          message:
+            "Có lỗi xảy ra, không thể xóa trang ngay bây giờ. Vui lòng thử lại sao!",
+        });
+      }
     }
   };
 
@@ -113,20 +138,68 @@ function PageList() {
   // Confirm creating a new page or duplicating a page
   const handleConfirmNewPage = async () => {
     if (newPageName.trim() === "") {
-      alert("Vui lòng nhập tên trang.");
+      setMessage({
+        shown: true,
+        message: "Vui lòng nhập tên trang.",
+        severity: "error",
+      });
       return;
     }
     if (pageToDuplicate) {
-      const newPage = await duplicatePageAction({
-        title: newPageName,
-        projectId,
-        pageId: pageToDuplicate.documentId,
+      setMessage({
+        shownBackdrop: true,
+        backDropMessage: "Đang tạo bản sao...",
       });
-      setPages((prevPages) => [newPage.data, ...prevPages]);
-      setPageToDuplicate(null);
+
+      try {
+        const newPage = await duplicatePageAction({
+          title: newPageName,
+          projectId,
+          pageId: pageToDuplicate.documentId,
+        });
+        setPages((prevPages) => [newPage.data, ...prevPages]);
+        setPageToDuplicate(null);
+        setMessage({
+          shownBackdrop: false,
+          severity: "success",
+          shown: true,
+          message: "Đã nhân bản trang thành công!",
+        });
+      } catch {
+        setMessage({
+          shownBackdrop: false,
+          severity: "error",
+          shown: true,
+          message:
+            "Đã xảy ra lỗi, không thể tạo bản sao ngay bây giờ. Vui lòng thử lại sao!",
+        });
+      }
     } else {
-      const newPage = await createPageAction({ projectId, title: newPageName });
-      setPages((prevPages) => [newPage.data, ...prevPages]);
+      setMessage({
+        shownBackdrop: true,
+        backDropMessage: "Đang tạo trang mới...",
+      });
+      try {
+        const newPage = await createPageAction({
+          projectId,
+          title: newPageName,
+        });
+        setPages((prevPages) => [newPage.data, ...prevPages]);
+        setMessage({
+          shownBackdrop: false,
+          severity: "success",
+          shown: true,
+          message: "Đã tạo trang mới thành công!",
+        });
+      } catch {
+        setMessage({
+          shownBackdrop: false,
+          severity: "error",
+          shown: true,
+          message:
+            "Đã xảy ra lỗi, không thể tạo trang mới ngay bây giờ. Vui lòng thử lại sao!",
+        });
+      }
     }
     setNewPageName("");
     setOpenNewPageDialog(false);
@@ -257,8 +330,10 @@ function PageList() {
                   }
                   setOpenActionMenuPageId(null);
                 }}
-                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
+                className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
               >
+                <FaCopy className="mr-2" />{" "}
+                {/* Thêm icon "Copy" vào mục Nhân bản */}
                 Nhân bản
               </button>
             </li>
@@ -278,11 +353,13 @@ function PageList() {
                 title={
                   isPageDefaultToDelete ? "You cannot delete page default!" : ""
                 }
-                className={`block px-4 py-2 text-sm text-red-700 w-full text-left
-                  hover:bg-gray-100
-                  disabled:opacity-50 disabled:cursor-not-allowed
-                  disabled:hover:bg-transparent`}
+                className={`flex items-center px-4 py-2 text-sm text-red-700 w-full text-left
+            hover:bg-gray-100
+            disabled:opacity-50 disabled:cursor-not-allowed
+            disabled:hover:bg-transparent`}
               >
+                <FaTrash className="mr-2" />{" "}
+                {/* Thêm icon "Trash" vào mục Xóa */}
                 Xóa
               </button>
             </li>

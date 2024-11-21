@@ -42,17 +42,19 @@ const ActionMenu: React.FC<ActionMenuProps> = ({ onDelete, onEdit }) => {
               setIsMenuOpen(false);
             }}
           >
-            <FaEdit className="mr-2" />
+            <FaEdit className="mr-2 text-gray-950" />{" "}
+            {/* Thay đổi màu icon cho nút "Chỉnh sửa" */}
             Chỉnh sửa
           </button>
           <button
-            className="flex items-center px-4 py-2 hover:bg-gray-100 w-full text-left"
+            className="flex items-center px-4 py-2 hover:bg-gray-100 w-full text-left text-red-600" // Thay đổi màu chữ cho nút "Xóa"
             onClick={() => {
               onDelete();
               setIsMenuOpen(false);
             }}
           >
-            <FaTrash className="mr-2" />
+            <FaTrash className="mr-2 text-red-600" />{" "}
+            {/* Thay đổi màu icon cho nút "Xóa" */}
             Xóa
           </button>
         </div>

@@ -395,7 +395,6 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
               {/* Hàng tiêu đề */}
               <div className="grid grid-cols-6 gap-4 items-center bg-gray-100 p-2 rounded-md font-bold">
                 <div className="col-span-2 flex items-center">Tên</div>
-                <div>Gói</div>
                 <div>Ngày tạo</div>
                 <div>Ngày cập nhật</div>
                 <div></div>
@@ -422,7 +421,6 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                       </p>
                     </div>
                   </Link>
-                  <div>Tiêu chuẩn</div>
                   <div suppressHydrationWarning>
                     {new Date(project.createdAt).toLocaleDateString("vi-VN")}
                   </div>
