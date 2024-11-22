@@ -33,6 +33,7 @@ import SupportIconBar from "@/ui/Shared/SupportIconBar";
 import html2canvas from "html2canvas-pro";
 import { jsPDF } from "jspdf";
 import { useUserContext } from "@/contexts/UserContext";
+import { useMessageStore } from "@/stores/useMessageStore";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -76,6 +77,8 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   const {
     plan: { features },
   } = useUserContext();
+
+  const setMessage = useMessageStore((state) => state.setMessage);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -380,20 +383,28 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
 
       <div className="flex flex-col space-y-3 items-center">
         {/* Nút Check SEO */}
-        {features.seoTools && (
-          <Tooltip title="Kiểm tra SEO" placement="left" disableInteractive>
-            <button
-              onClick={() => {
-                setOpenSEO(true);
-                setShowPopup(true);
-              }}
-              className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
-              aria-label="Check SEO"
-            >
-              <TbSeo size={16} />
-            </button>
-          </Tooltip>
-        )}
+        <Tooltip title="Kiểm tra SEO" placement="left" disableInteractive>
+          <button
+            onClick={() => {
+              if (!features.seoTools) {
+                setMessage({
+                  shown: true,
+                  message:
+                    "Đây là tính nâng trả phí. Vui lòng nâng cấp lên gói cao hơn để sử dụng.",
+                  severity: "warning",
+                  duration: 4000,
+                });
+                return;
+              }
+              setOpenSEO(true);
+              setShowPopup(true);
+            }}
+            className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+            aria-label="Check SEO"
+          >
+            <TbSeo size={16} />
+          </button>
+        </Tooltip>
 
         <StorageIconBar />
 

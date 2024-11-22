@@ -9,6 +9,7 @@ import { advancedComponents, basicComponents } from "@/utils/constant";
 import EditReuseCompModal from "@/ui/Editor/Modal/EditResueCompModal";
 import { useCommonState } from "@/stores/useCommonState";
 import { useUserContext } from "@/contexts/UserContext";
+import { useMessageStore } from "@/stores/useMessageStore";
 
 function ListComponent() {
   const { reuseComponents } = useProjectContext();
@@ -17,17 +18,36 @@ function ListComponent() {
   const expandedGroups = useCommonState((state) => state.expandedGroups);
   const setExpandedGroups = useCommonState((state) => state.setExpandedGroups);
 
+  const setMessage = useMessageStore((state) => state.setMessage);
   const {
     plan: { features },
   } = useUserContext();
 
   // Quản lý mảng "Tái sử dụng" bằng state để có thể thêm/xóa
-  const reusableComponents = convertReuseList(reuseComponents);
+  const reusableComponents = useMemo(
+    () => convertReuseList(reuseComponents),
+    [reuseComponents],
+  );
+  const isAdvancedFeature =
+    features.advancedComponents && features.componentReuse;
+
+  const advancedType = [...advancedComponents.map((c) => c.type), "group"];
 
   const handleDragStart = (
     event: React.DragEvent<HTMLLIElement>,
     component: ComponentInitType,
   ) => {
+    if (!isAdvancedFeature && advancedType.includes(component.type)) {
+      setMessage({
+        shown: true,
+        message:
+          "Đây là tính năng trả phí. Vui lòng nâng cấp lên gói cao hơn để sử dụng!",
+        severity: "warning",
+        duration: 4000,
+      });
+      return;
+    }
+
     const { type, data, name, height, width } = component;
     event.dataTransfer.setData(
       "componentData",
@@ -46,8 +66,6 @@ function ListComponent() {
     setExpandedGroups({ [groupName]: !expandedGroups[groupName] });
   };
 
-  const isAdvancedFeature =
-    features.advancedComponents && features.componentReuse;
   // Định nghĩa kiểu cho tên nhóm
   type GroupName = "Cơ bản" | "Nâng Cao" | "Tái sử dụng";
 
@@ -60,12 +78,8 @@ function ListComponent() {
 
     return {
       "Cơ bản": filterComponents(basicComponents),
-      "Nâng Cao": !isAdvancedFeature
-        ? []
-        : filterComponents(advancedComponents),
-      "Tái sử dụng": !isAdvancedFeature
-        ? []
-        : filterComponents(reusableComponents),
+      "Nâng Cao": filterComponents(advancedComponents),
+      "Tái sử dụng": filterComponents(reusableComponents),
     };
   }, [searchQuery, reusableComponents]);
 
@@ -141,6 +155,17 @@ function ListComponent() {
                             className="text-gray-600 hover:text-gray-800"
                             onClick={(e) => {
                               e.stopPropagation(); // Ngăn sự kiện click lan ra ngoài
+                              if (!isAdvancedFeature) {
+                                setMessage({
+                                  shown: true,
+                                  message:
+                                    "Đây là tính năng trả phí. Vui lòng nâng cấp lên gói cao hơn để sử dụng!",
+                                  severity: "warning",
+                                  duration: 4000,
+                                });
+                                return;
+                              }
+
                               if (comp.id) openModal(comp.id);
                             }}
                           >

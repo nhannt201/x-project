@@ -18,7 +18,9 @@ import { deleteProjectAction } from "@/app/actions/projectActions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import _isEmpty from "lodash/isEmpty";
-import useLocalStorage from "@/hooks/useLocalStorage"; // Import custom hook
+import useLocalStorage from "@/hooks/useLocalStorage";
+import { useUserContext } from "@/contexts/UserContext";
+import { useMessageStore } from "@/stores/useMessageStore"; // Import custom hook
 
 interface ProjectsProps {
   data: ListProject[];
@@ -55,6 +57,12 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
   // Refs cho menu lọc và sắp xếp
   const filterMenuRef = useRef<HTMLDivElement | null>(null);
   const sortMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const {
+    plan: { features },
+  } = useUserContext();
+
+  const setMessage = useMessageStore((state) => state.setMessage);
 
   const defaultThumb = "/images/thumbnail-default.png";
   const router = useRouter();
@@ -138,6 +146,19 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
       return dateB.getTime() - dateA.getTime(); // Sắp xếp theo thời gian giảm dần
     });
 
+  const handleCreateNewWeb = () => {
+    if (projects.length >= features.maxWebsites) {
+      setMessage({
+        shown: true,
+        message: `Bạn đã đạt đến giới hạn tạo ${features.maxWebsites} website trong gói hiện tại. Vui lòng nâng cấp lên gói cao hơn để tiếp tục sử dụng!`,
+        severity: "warning",
+        duration: 8000,
+      });
+      return;
+    }
+    setIsModalOpen(true);
+  };
+
   return (
     <div className="flex flex-col min-h-screen">
       {/* Main Content */}
@@ -148,7 +169,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
           {filteredProjects.length > 0 && (
             <button
               className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-              onClick={() => setIsModalOpen(true)}
+              onClick={handleCreateNewWeb}
             >
               <FaPlus className="mr-2" />
               Tạo trang web mới
@@ -358,6 +379,12 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                       loading={"lazy"}
                       placeholder="blur"
                       blurDataURL={defaultThumb}
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        if (target.src !== defaultThumb) {
+                          target.src = defaultThumb;
+                        }
+                      }}
                     />
                   </Link>
                   <div className="mt-2 flex justify-between items-center">

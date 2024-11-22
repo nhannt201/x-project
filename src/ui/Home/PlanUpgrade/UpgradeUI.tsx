@@ -40,6 +40,7 @@ const featuresList: Array<{ name: string; key: keyof PlanFeatures }> = [
   { name: "Lưu trữ", key: "storage" },
   { name: "Giới hạn thành phần mỗi trang", key: "componentLimit" },
   { name: "Số lượng website", key: "maxWebsites" },
+  { name: "Xuất PDF/PNG", key: "exportMedia" },
   { name: "Component cơ bản", key: "basicComponents" },
   { name: "Component nâng cao", key: "advancedComponents" },
   { name: "Tái sử dụng component", key: "componentReuse" },

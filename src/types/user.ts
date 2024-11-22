@@ -45,6 +45,7 @@ export type PlanFeatures = {
   componentReuse: boolean;
   pages: number;
   seoTools: boolean;
+  exportMedia: boolean;
 };
 
 export interface UserInfo {
