@@ -10,15 +10,18 @@ import AudioEditor from "./Editors/AudioEditor";
 import IframeEditor from "@/ui/Editor/Components/Editors/IframeEditor";
 import YouTubeEmbedEditor from "@/ui/Editor/Components/Editors/YouTubeEmbedEditor";
 import HeaderEditor from "@/ui/Editor/Components/Editors/HeaderEditor";
+import { PageOption } from "@/types/page";
 
 type ComponentEditorProps = {
   component?: ComponentType;
   editComponent: (newProps: Partial<ComponentType>) => void;
+  pageOptions?: PageOption[];
 };
 
 const ComponentEditor: React.FC<ComponentEditorProps> = ({
   component,
   editComponent,
+  pageOptions = [],
 }) => {
   if (!component) return <div>Select a component to edit</div>;
 
@@ -54,7 +57,13 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
       case "youtube":
         return <YouTubeEmbedEditor data={data} updateData={updateData} />;
       case "header":
-        return <HeaderEditor data={data} updateData={updateData} />;
+        return (
+          <HeaderEditor
+            data={data}
+            updateData={updateData}
+            pageOptions={pageOptions}
+          />
+        );
       // Thêm các case khác cho các component khác
       default:
         return <div>Bạn không thể chỉnh sửa thành phần này!</div>;

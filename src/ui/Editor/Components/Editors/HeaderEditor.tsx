@@ -3,23 +3,22 @@ import { EditorComponentProps } from "@/types/editor";
 import { HeaderType, MenuItem } from "@/types/layout";
 import { v4 as uuidv4 } from "uuid";
 
-const HeaderEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
+const HeaderEditor: React.FC<EditorComponentProps> = ({
+  data,
+  updateData,
+  pageOptions = [],
+}) => {
   const {
-    logoText,
-    logoPosition,
-    menuItems,
-    menuAlignment,
-    hoverEffect,
-    linkTarget,
-    headerBackgroundColor,
-    headerTextColor,
-    menuTextColor,
-    menuFontSize,
-    headerShadow,
-    menuFontWeight,
+    logoText = "Logo",
+    logoColor = "#ffffff",
+    menuItems = [],
+    headerBackgroundColor = "#111827",
+    menuTextColor = "#d1d5db",
+    menuHoverColor = "#ffffff",
+    menuFontSize = 16,
+    menuFontWeight = "normal",
   } = data as HeaderType;
 
-  // State cho menu items
   const [localMenuItems, setLocalMenuItems] = useState<MenuItem[]>(
     menuItems || [],
   );
@@ -33,7 +32,13 @@ const HeaderEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   const addMenuItem = () => {
     setLocalMenuItems([
       ...localMenuItems,
-      { id: uuidv4(), label: "Item mới", link: "/" },
+      {
+        id: uuidv4(),
+        label: "Item mới",
+        type: "page",
+        pageId: "",
+        target: "_self",
+      },
     ]);
   };
 
@@ -56,7 +61,7 @@ const HeaderEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
       {/* Nội dung Logo */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
-          Nội dung Logo:
+          Nội dung logo:
         </label>
         <input
           type="text"
@@ -67,92 +72,23 @@ const HeaderEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         />
       </div>
 
-      {/* Vị trí Logo */}
+      {/* Màu logo */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
-          Vị trí Logo:
+          Màu logo:
         </label>
-        <select
-          value={logoPosition || "left"}
-          onChange={(e) =>
-            updateData({
-              logoPosition: e.target.value as "left" | "center" | "right",
-            })
-          }
-          className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-        >
-          <option value="left">Trái</option>
-          <option value="center">Giữa</option>
-          <option value="right">Phải</option>
-        </select>
-      </div>
-
-      {/* Căn chỉnh Menu */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700">
-          Căn chỉnh Menu:
-        </label>
-        <select
-          value={menuAlignment || "center"}
-          onChange={(e) =>
-            updateData({
-              menuAlignment: e.target.value as "left" | "center" | "right",
-            })
-          }
-          className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-        >
-          <option value="left">Trái</option>
-          <option value="center">Giữa</option>
-          <option value="right">Phải</option>
-        </select>
-      </div>
-
-      {/* Hiệu ứng Hover */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700">
-          Hiệu ứng Hover:
-        </label>
-        <select
-          value={hoverEffect || "underline"}
-          onChange={(e) =>
-            updateData({
-              hoverEffect: e.target.value as
-                | "underline"
-                | "background"
-                | "color"
-                | "none",
-            })
-          }
-          className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-        >
-          <option value="underline">Gạch chân</option>
-          <option value="background">Thay đổi nền</option>
-          <option value="color">Thay đổi màu chữ</option>
-          <option value="none">Không có</option>
-        </select>
-      </div>
-
-      {/* Mục tiêu liên kết */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700">
-          Mở liên kết trong:
-        </label>
-        <select
-          value={linkTarget || "_self"}
-          onChange={(e) =>
-            updateData({ linkTarget: e.target.value as "_self" | "_blank" })
-          }
-          className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-        >
-          <option value="_self">Trang hiện tại</option>
-          <option value="_blank">Tab mới</option>
-        </select>
+        <input
+          type="color"
+          value={logoColor || "#000000"} // Mặc định nền đen
+          onChange={(e) => updateData({ logoColor: e.target.value })}
+          className="mt-1 block w-full"
+        />
       </div>
 
       {/* Màu nền Header */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
-          Màu nền Header:
+          Màu nền:
         </label>
         <input
           type="color"
@@ -164,23 +100,10 @@ const HeaderEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         />
       </div>
 
-      {/* Màu chữ Header */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700">
-          Màu chữ Header:
-        </label>
-        <input
-          type="color"
-          value={headerTextColor || "#ffffff"} // Mặc định chữ trắng
-          onChange={(e) => updateData({ headerTextColor: e.target.value })}
-          className="mt-1 block w-full"
-        />
-      </div>
-
       {/* Màu chữ Menu */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
-          Màu chữ Menu:
+          Màu chữ menu:
         </label>
         <input
           type="color"
@@ -190,10 +113,23 @@ const HeaderEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         />
       </div>
 
+      {/* Màu hover Menu */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Màu hover chữ menu:
+        </label>
+        <input
+          type="color"
+          value={menuHoverColor || "#ffffff"} // Mặc định chữ trắng
+          onChange={(e) => updateData({ menuHoverColor: e.target.value })}
+          className="mt-1 block w-full"
+        />
+      </div>
+
       {/* Kích thước chữ Menu */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
-          Kích thước chữ Menu (px):
+          Kích thước chữ menu (px):
         </label>
         <input
           type="number"
@@ -232,44 +168,126 @@ const HeaderEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         </select>
       </div>
 
-      {/* Hiệu ứng đổ bóng Header */}
-      <div className="flex items-center">
-        <input
-          type="checkbox"
-          checked={headerShadow || false}
-          onChange={(e) => updateData({ headerShadow: e.target.checked })}
-          className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
-        />
-        <label className="ml-2 block text-sm font-medium text-gray-700">
-          Hiệu ứng đổ bóng Header
-        </label>
-      </div>
-
       {/* Quản lý Menu Items */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
-          Menu Items:
+          Danh sách menu:
         </label>
-        {localMenuItems.map((item, index) => (
-          <div key={item.id} className="mt-2 p-2 border rounded-md">
-            <input
-              type="text"
-              value={item.label}
-              onChange={(e) =>
-                updateMenuItem(item.id, { label: e.target.value })
-              }
-              className="block w-full border border-gray-300 rounded-md p-2 mb-2"
-              placeholder="Tên menu"
-            />
-            <input
-              type="text"
-              value={item.link}
-              onChange={(e) =>
-                updateMenuItem(item.id, { link: e.target.value })
-              }
-              className="block w-full border border-gray-300 rounded-md p-2 mb-2"
-              placeholder="Liên kết"
-            />
+        {localMenuItems.map((item) => (
+          <div key={item.id} className="mt-2 p-4 border rounded-md">
+            {/* Tên menu */}
+            <div className="mb-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Tên menu:
+              </label>
+              <input
+                type="text"
+                value={item.label}
+                onChange={(e) =>
+                  updateMenuItem(item.id, { label: e.target.value })
+                }
+                className="mt-1 block w-full border border-gray-300 rounded-md p-2"
+                placeholder="Tên menu"
+              />
+            </div>
+
+            {/* Chọn loại liên kết: Trang hoặc Đường dẫn tùy chỉnh */}
+            <div className="mb-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Liên kết đến:
+              </label>
+              <select
+                value={item.type}
+                onChange={(e) => {
+                  const selectedType = e.target.value as "page" | "custom";
+                  if (selectedType === "page") {
+                    updateMenuItem(item.id, {
+                      type: "page",
+                      pageId: "",
+                      link: undefined,
+                    });
+                  } else {
+                    updateMenuItem(item.id, {
+                      type: "custom",
+                      link: "",
+                      pageId: undefined,
+                    });
+                  }
+                }}
+                className="mt-1 block w-full border border-gray-300 rounded-md p-2"
+              >
+                <option value="page">Chọn trang từ danh sách</option>
+                <option value="custom">Đường dẫn tùy chỉnh</option>
+              </select>
+            </div>
+
+            {/* Nếu chọn trang, hiển thị dropdown chọn trang */}
+            {item.type === "page" && (
+              <div className="mb-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Chọn trang:
+                </label>
+                <select
+                  value={item.pageId}
+                  onChange={(e) =>
+                    updateMenuItem(item.id, {
+                      pageId: e.target.value,
+                      link: undefined,
+                    })
+                  }
+                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
+                >
+                  <option value="">-- Chọn trang --</option>
+                  {pageOptions.map((page) => (
+                    <option key={page.id} value={page.id}>
+                      {page.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {/* Nếu chọn đường dẫn tùy chỉnh, hiển thị input để nhập link */}
+            {item.type === "custom" && (
+              <div className="mb-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Đường dẫn:
+                </label>
+                <input
+                  type="text"
+                  value={item.link || ""}
+                  onChange={(e) =>
+                    updateMenuItem(item.id, {
+                      link: e.target.value,
+                      pageId: undefined,
+                    })
+                  }
+                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
+                  placeholder="https://example.com"
+                />
+              </div>
+            )}
+
+            {/* Chọn cách mở liên kết */}
+            <div className="mb-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Mở liên kết trong:
+              </label>
+              <select
+                value={item.target || "_self"}
+                onChange={(e) =>
+                  updateMenuItem(item.id, {
+                    target: e.target.value as "_self" | "_blank",
+                  })
+                }
+                className="mt-1 block w-full border border-gray-300 rounded-md p-2"
+              >
+                <option value="_self">Trang hiện tại</option>
+                <option value="_blank">Tab mới</option>
+              </select>
+            </div>
+
+            {/* Nút Xóa */}
             <button
               onClick={() => removeMenuItem(item.id)}
               className="mt-2 text-red-500"

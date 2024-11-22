@@ -35,6 +35,8 @@ type ComponentRendererProps = {
   pageOptions: PageOption[];
   baseCDNUrl?: string;
   isPreview?: boolean;
+  isMobile?: boolean;
+  isTablet?: boolean;
 };
 
 const ComponentRenderer: React.FC<ComponentRendererProps> = ({
@@ -45,6 +47,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   pageOptions,
   baseCDNUrl,
   isPreview = false,
+  isMobile = false,
+  isTablet = false,
 }) => {
   const { data, layout, type, id } = component;
   const renderComponent = () => {
@@ -93,7 +97,15 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       case "youtube":
         return <YouTubeEmbedRenderer data={data} />;
       case "header":
-        return <HeaderRenderer data={data} />;
+        return (
+          <HeaderRenderer
+            data={data}
+            isMobile={isMobile}
+            isTablet={isTablet}
+            pageOptions={pageOptions}
+            isPreview={isPreview}
+          />
+        );
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }
@@ -137,6 +149,9 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       </ErrorBoundary>
     );
   }
+
+  const allowOverflow = ["header"];
+
   return (
     <AnimatedFlowRender
       data={data}
@@ -145,7 +160,9 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       isPreview={isPreview}
     >
       <ErrorBoundary errorComponent={ErrorFallback}>
-        <div className={`w-full h-full overflow-hidden`}>
+        <div
+          className={`w-full h-full ${allowOverflow.includes(type) ? "" : "overflow-hidden"}`}
+        >
           {renderComponent()}
         </div>
       </ErrorBoundary>

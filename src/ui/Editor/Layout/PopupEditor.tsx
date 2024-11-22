@@ -241,6 +241,7 @@ const Popup: React.FC<PopupProps> = ({
                   {activeTab === "general" && !isGroupComponent && (
                     <ComponentEditor
                       component={selectedCompTemp}
+                      pageOptions={pageOptions}
                       editComponent={(newProps) => {
                         if (selectedCompTemp) {
                           setComponentTemp({

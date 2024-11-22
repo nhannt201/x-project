@@ -46,6 +46,8 @@ type PreviewProps = {
   height: number;
   width: number;
   scale: number;
+  isMobile: boolean;
+  isTablet: boolean;
 };
 
 const LayoutPublish: React.FC<PreviewProps> = ({
@@ -57,6 +59,8 @@ const LayoutPublish: React.FC<PreviewProps> = ({
   height,
   width,
   scale,
+  isMobile,
+  isTablet,
 }) => {
   const { backgroundColor: layoutColor, font: layoutFont } = pageData.config;
 
@@ -106,6 +110,7 @@ const LayoutPublish: React.FC<PreviewProps> = ({
                     component={comp}
                     pageOptions={pageOptions}
                     baseCDNUrl={baseCDNUrl}
+                    isMobile={isMobile}
                   />
                 </div>
               ))}

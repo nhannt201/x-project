@@ -46,24 +46,25 @@ export type ComponentType = {
   data: ComponentData;
 };
 
+// types/layout.ts
+
 export type MenuItem = {
   id: string;
   label: string;
-  link: string;
+  link?: string;
+  pageId?: string;
+  type: "page" | "custom";
+  target: "_self" | "_blank";
 };
 
 export type HeaderType = {
   logoText?: string;
-  logoPosition?: "left" | "center" | "right";
+  logoColor?: string;
   menuItems?: MenuItem[];
-  menuAlignment?: "left" | "center" | "right";
-  hoverEffect?: "underline" | "background" | "color" | "none";
-  linkTarget?: "_self" | "_blank";
   headerBackgroundColor?: string;
-  headerTextColor?: string;
   menuTextColor?: string;
+  menuHoverColor?: string;
   menuFontSize?: number;
-  headerShadow?: boolean;
   menuFontWeight?: "normal" | "bold" | "bolder" | "lighter";
 };
 

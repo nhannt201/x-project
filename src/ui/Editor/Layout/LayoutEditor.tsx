@@ -651,6 +651,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         isEditMode={!isPreview}
         isPreview={isPreview}
         pageOptions={pageOptions}
+        isMobile={activeView === "mobile"}
+        isTablet={activeView === "tablet"}
       />
     </div>
   ));

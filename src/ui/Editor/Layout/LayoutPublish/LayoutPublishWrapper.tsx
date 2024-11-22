@@ -103,6 +103,8 @@ const LayoutPublishWrapper: React.FC<PreviewProps> = ({
       height={layoutHeight}
       currentComponent={currentComponent}
       isMounted={isMounted}
+      isMobile={isMobile}
+      isTablet={isTablet}
     />
   );
 };

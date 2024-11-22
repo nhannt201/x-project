@@ -1,4 +1,5 @@
 import { ComponentData } from "@/types/layout";
+import { PageOption } from "@/types/page";
 
 export type ActiveEditorTab =
   | "pageList"
@@ -17,10 +18,15 @@ export type ContextMenuState = {
 export type EditorComponentProps = {
   data: ComponentData;
   updateData: (newProps: Partial<ComponentData>) => void;
+  pageOptions?: PageOption[];
 };
 
 export type RenderComponentProps = {
   data: ComponentData;
   baseCDNUrl?: string;
   isEditMode?: boolean;
+  isMobile?: boolean;
+  isTablet?: boolean;
+  pageOptions?: PageOption[];
+  isPreview?: boolean;
 };
