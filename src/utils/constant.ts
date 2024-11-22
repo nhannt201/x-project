@@ -138,6 +138,7 @@ export const DEFAULT_FREE_PLAN: PlanUpgradeResponse = {
     storage: 50, // MB
     componentLimit: 20,
     maxWebsites: 1,
+    exportMedia: true,
     basicComponents: true,
     advancedComponents: false,
     componentReuse: false,
@@ -251,4 +252,9 @@ export const advancedComponents: ComponentInitType[] = [
     width: 4,
     height: 3,
   },
+];
+
+export const advancedTypes = [
+  ...advancedComponents.map((c) => c.type),
+  "group",
 ];

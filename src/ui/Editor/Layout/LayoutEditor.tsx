@@ -28,6 +28,7 @@ import LayoutToolbar from "./LayoutToolbar";
 import useContextMenu from "@/hooks/useContextMenu";
 import useUndoRedo from "@/hooks/useUndoRedo";
 import {
+  advancedTypes,
   DEFAULT_COLS,
   DEFAULT_LG_WIDTH,
   DEFAULT_PAGE_CONFIG,
@@ -336,6 +337,20 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         (comp) => comp.id === contextMenu.componentId,
       );
       if (component) {
+        if (
+          advancedTypes.includes(component.type) &&
+          !features.advancedComponents
+        ) {
+          setMessage({
+            shown: true,
+            message:
+              "Đây là thành phần trả phí, vui lòng nâng cấp lên gói cao hơn để sử dụng.",
+            severity: "warning",
+            duration: 5000,
+          });
+          return;
+        }
+
         setSelectedComponent(component.id);
         setClickComp(component.id);
       }
@@ -664,6 +679,18 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       }
       onDoubleClick={(e) => {
         e.stopPropagation();
+
+        if (advancedTypes.includes(comp.type) && !features.advancedComponents) {
+          setMessage({
+            shown: true,
+            message:
+              "Đây là thành phần trả phí, vui lòng nâng cấp lên gói cao hơn để sử dụng.",
+            severity: "warning",
+            duration: 5000,
+          });
+          return;
+        }
+
         if (isPreview) return;
         if (!isDragging) {
           setSelectedComponent(comp.id);

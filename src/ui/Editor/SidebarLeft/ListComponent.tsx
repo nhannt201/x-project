@@ -5,7 +5,11 @@ import SearchInput from "@/ui/Shared/SearchInput";
 import { ComponentInitType } from "@/types/layout";
 import { useProjectContext } from "@/contexts/ProjectContext";
 import { convertReuseList } from "@/utils/layoutUtils";
-import { advancedComponents, basicComponents } from "@/utils/constant";
+import {
+  advancedComponents,
+  advancedTypes,
+  basicComponents,
+} from "@/utils/constant";
 import EditReuseCompModal from "@/ui/Editor/Modal/EditResueCompModal";
 import { useCommonState } from "@/stores/useCommonState";
 import { useUserContext } from "@/contexts/UserContext";
@@ -31,17 +35,15 @@ function ListComponent() {
   const isAdvancedFeature =
     features.advancedComponents && features.componentReuse;
 
-  const advancedType = [...advancedComponents.map((c) => c.type), "group"];
-
   const handleDragStart = (
     event: React.DragEvent<HTMLLIElement>,
     component: ComponentInitType,
   ) => {
-    if (!isAdvancedFeature && advancedType.includes(component.type)) {
+    if (!isAdvancedFeature && advancedTypes.includes(component.type)) {
       setMessage({
         shown: true,
         message:
-          "Đây là tính năng trả phí. Vui lòng nâng cấp lên gói cao hơn để sử dụng!",
+          "Đây là thành phần trả phí. Vui lòng nâng cấp lên gói cao hơn để sử dụng!",
         severity: "warning",
         duration: 4000,
       });
