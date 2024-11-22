@@ -46,8 +46,6 @@ export type ComponentType = {
   data: ComponentData;
 };
 
-// types/layout.ts
-
 export type MenuItem = {
   id: string;
   label: string;

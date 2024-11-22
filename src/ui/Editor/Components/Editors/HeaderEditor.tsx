@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { EditorComponentProps } from "@/types/editor";
 import { HeaderType, MenuItem } from "@/types/layout";
 import { v4 as uuidv4 } from "uuid";
+import debounce from "lodash/debounce";
 
 const HeaderEditor: React.FC<EditorComponentProps> = ({
   data,
@@ -27,6 +28,20 @@ const HeaderEditor: React.FC<EditorComponentProps> = ({
   useEffect(() => {
     updateData({ menuItems: localMenuItems });
   }, [localMenuItems]);
+
+  const debounceUpdate = useCallback(
+    debounce((property: keyof HeaderType, value: unknown) => {
+      updateData({ [property]: value });
+    }, 200),
+    [updateData],
+  );
+
+  // Dọn dẹp debounce khi component bị unmount
+  useEffect(() => {
+    return () => {
+      debounceUpdate.cancel();
+    };
+  }, [debounceUpdate]);
 
   // Thêm menu item mới
   const addMenuItem = () => {
@@ -80,7 +95,7 @@ const HeaderEditor: React.FC<EditorComponentProps> = ({
         <input
           type="color"
           value={logoColor || "#000000"} // Mặc định nền đen
-          onChange={(e) => updateData({ logoColor: e.target.value })}
+          onChange={(e) => debounceUpdate("logoColor", e.target.value)}
           className="mt-1 block w-full"
         />
       </div>
@@ -94,7 +109,7 @@ const HeaderEditor: React.FC<EditorComponentProps> = ({
           type="color"
           value={headerBackgroundColor || "#000000"} // Mặc định nền đen
           onChange={(e) =>
-            updateData({ headerBackgroundColor: e.target.value })
+            debounceUpdate("headerBackgroundColor", e.target.value)
           }
           className="mt-1 block w-full"
         />
@@ -108,7 +123,7 @@ const HeaderEditor: React.FC<EditorComponentProps> = ({
         <input
           type="color"
           value={menuTextColor || "#ffffff"} // Mặc định chữ trắng
-          onChange={(e) => updateData({ menuTextColor: e.target.value })}
+          onChange={(e) => debounceUpdate("menuTextColor", e.target.value)}
           className="mt-1 block w-full"
         />
       </div>
@@ -121,7 +136,7 @@ const HeaderEditor: React.FC<EditorComponentProps> = ({
         <input
           type="color"
           value={menuHoverColor || "#ffffff"} // Mặc định chữ trắng
-          onChange={(e) => updateData({ menuHoverColor: e.target.value })}
+          onChange={(e) => debounceUpdate("menuHoverColor", e.target.value)}
           className="mt-1 block w-full"
         />
       </div>
