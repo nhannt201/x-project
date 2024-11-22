@@ -62,6 +62,7 @@ export default function GridContainer({
       }}
     >
       <div
+        id="detect-export-media"
         className={`mx-auto relative ${isPreview ? "" : "m-8"}`}
         style={{
           width: `${layoutWidthComputed}px`,

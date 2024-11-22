@@ -12,6 +12,8 @@ import {
   FaTabletAlt,
 } from "react-icons/fa";
 import { TbSeo, TbZoomReset } from "react-icons/tb";
+import { BsFiletypePdf } from "react-icons/bs";
+import { IoMdImages } from "react-icons/io";
 
 import Tooltip from "@mui/material/Tooltip";
 import { ViewType } from "@/types/editor";
@@ -27,6 +29,9 @@ import PageSettingsDialog from "@/ui/Editor/Modal/PageSetting/PageSettingsDialog
 import StorageIconBar from "@/ui/Shared/StorageIconBar";
 import FeedbackIconBar from "@/ui/Shared/FeedbackIconBar";
 import useComponentsStore from "@/stores/useComponentsStore";
+import SupportIconBar from "@/ui/Shared/SupportIconBar";
+import html2canvas from "html2canvas-pro";
+import { jsPDF } from "jspdf";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -163,6 +168,56 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   const handleOpenSetting = () => {
     setOpenSettings(true);
     setShowPopup(true);
+  };
+
+  const exportPDF = () => {
+    const element = document.getElementById("detect-export-media");
+
+    if (element) {
+      html2canvas(element).then((canvas) => {
+        const imgData = canvas.toDataURL("image/png");
+
+        // Lấy kích thước của canvas
+        const imgWidth = canvas.width;
+        const imgHeight = canvas.height;
+
+        // Chuyển đổi từ px sang mm (1 px ≈ 0.264583 mm)
+        const pdfWidth = imgWidth * 0.264583;
+        const pdfHeight = imgHeight * 0.264583;
+
+        // Tạo file PDF với kích thước phù hợp
+        const pdf = new jsPDF({
+          orientation: pdfWidth > pdfHeight ? "landscape" : "portrait",
+          unit: "mm",
+          format: [pdfWidth, pdfHeight],
+        });
+
+        // Thêm hình ảnh vào PDF
+        pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+
+        // Lưu file PDF
+        pdf.save("exported-page.pdf");
+      });
+    }
+  };
+
+  const exportPNG = () => {
+    // Lấy phần tử DOM cần xuất ra hình ảnh
+    const element = document.getElementById("detect-export-media");
+
+    if (element) {
+      // Sử dụng html2canvas để chuyển đổi DOM thành canvas
+      html2canvas(element, { scale: 2 }).then((canvas) => {
+        // Chuyển canvas thành hình ảnh PNG
+        const imgData = canvas.toDataURL("image/png");
+
+        // Tạo thẻ <a> để tải hình ảnh xuống
+        const link = document.createElement("a");
+        link.href = imgData;
+        link.download = "exported-page.png";
+        link.click();
+      });
+    }
   };
 
   const getDeviceClass = (device: string) =>
@@ -330,7 +385,40 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
 
         <StorageIconBar />
 
+        {isPreview && (
+          <>
+            <Tooltip
+              title="Xuất trang ra PDF"
+              placement="left"
+              disableInteractive
+            >
+              <button
+                className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+                aria-label={"Xuất trang ra PDF"}
+                onClick={exportPDF}
+              >
+                <BsFiletypePdf size={16} />
+              </button>
+            </Tooltip>
+            <Tooltip
+              title="Xuất trang ra PNG"
+              placement="left"
+              disableInteractive
+            >
+              <button
+                className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+                aria-label={"Xuất trang ra PNG"}
+                onClick={exportPNG}
+              >
+                <IoMdImages size={16} />
+              </button>
+            </Tooltip>
+          </>
+        )}
+
         <FeedbackIconBar />
+
+        <SupportIconBar />
       </div>
 
       <div className="w-full h-px bg-gray-700 my-2"></div>
