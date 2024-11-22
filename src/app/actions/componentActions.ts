@@ -28,6 +28,16 @@ export async function getGroupComponent() {
   return sortLatestData(components.data);
 }
 
+async function verifyMyGroup(groupDocId: string) {
+  const reuseComps = await getGroupComponent();
+  const currentUpdateComp = reuseComps.find((r) => r.documentId === groupDocId);
+  if (!currentUpdateComp) {
+    throw new Error(
+      `Bạn không có quyền quyền chỉnh sửa thành phần tái sử dụng này!. Tham chiếu group: ${groupDocId}`,
+    );
+  }
+}
+
 export async function updateGroupComponent({
   name,
   docId,
@@ -35,13 +45,7 @@ export async function updateGroupComponent({
   name: string;
   docId: string;
 }) {
-  const reuseComps = await getGroupComponent();
-  const currentUpdateComp = reuseComps.find((r) => r.documentId === docId);
-  if (!currentUpdateComp) {
-    throw new Error(
-      "Bạn không có quyền quyền chỉnh sửa thành phần tái sử dụng này!",
-    );
-  }
+  await verifyMyGroup(docId);
 
   const components = await updateReuseComponent({
     name,
@@ -51,11 +55,7 @@ export async function updateGroupComponent({
 }
 
 export async function deleteGroupComponent(docId: string) {
-  const reuseComps = await getGroupComponent();
-  const currentUpdateComp = reuseComps.find((r) => r.documentId === docId);
-  if (!currentUpdateComp) {
-    throw new Error("Bạn không có quyền quyền xóa thành phần tái sử dụng này!");
-  }
+  await verifyMyGroup(docId);
 
   const components = await updateReuseComponent({
     isDeleted: true,

@@ -1,10 +1,10 @@
 import React, { useState, ChangeEvent } from "react";
 import Image from "next/image";
 import { MediaType } from "@/types/media";
-import { updateFileInfo, deleteFileStrapi } from "@/services/uploadService";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useRouter } from "next/navigation";
 import { updateFilePublicStatus } from "@/app/actions/mediaActions";
+import { deleteMedia, updateMediaInfo } from "@/app/actions/uploadActions";
 
 interface EditMediaPopupProps {
   media: MediaType;
@@ -54,7 +54,7 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
         severity: "info",
       });
 
-      await updateFileInfo(media.id, {
+      await updateMediaInfo(media.id, {
         name: editData.name,
         alternativeText: editData.alternativeText,
         caption: editData.caption,
@@ -89,7 +89,7 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
         severity: "info",
       });
 
-      await deleteFileStrapi(media.id);
+      await deleteMedia(media.id);
 
       setMessage({
         message: `Xóa đa phương tiện thành công!`,

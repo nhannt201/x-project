@@ -8,6 +8,7 @@ import {
 } from "@/services/userServices";
 import { StrapiParams } from "@/types/strapi";
 import {
+  PlanFeatures,
   UserInfo,
   UserInfoShared,
   UserMedia,
@@ -23,6 +24,8 @@ import {
 } from "@/utils/paymentUltils";
 import { createPlanInvoice } from "@/app/actions/paymentActions";
 import { createFeedback } from "@/services/feedbackServices";
+import { getProjectStorage } from "@/app/actions/projectActions";
+import { DEFAULT_FREE_PLAN } from "@/utils/constant";
 
 export async function checkUserInfo(): Promise<boolean> {
   const user = await getUserBasics();
@@ -219,4 +222,27 @@ export async function sendUserFeedback(feedback: string) {
   }
 
   await createFeedback({ userId: userInfo.id, feedback });
+}
+
+export async function getUserStorage(): Promise<{
+  isMaxStorage: boolean;
+  plan: PlanFeatures;
+}> {
+  const projectStorage = await getProjectStorage();
+  const userInfo = await getUserInfo();
+  if (!userInfo)
+    return { isMaxStorage: false, plan: DEFAULT_FREE_PLAN.features };
+  const mediaStorage = userInfo?.total_media_sizes || 0;
+  const currentPlan = userInfo?.plan_upgrade;
+
+  const kbToMB = (kb: number): number => kb / 1000;
+
+  const mediaStorageMB = kbToMB(mediaStorage);
+  const projectStorageMB = kbToMB(projectStorage);
+  const usedStorageMB = mediaStorageMB + projectStorageMB;
+
+  return {
+    isMaxStorage: usedStorageMB > currentPlan?.features.storage,
+    plan: currentPlan?.features,
+  };
 }

@@ -65,6 +65,14 @@ export async function getTempMediaUrl(
   return getSignedUrlForPrivateFile(key, expiresIn);
 }
 
+export async function getTempMediaUrlFromKey(
+  key: string | undefined,
+): Promise<string> {
+  if (!key) return "#";
+
+  return getSignedUrlForPrivateFile(key);
+}
+
 async function getUserUploadedMedia() {
   const user = await getUserBasics();
   if (!user) return [];

@@ -17,6 +17,11 @@ import _isEmpty from "lodash/isEmpty";
 
 export async function getInvoice(paymentId: string) {
   try {
+    const isMyInvoice = await checkAccessPayment(paymentId);
+    if (!isMyInvoice) {
+      throw new Error("Bạn không có quyền thực hiện hành động này!");
+    }
+
     const { data } = await findPaymentOrder(paymentId);
     return _head(data) as PaymentInvoice;
   } catch (error) {
@@ -25,10 +30,7 @@ export async function getInvoice(paymentId: string) {
   }
 }
 
-export async function createHoaDonBkav(
-  paymentId: string,
-  transactionDate: string,
-) {
+async function createHoaDonBkav(paymentId: string, transactionDate: string) {
   const {
     updatedAt: invoiceDate = "",
     note = "",
@@ -144,6 +146,11 @@ export async function createPlanInvoice(
 }
 
 export async function cancelInvoice(paymentId: string) {
+  const isMyInvoice = await checkAccessPayment(paymentId);
+  if (!isMyInvoice) {
+    throw new Error("Bạn không có quyền thực hiện hành động này!");
+  }
+
   const { documentId = "", hasPaid } = await getInvoice(paymentId);
   if (hasPaid) return;
   await updatePaymentOrder(documentId, { isCancelled: true });
@@ -154,6 +161,11 @@ export async function paidInvoice(
   paymentId: string,
   transactionDate: string,
 ) {
+  const isMyInvoice = await checkAccessPayment(paymentId);
+  if (!isMyInvoice) {
+    throw new Error("Bạn không có quyền thực hiện hành động này!");
+  }
+
   await createHoaDonBkav(paymentId, transactionDate);
   await updatePaymentOrder(documentId, { hasPaid: true });
 }
@@ -172,7 +184,7 @@ export async function getPaymentHistory() {
 
 export async function checkAccessPayment(paymentId: string) {
   const user = await getUser();
-  if (!user) return [];
+  if (!user) return false;
 
   const params: StrapiParams = {
     populate: {

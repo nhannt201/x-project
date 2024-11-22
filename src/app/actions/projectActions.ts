@@ -21,6 +21,7 @@ import { ListProject, Project, ProjectConfig } from "@/types/project";
 import { ImageData } from "@/types/strapi";
 import _sum from "lodash/sum";
 import { getTempMediaUrl } from "@/app/actions/mediaActions";
+import { getUserStorage } from "@/app/actions/usersActions";
 
 function convertProjectClient(projects: Project[]) {
   if (_isEmpty(projects)) {
@@ -72,6 +73,17 @@ export async function getProjectsByUser(): Promise<ListProject[]> {
   return Promise.all(convertProjectClient(projects));
 }
 
+export async function verifyMyProject(docId: string) {
+  const projects = await getProjectsByUser();
+  const myProject = projects.find((p) => p.documentId === docId);
+  return Boolean(myProject);
+}
+
+async function getMyTotalProject() {
+  const projects = await getProjectsByUser();
+  return projects.length;
+}
+
 export async function createProjectAction({
   name,
   subdomain,
@@ -81,6 +93,17 @@ export async function createProjectAction({
   subdomain: string;
   type: string;
 }) {
+  const storage = await getUserStorage();
+  const totalProjects = await getMyTotalProject();
+
+  if (totalProjects >= storage.plan.maxWebsites) {
+    throw new Error("Bạn đã đạt đến giới hạn website!");
+  }
+
+  if (storage.isMaxStorage) {
+    throw new Error("Bạn đã đạt đến giới hạn lưu trữ!");
+  }
+
   if (!isValidSubdomain(subdomain)) {
     return {
       status: false,
@@ -125,8 +148,17 @@ export async function updateCoverAction(
   projectId: string,
   oldImageId: number | undefined,
   blob: Blob,
-  //todo: check dung project cua minh.
 ) {
+  const isMyProject = await verifyMyProject(projectId);
+  if (!isMyProject) {
+    throw new Error("Bạn không có quyền thực hiện hành động này!");
+  }
+
+  const storage = await getUserStorage();
+  if (storage.isMaxStorage) {
+    throw new Error("Bạn đã đạt đến giới hạn lưu trữ!");
+  }
+
   const blobSizeInMB = blob.size / (1024 * 1024);
 
   // Kiểm tra nếu lớn hơn 5MB thì trả về false
@@ -144,7 +176,10 @@ export async function deleteProjectAction(
     is_deleted?: boolean;
   },
 ) {
-  //todo: check dung project cua minh.
+  const isMyProject = await verifyMyProject(projectId);
+  if (!isMyProject) {
+    throw new Error("Bạn không có quyền thực hiện hành động này!");
+  }
   await updateProject(projectId, data);
 
   return {
@@ -162,6 +197,16 @@ export async function updateProjectAction(
     config?: ProjectConfig;
   },
 ) {
+  const isMyProject = await verifyMyProject(projectId);
+  if (!isMyProject) {
+    throw new Error("Bạn không có quyền thực hiện hành động này!");
+  }
+
+  const storage = await getUserStorage();
+  if (storage.isMaxStorage) {
+    throw new Error("Bạn đã đạt đến giới hạn lưu trữ!");
+  }
+
   if (!isValidSubdomain(data.subdomain)) {
     return {
       status: false,
@@ -169,8 +214,6 @@ export async function updateProjectAction(
       data: {},
     };
   }
-
-  //todo: check dung project cua minh.
 
   // Đảm bảo subdomain lun lớn hơn 5 kí tự.
   const subdomain =
@@ -209,7 +252,11 @@ export async function saveProjectAction({
   projectIndex: number;
   fileIcon: File | null;
 }) {
-  //todo: check dung project cua minh.
+  const isMyProject = await verifyMyProject(projectId);
+  if (!isMyProject) {
+    throw new Error("Bạn không có quyền thực hiện hành động này!");
+  }
+
   if (!isValidSubdomain(payload.subdomain)) {
     return {
       status: false,
@@ -242,15 +289,15 @@ export async function saveProjectAction({
 }
 
 export async function publishProjectAction(projectId: string, status: boolean) {
-  //todo:  check dung project cua minh.
+  const isMyProject = await verifyMyProject(projectId);
+  if (!isMyProject) {
+    throw new Error("Bạn không có quyền thực hiện hành động này!");
+  }
 
   try {
     await updateProject(projectId, {
       is_published: status,
     });
-
-    // Người dùng chủ động phân quyền về private nếu cần.
-    // await publishMediaOnWeb(page_layouts, status ? "public-read" : "private");
   } catch {
     throw new Error(
       `Có lỗi xảy ra, không thể thực hiện yêu cầu của bạn ngay bây giờ. Vui lòng thử lại sao.`,

@@ -3,8 +3,8 @@ import Image from "next/image";
 import { RenderComponentProps } from "@/types/editor";
 import { ImageType } from "@/types/layout";
 import _isEmpty from "lodash/isEmpty";
-import { getSignedUrlForPrivateFile } from "@/services/s3Services";
 import { FaExclamationTriangle, FaImage } from "react-icons/fa";
+import { getTempMediaUrlFromKey } from "@/app/actions/mediaActions";
 
 const ImageRenderer: React.FC<RenderComponentProps> = ({
   data,
@@ -62,7 +62,7 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
     try {
       if (!(_isEmpty(hashName) || hashName === undefined)) {
         // Lấy URL đã ký từ S3 nếu có hashName
-        const signedUrl = await getSignedUrlForPrivateFile(hashName);
+        const signedUrl = await getTempMediaUrlFromKey(hashName);
         setImagePathState(signedUrl);
       } else if (!(_isEmpty(src) || src === undefined)) {
         setImagePathState(src);

@@ -2,7 +2,7 @@
 import axios from "axios";
 import strapiApi from "../lib/strapiApi";
 import { PaymentInvoice } from "@/types/payment";
-import { getInvoice } from "@/app/actions/paymentActions";
+import { checkAccessPayment, getInvoice } from "@/app/actions/paymentActions";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { deleteUserCache } from "@/services/userServices";
@@ -11,6 +11,11 @@ import { deleteUserCache } from "@/services/userServices";
 export async function getConfirmPayment(paymentId: string) {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
+
+  const isMyInvoice = await checkAccessPayment(paymentId);
+  if (!isMyInvoice) {
+    throw new Error("Bạn không có quyền thực hiện hành động này!");
+  }
 
   const { hasPaid } = await getInvoice(paymentId);
   if (token && hasPaid) {

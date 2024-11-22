@@ -13,6 +13,8 @@ import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
 import { publishMediaOnPage } from "@/app/actions/mediaActions";
 
 import { Project } from "@/types/project";
+import { verifyMyProject } from "@/app/actions/projectActions";
+import { getUserStorage } from "@/app/actions/usersActions";
 
 export async function duplicatePageAction({
   projectId,
@@ -23,7 +25,19 @@ export async function duplicatePageAction({
   title: string;
   pageId: string;
 }) {
-  //todo: check dung page cua minh.
+  const isMyProject = await verifyMyProject(projectId);
+  if (!isMyProject) {
+    throw new Error(
+      `Bạn không có quyền thực hiện hành động này!. Tham chiếu website: ${projectId}`,
+    );
+  }
+
+  const isMyPage = await verifyMyPage(projectId, pageId);
+  if (!isMyPage) {
+    throw new Error(
+      `Bạn không có quyền nhân bản trang này!. Tham chiếu page: ${pageId}`,
+    );
+  }
 
   const currentPage = await getPage(pageId);
   const { data, config } = currentPage.data;
@@ -63,7 +77,26 @@ export async function createPageAction({
   projectId: string;
   title: string;
 }) {
-  //todo: check dung project cua minh.
+  const isMyProject = await verifyMyProject(projectId);
+  if (!isMyProject) {
+    throw new Error(
+      `Bạn không có quyền thực hiện hành động này!. Tham chiếu website: ${projectId}`,
+    );
+  }
+
+  const totalPage = await getListPages(projectId);
+  const storage = await getUserStorage();
+  if (totalPage.length >= storage.plan.pages) {
+    throw new Error(
+      `Bạn đã vượt số trang có thể tạo trong gói hiện tại. Tham chiếu website: ${projectId}`,
+    );
+  }
+
+  if (storage.isMaxStorage) {
+    throw new Error(
+      `Bạn đã đạt giới hạn lưu trữ. Tham chiếu website: ${projectId}`,
+    );
+  }
 
   const page = await createPage({
     project: projectId,
@@ -103,7 +136,27 @@ async function savePageConfigAction(
   projectId: string,
   data: { config: PageSettings },
 ) {
-  //todo: check dung page cua minh.
+  const isMyProject = await verifyMyProject(projectId);
+  if (!isMyProject) {
+    throw new Error(
+      `Bạn không có quyền thực hiện hành động này!. Tham chiếu website: ${projectId}`,
+    );
+  }
+
+  const storage = await getUserStorage();
+  if (storage.isMaxStorage) {
+    throw new Error(
+      `Bạn đã đạt giới hạn lưu trữ. Tham chiếu website: ${projectId}`,
+    );
+  }
+
+  const isMyPage = await verifyMyPage(projectId, pageId);
+  if (!isMyPage) {
+    throw new Error(
+      `Bạn không có quyền thực hiện hành động này!. Tham chiếu page: ${pageId}`,
+    );
+  }
+
   if (
     !isValidKeywordPath(data.config.path) ||
     !isValidCustomPath(data.config.path)
@@ -128,6 +181,12 @@ async function getListPages(projectDocId: string) {
   return page_layouts;
 }
 
+async function verifyMyPage(projectDocId: string, pageDocId: string) {
+  const listPages = await getListPages(projectDocId);
+  const myPage = listPages.find((p) => p.documentId === pageDocId);
+  return Boolean(myPage);
+}
+
 export async function deletePageAction({
   projectId,
   pageId,
@@ -135,6 +194,13 @@ export async function deletePageAction({
   pageId: string;
   projectId: string;
 }) {
+  const isMyPage = await verifyMyPage(projectId, pageId);
+  if (!isMyPage) {
+    throw new Error(
+      `Bạn không có quyền thực hiện hành động này!.  Tham chiếu page: ${pageId}`,
+    );
+  }
+
   const pageLists = await getListPages(projectId);
   const listPageId = pageLists.map((p: Page) => p.documentId);
 
@@ -155,7 +221,27 @@ export async function saveComponentsAction(
   projectId: string,
   data: { data: LayoutResponsive },
 ) {
-  //todo: check dung page cua minh.
+  const isMyPage = await verifyMyPage(projectId, pageId);
+  if (!isMyPage) {
+    throw new Error(
+      `Bạn không có quyền thực hiện hành động này!. Tham chiếu page: ${pageId}`,
+    );
+  }
+
+  const isMyProject = await verifyMyProject(projectId);
+  if (!isMyProject) {
+    throw new Error(
+      `Bạn không có quyền thực hiện hành động này!. Tham chiếu website: ${projectId}`,
+    );
+  }
+
+  const storage = await getUserStorage();
+  if (storage.isMaxStorage) {
+    throw new Error(
+      `Bạn đã đạt giới hạn lưu trữ. Tham chiếu website: ${projectId}`,
+    );
+  }
+
   await updatePage(pageId, projectId, data);
   return { status: true, message: "Đã lưu các components!" };
 }
@@ -166,7 +252,12 @@ export async function publishPageAction(
   status: boolean,
 ) {
   try {
-    // todo: kiểm tra quyền sở hữu của trang (page).
+    const isMyPage = await verifyMyPage(projectId, pageId);
+    if (!isMyPage) {
+      throw new Error(
+        `Bạn không có quyền thực hiện hành động này!. Tham chiếu website: ${projectId}`,
+      );
+    }
 
     const params = {
       populate: { thumbnail: true, avatar: true },
@@ -220,12 +311,10 @@ interface FileItem {
   type: "thumbnail" | "avatar";
 }
 
-export async function saveThumbnailAction(
+async function saveThumbnailAction(
   fileList: FileItem[],
   referenceId: string | number,
 ) {
-  //todo: check dung page cua minh.
-
   // Kiểm tra rằng mỗi loại chỉ có một tệp duy nhất
   const typeSet = new Set<string>();
   for (const item of fileList) {
@@ -266,7 +355,24 @@ export async function saveThumbnailAndConfigAction({
   projectId: string;
   pageId: string;
 }) {
-  //todo: check dung page cua minh.
+  const isMyPage = await verifyMyPage(projectId, pageId);
+  if (!isMyPage) {
+    throw new Error(
+      `Bạn không có quyền thực hiện hành động này!. Tham chiếu page: ${pageId}`,
+    );
+  }
+
+  const isMyProject = await verifyMyProject(projectId);
+  if (!isMyProject) {
+    throw new Error(
+      `Bạn không có quyền thực hiện hành động này!. Tham chiếu website: ${projectId}`,
+    );
+  }
+
+  const storage = await getUserStorage();
+  if (storage.isMaxStorage) {
+    throw new Error(`Bạn đã đạt giới hạn lưu trữ. Tham chiếu page: ${pageId}`);
+  }
 
   if (_isEmpty(fileList)) {
     await savePageConfigAction(pageId, projectId, {

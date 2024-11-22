@@ -31,7 +31,6 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
   const { data, type } = component;
   const updateData = (newData: Partial<ComponentData>) => {
     editComponent({
-      // @ts-ignore
       data: {
         ...data,
         ...newData,

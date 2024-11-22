@@ -2,7 +2,6 @@ import React, { useState, DragEvent } from "react";
 import { FiX } from "react-icons/fi";
 import Image from "next/image";
 import Tooltip from "@mui/material/Tooltip";
-import { uploadFilesStrapi } from "@/services/uploadService";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useRouter } from "next/navigation";
 import {
@@ -10,6 +9,7 @@ import {
   allowedFileTypes,
   MAX_FILE_SIZE_UPLOAD,
 } from "@/utils/constant";
+import { uploadFiles } from "@/app/actions/uploadActions";
 
 interface UploadModalProps {
   isOpen: boolean;
@@ -214,7 +214,7 @@ const UploadModal: React.FC<UploadModalProps> = ({
         backDropMessage: `Đang tải lên ${selectedFiles.length} tệp tin mới. Vui lòng chờ trong giây lát...`,
       });
 
-      await uploadFilesStrapi(selectedFiles);
+      await uploadFiles(selectedFiles);
 
       router.refresh();
 

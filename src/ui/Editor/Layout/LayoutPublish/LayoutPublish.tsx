@@ -111,6 +111,7 @@ const LayoutPublish: React.FC<PreviewProps> = ({
                     pageOptions={pageOptions}
                     baseCDNUrl={baseCDNUrl}
                     isMobile={isMobile}
+                    isTablet={isTablet}
                   />
                 </div>
               ))}

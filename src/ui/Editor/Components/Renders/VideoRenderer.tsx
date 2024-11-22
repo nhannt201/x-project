@@ -2,8 +2,8 @@ import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { RenderComponentProps } from "@/types/editor";
 import { VideoType } from "@/types/layout";
 import _isEmpty from "lodash/isEmpty";
-import { getSignedUrlForPrivateFile } from "@/services/s3Services";
 import { FaExclamationTriangle, FaVideo } from "react-icons/fa";
+import { getTempMediaUrlFromKey } from "@/app/actions/mediaActions";
 
 const VideoRenderer: React.FC<RenderComponentProps> = ({
   data,
@@ -60,7 +60,7 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
     try {
       if (!(_isEmpty(hashName) || hashName === undefined)) {
         // Lấy URL đã ký từ S3 nếu có hashName
-        const signedUrl = await getSignedUrlForPrivateFile(hashName);
+        const signedUrl = await getTempMediaUrlFromKey(hashName);
         setVideoPathState(signedUrl);
       } else {
         // Không có hashName, không có videoPath

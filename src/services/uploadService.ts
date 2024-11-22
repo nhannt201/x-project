@@ -164,8 +164,6 @@ export const updateFileInfo = async (
     caption?: string;
   },
 ): Promise<void> => {
-  // todo: check file cua ban than moi duoc update.
-
   const currentUserMedia = await getUserMediaAction();
   if (!currentUserMedia) {
     throw new Error("Không có tệp để cập nhật lúc này!");

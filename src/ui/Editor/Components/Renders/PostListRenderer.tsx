@@ -107,8 +107,6 @@ const PostListRenderer: React.FC<RenderComponentProps> = ({
   };
 
   const columnCount = calculateColumns();
-  const rowCount =
-    typeof rows === "number" ? rows : Math.ceil(displayCount / columnCount);
 
   // Điều chỉnh số lượng bài viết hiển thị dựa trên cấu hình
   const visiblePosts = posts.slice(currentStart, currentStart + displayCount);

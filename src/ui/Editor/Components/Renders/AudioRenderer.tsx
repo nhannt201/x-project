@@ -8,9 +8,9 @@ import React, {
 import { RenderComponentProps } from "@/types/editor";
 import { AudioType } from "@/types/layout";
 import _isEmpty from "lodash/isEmpty";
-import { getSignedUrlForPrivateFile } from "@/services/s3Services";
 // Import các biểu tượng từ react-icons
 import { FaExclamationTriangle, FaMusic } from "react-icons/fa";
+import { getTempMediaUrlFromKey } from "@/app/actions/mediaActions";
 
 const AudioRenderer: React.FC<RenderComponentProps> = ({
   data,
@@ -89,7 +89,7 @@ const AudioRenderer: React.FC<RenderComponentProps> = ({
     try {
       if (!(_isEmpty(hashName) || hashName === undefined)) {
         // Lấy URL đã ký từ S3 nếu có hashName
-        const signedUrl = await getSignedUrlForPrivateFile(hashName);
+        const signedUrl = await getTempMediaUrlFromKey(hashName);
         setAudioPathState(signedUrl);
       } else {
         // Không có hashName, không có audioPath

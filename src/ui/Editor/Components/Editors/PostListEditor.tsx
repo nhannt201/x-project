@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { EditorComponentProps } from "@/types/editor";
-import Select, { ActionMeta, MultiValue } from "react-select";
+import Select, { MultiValue } from "react-select";
 import debounce from "lodash/debounce";
 import { PostListType } from "@/types/layout";
 import { PageOption } from "@/types/page";
@@ -212,19 +212,13 @@ const PostListEditor: React.FC<EditorComponentProps> = ({
   }));
 
   // Xử lý khi chọn bài viết
-  const handlePostSelectChange = (
-    selectedOptions: MultiValue<OptionType>,
-    _actionMeta: ActionMeta<OptionType>,
-  ) => {
+  const handlePostSelectChange = (selectedOptions: MultiValue<OptionType>) => {
     const ids = selectedOptions.map((option) => option.value);
     setSelectedIds(ids);
   };
 
   // Xử lý khi chọn từ khóa
-  const handleKeywordChange = (
-    selectedOptions: MultiValue<OptionType>,
-    _actionMeta: ActionMeta<OptionType>,
-  ) => {
+  const handleKeywordChange = (selectedOptions: MultiValue<OptionType>) => {
     const selectedKeywords = selectedOptions.map((option) => option.value);
     setKeywords(selectedKeywords);
   };
