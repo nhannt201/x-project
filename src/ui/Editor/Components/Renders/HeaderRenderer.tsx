@@ -72,6 +72,51 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
     }
   };
 
+  const renderMenu = (type: string) =>
+    menuItems.map((item) => {
+      const link = isPreview ? "#" : getPath(item);
+      const key = `${type}-${item.id}`;
+
+      if (isPreview) {
+        return (
+          <div
+            key={key}
+            onClick={() => {
+              alert(
+                `Link này sẽ mở trang [${getPath(item)}] sau khi xuất bản.`,
+              );
+            }}
+            className={menuFontWeight ? fontWeightMapping[menuFontWeight] : ""}
+            style={{
+              color: hoverKey === key ? menuHoverColor : menuTextColor,
+              fontSize: menuFontSize,
+            }}
+            onMouseEnter={() => setHoverKey(key)}
+            onMouseLeave={() => setHoverKey(key)}
+          >
+            {item.label}
+          </div>
+        );
+      }
+      return (
+        <Link
+          key={key}
+          href={link}
+          target={item.target}
+          ref={link.startsWith("/") ? "" : "noopener noreferrer"}
+          className={menuFontWeight ? fontWeightMapping[menuFontWeight] : ""}
+          style={{
+            color: hoverKey === key ? menuHoverColor : menuTextColor,
+            fontSize: menuFontSize,
+          }}
+          onMouseEnter={() => setHoverKey(key)}
+          onMouseLeave={() => setHoverKey(key)}
+        >
+          {item.label}
+        </Link>
+      );
+    });
+
   return (
     <header
       style={{
@@ -100,36 +145,7 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
           </button>
         ) : (
           <nav id="nav" className="flex space-x-8 items-center">
-            {menuItems.map((item) => {
-              const link = isPreview ? "#" : getPath(item);
-              const key = `desk-${item.id}`;
-              return (
-                <Link
-                  onClick={() => {
-                    if (isPreview) {
-                      alert(
-                        `Link này sẽ mở trang [${getPath(item)}] sau khi xuất bản.`,
-                      );
-                    }
-                  }}
-                  key={key}
-                  href={link}
-                  target={isPreview ? "_self" : item.target}
-                  ref={link.startsWith("/") ? "" : "noopener noreferrer"}
-                  className={
-                    menuFontWeight ? fontWeightMapping[menuFontWeight] : ""
-                  }
-                  style={{
-                    color: hoverKey === key ? menuHoverColor : menuTextColor,
-                    fontSize: menuFontSize,
-                  }}
-                  onMouseEnter={() => setHoverKey(key)}
-                  onMouseLeave={() => setHoverKey(key)}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+            {renderMenu("desk")}
           </nav>
         )}
       </div>
@@ -143,36 +159,7 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
           }
         >
           <nav className="flex flex-col space-y-4 px-4 py-4">
-            {menuItems.map((item) => {
-              const link = isPreview ? "#" : getPath(item);
-              const key = `mobile-${item.id}`;
-              return (
-                <Link
-                  onClick={() => {
-                    if (isPreview) {
-                      alert(
-                        `Link này sẽ mở trang [${getPath(item)}] sau khi xuất bản.`,
-                      );
-                    }
-                  }}
-                  key={key}
-                  href={link}
-                  target={isPreview ? "_self" : item.target}
-                  ref={link.startsWith("/") ? "" : "noopener noreferrer"}
-                  className={
-                    menuFontWeight ? fontWeightMapping[menuFontWeight] : ""
-                  }
-                  style={{
-                    color: hoverKey === key ? menuHoverColor : menuTextColor,
-                    fontSize: menuFontSize,
-                  }}
-                  onMouseEnter={() => setHoverKey(key)}
-                  onMouseLeave={() => setHoverKey(key)}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+            {renderMenu("mobile")}
           </nav>
         </div>
       )}

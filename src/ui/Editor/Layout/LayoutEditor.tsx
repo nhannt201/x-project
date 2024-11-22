@@ -489,6 +489,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         _isEqual(prevProps.component, nextProps.component) &&
         prevProps.isEditMode === nextProps.isEditMode &&
         prevProps.isPreview === nextProps.isPreview &&
+        prevProps.isMobile === nextProps.isMobile &&
+        prevProps.isTablet === nextProps.isTablet &&
         _isEqual(prevProps.pageOptions, nextProps.pageOptions)
       );
     },
