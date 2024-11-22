@@ -108,7 +108,13 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
           />
         );
       case "postList":
-        return <PostListRenderer data={data} pageOptions={pageOptions} />;
+        return (
+          <PostListRenderer
+            data={data}
+            pageOptions={pageOptions}
+            isPreview={isPreview}
+          />
+        );
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }

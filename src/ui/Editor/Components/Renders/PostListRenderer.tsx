@@ -150,7 +150,7 @@ const PostListRenderer: React.FC<RenderComponentProps> = ({
             key={post.id}
             className={`border rounded-md overflow-hidden flex flex-col ${
               shadowClass !== "shadow-none" ? shadowClass : ""
-            } transition-transform duration-500 ease-in-out`}
+            } transition-transform duration-100 ease-in-out transform hover:scale-105`}
             style={{
               borderColor: borderColor,
               backgroundColor: backgroundColor,
@@ -170,6 +170,15 @@ const PostListRenderer: React.FC<RenderComponentProps> = ({
                   className="object-cover w-full h-48"
                   loading="lazy"
                 />
+              ) : post.avatarUrl ? (
+                <Image
+                  src={post.avatarUrl}
+                  alt={post.title}
+                  width={400}
+                  height={200}
+                  className="object-cover w-full h-48"
+                  loading="lazy"
+                />
               ) : (
                 <div className="w-full h-48 bg-gray-300 flex items-center justify-center">
                   <span className="text-gray-700">Không có ảnh</span>
@@ -179,20 +188,31 @@ const PostListRenderer: React.FC<RenderComponentProps> = ({
             {/* Nội dung bài viết */}
             <div className="p-4 flex flex-col flex-grow">
               {displayTitle && (
-                <Link
-                  href={isPreview ? "#" : post.path}
-                  className="text-lg font-semibold mb-2 hover:underline"
-                  onClick={(e) => {
-                    if (isPreview) {
-                      e.preventDefault();
-                      alert("Link này sẽ chuyển hướng sau khi xuất bản.");
-                    }
-                  }}
-                >
-                  {post.title.length > 50
-                    ? `${post.title.substring(0, 50)}...`
-                    : post.title}
-                </Link>
+                <>
+                  {isPreview ? (
+                    <div
+                      className="text-lg font-semibold mb-2 hover:underline"
+                      onClick={() => {
+                        alert(
+                          `Link này sẽ chuyển hướng đến trang [/${post.path}] sau khi xuất bản.`,
+                        );
+                      }}
+                    >
+                      {post.title.length > 50
+                        ? `${post.title.substring(0, 50)}...`
+                        : post.title}
+                    </div>
+                  ) : (
+                    <Link
+                      href={`/${post.path}`}
+                      className="text-lg font-semibold mb-2 hover:underline"
+                    >
+                      {post.title.length > 50
+                        ? `${post.title.substring(0, 50)}...`
+                        : post.title}
+                    </Link>
+                  )}
+                </>
               )}
               {displayDescription && (
                 <p className="text-gray-600 flex-grow">
