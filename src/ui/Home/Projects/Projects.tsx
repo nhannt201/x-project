@@ -60,6 +60,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
 
   const {
     plan: { features },
+    isMaxStorage,
   } = useUserContext();
 
   const setMessage = useMessageStore((state) => state.setMessage);
@@ -151,6 +152,16 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
       setMessage({
         shown: true,
         message: `Bạn đã đạt đến giới hạn tạo ${features.maxWebsites} website trong gói hiện tại. Vui lòng nâng cấp lên gói cao hơn để tiếp tục sử dụng!`,
+        severity: "warning",
+        duration: 8000,
+      });
+      return;
+    }
+
+    if (isMaxStorage) {
+      setMessage({
+        shown: true,
+        message: `Bạn đã đạt đến giới hạn lưu trữ trong gói hiện tại. Vui lòng nâng cấp lên gói cao hơn để tiếp tục sử dụng!`,
         severity: "warning",
         duration: 8000,
       });

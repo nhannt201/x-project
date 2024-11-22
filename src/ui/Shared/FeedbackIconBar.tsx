@@ -73,7 +73,7 @@ const FeedbackIconBar: React.FC = () => {
   };
 
   return (
-    <>
+    <div className={"w-full h-full"}>
       {/* Nút Mở Popup với Tooltip */}
       <Tooltip title="Gửi Góp Ý/Báo Lỗi" placement="left" arrow>
         <button
@@ -149,7 +149,7 @@ const FeedbackIconBar: React.FC = () => {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
 

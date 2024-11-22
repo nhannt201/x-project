@@ -7,6 +7,7 @@ import React, { useEffect } from "react";
 import EditorPageSkeleton from "@/ui/Editor/EditorPageSkeleton";
 import { ReuseComponent } from "@/types/layout";
 import useComponentsStore from "@/stores/useComponentsStore";
+import MemoryOverlay from "@/ui/Shared/MemoryOverlay";
 
 const EditorPage = dynamic(() => import("@/ui/Editor/EditorPage"), {
   loading: () => <EditorPageSkeleton />,
@@ -41,7 +42,9 @@ export default function EditorWrapper({
 
   return (
     <ProjectContext.Provider value={value}>
-      <EditorPage />
+      <MemoryOverlay>
+        <EditorPage />
+      </MemoryOverlay>
     </ProjectContext.Provider>
   );
 }

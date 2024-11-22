@@ -19,7 +19,7 @@ const SupportIconBar: React.FC = () => {
   };
 
   return (
-    <>
+    <div className={"w-full h-full"}>
       {/* Nút Mở Popup với Tooltip */}
       <Tooltip title="Hỗ Trợ" placement="left" arrow>
         <button
@@ -116,7 +116,7 @@ const SupportIconBar: React.FC = () => {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
 
