@@ -200,9 +200,9 @@ const Header: FC<HeaderProps> = ({
   };
 
   // Hàm xử lý cho nút "Xuất bản phiên bản mới nhất"
-  const handlePublishButtonClick = () => {
+  const handlePublishButtonClick = async () => {
     if (isDraftPage) {
-      handlePublishLatestVersion();
+      await handlePublishLatestVersion();
     }
   };
 

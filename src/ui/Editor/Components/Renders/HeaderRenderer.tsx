@@ -103,7 +103,7 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
           key={key}
           href={link}
           target={item.target}
-          ref={link.startsWith("/") ? "" : "noopener noreferrer"}
+          rel={link.startsWith("/") ? "" : "noopener noreferrer"}
           className={menuFontWeight ? fontWeightMapping[menuFontWeight] : ""}
           style={{
             color: hoverKey === key ? menuHoverColor : menuTextColor,
