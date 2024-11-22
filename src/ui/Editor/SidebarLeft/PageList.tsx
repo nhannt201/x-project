@@ -21,10 +21,13 @@ import { usePageStore } from "@/stores/usePageStore";
 import ConfirmLeavePage from "@/ui/Editor/Modal/ConfirmLeavePage";
 import { FaCopy, FaTrash } from "react-icons/fa";
 import { useMessageStore } from "@/stores/useMessageStore";
+import { useUserContext } from "@/contexts/UserContext";
 
 function PageList() {
   const router = useRouter();
-
+  const {
+    plan: { features },
+  } = useUserContext();
   const { pageList, defaultPage, dataId } = useProjectContext();
 
   const setEdited = usePageStore((state) => state.setEdited);
@@ -75,6 +78,8 @@ function PageList() {
     };
   }, []);
 
+  const isLimitReached = pages.length >= features.pages;
+
   const addPage = () => {
     setNewPageName("Trang mới");
     setOpenNewPageDialog(true);
@@ -98,7 +103,7 @@ function PageList() {
       try {
         await deletePageAction({ projectId, pageId: pageToDelete.documentId });
         const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId);
-        // Use router.replace instead of router.push to prevent adding to history
+        // Sử dụng router.replace thay vì router.push để tránh thêm vào history
         router.replace(`/projects/${projectId}/${nextId}/edit`);
         setPageToDelete(null);
         setOpenDialog(false);
@@ -118,7 +123,7 @@ function PageList() {
           severity: "error",
           shown: true,
           message:
-            "Có lỗi xảy ra, không thể xóa trang ngay bây giờ. Vui lòng thử lại sao!",
+            "Có lỗi xảy ra, không thể xóa trang ngay bây giờ. Vui lòng thử lại sau!",
         });
       }
     }
@@ -130,6 +135,15 @@ function PageList() {
   };
 
   const handleDuplicatePage = (page: Page) => {
+    if (isLimitReached) {
+      setMessage({
+        shown: true,
+        message:
+          "Bạn đã đạt đến giới hạn số lượng trang. Vui lòng nâng cấp lên gói cao hơn để tiếp tục.",
+        severity: "warning",
+      });
+      return;
+    }
     setPageToDuplicate(page);
     setNewPageName("Bản sao của " + page.config.title);
     setOpenNewPageDialog(true);
@@ -145,6 +159,17 @@ function PageList() {
       });
       return;
     }
+
+    if (isLimitReached) {
+      setMessage({
+        shown: true,
+        message:
+          "Bạn đã đạt đến giới hạn số lượng trang. Vui lòng nâng cấp lên gói cao hơn để tiếp tục.",
+        severity: "warning",
+      });
+      return;
+    }
+
     if (pageToDuplicate) {
       setMessage({
         shownBackdrop: true,
@@ -171,7 +196,7 @@ function PageList() {
           severity: "error",
           shown: true,
           message:
-            "Đã xảy ra lỗi, không thể tạo bản sao ngay bây giờ. Vui lòng thử lại sao!",
+            "Đã xảy ra lỗi, không thể tạo bản sao ngay bây giờ. Vui lòng thử lại sau!",
         });
       }
     } else {
@@ -197,7 +222,7 @@ function PageList() {
           severity: "error",
           shown: true,
           message:
-            "Đã xảy ra lỗi, không thể tạo trang mới ngay bây giờ. Vui lòng thử lại sao!",
+            "Đã xảy ra lỗi, không thể tạo trang mới ngay bây giờ. Vui lòng thử lại sau!",
         });
       }
     }
@@ -302,10 +327,22 @@ function PageList() {
         </ul>
       </div>
 
+      {/* Nút "Tạo trang mới" */}
       <button
-        onClick={addPage}
+        onClick={() => {
+          if (isLimitReached) {
+            setMessage({
+              shown: true,
+              message:
+                "Bạn đã đạt đến giới hạn số lượng trang. Vui lòng nâng cấp lên gói cao hơn để tiếp tục.",
+              severity: "warning",
+            });
+            return;
+          }
+          addPage();
+        }}
         disabled={isPending}
-        className="mt-4 p-2 text-white rounded bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+        className={`mt-4 p-2 text-white rounded bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 disabled:cursor-not-allowed`}
       >
         + Tạo trang mới
       </button>
@@ -330,11 +367,9 @@ function PageList() {
                   }
                   setOpenActionMenuPageId(null);
                 }}
-                className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
+                className="flex items-center px-4 py-2 text-sm text-gray-700 w-full text-left hover:bg-gray-100"
               >
-                <FaCopy className="mr-2" />{" "}
-                {/* Thêm icon "Copy" vào mục Nhân bản */}
-                Nhân bản
+                <FaCopy className="mr-2" /> Nhân bản
               </button>
             </li>
             <li>
@@ -351,16 +386,16 @@ function PageList() {
                 }}
                 disabled={isPageDefaultToDelete}
                 title={
-                  isPageDefaultToDelete ? "You cannot delete page default!" : ""
+                  isPageDefaultToDelete
+                    ? "Bạn không thể xóa trang mặc định!"
+                    : ""
                 }
                 className={`flex items-center px-4 py-2 text-sm text-red-700 w-full text-left
-            hover:bg-gray-100
-            disabled:opacity-50 disabled:cursor-not-allowed
-            disabled:hover:bg-transparent`}
+                  hover:bg-gray-100
+                  disabled:opacity-50 disabled:cursor-not-allowed
+                  disabled:hover:bg-transparent`}
               >
-                <FaTrash className="mr-2" />{" "}
-                {/* Thêm icon "Trash" vào mục Xóa */}
-                Xóa
+                <FaTrash className="mr-2" /> Xóa
               </button>
             </li>
           </ul>
