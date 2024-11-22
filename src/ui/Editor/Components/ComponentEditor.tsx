@@ -11,6 +11,7 @@ import IframeEditor from "@/ui/Editor/Components/Editors/IframeEditor";
 import YouTubeEmbedEditor from "@/ui/Editor/Components/Editors/YouTubeEmbedEditor";
 import HeaderEditor from "@/ui/Editor/Components/Editors/HeaderEditor";
 import { PageOption } from "@/types/page";
+import PostListEditor from "@/ui/Editor/Components/Editors/PostListEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -59,6 +60,14 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
       case "header":
         return (
           <HeaderEditor
+            data={data}
+            updateData={updateData}
+            pageOptions={pageOptions}
+          />
+        );
+      case "postList":
+        return (
+          <PostListEditor
             data={data}
             updateData={updateData}
             pageOptions={pageOptions}

@@ -47,4 +47,8 @@ export interface PageOption {
   title: string;
   keywords?: string;
   path: string;
+  description?: string;
+  thumbnailUrl?: string;
+  avatarUrl?: string;
+  updatedAt: string;
 }

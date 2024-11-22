@@ -18,6 +18,7 @@ import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 import ErrorFallback from "@/ui/Shared/ErrorFallback";
 import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 import HeaderRenderer from "@/ui/Editor/Components/Renders/HeaderRenderer";
+import PostListRenderer from "@/ui/Editor/Components/Renders/PostListRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -106,6 +107,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             isPreview={isPreview}
           />
         );
+      case "postList":
+        return <PostListRenderer data={data} pageOptions={pageOptions} />;
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }

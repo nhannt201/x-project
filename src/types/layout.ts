@@ -21,7 +21,8 @@ export type ComponentData =
   | GroupItemData
   | IframeType
   | YouTubeEmbedType
-  | HeaderType;
+  | HeaderType
+  | PostListType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -44,6 +45,24 @@ export type ComponentType = {
   name?: string;
   layout: Layout;
   data: ComponentData;
+};
+
+export type PostListType = {
+  selectedPageIds: string[];
+  defaultDisplayCount: number;
+  columns: number | "auto";
+  rows: number | "auto";
+  borderColor: string; // Hex color code
+  backgroundColor: string; // Hex color code
+  shadowClass: string; // Tailwind CSS shadow class
+  borderRadius: number; // in px
+  customHeight: number; // in px
+  customWidth: number; // in px
+  sortOrder: "newest" | "oldest";
+  filterKeywords: string[];
+  displayImage: boolean;
+  displayTitle: boolean;
+  displayDescription: boolean;
 };
 
 export type MenuItem = {

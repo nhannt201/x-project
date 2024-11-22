@@ -12,6 +12,7 @@ import {
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight, MdWebAsset } from "react-icons/md";
 import { FaYoutube } from "react-icons/fa";
+import { TbListDetails } from "react-icons/tb";
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
@@ -236,9 +237,17 @@ export const advancedComponents: ComponentInitType[] = [
   },
   {
     type: "header",
-    name: "Đầu trang",
+    name: "Thanh tiêu đề",
     data: {},
     icon: MdWebAsset,
+    width: 4,
+    height: 3,
+  },
+  {
+    type: "postList",
+    name: "Danh sách bài viết",
+    data: {},
+    icon: TbListDetails,
     width: 4,
     height: 3,
   },
