@@ -3,7 +3,6 @@
 import GridLayout, { Layout } from "react-grid-layout";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 import React from "react";
-import { useCommonState } from "@/stores/useCommonState";
 
 interface GridContainerProps {
   font?: string;
@@ -46,20 +45,12 @@ export default function GridContainer({
   onDragStop,
   children,
 }: GridContainerProps) {
-  const setShowPopup = useCommonState((state) => state.setShowPopup);
-
   return (
     <div
       className={`flex-1 overflow-auto relative mr-12 bg-gray-200 layout-editor-detect font-${font || "sans"}`}
       onClick={handleBackgroundClick}
       onContextMenu={handleBgContext}
       ref={gridRef}
-      onPointerLeave={() => {
-        setShowPopup(true);
-      }}
-      onPointerEnter={() => {
-        setShowPopup(false);
-      }}
     >
       <div
         id="detect-export-media"

@@ -123,16 +123,15 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
       style={{
         backgroundColor: headerBackgroundColor ?? "#000000",
       }}
+      className={"h-full"}
     >
-      <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-        <div id="logo" className="flex items-center">
-          <a
-            href="#"
-            className={`text-2xl font-bold`}
-            style={{ color: logoColor }}
-          >
-            {logoText}
-          </a>
+      <div className="container mx-auto px-4 py-3 h-full flex items-center justify-between">
+        <div
+          id="logo"
+          className="flex items-center text-2xl font-bold"
+          style={{ color: logoColor }}
+        >
+          {logoText}
         </div>
 
         {isMobile || isTablet ? (

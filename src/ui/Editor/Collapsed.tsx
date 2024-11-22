@@ -2,6 +2,7 @@ import React from "react";
 import { IoMdClose } from "react-icons/io";
 import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 import ErrorFallback from "@/ui/Shared/ErrorFallback";
+import { useCommonState } from "@/stores/useCommonState";
 
 interface CollapsedProps {
   onToggle: () => void;
@@ -9,8 +10,14 @@ interface CollapsedProps {
 }
 
 const Collapsed: React.FC<CollapsedProps> = ({ onToggle, children }) => {
+  const setShowPopup = useCommonState((state) => state.setShowPopup);
+
   return (
-    <div className="relative flex flex-col w-64 border-r border-gray-500 group">
+    <div
+      className="relative flex flex-col w-64 border-r border-gray-500 group"
+      onPointerLeave={() => setShowPopup(false)}
+      onPointerEnter={() => setShowPopup(true)}
+    >
       {/* Đưa nút ra ngoài phần `children` */}
       <button
         onClick={onToggle}

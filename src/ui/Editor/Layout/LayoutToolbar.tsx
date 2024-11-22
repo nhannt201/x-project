@@ -261,7 +261,12 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
             <TooltipButton
               title="Vừa trang (Ctrl/Cmd + F)"
               onClick={onFit}
-              className={`p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600 `}
+              disabled={activeView !== "desktop"}
+              className={`p-1.5 text-white rounded transition-colors duration-200 flex items-center ${
+                activeView === "desktop"
+                  ? "bg-gray-600 hover:bg-gray-500"
+                  : "bg-gray-400 cursor-not-allowed"
+              }`}
               aria-label="Vừa trang"
             >
               <FaExpand size={16} />
