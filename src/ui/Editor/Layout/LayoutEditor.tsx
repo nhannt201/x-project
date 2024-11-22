@@ -1,9 +1,16 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useMemo,
+} from "react";
 import { Layout } from "react-grid-layout";
 import { ComponentInitType, ComponentType } from "@/types/layout";
 import {
   convertComponentOptions,
   convertLayouts,
+  countTotalComponent,
   createSelectionGroup,
   createUngroupItems,
   extractCompState,
@@ -50,6 +57,7 @@ import { useRouter } from "next/navigation";
 import _isEqual from "lodash/isEqual";
 import useComponentsStore from "@/stores/useComponentsStore";
 import { useShallow } from "zustand/react/shallow";
+import { useUserContext } from "@/contexts/UserContext";
 const ComponentRenderer = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
   {
@@ -94,6 +102,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const font = pageData.config.font;
 
   const setCompState = useCompStateStore((state) => state.setCompState);
+  const {
+    plan: { features },
+  } = useUserContext();
 
   const { components, setComponents } = useComponentsStore(
     useShallow((state) => ({
@@ -115,6 +126,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   useEffect(() => {
     setCompState(extractCompState(components));
   }, [components, isPreview]);
+
+  const totalComponent = useMemo(() => {
+    return countTotalComponent(components) - 1;
+  }, [components]);
 
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -255,6 +270,16 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     debouncedUpdateComponents(updatedComponents);
   };
   const onDrop = (layout: Layout[], layoutItem: Layout, _event: DragEvent) => {
+    if (totalComponent >= features.componentLimit) {
+      setMessage({
+        shown: true,
+        message: `Bạn đã đạt giới hạn ${features.componentLimit} thành phần trên trang này. Vui lòng nâng cấp lên gói cao hơn để tiếp tục sử dụng!`,
+        severity: "warning",
+        duration: 5000,
+      });
+      return;
+    }
+
     const componentInitType = getDropComponent(
       _event,
       layoutItem,
@@ -519,6 +544,16 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   };
 
   const handleReuseGroup = async () => {
+    if (!features.componentReuse) {
+      setMessage({
+        shown: true,
+        message:
+          "Đây là tính năng trả phí, vui lòng nâng cấp lên gói cao hơn để sử dụng.",
+        severity: "warning",
+      });
+      return;
+    }
+
     const newGroupComponent = handleGroup();
     if (newGroupComponent.type !== "group") {
       setMessage({
@@ -549,6 +584,16 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   };
 
   const handleReuseSingleGroup = async () => {
+    if (!features.componentReuse) {
+      setMessage({
+        shown: true,
+        message:
+          "Đây là tính năng trả phí, vui lòng nâng cấp lên gói cao hơn để sử dụng.",
+        severity: "warning",
+      });
+      return;
+    }
+
     const currentSelectGroup = components.find((c) => c.id === clickComp);
     if (!currentSelectGroup || currentSelectGroup.type !== "group") {
       setMessage({

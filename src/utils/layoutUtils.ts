@@ -8,6 +8,8 @@ import {
 import { Layout } from "react-grid-layout";
 import { v4 as uuid } from "uuid";
 import { RxComponent1 } from "react-icons/rx";
+import _sumBy from "lodash/sumBy";
+import _has from "lodash/has";
 
 export const LAYOUT_STEP_SCALE = 10;
 
@@ -317,4 +319,26 @@ export function isColorDark(hexColor: string): boolean {
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 
   return luminance < 0.5; // Trả về true nếu màu tối
+}
+
+export function countTotalComponent(items: ComponentType[]): number {
+  return _sumBy(items, (item) => {
+    let count = 0;
+
+    // Kiểm tra nếu đối tượng có thuộc tính 'type'
+    if (_has(item, "type") && item.type !== undefined) {
+      count++;
+    }
+
+    // Kiểm tra nếu đối tượng có mảng con 'data.data' để đệ quy
+    if (
+      _has(item, "data") &&
+      item.data &&
+      Array.isArray((item.data as GroupItemData).data)
+    ) {
+      count += countTotalComponent((item.data as GroupItemData).data);
+    }
+
+    return count;
+  });
 }

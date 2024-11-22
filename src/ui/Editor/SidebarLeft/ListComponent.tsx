@@ -8,6 +8,7 @@ import { convertReuseList } from "@/utils/layoutUtils";
 import { advancedComponents, basicComponents } from "@/utils/constant";
 import EditReuseCompModal from "@/ui/Editor/Modal/EditResueCompModal";
 import { useCommonState } from "@/stores/useCommonState";
+import { useUserContext } from "@/contexts/UserContext";
 
 function ListComponent() {
   const { reuseComponents } = useProjectContext();
@@ -15,6 +16,10 @@ function ListComponent() {
 
   const expandedGroups = useCommonState((state) => state.expandedGroups);
   const setExpandedGroups = useCommonState((state) => state.setExpandedGroups);
+
+  const {
+    plan: { features },
+  } = useUserContext();
 
   // Quản lý mảng "Tái sử dụng" bằng state để có thể thêm/xóa
   const reusableComponents = convertReuseList(reuseComponents);
@@ -41,6 +46,8 @@ function ListComponent() {
     setExpandedGroups({ [groupName]: !expandedGroups[groupName] });
   };
 
+  const isAdvancedFeature =
+    features.advancedComponents && features.componentReuse;
   // Định nghĩa kiểu cho tên nhóm
   type GroupName = "Cơ bản" | "Nâng Cao" | "Tái sử dụng";
 
@@ -50,10 +57,15 @@ function ListComponent() {
       components.filter((comp) =>
         (comp.name ?? "").toLowerCase().includes(searchQuery.toLowerCase()),
       );
+
     return {
       "Cơ bản": filterComponents(basicComponents),
-      "Nâng Cao": filterComponents(advancedComponents),
-      "Tái sử dụng": filterComponents(reusableComponents),
+      "Nâng Cao": !isAdvancedFeature
+        ? []
+        : filterComponents(advancedComponents),
+      "Tái sử dụng": !isAdvancedFeature
+        ? []
+        : filterComponents(reusableComponents),
     };
   }, [searchQuery, reusableComponents]);
 

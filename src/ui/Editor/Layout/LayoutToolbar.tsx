@@ -32,6 +32,7 @@ import useComponentsStore from "@/stores/useComponentsStore";
 import SupportIconBar from "@/ui/Shared/SupportIconBar";
 import html2canvas from "html2canvas-pro";
 import { jsPDF } from "jspdf";
+import { useUserContext } from "@/contexts/UserContext";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -71,6 +72,10 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   const lgComponents = useComponentsStore((state) => state.lgComponents);
   const setSmComponents = useComponentsStore((state) => state.setSmComponents);
   const setXsComponents = useComponentsStore((state) => state.setXsComponents);
+
+  const {
+    plan: { features },
+  } = useUserContext();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -375,18 +380,20 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
 
       <div className="flex flex-col space-y-3 items-center">
         {/* Nút Check SEO */}
-        <Tooltip title="Kiểm tra SEO" placement="left" disableInteractive>
-          <button
-            onClick={() => {
-              setOpenSEO(true);
-              setShowPopup(true);
-            }}
-            className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
-            aria-label="Check SEO"
-          >
-            <TbSeo size={16} />
-          </button>
-        </Tooltip>
+        {features.seoTools && (
+          <Tooltip title="Kiểm tra SEO" placement="left" disableInteractive>
+            <button
+              onClick={() => {
+                setOpenSEO(true);
+                setShowPopup(true);
+              }}
+              className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+              aria-label="Check SEO"
+            >
+              <TbSeo size={16} />
+            </button>
+          </Tooltip>
+        )}
 
         <StorageIconBar />
 
@@ -459,7 +466,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
       )}
 
       {/* SEO Checker Modal */}
-      {openSEO && (
+      {openSEO && features.seoTools && (
         <SeoCheckPopup
           onClose={() => {
             setOpenSEO(false);
