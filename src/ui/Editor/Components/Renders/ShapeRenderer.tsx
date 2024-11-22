@@ -1,10 +1,17 @@
-import React from "react";
+import React, { useState } from "react";
 import { RenderComponentProps } from "@/types/editor";
 import { ShapeType } from "@/types/layout";
 
 const ShapeRenderer: React.FC<RenderComponentProps> = ({ data }) => {
-  const { backgroundColor, customWidth, customHeight, borderRadius } =
-    data as ShapeType;
+  const {
+    backgroundColor = "#000",
+    hoverColor = "#000",
+    customWidth,
+    customHeight,
+    borderRadius,
+  } = data as ShapeType;
+
+  const [isHovered, setIsHovered] = useState(false);
 
   // Helper function to determine CSS size
   const getSize = (size: number | "auto" | undefined): string => {
@@ -32,13 +39,20 @@ const ShapeRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   };
 
   const styles: React.CSSProperties = {
-    backgroundColor: backgroundColor || "#ffffff",
+    backgroundColor: isHovered ? hoverColor : backgroundColor || "#ffffff",
     width,
     height,
     borderRadius: constructBorderRadius(),
+    transition: "background-color 0.3s ease",
   };
 
-  return <div style={styles}></div>;
+  return (
+    <div
+      style={styles}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    ></div>
+  );
 };
 
 export default ShapeRenderer;

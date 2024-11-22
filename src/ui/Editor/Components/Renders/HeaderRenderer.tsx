@@ -87,7 +87,7 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
                 `Link này sẽ mở trang [${getPath(item)}] sau khi xuất bản.`,
               );
             }}
-            className={menuFontWeight ? fontWeightMapping[menuFontWeight] : ""}
+            className={`${menuFontWeight ? fontWeightMapping[menuFontWeight] : ""} transition-colors duration-300`}
             style={{
               color: hoverKey === key ? menuHoverColor : menuTextColor,
               fontSize: menuFontSize,
@@ -109,6 +109,7 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
           style={{
             color: hoverKey === key ? menuHoverColor : menuTextColor,
             fontSize: menuFontSize,
+            transition: "color 0.3s ease",
           }}
           onMouseEnter={() => setHoverKey(key)}
           onMouseLeave={() => setHoverKey("")}

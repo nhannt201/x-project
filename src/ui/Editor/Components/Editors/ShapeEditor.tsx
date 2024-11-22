@@ -9,8 +9,13 @@ import {
 } from "@/types/layout";
 
 const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
-  const { customHeight, customWidth, backgroundColor, borderRadius } =
-    data as ShapeType;
+  const {
+    customHeight,
+    customWidth,
+    backgroundColor = "#000",
+    hoverColor = "#000",
+    borderRadius,
+  } = data as ShapeType;
 
   const [isWidthAuto, setIsWidthAuto] = useState<boolean>(
     customWidth === "auto" || customWidth === undefined,
@@ -52,6 +57,13 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   const debouncedEditBackgroundColor = useCallback(
     debounce((newColor: string) => {
       updateData({ backgroundColor: newColor });
+    }, 200),
+    [updateData],
+  );
+
+  const debouncedEditHoverColor = useCallback(
+    debounce((newColor: string) => {
+      updateData({ hoverColor: newColor });
     }, 200),
     [updateData],
   );
@@ -166,6 +178,22 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           value={backgroundColor || "#ffffff"}
           onChange={(e) => {
             debouncedEditBackgroundColor(e.target.value);
+          }}
+          className="mt-1 block w-full h-10 p-0 border-0 rounded-md"
+        />
+      </div>
+
+      {/* Màu hover */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Màu Hover:
+        </label>
+        <input
+          type="color"
+          name="hoverColor"
+          value={hoverColor || "#ffffff"}
+          onChange={(e) => {
+            debouncedEditHoverColor(e.target.value);
           }}
           className="mt-1 block w-full h-10 p-0 border-0 rounded-md"
         />

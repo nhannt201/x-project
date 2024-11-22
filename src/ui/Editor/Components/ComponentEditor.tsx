@@ -12,6 +12,8 @@ import YouTubeEmbedEditor from "@/ui/Editor/Components/Editors/YouTubeEmbedEdito
 import HeaderEditor from "@/ui/Editor/Components/Editors/HeaderEditor";
 import { PageOption } from "@/types/page";
 import PostListEditor from "@/ui/Editor/Components/Editors/PostListEditor";
+import ErrorFallback from "@/ui/Shared/ErrorFallback";
+import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -79,7 +81,13 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
     }
   };
 
-  return <div className="flex flex-col h-full w-full">{renderEditor()}</div>;
+  return (
+    <div className="flex flex-col h-full w-full">
+      <ErrorBoundary errorComponent={ErrorFallback}>
+        {renderEditor()}
+      </ErrorBoundary>
+    </div>
+  );
 };
 
 export default ComponentEditor;

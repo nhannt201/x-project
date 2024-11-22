@@ -175,6 +175,7 @@ export type ShapeType = {
   customWidth?: number | "auto";
   customHeight?: number | "auto";
   backgroundColor?: string;
+  hoverColor?: string;
   borderRadius?: {
     topLeft: BorderRadiusValue;
     topRight: BorderRadiusValue;
