@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { HeaderType, MenuItem } from "@/types/layout";
 import Link from "next/link";
 import { RenderComponentProps } from "@/types/editor";
-import { FaBars } from "react-icons/fa";
+import { FaBars, FaTimes } from "react-icons/fa";
 
 const HeaderRenderer: React.FC<RenderComponentProps> = ({
   data,
@@ -21,6 +21,7 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
     menuFontSize = 16,
     menuFontWeight = "normal",
   } = data as HeaderType;
+
   const [isMobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const [hoverKey, setHoverKey] = useState("");
@@ -92,7 +93,7 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
               fontSize: menuFontSize,
             }}
             onMouseEnter={() => setHoverKey(key)}
-            onMouseLeave={() => setHoverKey(key)}
+            onMouseLeave={() => setHoverKey("")}
           >
             {item.label}
           </div>
@@ -110,7 +111,7 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
             fontSize: menuFontSize,
           }}
           onMouseEnter={() => setHoverKey(key)}
-          onMouseLeave={() => setHoverKey(key)}
+          onMouseLeave={() => setHoverKey("")}
         >
           {item.label}
         </Link>
@@ -141,7 +142,11 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
             aria-label="Toggle Navigation"
             onClick={toggleMobileMenu}
           >
-            <FaBars className="w-6 h-6" style={{ color: menuTextColor }} />
+            {isMobileMenuOpen ? (
+              <FaTimes className="w-6 h-6" style={{ color: menuTextColor }} />
+            ) : (
+              <FaBars className="w-6 h-6" style={{ color: menuTextColor }} />
+            )}
           </button>
         ) : (
           <nav id="nav" className="flex space-x-8 items-center">
