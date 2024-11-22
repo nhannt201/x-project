@@ -1,56 +1,86 @@
-// src/hooks/useUndoRedo.ts
-
-import { useState } from "react";
+import { useReducer } from "react";
 import { ComponentType } from "@/types/layout";
 import { usePageStore } from "@/stores/usePageStore";
 
+interface UndoRedoState {
+  past: ComponentType[][];
+  present: ComponentType[];
+  future: ComponentType[][];
+}
 const MAX_HISTORY = 20;
 
+type Action =
+  | { type: "UNDO" }
+  | { type: "REDO" }
+  | { type: "SET"; newComponents: ComponentType[] };
+
+const undoRedoReducer = (
+  state: UndoRedoState,
+  action: Action,
+): UndoRedoState => {
+  switch (action.type) {
+    case "UNDO":
+      if (state.past.length === 0) return state;
+      const previous = state.past[state.past.length - 1];
+      const newPast = state.past.slice(0, -1);
+      return {
+        past: newPast,
+        present: previous,
+        future: [state.present, ...state.future],
+      };
+    case "REDO":
+      if (state.future.length === 0) return state;
+      const next = state.future[0];
+      const newFuture = state.future.slice(1);
+      return {
+        past: [...state.past, state.present],
+        present: next,
+        future: newFuture,
+      };
+    case "SET":
+      return {
+        past: [...state.past, state.present].slice(-MAX_HISTORY),
+        present: action.newComponents,
+        future: [],
+      };
+    default:
+      return state;
+  }
+};
+
 export default function useUndoRedo(
-  components: ComponentType[],
+  initialComponents: ComponentType[],
   setComponents: (components: ComponentType[]) => void,
 ) {
-  const [actionHistory, setActionHistory] = useState<ComponentType[][]>([]);
-  const [redoHistory, setRedoHistory] = useState<ComponentType[][]>([]);
+  const [state, dispatch] = useReducer(undoRedoReducer, {
+    past: [],
+    present: initialComponents,
+    future: [],
+  });
 
   const setEdited = usePageStore((state) => state.setEdited);
 
   const updateComponents = (newComponents: ComponentType[]) => {
-    setActionHistory((prevHistory) => {
-      const newHistory = [...prevHistory, components];
-      if (newHistory.length > MAX_HISTORY) {
-        newHistory.shift();
-      }
-      return newHistory;
-    });
-    setRedoHistory([]); // Clear redo history when a new action is made
+    dispatch({ type: "SET", newComponents });
     setComponents(newComponents);
     setEdited(true);
   };
 
   const handleUndo = () => {
-    if (actionHistory.length > 0) {
-      setEdited(true);
-      const previousState = actionHistory[actionHistory.length - 1];
-      setActionHistory(actionHistory.slice(0, -1));
-      setRedoHistory((prevRedo) => [components, ...prevRedo]);
-      setComponents(previousState);
-    }
+    dispatch({ type: "UNDO" });
+    setComponents(state.present);
+    setEdited(true);
   };
 
   const handleRedo = () => {
-    if (redoHistory.length > 0) {
-      setEdited(true);
-      const nextState = redoHistory[0];
-      setRedoHistory(redoHistory.slice(1));
-      setActionHistory((prevHistory) => [...prevHistory, components]);
-      setComponents(nextState);
-    }
+    dispatch({ type: "REDO" });
+    setComponents(state.present);
+    setEdited(true);
   };
 
   return {
-    actionHistory,
-    redoHistory,
+    actionHistory: state.past,
+    redoHistory: state.future,
     updateComponents,
     handleUndo,
     handleRedo,

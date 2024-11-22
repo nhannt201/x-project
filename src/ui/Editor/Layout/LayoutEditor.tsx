@@ -15,7 +15,6 @@ import {
   createUngroupItems,
   extractCompState,
   getDropComponent,
-  isColorDark,
   isGroupItems,
   isLayoutEqual,
   LAYOUT_STEP_SCALE,
@@ -55,7 +54,6 @@ import { useActiveViewStore } from "@/stores/useActiveViewStore";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { addGroupComponent } from "@/app/actions/componentActions";
 import { useRouter } from "next/navigation";
-import _isEqual from "lodash/isEqual";
 import useComponentsStore from "@/stores/useComponentsStore";
 import { useShallow } from "zustand/react/shallow";
 import { useUserContext } from "@/contexts/UserContext";
@@ -128,9 +126,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setCompState(extractCompState(components));
   }, [components, isPreview]);
 
-  const totalComponent = useMemo(() => {
-    return countTotalComponent(components) - 1;
-  }, [components]);
+  const totalComponent = useMemo(
+    () => countTotalComponent(components) - 1,
+    [components],
+  );
 
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -197,8 +196,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     backgroundColor: layoutColor,
   } = pageData.config;
 
-  const isDarkBackground = isColorDark(layoutColor || "#ffffff");
-
   const layoutHeight: number =
     activeView === "desktop"
       ? heightDesktop
@@ -239,9 +236,13 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setZoom(1);
   }, [setZoom]);
 
-  const layout: Layout[] = convertLayouts(components, isPreview);
+  const layout = useMemo(
+    () => convertLayouts(components, isPreview),
+    [components, isPreview],
+  );
 
   const maxRows = layoutHeight / 3;
+
   const onLayoutChange = (newLayout: Layout[]) => {
     if (isLayoutEqual(newLayout, components)) {
       return;
@@ -270,6 +271,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     });
     debouncedUpdateComponents(updatedComponents);
   };
+
   const onDrop = (layout: Layout[], layoutItem: Layout, _event: DragEvent) => {
     if (totalComponent >= features.componentLimit) {
       setMessage({
@@ -512,29 +514,18 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setSelectedComponent(null);
   };
 
-  const onDragStart = () => {
+  const onDragStart = useCallback(() => {
     handleCloseContextMenu();
     setIsDragging(true);
-  };
-  const onDragStop = (layout: Layout[]) => {
+  }, [handleCloseContextMenu]);
+
+  const onDragStop = debounce((layout: Layout[]) => {
     if (isPreview) return;
     setIsDragging(false);
     onLayoutChange(layout);
-  };
+  }, 100);
 
-  const MemoizedComponentRenderer = React.memo(
-    ComponentRenderer,
-    (prevProps, nextProps) => {
-      return (
-        _isEqual(prevProps.component, nextProps.component) &&
-        prevProps.isEditMode === nextProps.isEditMode &&
-        prevProps.isPreview === nextProps.isPreview &&
-        prevProps.isMobile === nextProps.isMobile &&
-        prevProps.isTablet === nextProps.isTablet &&
-        _isEqual(prevProps.pageOptions, nextProps.pageOptions)
-      );
-    },
-  );
+  const MemoizedComponentRenderer = React.memo(ComponentRenderer);
 
   const handleChangeViewType = (activeType: ViewType) => {
     setActiveView(activeType);
@@ -659,7 +650,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleCloseContextMenu();
   };
 
-  const componentOptions = convertComponentOptions(components);
+  const componentOptions = useMemo(
+    () => convertComponentOptions(components),
+    [components],
+  );
+
   const gridItems = components.map((comp) => (
     <div
       key={comp.id}
@@ -667,15 +662,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       className={
         isPreview
           ? ""
-          : `grid-item border-b cursor-pointer bg-transparent ${
+          : `grid-item border-b hover:bg-gray-100 cursor-pointer bg-transparent ${
               comp.id === clickComp || multiSelectedComponents.includes(comp.id)
-                ? isDarkBackground
-                  ? "border border-white"
-                  : "border border-black"
-                : isDarkBackground
-                  ? "border border-gray-200"
-                  : "border border-gray-800"
-            } ${isDarkBackground ? "hover:bg-white/20" : "hover:bg-black/20"}`
+                ? "border border-gray-800"
+                : "border border-gray-300"
+            }`
       }
       onDoubleClick={(e) => {
         e.stopPropagation();

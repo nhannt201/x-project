@@ -25,7 +25,7 @@ interface GridContainerProps {
   children: React.ReactNode;
 }
 
-export default function GridContainer({
+function GridContainer({
   font,
   isPreview,
   handleBgContext,
@@ -96,3 +96,5 @@ export default function GridContainer({
     </div>
   );
 }
+
+export default React.memo(GridContainer);

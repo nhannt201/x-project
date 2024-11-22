@@ -179,13 +179,25 @@ export function createSelectionGroup(
     isResizable: false,
   };
 
+  const convertNewCompIds = selectedComponents.map((c) => {
+    const newId = uuid();
+    return {
+      ...c,
+      id: newId,
+      layout: {
+        ...c.layout,
+        i: newId,
+      },
+    };
+  });
+
   return {
     id,
     type: "group",
     layout: groupLayout,
     name: `Nhóm ${multiSelectedComponents.length} thành phần`,
     data: {
-      data: selectedComponents,
+      data: convertNewCompIds,
       layout: groupLayout,
     },
   };
@@ -198,9 +210,10 @@ export const createUngroupItems = (selectedGroup: ComponentType) => {
   const newX = newGroupLayout.x - oldLayoutGroup.x;
   const newY = newGroupLayout.y - oldLayoutGroup.y;
   return groupedItems.map((i) => {
-    const { id, type, data, layout, name } = i;
+    const { type, data, layout, name } = i;
+    const newId = uuid();
     return {
-      id,
+      id: newId,
       type,
       data,
       name,
@@ -208,6 +221,7 @@ export const createUngroupItems = (selectedGroup: ComponentType) => {
         ...layout,
         x: layout.x + newX,
         y: layout.y + newY,
+        i: newId,
       },
     };
   });
@@ -296,29 +310,6 @@ export function convertReuseList(
     width: r.config.layout.w,
     height: r.config.layout.h,
   }));
-}
-
-export function isColorDark(hexColor: string): boolean {
-  // Loại bỏ ký tự '#' nếu có
-  const color = hexColor.replace("#", "");
-
-  // Chuyển mã màu 3 ký tự thành 6 ký tự nếu cần
-  const hex =
-    color.length === 3
-      ? color
-          .split("")
-          .map((c) => c + c)
-          .join("")
-      : color;
-
-  const r = parseInt(hex.substr(0, 2), 16);
-  const g = parseInt(hex.substr(2, 2), 16);
-  const b = parseInt(hex.substr(4, 2), 16);
-
-  // Tính toán độ sáng (luminance)
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-
-  return luminance < 0.5; // Trả về true nếu màu tối
 }
 
 export function countTotalComponent(items: ComponentType[]): number {
