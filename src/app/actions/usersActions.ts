@@ -21,6 +21,7 @@ import { getPlans } from "@/services/planUpgradeServices";
 import {
   calculateRefund,
   calculateTotalWithRefund,
+  formatVNPrice,
 } from "@/utils/paymentUltils";
 import { createPlanInvoice } from "@/app/actions/paymentActions";
 import { createFeedback } from "@/services/feedbackServices";
@@ -145,10 +146,14 @@ export async function upgradePlanAction(dataEncoded: string) {
     newExpirationDate = now.add(formData.selectedMonths, "month");
   }
 
+  const textUpgrade = !dayjs().isAfter(dayjs(expiration_date))
+    ? "Gia hạn"
+    : "Nâng cấp";
+
   await createPlanInvoice(
     total,
     "out",
-    `Nâng cấp gói ${selectedPlan.name} ${selectedMonths} tháng`,
+    `${textUpgrade} gói ${selectedPlan.name} ${selectedMonths} tháng`,
   );
 
   const startDay = now.toISOString();
@@ -156,16 +161,16 @@ export async function upgradePlanAction(dataEncoded: string) {
 
   await sendEmail({
     to: userInfo.email,
-    subject: `Nâng cấp thành công gói ${selectedPlan.name} ${selectedMonths} tháng - UYU`,
+    subject: `${textUpgrade} thành công gói ${selectedPlan.name} ${selectedMonths} tháng - UYU`,
     content: `<p>Chào bạn,</p>
-<p>Chúng tôi rất vui thông báo rằng bạn đã nâng cấp thành công gói <strong>${selectedPlan.name}</strong>.</p>
+<p>Chúng tôi rất vui thông báo rằng bạn đã ${textUpgrade.toLowerCase()} thành công gói <strong>${selectedPlan.name}</strong>.</p>
 <p>Chi tiết gói dịch vụ của bạn:</p>
 <ul>
-    <li><strong>Số tháng sử dụng:</strong> ${selectedMonths} tháng</li>
+    <li><strong>Số tháng ${textUpgrade.toLowerCase()}:</strong> ${selectedMonths} tháng</li>
     <li><strong>Ngày bắt đầu:</strong> ${dayjs(startDay).format("DD/MM/YYYY")}</li>
     <li><strong>Hạn sử dụng:</strong> ${dayjs(endDay).format("DD/MM/YYYY")}</li>
 </ul>
-<p>Chúng tôi hy vọng bạn sẽ hài lòng với các tính năng của gói <strong>ABC</strong>. Nếu có bất kỳ câu hỏi hoặc vấn đề gì, đừng ngần ngại liên hệ với chúng tôi.</p>
+<p>Chúng tôi hy vọng bạn sẽ hài lòng với các tính năng của gói <strong>${selectedPlan.name}</strong>. Nếu có bất kỳ câu hỏi hoặc vấn đề gì, đừng ngần ngại liên hệ với chúng tôi.</p>
 <p>Trân trọng,</p>
 <p>Đội ngũ phát triển UYU</p>
 `,
@@ -191,6 +196,11 @@ export async function cancelPlanAction() {
   }
 
   const { expiration_date, plan_upgrade, start_plan_date } = userInfo;
+
+  if (plan_upgrade.code === "free") {
+    return;
+  }
+
   const refund = calculateRefund(
     start_plan_date!,
     expiration_date!,
@@ -208,7 +218,7 @@ export async function cancelPlanAction() {
 
   await sendEmail({
     to: userInfo.email,
-    subject: `Hủy gói thành công ${selectedPlan.name} - UYU`,
+    subject: `Hủy gói thành công ${plan_upgrade.name} - UYU`,
     content: `<p>Chào bạn,</p>
 <p>Chúng tôi rất tiếc khi phải thông báo rằng gói <strong>${plan_upgrade.name}</strong> của bạn đã bị hủy thành công.</p>
 <p>Thông tin về việc hủy gói dịch vụ:</p>
@@ -217,7 +227,7 @@ export async function cancelPlanAction() {
     <li><strong>Ngày đăng ký:</strong> ${dayjs(start_plan_date).format("DD/MM/YYYY")}</li>
     <li><strong>Ngày hết hạn:</strong> ${dayjs(expiration_date).format("DD/MM/YYYY")}</li>
     <li><strong>Ngày hủy:</strong> ${dayjs(new Date().toISOString()).format("DD/MM/YYYY")}</li>
-    <li><strong>Số tiền đã hoàn lại:</strong> ${refund} VND</li>
+    <li><strong>Số tiền đã hoàn lại:</strong> ${formatVNPrice(refund)}</li>
 </ul>
 <p>Chúng tôi rất tiếc vì sự bất tiện này và hy vọng sẽ được phục vụ bạn trong tương lai. Nếu có bất kỳ câu hỏi nào hoặc muốn nâng cấp lại gói dịch vụ, đừng ngần ngại liên hệ với chúng tôi.</p>
 <p>Trân trọng,</p>

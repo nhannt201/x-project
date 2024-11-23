@@ -257,3 +257,22 @@ export const validPlanUpgrade = async (user: UserResponseData) => {
     await cancelPlanAction();
   }
 };
+
+// for cronjob
+export async function getUserExpirationPlan() {
+  const params = {
+    fields: ["expiration_date"],
+    populate: {
+      plan_upgrade: true,
+    },
+    filters: {
+      plan_upgrade: {
+        code: {
+          $ne: "free",
+        },
+      },
+    },
+  };
+  const userData = await strapiApi.get(`/users`, { params });
+  // console.log(userData, "userData");
+}
