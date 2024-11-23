@@ -50,7 +50,7 @@ export async function GET(request: Request) {
   const path = url.pathname; // Lấy đường dẫn sau tên miền
 
   // Lấy thông tin project dựa trên subdomain và path
-  const project = await fetchProject(subdomain, isSubdomain, path);
+  const { project } = await fetchProject(subdomain, isSubdomain, path);
   const { page_layouts, default_page } = project;
 
   // Lấy tất cả các đường dẫn từ project và thêm dấu "/" ở đầu

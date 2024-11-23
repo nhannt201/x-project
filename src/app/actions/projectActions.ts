@@ -1,6 +1,7 @@
 "use server";
 import {
   createProject,
+  getProject,
   getProjects,
   updateProject,
 } from "@/services/projectService";
@@ -22,6 +23,7 @@ import { ImageData } from "@/types/strapi";
 import _sum from "lodash/sum";
 import { getTempMediaUrl } from "@/app/actions/mediaActions";
 import { getUserStorage } from "@/app/actions/usersActions";
+import { PlanFeatures } from "@/types/user";
 
 function convertProjectClient(projects: Project[]) {
   if (_isEmpty(projects)) {
@@ -377,4 +379,25 @@ export async function getProjectStorage() {
   const sizeInBytes = Buffer.byteLength(jsonString, "utf8");
   const bytesToKB = sizeInBytes / 1024; // KB
   return bytesToKB + mediaSize;
+}
+
+export async function getProjectPlan(
+  projectDocId: string,
+): Promise<PlanFeatures> {
+  const params = {
+    fields: ["type", "domain", "subdomain"],
+    populate: {
+      users_permissions_user: {
+        fields: ["expiration_date"],
+        populate: {
+          plan_upgrade: {
+            fields: ["features"],
+          },
+        },
+      },
+    },
+  };
+
+  const project = await getProject(projectDocId, params);
+  return project.data.users_permissions_user.plan_upgrade.features;
 }

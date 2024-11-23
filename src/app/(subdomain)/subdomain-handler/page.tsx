@@ -29,7 +29,7 @@ export async function generateMetadata({
     return notFound();
   }
 
-  const project = await fetchProject(subdomain, isSubdomain, path);
+  const { project } = await fetchProject(subdomain, isSubdomain, path);
   const {
     page_layouts,
     default_page,
@@ -128,11 +128,10 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
     notFound();
   }
 
-  const { page_layouts, default_page } = await fetchProject(
-    subdomain,
-    isSubdomain,
-    path,
-  );
+  const {
+    project: { page_layouts, default_page },
+    isNoAds,
+  } = await fetchProject(subdomain, isSubdomain, path);
 
   const getPage = () => {
     if (path === "/") return default_page;
@@ -157,6 +156,7 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
       pageData={pageData}
       pageOptions={pageOptions}
       baseCDNUrl={baseCDNUrl}
+      isNoAds={isNoAds}
     />
   );
 };

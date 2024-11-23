@@ -48,6 +48,7 @@ type PreviewProps = {
   scale: number;
   isMobile: boolean;
   isTablet: boolean;
+  isNoAds: boolean;
 };
 
 const LayoutPublish: React.FC<PreviewProps> = ({
@@ -61,9 +62,9 @@ const LayoutPublish: React.FC<PreviewProps> = ({
   scale,
   isMobile,
   isTablet,
+  isNoAds,
 }) => {
   const { backgroundColor: layoutColor, font: layoutFont } = pageData.config;
-
   const layout = currentComponent.map((comp) => ({
     i: comp.layout.i,
     x: comp.layout.x,
@@ -120,7 +121,7 @@ const LayoutPublish: React.FC<PreviewProps> = ({
         )}
       </div>
 
-      <LayoutPublishFooter pageBgColor={layoutColor} />
+      {!isNoAds && <LayoutPublishFooter pageBgColor={layoutColor} />}
     </>
   );
 };

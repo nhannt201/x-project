@@ -43,7 +43,7 @@ Sitemap: https://${mainDomain}/sitemap.xml
   const path = url.pathname; // Lấy đường dẫn sau tên miền
 
   // Lấy thông tin project dựa trên subdomain và path
-  const project = await fetchProject(subdomain, isSubdomain, path);
+  const { project } = await fetchProject(subdomain, isSubdomain, path);
   const {
     config: { is_show_search_engine },
   } = project;

@@ -27,6 +27,7 @@ type PreviewProps = {
   pageData: Page;
   pageOptions: PageOption[];
   baseCDNUrl: string;
+  isNoAds: boolean;
 };
 
 const LayoutPublishWrapper: React.FC<PreviewProps> = ({
@@ -34,6 +35,7 @@ const LayoutPublishWrapper: React.FC<PreviewProps> = ({
   pageData,
   pageOptions,
   baseCDNUrl,
+  isNoAds = false,
 }) => {
   const setCompState = useCompStateStore((state) => state.setCompState);
 
@@ -105,6 +107,7 @@ const LayoutPublishWrapper: React.FC<PreviewProps> = ({
       isMounted={isMounted}
       isMobile={isMobile}
       isTablet={isTablet}
+      isNoAds={isNoAds}
     />
   );
 };

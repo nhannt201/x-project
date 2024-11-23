@@ -4,13 +4,14 @@ import { getProjects } from "@/services/projectService";
 import _head from "lodash/head";
 import _isEmpty from "lodash/isEmpty";
 import { Project } from "@/types/project";
+import { getProjectPlan } from "@/app/actions/projectActions";
 
 // Hàm chia sẻ để lấy project
 export const fetchProject = async (
   domain: string,
   isSubdomain: boolean,
   path?: string | undefined,
-): Promise<Project> => {
+): Promise<{ project: Project; isNoAds: boolean }> => {
   const params = {
     populate: {
       default_page: {
@@ -69,7 +70,11 @@ export const fetchProject = async (
 
   if (project.default_page === null) return notFound();
 
-  return project;
+  const plan = await getProjectPlan(project.documentId);
+
+  const isNoAds = plan.noAds;
+
+  return { project, isNoAds };
 };
 
 export const determineDomainInfo = (
