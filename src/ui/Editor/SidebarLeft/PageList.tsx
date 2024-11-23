@@ -115,6 +115,8 @@ function PageList() {
   };
 
   const handleConfirmDelete = async () => {
+    if (pageToDelete === null) return;
+
     setMessage({
       shownBackdrop: true,
       backDropMessage: "Đang xóa trang...",
@@ -171,6 +173,8 @@ function PageList() {
 
   // Confirm creating a new page or duplicating a page
   const handleConfirmNewPage = async () => {
+    if (pageToDelete === null) return;
+
     if (newPageName.trim() === "") {
       setMessage({
         shown: true,
@@ -264,7 +268,10 @@ function PageList() {
     );
   }, [pages, searchTerm]);
 
-  const isPageDefaultToDelete = openActionMenuPageId === defaultPage.documentId;
+  const isPageDefaultToDelete =
+    defaultPage !== null
+      ? openActionMenuPageId === defaultPage.documentId
+      : false;
 
   // Hàm xử lý khi người dùng xác nhận chuyển trang
   const handleConfirmNavigation = () => {

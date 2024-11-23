@@ -52,10 +52,9 @@ export async function GET(request: Request) {
   // Lấy thông tin project dựa trên subdomain và path
   const { project } = await fetchProject(subdomain, isSubdomain, path);
   const { page_layouts, default_page } = project;
-
   // Lấy tất cả các đường dẫn từ project và thêm dấu "/" ở đầu
   const paths = page_layouts
-    .filter((p) => p.is_published)
+    .filter((p) => p.is_published && !Boolean(p.config.hideSEO))
     .map((page) => {
       const pagePath = page.config.path.startsWith("/")
         ? page.config.path
@@ -71,7 +70,7 @@ export async function GET(request: Request) {
     .filter(Boolean);
 
   // Thêm trang chủ nếu có default_page
-  if (default_page) {
+  if (default_page && default_page.config.hideSEO === false) {
     paths.push({
       loc: `https://${hostWithoutPort}/`,
       lastmod: default_page.publishedAt

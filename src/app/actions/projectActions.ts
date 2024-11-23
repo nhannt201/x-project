@@ -81,7 +81,9 @@ export async function getProjectsByUser(): Promise<ListProject[]> {
 
 export async function verifyMyProject(docId: string) {
   const projects = await getProjectsByUser();
-  const myProject = projects.find((p) => p.documentId === docId);
+  const myProject = projects.find(
+    (p) => p.documentId === docId && p.documentId !== null,
+  );
   return Boolean(myProject);
 }
 
@@ -284,8 +286,7 @@ export async function saveProjectAction({
       true,
     );
   }
-
-  const publicKey = await getPublicKey();
+  const publicKey = btoa(await getPublicKey());
   const data = encryptData(publicKey, payload);
   await updateProjectAction(projectId, data);
 

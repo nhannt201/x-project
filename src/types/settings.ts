@@ -9,4 +9,5 @@ export interface PageSettings {
   heightDesktop: number;
   heightTablet: number;
   heightMobile: number;
+  hideSEO: boolean;
 }

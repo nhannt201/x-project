@@ -232,45 +232,46 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setField("errors", newErrors);
 
     if (valid) {
-      try {
-        setMessage({ shownBackdrop: true, backDropMessage: "Đang lưu..." });
-        const payload = {
-          name: projectName,
-          subdomain: customSubdomain,
-          domain: customDomain,
-          default_page: defaultPage.value,
-          type: webType,
-          config: {
-            restrict_to_custom_domain: restrictAccess,
-            is_show_search_engine: isPublicWeb,
-            is_show_site_name_in_title: isShowSiteNameInTitle,
-          },
-        };
-        const dataEncoded = encryptData(publicKey, payload);
-        await saveProjectAction({
-          projectId,
-          dataEncoded,
-          projectIndex,
-          fileIcon: faviconTemp.file,
-        });
-        router.refresh();
-        onClose();
-        reset(); // Reset store sau khi lưu thành công
-        setMessage({
-          shown: true,
-          shownBackdrop: false,
-          message: "Đã lưu thông tin cài đặt web thành công!",
-          severity: "success",
-        });
-      } catch {
-        setMessage({
-          shown: true,
-          shownBackdrop: false,
-          message:
-            "Đã có lỗi xảy ra khi lưu thông tin cài đặt web. Vui lòng thử lại sau!",
-          severity: "error",
-        });
-      }
+      // try {
+      setMessage({ shownBackdrop: true, backDropMessage: "Đang lưu..." });
+      const payload = {
+        name: projectName,
+        subdomain: customSubdomain,
+        domain: customDomain,
+        default_page: defaultPage.value,
+        type: webType,
+        config: {
+          restrict_to_custom_domain: restrictAccess,
+          is_show_search_engine: isPublicWeb,
+          is_show_site_name_in_title: isShowSiteNameInTitle,
+        },
+      };
+      const dataEncoded = encryptData(publicKey, payload);
+      await saveProjectAction({
+        projectId,
+        dataEncoded,
+        projectIndex,
+        fileIcon: faviconTemp.file,
+      });
+      router.refresh();
+      onClose();
+      reset(); // Reset store sau khi lưu thành công
+      setMessage({
+        shown: true,
+        shownBackdrop: false,
+        message: "Đã lưu thông tin cài đặt web thành công!",
+        severity: "success",
+      });
+      // } catch  {
+      //   setMessage({
+      //     shown: true,
+      //     shownBackdrop: false,
+      //     message:
+      //       error +
+      //       "Đã có lỗi xảy ra khi lưu thông tin cài đặt web. Vui lòng thử lại sau!",
+      //     severity: "error",
+      //   });
+      // }
     }
   };
 

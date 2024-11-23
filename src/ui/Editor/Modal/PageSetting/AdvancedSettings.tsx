@@ -78,6 +78,20 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
   return (
     <div className="p-6">
       <div className="grid grid-cols-1 gap-6">
+        <div className="mb-4">
+          <label className="inline-flex items-center">
+            <input
+              type="checkbox"
+              checked={settings.hideSEO ?? false}
+              onChange={(e) => setSettings({ hideSEO: e.target.checked })}
+              className="form-checkbox h-4 w-4 text-blue-600"
+            />
+            <span className="ml-2 text-sm font-medium text-gray-700">
+              Ẩn trang này với các công cụ tìm kiếm
+            </span>
+          </label>
+        </div>
+
         {/* Phông Chữ */}
         <div className="space-y-2">
           <label htmlFor="pageFont" className="block text-gray-700 font-medium">

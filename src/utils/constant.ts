@@ -22,6 +22,7 @@ export const DEFAULT_PAGE_CONFIG: PageSettings = {
   heightDesktop: 1811,
   heightTablet: 1300,
   heightMobile: 960,
+  hideSEO: false,
 };
 
 export const DEFAULT_PROJECT_CONFIG: ProjectConfig = {

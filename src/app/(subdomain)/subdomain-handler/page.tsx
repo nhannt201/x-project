@@ -93,8 +93,8 @@ export async function generateMetadata({
     description: config.description,
     keywords: config.keywords,
     robots: {
-      index: is_show_search_engine,
-      follow: is_show_search_engine,
+      index: config.hideSEO ? !config.hideSEO : is_show_search_engine,
+      follow: config.hideSEO ? !config.hideSEO : is_show_search_engine,
     },
     alternates: {
       canonical: url,
