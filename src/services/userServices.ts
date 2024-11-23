@@ -40,9 +40,7 @@ export const getUserBasics = async (): Promise<UserResponseData | null> => {
     const cachedData = await getKey(key);
     if (cachedData) {
       const user = JSON.parse(cachedData);
-      const userRepo = user as UserResponseData;
-      await validPlanUpgrade(userRepo);
-      return userRepo;
+      return user as UserResponseData;
     }
 
     const params = {
@@ -62,6 +60,7 @@ export const getUserBasics = async (): Promise<UserResponseData | null> => {
         },
       },
     );
+
     const user: UserResponseData = userResponse.data;
     const pickData = _pick(user, [
       "id",
@@ -76,8 +75,6 @@ export const getUserBasics = async (): Promise<UserResponseData | null> => {
       "expiration_date",
       "start_plan_date",
     ]) as UserResponseData;
-
-    await validPlanUpgrade(pickData);
 
     await setKey(key, pickData);
     return pickData;
