@@ -9,7 +9,11 @@ import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { PageSettings } from "@/types/settings";
 import { uploadFileStrapi } from "@/services/uploadService";
 import _isEmpty from "lodash/isEmpty";
-import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
+import {
+  extractCompState,
+  isValidCustomPath,
+  isValidKeywordPath,
+} from "@/utils/layoutUtils";
 import { publishMediaOnPage } from "@/app/actions/mediaActions";
 
 import { Project } from "@/types/project";
@@ -244,6 +248,18 @@ export async function saveComponentsAction(
   }
 
   const data = decryptData(dataEncode) as { data: LayoutResponsive };
+
+  const validateTotalLGComp =
+    Object.keys(extractCompState(data.data.lg)).length >= storage.plan.pages;
+  const validateTotalSMComp =
+    Object.keys(extractCompState(data.data.sm)).length >= storage.plan.pages;
+  const validateTotalXSComp =
+    Object.keys(extractCompState(data.data.xs)).length >= storage.plan.pages;
+  if (validateTotalLGComp || validateTotalSMComp || validateTotalXSComp) {
+    throw new Error(
+      `Bạn đã vượt quá số lượng thành phần có thể lưu. Tham chiếu trang: ${pageId}`,
+    );
+  }
 
   await updatePage(pageId, projectId, data);
 }
