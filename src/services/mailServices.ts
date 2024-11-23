@@ -49,7 +49,7 @@ export async function sendEmailExpiration(
 <ul>
     <li><strong>Tên gói dịch vụ:</strong> ${plan.name}</li>
     <li><strong>Ngày hết hạn:</strong> ${dayjs(expiration_date).format("DD/MM/YYYY")}</li>
-    <li><strong>Số ngày còn lại:</strong> ~7 ngày</li>
+    <li><strong>Số ngày còn lại:</strong> 7 ngày</li>
 </ul>
 
 <p>Để gia hạn dịch vụ, vui lòng nhấn vào liên kết dưới đây:</p>
