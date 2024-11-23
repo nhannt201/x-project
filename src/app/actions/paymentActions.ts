@@ -5,7 +5,7 @@ import {
   updatePaymentOrder,
 } from "@/services/paymentServices";
 import { PaymentInvoice } from "@/types/payment";
-import { generateTransactionCode } from "@/utils/paymentUltils";
+import { formatVNPrice, generateTransactionCode } from "@/utils/paymentUltils";
 import _head from "lodash/head";
 import { getUser, getUserParams } from "@/services/userServices";
 import { StrapiParams } from "@/types/strapi";
@@ -14,14 +14,17 @@ import { execCommand } from "ehoadon-bkav";
 import { CommandDataCreateUpdate } from "ehoadon-bkav/dist/types";
 import ehoadonConfig from "@/utils/ehoadonConfig";
 import _isEmpty from "lodash/isEmpty";
+import { sendEmail } from "@/services/mailServices";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+dayjs.tz.setDefault("Asia/Ho_Chi_Minh");
 
 export async function getInvoice(paymentId: string) {
   try {
-    const isMyInvoice = await checkAccessPayment(paymentId);
-    if (!isMyInvoice) {
-      throw new Error("Bạn không có quyền thực hiện hành động này!");
-    }
-
     const { data } = await findPaymentOrder(paymentId);
     return _head(data) as PaymentInvoice;
   } catch (error) {
@@ -108,6 +111,29 @@ async function createHoaDonBkav(paymentId: string, transactionDate: string) {
   const eHoadonData = JSON.parse(eHoadonResponse.data.Object)[0];
   const { InvoiceGUID: invoiceGUID } = eHoadonData;
   if (documentId) await updatePaymentOrder(documentId, { invoiceGUID });
+
+  await sendEmail({
+    to: email,
+    subject: `Nạp tiền thành công gói dịch vụ trả trước ${formatVNPrice(amount)} - UYU`,
+    content: `<p>Chào bạn,</p>
+<p>Chúng tôi vui mừng thông báo rằng giao dịch nạp tiền vào tài khoản của bạn đã thành công.</p>
+<p>Chi tiết giao dịch:</p>
+<ul>
+    <li><strong>Số tiền nạp:</strong> ${formatVNPrice(amount)}</li>
+    <li><strong>Mã giao dịch:</strong> ${paymentId}</li>
+    <li><strong>Ngày giao dịch:</strong> ${dayjs(transactionDate).format("DD/MM/YYYY")}</li>
+</ul>
+<p>Để xem hóa đơn điện tử của giao dịch, vui lòng nhấn vào đường dẫn dưới đây:</p>
+<p>
+    <a href="https://uyu.vn/einvoice/${paymentId}/view" target="_blank">
+       Xem hóa đơn điện tử tại đây
+    </a>
+</p>
+<p>Chúng tôi xin cảm ơn bạn đã sử dụng dịch vụ. Nếu có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ với chúng tôi.</p>
+<p>Trân trọng,</p>
+<p>Đội ngũ phát triển UYU</p>
+`,
+  });
 }
 
 export async function createInvoiceDefault(amount: number) {
@@ -156,16 +182,12 @@ export async function cancelInvoice(paymentId: string) {
   await updatePaymentOrder(documentId, { isCancelled: true });
 }
 
+// chi cho api call thanh cong.
 export async function paidInvoice(
   documentId: string,
   paymentId: string,
   transactionDate: string,
 ) {
-  const isMyInvoice = await checkAccessPayment(paymentId);
-  if (!isMyInvoice) {
-    throw new Error("Bạn không có quyền thực hiện hành động này!");
-  }
-
   await createHoaDonBkav(paymentId, transactionDate);
   await updatePaymentOrder(documentId, { hasPaid: true });
 }

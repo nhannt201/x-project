@@ -31,6 +31,12 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "img.vietqr.io",
+        port: "",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
         hostname: "randomuser.me",
         port: "",
         pathname: "**",

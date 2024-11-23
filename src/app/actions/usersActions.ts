@@ -27,6 +27,7 @@ import { createFeedback } from "@/services/feedbackServices";
 import { getProjectStorage } from "@/app/actions/projectActions";
 import { DEFAULT_FREE_PLAN } from "@/utils/constant";
 import { decryptData } from "@/utils/rsaServerUtils";
+import { sendEmail } from "@/services/mailServices";
 
 export async function checkUserInfo(): Promise<boolean> {
   const user = await getUserBasics();
@@ -149,10 +150,31 @@ export async function upgradePlanAction(dataEncoded: string) {
     "out",
     `Nâng cấp gói ${selectedPlan.name} ${selectedMonths} tháng`,
   );
+
+  const startDay = now.toISOString();
+  const endDay = newExpirationDate.toISOString();
+
+  await sendEmail({
+    to: userInfo.email,
+    subject: `Nâng cấp thành công gói ${selectedPlan.name} ${selectedMonths} tháng - UYU`,
+    content: `<p>Chào bạn,</p>
+<p>Chúng tôi rất vui thông báo rằng bạn đã nâng cấp thành công gói <strong>${selectedPlan.name}</strong>.</p>
+<p>Chi tiết gói dịch vụ của bạn:</p>
+<ul>
+    <li><strong>Số tháng sử dụng:</strong> ${selectedMonths} tháng</li>
+    <li><strong>Ngày bắt đầu:</strong> ${dayjs(startDay).format("DD/MM/YYYY")}</li>
+    <li><strong>Hạn sử dụng:</strong> ${dayjs(endDay).format("DD/MM/YYYY")}</li>
+</ul>
+<p>Chúng tôi hy vọng bạn sẽ hài lòng với các tính năng của gói <strong>ABC</strong>. Nếu có bất kỳ câu hỏi hoặc vấn đề gì, đừng ngần ngại liên hệ với chúng tôi.</p>
+<p>Trân trọng,</p>
+<p>Đội ngũ phát triển UYU</p>
+`,
+  });
+
   await updateUserPlan(userInfo.id, {
     plan_upgrade: selectedPlan.id,
-    expiration_date: newExpirationDate.toISOString(),
-    start_plan_date: now.toISOString(),
+    expiration_date: endDay,
+    start_plan_date: startDay,
   });
 }
 
@@ -182,6 +204,25 @@ export async function cancelPlanAction() {
     plan_upgrade: selectedPlan.id,
     expiration_date: new Date().toISOString(),
     start_plan_date: new Date().toISOString(),
+  });
+
+  await sendEmail({
+    to: userInfo.email,
+    subject: `Hủy gói thành công ${selectedPlan.name} - UYU`,
+    content: `<p>Chào bạn,</p>
+<p>Chúng tôi rất tiếc khi phải thông báo rằng gói <strong>${plan_upgrade.name}</strong> của bạn đã bị hủy thành công.</p>
+<p>Thông tin về việc hủy gói dịch vụ:</p>
+<ul>
+    <li><strong>Gói dịch vụ:</strong> ${plan_upgrade.name}</li>
+    <li><strong>Ngày đăng ký:</strong> ${dayjs(start_plan_date).format("DD/MM/YYYY")}</li>
+    <li><strong>Ngày hết hạn:</strong> ${dayjs(expiration_date).format("DD/MM/YYYY")}</li>
+    <li><strong>Ngày hủy:</strong> ${dayjs(new Date().toISOString()).format("DD/MM/YYYY")}</li>
+    <li><strong>Số tiền đã hoàn lại:</strong> ${refund} VND</li>
+</ul>
+<p>Chúng tôi rất tiếc vì sự bất tiện này và hy vọng sẽ được phục vụ bạn trong tương lai. Nếu có bất kỳ câu hỏi nào hoặc muốn nâng cấp lại gói dịch vụ, đừng ngần ngại liên hệ với chúng tôi.</p>
+<p>Trân trọng,</p>
+<p>Đội ngũ phát triển UYU</p>
+`,
   });
 }
 
