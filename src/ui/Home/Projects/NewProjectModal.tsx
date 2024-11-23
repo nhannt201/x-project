@@ -19,6 +19,8 @@ import { AiOutlineDown } from "react-icons/ai";
 import TemplateSelectionModal from "@/ui/Home/Projects/TemplateSelectModal";
 import { strings } from "@/ui/Home/Projects/strings";
 import { Template } from "@/types/template";
+import { useUserContext } from "@/contexts/UserContext";
+import { encryptData } from "@/utils/rsaClientUtils";
 
 interface NewProjectModalProps {
   isOpen: boolean;
@@ -50,6 +52,8 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
     isLoading: false,
     websiteType: "website",
   });
+
+  const { publicKey } = useUserContext();
 
   const [isTemplateModalOpen, setIsTemplateModalOpen] =
     useState<boolean>(false);
@@ -221,13 +225,14 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
     }
 
     try {
+      const data = encryptData(publicKey, {
+        name,
+        subdomain: slug,
+        type: websiteType,
+        // templateId: selectedTemplate ? selectedTemplate.id : null,
+      });
       const { data: { projectId, pageId } = {}, status } =
-        await createProjectAction({
-          name,
-          subdomain: slug,
-          type: websiteType,
-          // templateId: selectedTemplate ? selectedTemplate.id : null,
-        });
+        await createProjectAction(data);
       if (!status) {
         setField("isLoading", false);
       }

@@ -26,6 +26,7 @@ import { createPlanInvoice } from "@/app/actions/paymentActions";
 import { createFeedback } from "@/services/feedbackServices";
 import { getProjectStorage } from "@/app/actions/projectActions";
 import { DEFAULT_FREE_PLAN } from "@/utils/constant";
+import { decryptData } from "@/utils/rsaServerUtils";
 
 export async function checkUserInfo(): Promise<boolean> {
   const user = await getUserBasics();
@@ -95,19 +96,22 @@ export async function getUserInfo(): Promise<UserInfoShared | null> {
   };
 }
 
-export async function updateUserAction(formData: UserInfo) {
+export async function updateUserAction(dataEncoded: string) {
   const userInfo = await getUserInfo();
   if (!userInfo) {
     throw new Error("Người dùng không tồn tại!");
   }
 
+  const formData = decryptData(dataEncoded) as UserInfo;
+
   await updateUserInfo(userInfo.id, formData);
 }
 
-export async function upgradePlanAction(formData: {
-  planCode: string;
-  selectedMonths: number;
-}) {
+export async function upgradePlanAction(dataEncoded: string) {
+  const formData = decryptData(dataEncoded) as {
+    planCode: string;
+    selectedMonths: number;
+  };
   const { planCode, selectedMonths } = formData;
 
   const userInfo = await getUserInfo();

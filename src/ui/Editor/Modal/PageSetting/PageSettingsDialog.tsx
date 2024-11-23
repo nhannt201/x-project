@@ -10,6 +10,8 @@ import { useProjectContext } from "@/contexts/ProjectContext";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { PageSettings } from "@/types/settings";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
+import { useUserContext } from "@/contexts/UserContext";
+import { encryptData } from "@/utils/rsaClientUtils";
 
 // Định nghĩa các tab có thể chọn
 type ActiveTab = "general" | "advanced";
@@ -90,7 +92,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   const { currentPage, dataId, pageOptions } = useProjectContext();
   const { projectId, pageId } = dataId;
   const setMessage = useMessageStore((state) => state.setMessage);
-
+  const { publicKey } = useUserContext();
   const [state, dispatch] = useReducer(reducer, initialState);
   const {
     settings,
@@ -263,12 +265,17 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     dispatch({ type: "SET_IS_SAVING", payload: true });
 
     try {
-      setMessage({ shownBackdrop: true });
+      setMessage({
+        shownBackdrop: true,
+        backDropMessage: "Đang lưu thông tin...",
+      });
+
+      const data = encryptData(publicKey, settings);
       await saveThumbnailAndConfigAction({
         indexId: currentPage.id,
         pageId,
         projectId,
-        settings,
+        data,
         fileList: tempFile,
       });
 

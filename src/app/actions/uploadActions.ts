@@ -8,6 +8,7 @@ import {
 } from "@/services/uploadService";
 import { getUserBasics } from "@/services/userServices";
 import { getUserStorage } from "@/app/actions/usersActions";
+import { decryptData } from "@/utils/rsaServerUtils";
 
 export const uploadFiles = async (
   files: File[], // Mảng các tệp cần tải lên
@@ -28,11 +29,7 @@ export const uploadFiles = async (
 
 export const updateMediaInfo = async (
   fileId: number,
-  newFileData: {
-    name?: string;
-    alternativeText?: string;
-    caption?: string;
-  },
+  dataEncoded: string,
 ): Promise<void> => {
   const user = await getUserBasics();
   if (!user) return;
@@ -41,6 +38,12 @@ export const updateMediaInfo = async (
   if (storage.isMaxStorage) {
     throw new Error("Bạn đã đạt đến giới hạn lưu trữ!");
   }
+
+  const newFileData = decryptData(dataEncoded) as {
+    name?: string;
+    alternativeText?: string;
+    caption?: string;
+  };
 
   await updateFileInfo(fileId, newFileData);
 };

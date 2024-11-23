@@ -4,9 +4,14 @@ import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { updateUserAction } from "@/app/actions/usersActions";
 import { AccountParams, UserInfo } from "@/types/user";
+import { useUserContext } from "@/contexts/UserContext";
+import { encryptData } from "@/utils/rsaClientUtils";
+import { useMessageStore } from "@/stores/useMessageStore";
 
 function AccountPageUI({ accountConfig }: { accountConfig: AccountParams }) {
   const router = useRouter();
+  const { publicKey } = useUserContext();
+  const setMessage = useMessageStore((state) => state.setMessage);
   const searchParams = useSearchParams();
   const { email, user_info } = accountConfig;
   const defaultData: UserInfo = {
@@ -89,11 +94,21 @@ function AccountPageUI({ accountConfig }: { accountConfig: AccountParams }) {
 
     setIsLoading(true);
     setSuccessMessage("");
-
+    setMessage({
+      shownBackdrop: true,
+      backDropMessage: "Đang lưu thông tin...",
+    });
     try {
-      await updateUserAction(formData);
+      const data = encryptData(publicKey, formData);
+      await updateUserAction(data);
       setSuccessMessage("Lưu thông tin thành công!");
       router.refresh();
+      setMessage({
+        shownBackdrop: false,
+        shown: true,
+        message: "Đã lưu thông tin thành công!",
+        severity: "success",
+      });
       const nextAction = searchParams.get("nextAction");
       if (nextAction === "payment") {
         setTimeout(() => {
@@ -106,7 +121,13 @@ function AccountPageUI({ accountConfig }: { accountConfig: AccountParams }) {
       }
     } catch (error) {
       console.error(error);
-      // Xử lý lỗi nếu cần
+      setMessage({
+        shownBackdrop: false,
+        shown: true,
+        message:
+          "Có lỗi xảy ra, không thể lưu thông tin. Vui lòng thử lại sau.",
+        severity: "error",
+      });
     } finally {
       setIsLoading(false);
     }

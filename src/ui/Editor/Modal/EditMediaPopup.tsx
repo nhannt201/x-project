@@ -5,6 +5,8 @@ import { useMessageStore } from "@/stores/useMessageStore";
 import { useRouter } from "next/navigation";
 import { updateFilePublicStatus } from "@/app/actions/mediaActions";
 import { deleteMedia, updateMediaInfo } from "@/app/actions/uploadActions";
+import { useUserContext } from "@/contexts/UserContext";
+import { encryptData } from "@/utils/rsaClientUtils";
 
 interface EditMediaPopupProps {
   media: MediaType;
@@ -23,6 +25,8 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
     caption: media.caption || "",
     isPublic: media.isPublic, // Thêm trường này
   });
+
+  const { publicKey } = useUserContext();
 
   const setMessage = useMessageStore((state) => state.setMessage);
   const router = useRouter();
@@ -54,11 +58,13 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
         severity: "info",
       });
 
-      await updateMediaInfo(media.id, {
+      const data = encryptData(publicKey, {
         name: editData.name,
         alternativeText: editData.alternativeText,
         caption: editData.caption,
       });
+
+      await updateMediaInfo(media.id, data);
 
       await updateFilePublicStatus(media, editData.isPublic);
 

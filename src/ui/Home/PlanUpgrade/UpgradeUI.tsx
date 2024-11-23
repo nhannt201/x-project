@@ -29,6 +29,7 @@ import { useUserContext } from "@/contexts/UserContext";
 
 import _uniqWith from "lodash/uniqWith";
 import _isEqual from "lodash/isEqual";
+import { encryptData } from "@/utils/rsaClientUtils";
 
 dayjs.extend(customParseFormat);
 dayjs.locale("vi");
@@ -59,6 +60,7 @@ function UpgradeUI({
     plan,
     expiration_date: expirationDate,
     start_plan_date: startDate,
+    publicKey,
   } = useUserContext();
   const setMessage = useMessageStore((state) => state.setMessage);
 
@@ -197,10 +199,11 @@ function UpgradeUI({
     }
 
     if (selectedPackage.documentId) {
-      await upgradePlanAction({
+      const data = encryptData(publicKey, {
         planCode: selectedPackage.code,
         selectedMonths,
       });
+      await upgradePlanAction(data);
       router.refresh();
     }
 

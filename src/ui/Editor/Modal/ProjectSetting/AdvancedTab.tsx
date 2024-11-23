@@ -1,5 +1,3 @@
-// components/ProjectSettingsModal/AdvancedTab.tsx
-
 import React from "react";
 import { FiAlertCircle, FiCheckCircle } from "react-icons/fi";
 import DNSInstructions from "./DNSInstructions";

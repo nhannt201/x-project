@@ -10,7 +10,9 @@ import useProjectSettingsStore from "@/stores/useProjectSettingsStore"; // Impor
 import { saveProjectAction } from "@/app/actions/projectActions";
 import { isValidDomain, isValidSubdomain } from "@/utils/projectUltils";
 import { useMessageStore } from "@/stores/useMessageStore";
-import debounce from "lodash/debounce"; // Import debounce từ lodash
+import debounce from "lodash/debounce";
+import { useUserContext } from "@/contexts/UserContext";
+import { encryptData } from "@/utils/rsaClientUtils"; // Import debounce từ lodash
 
 interface ProjectSettingsModalProps {
   onClose: () => void;
@@ -36,7 +38,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
 }) => {
   const { projectId } = useParams<{ projectId: string }>();
   const router = useRouter();
-
+  const { publicKey } = useUserContext();
   // Sử dụng store
   const {
     projectName,
@@ -244,9 +246,10 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
             is_show_site_name_in_title: isShowSiteNameInTitle,
           },
         };
+        const dataEncoded = encryptData(publicKey, payload);
         await saveProjectAction({
           projectId,
-          payload,
+          dataEncoded,
           projectIndex,
           fileIcon: faviconTemp.file,
         });

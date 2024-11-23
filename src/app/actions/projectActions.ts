@@ -25,6 +25,9 @@ import { getTempMediaUrl } from "@/app/actions/mediaActions";
 import { getUserStorage } from "@/app/actions/usersActions";
 import { PlanFeatures } from "@/types/user";
 import { getKey, setKey } from "@/lib/redis";
+import { decryptData } from "@/utils/rsaServerUtils";
+import { getPublicKey } from "@/app/actions/rsaActions";
+import { encryptData } from "@/utils/rsaClientUtils";
 
 function convertProjectClient(projects: Project[]) {
   if (_isEmpty(projects)) {
@@ -87,15 +90,13 @@ async function getMyTotalProject() {
   return projects.length;
 }
 
-export async function createProjectAction({
-  name,
-  subdomain,
-  type,
-}: {
-  name: string;
-  subdomain: string;
-  type: string;
-}) {
+export async function createProjectAction(dataEncoded: string) {
+  const data = decryptData(dataEncoded) as {
+    name: string;
+    subdomain: string;
+    type: string;
+  };
+  const { name, subdomain, type } = data;
   const storage = await getUserStorage();
   const totalProjects = await getMyTotalProject();
 
@@ -173,17 +174,12 @@ export async function updateCoverAction(
   await updateProject(projectId, { cover: imageData.id });
 }
 
-export async function deleteProjectAction(
-  projectId: string,
-  data: {
-    is_deleted?: boolean;
-  },
-) {
+export async function deleteProjectAction(projectId: string) {
   const isMyProject = await verifyMyProject(projectId);
   if (!isMyProject) {
     throw new Error("Bạn không có quyền thực hiện hành động này!");
   }
-  await updateProject(projectId, data);
+  await updateProject(projectId, { is_deleted: true });
 
   return {
     status: true,
@@ -192,13 +188,7 @@ export async function deleteProjectAction(
 
 export async function updateProjectAction(
   projectId: string,
-  data: {
-    name: string;
-    subdomain: string;
-    domain?: string;
-    default_page?: string;
-    config?: ProjectConfig;
-  },
+  dataEncoded: string,
 ) {
   const isMyProject = await verifyMyProject(projectId);
   if (!isMyProject) {
@@ -209,6 +199,14 @@ export async function updateProjectAction(
   if (storage.isMaxStorage) {
     throw new Error("Bạn đã đạt đến giới hạn lưu trữ!");
   }
+
+  const data = decryptData(dataEncoded) as {
+    name: string;
+    subdomain: string;
+    domain?: string;
+    default_page?: string;
+    config?: ProjectConfig;
+  };
 
   if (!isValidSubdomain(data.subdomain)) {
     return {
@@ -240,18 +238,12 @@ export async function updateProjectAction(
 
 export async function saveProjectAction({
   projectId,
-  payload,
+  dataEncoded,
   projectIndex,
   fileIcon = null,
 }: {
   projectId: string;
-  payload: {
-    name: string;
-    subdomain: string;
-    domain?: string;
-    default_page?: string;
-    config?: ProjectConfig;
-  };
+  dataEncoded: string;
   projectIndex: number;
   fileIcon: File | null;
 }) {
@@ -259,6 +251,14 @@ export async function saveProjectAction({
   if (!isMyProject) {
     throw new Error("Bạn không có quyền thực hiện hành động này!");
   }
+
+  const payload = decryptData(dataEncoded) as {
+    name: string;
+    subdomain: string;
+    domain?: string;
+    default_page?: string;
+    config?: ProjectConfig;
+  };
 
   if (!isValidSubdomain(payload.subdomain)) {
     return {
@@ -285,7 +285,10 @@ export async function saveProjectAction({
     );
   }
 
-  await updateProjectAction(projectId, payload);
+  const publicKey = await getPublicKey();
+  const data = encryptData(publicKey, payload);
+  await updateProjectAction(projectId, data);
+
   return {
     status: true,
   };

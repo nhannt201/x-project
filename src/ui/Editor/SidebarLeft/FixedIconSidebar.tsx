@@ -1,3 +1,4 @@
+"use client";
 import React from "react";
 import { FiList } from "react-icons/fi";
 import { BiImage } from "react-icons/bi";

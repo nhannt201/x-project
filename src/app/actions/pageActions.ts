@@ -347,13 +347,13 @@ async function saveThumbnailAction(
 export async function saveThumbnailAndConfigAction({
   fileList,
   indexId,
-  settings,
+  data,
   projectId,
   pageId,
 }: {
   fileList: { file: File; type: "thumbnail" | "avatar" }[];
   indexId: number;
-  settings: PageSettings;
+  data: string;
   projectId: string;
   pageId: string;
 }) {
@@ -375,6 +375,8 @@ export async function saveThumbnailAndConfigAction({
   if (storage.isMaxStorage) {
     throw new Error(`Bạn đã đạt giới hạn lưu trữ. Tham chiếu page: ${pageId}`);
   }
+
+  const settings = decryptData(data) as PageSettings;
 
   if (_isEmpty(fileList)) {
     await savePageConfigAction(pageId, projectId, {

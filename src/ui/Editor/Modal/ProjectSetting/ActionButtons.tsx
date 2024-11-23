@@ -1,5 +1,3 @@
-// components/ProjectSettingsModal/ActionButtons.tsx
-
 import React from "react";
 
 interface ActionButtonsProps {

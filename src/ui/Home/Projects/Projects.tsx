@@ -101,9 +101,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
   const confirmDelete = async () => {
     if (isDeleteModalOpen.projectId) {
       try {
-        await deleteProjectAction(isDeleteModalOpen.projectId, {
-          is_deleted: true,
-        });
+        await deleteProjectAction(isDeleteModalOpen.projectId);
         setIsDeleteModalOpen({ isOpen: false, projectId: null });
         router.refresh();
       } catch (error) {
