@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   FaCog,
   FaExpand,
@@ -22,7 +22,10 @@ import { FiExternalLink } from "react-icons/fi";
 import TooltipButton from "@/ui/Shared/TooltipButton";
 import ModelConfirm from "@/ui/Shared/ModelConfirm";
 import SeoCheckPopup from "@/ui/Editor/Modal/SeoCheckPopup";
-import { useProjectContext } from "@/contexts/ProjectContext";
+import {
+  ProjectContextProps,
+  useProjectContext,
+} from "@/contexts/ProjectContext";
 import { useSEOStore } from "@/stores/useSEOStore";
 import { useCommonState } from "@/stores/useCommonState";
 import PageSettingsDialog from "@/ui/Editor/Modal/PageSetting/PageSettingsDialog";
@@ -34,6 +37,7 @@ import html2canvas from "html2canvas-pro";
 import { jsPDF } from "jspdf";
 import { useUserContext } from "@/contexts/UserContext";
 import { useMessageStore } from "@/stores/useMessageStore";
+import { decryptHook } from "@/utils/clientEncryption";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -156,7 +160,15 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
     activeView,
   ]);
 
-  const { currentDomain } = useProjectContext();
+  const { publicKey } = useUserContext();
+  const { data } = useProjectContext();
+
+  const { currentDomain } = useMemo(() => {
+    return JSON.parse(
+      decryptHook(data as string, publicKey),
+    ) as ProjectContextProps;
+  }, [data, publicKey]);
+
   const dataSEO = useSEOStore((state) => state.dataSEO);
 
   const onSyncClick = () => {

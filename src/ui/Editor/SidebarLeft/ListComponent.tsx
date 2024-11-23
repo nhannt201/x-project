@@ -3,7 +3,10 @@ import { FiChevronDown, FiChevronRight, FiEdit } from "react-icons/fi";
 
 import SearchInput from "@/ui/Shared/SearchInput";
 import { ComponentInitType } from "@/types/layout";
-import { useProjectContext } from "@/contexts/ProjectContext";
+import {
+  ProjectContextProps,
+  useProjectContext,
+} from "@/contexts/ProjectContext";
 import { convertReuseList } from "@/utils/layoutUtils";
 import {
   advancedComponents,
@@ -14,9 +17,17 @@ import EditReuseCompModal from "@/ui/Editor/Modal/EditResueCompModal";
 import { useCommonState } from "@/stores/useCommonState";
 import { useUserContext } from "@/contexts/UserContext";
 import { useMessageStore } from "@/stores/useMessageStore";
+import { decryptHook } from "@/utils/clientEncryption";
 
 function ListComponent() {
-  const { reuseComponents } = useProjectContext();
+  const { publicKey } = useUserContext();
+  const { data } = useProjectContext();
+  const { reuseComponents } = useMemo(() => {
+    return JSON.parse(
+      decryptHook(data as string, publicKey),
+    ) as ProjectContextProps;
+  }, [data, publicKey]);
+
   const [searchQuery, setSearchQuery] = useState("");
 
   const expandedGroups = useCommonState((state) => state.expandedGroups);

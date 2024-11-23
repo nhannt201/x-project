@@ -1,11 +1,16 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { MediaType, PexelsImageFile, PexelsImages } from "@/types/media";
 import { FiCheck, FiPlay } from "react-icons/fi";
 import { useMessageStore } from "@/stores/useMessageStore";
-import { useProjectContext } from "@/contexts/ProjectContext";
+import {
+  ProjectContextProps,
+  useProjectContext,
+} from "@/contexts/ProjectContext";
 import { getPexelsImages, getPexelsCurated } from "@/services/pexelsServices";
 import SearchInput from "@/ui/Shared/SearchInput";
+import { useUserContext } from "@/contexts/UserContext";
+import { decryptHook } from "@/utils/clientEncryption";
 
 interface PopupSelectMediaProps {
   isOpen: boolean;
@@ -20,7 +25,15 @@ const PopupSelectMedia: React.FC<PopupSelectMediaProps> = ({
   mediaType,
   onSelect,
 }) => {
-  const { mediaData } = useProjectContext();
+  const { publicKey } = useUserContext();
+  const { data } = useProjectContext();
+
+  const { mediaData } = useMemo(() => {
+    return JSON.parse(
+      decryptHook(data as string, publicKey),
+    ) as ProjectContextProps;
+  }, [data, publicKey]);
+
   const [internalMediaList, setInternalMediaList] = useState<MediaType[]>([]);
   const [pexelsImages, setPexelsImages] = useState<PexelsImageFile[]>([]);
   const [displayedInternalMedia, setDisplayedInternalMedia] = useState<

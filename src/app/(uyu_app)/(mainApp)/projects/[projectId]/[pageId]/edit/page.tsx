@@ -6,6 +6,9 @@ import { Suspense } from "react";
 import EditorWrapper from "@/ui/Editor/EditorWrapper";
 import { getMyMedia } from "@/app/actions/mediaActions";
 import { getGroupComponent } from "@/app/actions/componentActions";
+import { encryptHook } from "@/utils/clientEncryption";
+import { getPublicKey } from "@/app/actions/rsaActions";
+import { createProjectValues } from "@/utils/createProjectValues";
 
 export const experimental_ppr = true;
 
@@ -37,14 +40,20 @@ async function Editor({
 
   const reuseComponents = await getGroupComponent();
 
+  const value = createProjectValues(
+    project.data,
+    { projectId, pageId },
+    userMedia,
+    reuseComponents,
+  );
+
+  const publicKey = await getPublicKey();
+
+  const dataEncoded = encryptHook(JSON.stringify(value), btoa(publicKey));
+
   return (
     <Suspense fallback={<EditorPageSkeleton />}>
-      <EditorWrapper
-        projectData={project.data}
-        dataId={{ projectId, pageId }}
-        mediaData={userMedia}
-        reuseComponents={reuseComponents}
-      />
+      <EditorWrapper value={dataEncoded} />
     </Suspense>
   );
 }

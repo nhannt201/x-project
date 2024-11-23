@@ -4,6 +4,7 @@ import React, {
   useRef,
   ChangeEvent,
   useTransition,
+  useMemo,
 } from "react";
 import { FiFile, FiMoreVertical } from "react-icons/fi";
 import { Page } from "@/types/page";
@@ -15,26 +16,41 @@ import {
   duplicatePageAction,
 } from "@/app/actions/pageActions";
 import { deleteAndGetNextItem } from "@/utils/commonUltils";
-import { useProjectContext } from "@/contexts/ProjectContext";
+import {
+  ProjectContextProps,
+  useProjectContext,
+} from "@/contexts/ProjectContext";
 import SearchInput from "@/ui/Shared/SearchInput";
 import { usePageStore } from "@/stores/usePageStore";
 import ConfirmLeavePage from "@/ui/Editor/Modal/ConfirmLeavePage";
 import { FaCopy, FaTrash } from "react-icons/fa";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useUserContext } from "@/contexts/UserContext";
+import { decryptHook } from "@/utils/clientEncryption";
 
 function PageList() {
   const router = useRouter();
   const {
     plan: { features },
+    publicKey,
   } = useUserContext();
-  const { pageList, defaultPage, dataId } = useProjectContext();
+
+  const { data } = useProjectContext();
+
+  // Memoize the decrypted data to prevent unnecessary recalculations
+  const decryptedData = useMemo(() => {
+    return JSON.parse(
+      decryptHook(data as string, publicKey),
+    ) as ProjectContextProps;
+  }, [data, publicKey]);
+
+  const { pageList = [], defaultPage, dataId } = decryptedData;
 
   const setEdited = usePageStore((state) => state.setEdited);
   const isEdited = usePageStore((state) => state.edited);
 
   const [isPending, startTransition] = useTransition();
-  const [pages, setPages] = useState<Page[]>(pageList || []);
+  const [pages, setPages] = useState<Page[]>(pageList);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [openDialog, setOpenDialog] = useState<boolean>(false);
   const [pageToDelete, setPageToDelete] = useState<Page | null>(null);
@@ -57,9 +73,13 @@ function PageList() {
 
   const actionMenuRef = useRef<HTMLDivElement | null>(null);
 
+  // Update pages only when pageList changes and is different from current pages
   useEffect(() => {
-    if (pageList) setPages(pageList);
-  }, [pageList]);
+    // Simple reference equality check; adjust if deep comparison is needed
+    if (pageList && pageList !== pages) {
+      setPages(pageList);
+    }
+  }, [pageList, pages]);
 
   const { projectId, pageId } = dataId;
 
@@ -234,14 +254,15 @@ function PageList() {
   };
 
   // Filter pages based on search term
-  const filteredPages = filter(
-    pages,
-    (page) =>
-      page.config.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (page.config.keywords ?? "")
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase()),
-  );
+  const filteredPages = useMemo(() => {
+    const lowerSearchTerm = searchTerm.toLowerCase();
+    return filter(
+      pages,
+      (page) =>
+        page.config.title.toLowerCase().includes(lowerSearchTerm) ||
+        (page.config.keywords ?? "").toLowerCase().includes(lowerSearchTerm),
+    );
+  }, [pages, searchTerm]);
 
   const isPageDefaultToDelete = openActionMenuPageId === defaultPage.documentId;
 
@@ -307,8 +328,8 @@ function PageList() {
                         e.currentTarget as HTMLElement
                       ).getBoundingClientRect();
                       setActionMenuPosition({
-                        top: buttonRect.top,
-                        left: buttonRect.right + 5, // Slight offset from the button
+                        top: buttonRect.bottom + window.scrollY,
+                        left: buttonRect.left + window.scrollX,
                       });
                     }
                   }}

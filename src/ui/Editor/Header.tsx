@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useEffect, useState } from "react";
+import React, { FC, useCallback, useEffect, useMemo, useState } from "react";
 import {
   FiSave,
   FiEye,
@@ -17,12 +17,17 @@ import { useRouter } from "next/navigation";
 import { publishProjectAction } from "@/app/actions/projectActions";
 import { publishPageAction } from "@/app/actions/pageActions";
 import Tooltip from "@mui/material/Tooltip";
-import { useProjectContext } from "@/contexts/ProjectContext";
+import {
+  ProjectContextProps,
+  useProjectContext,
+} from "@/contexts/ProjectContext";
 import useProjectSettingsStore from "@/stores/useProjectSettingsStore";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useCommonState } from "@/stores/useCommonState";
 import ConfirmLeavePage from "@/ui/Editor/Modal/ConfirmLeavePage";
 import { usePageStore } from "@/stores/usePageStore";
+import { useUserContext } from "@/contexts/UserContext";
+import { decryptHook } from "@/utils/clientEncryption";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -40,7 +45,13 @@ const Header: FC<HeaderProps> = ({
   const router = useRouter();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  const { projectData, dataId, currentPage, pageList } = useProjectContext();
+  const { publicKey } = useUserContext();
+  const { data } = useProjectContext();
+  const { projectData, dataId, currentPage, pageList } = useMemo(() => {
+    return JSON.parse(
+      decryptHook(data as string, publicKey),
+    ) as ProjectContextProps;
+  }, [data, publicKey]);
 
   const initialize = useProjectSettingsStore((state) => state.initialize);
   const setMessage = useMessageStore((state) => state.setMessage);

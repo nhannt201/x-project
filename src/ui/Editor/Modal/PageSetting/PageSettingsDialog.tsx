@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useCallback, useReducer } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useReducer,
+  useMemo,
+} from "react";
 import { useRouter } from "next/navigation";
 import debounce from "lodash/debounce";
 import { saveThumbnailAndConfigAction } from "@/app/actions/pageActions";
@@ -6,12 +12,16 @@ import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
 
 import GeneralSettings from "./GeneralSettings";
 import AdvancedSettings from "./AdvancedSettings";
-import { useProjectContext } from "@/contexts/ProjectContext";
+import {
+  ProjectContextProps,
+  useProjectContext,
+} from "@/contexts/ProjectContext";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { PageSettings } from "@/types/settings";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";
+import { decryptHook } from "@/utils/clientEncryption";
 
 // Định nghĩa các tab có thể chọn
 type ActiveTab = "general" | "advanced";
@@ -89,10 +99,18 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   onClose,
 }) => {
   const router = useRouter();
-  const { currentPage, dataId, pageOptions } = useProjectContext();
+
+  const { publicKey } = useUserContext();
+  const { data } = useProjectContext();
+
+  const { currentPage, dataId, pageOptions } = useMemo(() => {
+    return JSON.parse(
+      decryptHook(data as string, publicKey),
+    ) as ProjectContextProps;
+  }, [data, publicKey]);
+
   const { projectId, pageId } = dataId;
   const setMessage = useMessageStore((state) => state.setMessage);
-  const { publicKey } = useUserContext();
   const [state, dispatch] = useReducer(reducer, initialState);
   const {
     settings,

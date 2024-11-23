@@ -1,9 +1,12 @@
-import React, { useState, useEffect, ChangeEvent } from "react";
+import React, { useState, useEffect, ChangeEvent, useMemo } from "react";
 import Image from "next/image";
 import { FiUpload, FiCheckCircle, FiLock, FiMusic } from "react-icons/fi"; // Thêm FiMusic vào import
 import { MediaType } from "@/types/media";
 import SearchInput from "@/ui/Shared/SearchInput";
-import { useProjectContext } from "@/contexts/ProjectContext";
+import {
+  ProjectContextProps,
+  useProjectContext,
+} from "@/contexts/ProjectContext";
 import { useCommonState } from "@/stores/useCommonState";
 
 import { useUserContext } from "@/contexts/UserContext";
@@ -12,6 +15,7 @@ import { getMediaNameDefault, getMediaType } from "@/utils/commonUltils";
 import Tooltip from "@mui/material/Tooltip";
 import UploadModal from "@/ui/Editor/Modal/UploadModal";
 import EditMediaPopup from "@/ui/Editor/Modal/EditMediaPopup";
+import { decryptHook } from "@/utils/clientEncryption";
 
 const MediaComponent: React.FC = () => {
   const { plan, projectStorage } = useUserContext();
@@ -22,7 +26,15 @@ const MediaComponent: React.FC = () => {
   const [usedStorage, setUsedStorage] = useState<number>(0); // MB
   const totalStorage = plan.features.storage;
   const itemsPerLoad = 8;
-  const { mediaData } = useProjectContext();
+
+  const { publicKey } = useUserContext();
+  const { data } = useProjectContext();
+
+  const { mediaData } = useMemo(() => {
+    return JSON.parse(
+      decryptHook(data as string, publicKey),
+    ) as ProjectContextProps;
+  }, [data, publicKey]);
 
   useEffect(() => {
     const { total_media_sizes, media } = mediaData;

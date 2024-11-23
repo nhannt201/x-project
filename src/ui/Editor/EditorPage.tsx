@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Header from "./Header";
 import FixedIconSidebar from "./SidebarLeft/FixedIconSidebar";
 import Collapsed from "./Collapsed";
@@ -14,7 +14,10 @@ import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/app/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
 import PexelsComponent from "@/ui/Editor/SidebarLeft/PexelsComponent";
-import { useProjectContext } from "@/contexts/ProjectContext";
+import {
+  ProjectContextProps,
+  useProjectContext,
+} from "@/contexts/ProjectContext";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useSEOStore } from "@/stores/useSEOStore";
 import { useCommonState } from "@/stores/useCommonState";
@@ -26,15 +29,32 @@ import ErrorFallback from "@/ui/Shared/ErrorFallback";
 import useComponentsStore from "@/stores/useComponentsStore";
 import { encryptData } from "@/utils/rsaClientUtils";
 import { useUserContext } from "@/contexts/UserContext";
+import { decryptHook } from "@/utils/clientEncryption";
 
 function EditorPage() {
   const gridRef = useRef<HTMLDivElement>(null);
 
   const router = useRouter();
-  const { projectData, dataId, currentPage } = useProjectContext();
-  const { pageId, projectId } = dataId;
 
   const { publicKey } = useUserContext();
+
+  const { data } = useProjectContext();
+
+  const { projectData, dataId, currentPage } = useMemo(() => {
+    return JSON.parse(
+      decryptHook(data as string, publicKey),
+    ) as ProjectContextProps;
+  }, [data, publicKey]);
+
+  const initializeComponents = useComponentsStore(
+    (state) => state.initializeComponents,
+  );
+
+  useEffect(() => {
+    initializeComponents(currentPage.data || {});
+  }, [currentPage.data, initializeComponents]);
+
+  const { pageId, projectId } = dataId;
 
   const isEdited = usePageStore((state) => state.edited);
   const setEdited = usePageStore((state) => state.setEdited);

@@ -44,7 +44,10 @@ import debounce from "lodash.debounce";
 import { v4 as uuid } from "uuid";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import _upperFirst from "lodash/upperFirst";
-import { useProjectContext } from "@/contexts/ProjectContext";
+import {
+  ProjectContextProps,
+  useProjectContext,
+} from "@/contexts/ProjectContext";
 import { useCommonState } from "@/stores/useCommonState";
 
 import dynamic from "next/dynamic";
@@ -57,6 +60,7 @@ import { useRouter } from "next/navigation";
 import useComponentsStore from "@/stores/useComponentsStore";
 import { useShallow } from "zustand/react/shallow";
 import { useUserContext } from "@/contexts/UserContext";
+import { decryptHook } from "@/utils/clientEncryption";
 const ComponentRenderer = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
   {
@@ -80,7 +84,14 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   gridRef,
   isPreview = false,
 }) => {
-  const { currentPage: pageData, pageOptions } = useProjectContext();
+  const { publicKey } = useUserContext();
+  const { data } = useProjectContext();
+
+  const { currentPage: pageData, pageOptions } = useMemo(() => {
+    return JSON.parse(
+      decryptHook(data as string, publicKey),
+    ) as ProjectContextProps;
+  }, [data, publicKey]);
 
   const setActiveView = useActiveViewStore((state) => state.setActiveView);
   const activeView = useActiveViewStore((state) => state.activeView);
