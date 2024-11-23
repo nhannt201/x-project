@@ -530,8 +530,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     if (isPreview) return;
     setIsDragging(false);
     onLayoutChange(layout);
-    console.log(Object.keys(compState).length);
-    console.log(compState);
   }, 50);
 
   const MemoizedComponentRenderer = React.memo(ComponentRenderer);

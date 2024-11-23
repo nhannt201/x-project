@@ -15,6 +15,7 @@ import { publishMediaOnPage } from "@/app/actions/mediaActions";
 import { Project } from "@/types/project";
 import { verifyMyProject } from "@/app/actions/projectActions";
 import { getUserStorage } from "@/app/actions/usersActions";
+import { decryptData } from "@/utils/rsaServerUtils";
 
 export async function duplicatePageAction({
   projectId,
@@ -219,7 +220,7 @@ export async function deletePageAction({
 export async function saveComponentsAction(
   pageId: string,
   projectId: string,
-  data: { data: LayoutResponsive },
+  dataEncode: string,
 ) {
   const isMyPage = await verifyMyPage(projectId, pageId);
   if (!isMyPage) {
@@ -242,8 +243,9 @@ export async function saveComponentsAction(
     );
   }
 
+  const data = decryptData(dataEncode) as { data: LayoutResponsive };
+
   await updatePage(pageId, projectId, data);
-  return { status: true, message: "Đã lưu các components!" };
 }
 
 export async function publishPageAction(

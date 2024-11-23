@@ -14,7 +14,7 @@ import {
 } from "@/utils/projectUltils";
 import isEmpty from "lodash/isEmpty";
 import _isEmpty from "lodash/isEmpty";
-import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
+import { DEFAULT_FREE_PLAN, DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { getUser, getUserBasics, getUserParams } from "@/services/userServices";
 import { updateProjectCover, uploadFileStrapi } from "@/services/uploadService";
 import _truncate from "lodash/truncate";
@@ -24,6 +24,7 @@ import _sum from "lodash/sum";
 import { getTempMediaUrl } from "@/app/actions/mediaActions";
 import { getUserStorage } from "@/app/actions/usersActions";
 import { PlanFeatures } from "@/types/user";
+import { getKey, setKey } from "@/lib/redis";
 
 function convertProjectClient(projects: Project[]) {
   if (_isEmpty(projects)) {
@@ -384,6 +385,12 @@ export async function getProjectStorage() {
 export async function getProjectPlan(
   projectDocId: string,
 ): Promise<PlanFeatures> {
+  const key = `projects:${projectDocId}:plan}`;
+  const cachedData = await getKey(key);
+  if (cachedData) {
+    return JSON.parse(cachedData);
+  }
+
   const params = {
     fields: ["type", "domain", "subdomain"],
     populate: {
@@ -399,5 +406,9 @@ export async function getProjectPlan(
   };
 
   const project = await getProject(projectDocId, params);
-  return project.data.users_permissions_user.plan_upgrade.features;
+
+  const features = project.data?.users_permissions_user?.plan_upgrade?.features;
+  await setKey(key, features);
+
+  return features;
 }

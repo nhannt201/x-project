@@ -12,6 +12,7 @@ export type BaseUserType = {
   projectStorage: number;
   total_media_sizes: number;
   isMaxStorage: boolean;
+  publicKey: string;
 };
 
 export const UserContext = createContext<BaseUserType | undefined>(undefined);

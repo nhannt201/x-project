@@ -143,10 +143,6 @@ const PopupSelectMedia: React.FC<PopupSelectMediaProps> = ({
         }),
       );
 
-      console.log(
-        `Fetched ${fetchedImages.length} images from Pexels for page ${page} and query "${query}"`,
-      );
-
       // Kiểm tra và loại bỏ các ảnh trùng lặp dựa trên id
       setPexelsImages((prevImages) => {
         const existingIds = new Set(prevImages.map((img) => img.id));
@@ -163,10 +159,6 @@ const PopupSelectMedia: React.FC<PopupSelectMediaProps> = ({
           (img) => !prev.some((existingImg) => existingImg.id === img.id),
         ),
       ]);
-
-      console.log(
-        `Total displayed Pexels images: ${displayedPexelsImages.length + fetchedImages.length}`,
-      );
     } catch (error) {
       console.error("Error fetching images from Pexels:", error);
       setMessage({

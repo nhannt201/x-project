@@ -20,25 +20,38 @@ export default function HomeLayoutWrapper({
   children: React.ReactNode;
 }) {
   const setPopup = useCommonState((state) => state.setShowPopup);
+
   const kbToMB = (kb: number): number => kb / 1000;
 
-  const mediaStorageMB = kbToMB(userProfile.total_media_sizes || 0); // Lưu trữ Media (MB)
+  const {
+    total_media_sizes = 0,
+    publicKey,
+    name = "Khách hàng mới",
+    start_plan_date,
+    expiration_date,
+    email = "guest@uyu.vn",
+    balance = 0,
+    plan_upgrade,
+    id: userId = -1,
+  } = userProfile;
+
+  const mediaStorageMB = kbToMB(total_media_sizes); // Lưu trữ Media (MB)
   const projectStorageMB = kbToMB(projectStorage); // Lưu trữ Dự án (MB)
   const usedStorageMB = mediaStorageMB + projectStorageMB; // Tổng đã sử dụng (MB)
 
-  const isMaxStorage =
-    usedStorageMB > userProfile.plan_upgrade.features.storage;
+  const isMaxStorage = usedStorageMB > plan_upgrade.features.storage;
   const defaultUser: BaseUserType = {
-    balance: userProfile.balance ?? 0,
-    plan: userProfile.plan_upgrade ?? DEFAULT_FREE_PLAN,
-    expiration_date: userProfile.expiration_date || new Date().toISOString(),
-    userId: userProfile.id ?? -1,
-    name: userProfile.name ?? "Khách hàng mới",
-    email: userProfile.email ?? "guest@uyu.vn",
-    start_plan_date: userProfile.start_plan_date || new Date().toISOString(),
-    total_media_sizes: userProfile.total_media_sizes || 0,
+    balance,
+    plan: plan_upgrade || DEFAULT_FREE_PLAN,
+    expiration_date: expiration_date || new Date().toISOString(),
+    userId,
+    name,
+    email,
+    start_plan_date: start_plan_date || new Date().toISOString(),
+    total_media_sizes,
     projectStorage,
     isMaxStorage,
+    publicKey,
   };
 
   useEffect(() => {

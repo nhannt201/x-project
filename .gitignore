@@ -44,3 +44,7 @@ token.json
 
 # fonts
 /public/fonts
+
+# rsa skip
+src/keys/private.pem
+src/keys/public.pem

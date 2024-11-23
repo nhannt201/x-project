@@ -144,6 +144,7 @@ export const DEFAULT_FREE_PLAN: PlanUpgradeResponse = {
     componentReuse: false,
     pages: 10,
     seoTools: false, // Không hỗ trợ SEO
+    noAds: false,
   },
 };
 

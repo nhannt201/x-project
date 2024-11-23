@@ -9,4 +9,5 @@ export interface HeaderHomeProps {
   expiration_date: string | null;
   start_plan_date: string | null;
   total_media_sizes: number;
+  publicKey: string;
 }

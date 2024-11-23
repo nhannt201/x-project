@@ -24,6 +24,8 @@ import { usePageStore } from "@/stores/usePageStore";
 import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 import ErrorFallback from "@/ui/Shared/ErrorFallback";
 import useComponentsStore from "@/stores/useComponentsStore";
+import { encryptData } from "@/utils/rsaClientUtils";
+import { useUserContext } from "@/contexts/UserContext";
 
 function EditorPage() {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -31,6 +33,8 @@ function EditorPage() {
   const router = useRouter();
   const { projectData, dataId, currentPage } = useProjectContext();
   const { pageId, projectId } = dataId;
+
+  const { publicKey } = useUserContext();
 
   const isEdited = usePageStore((state) => state.edited);
   const setEdited = usePageStore((state) => state.setEdited);
@@ -125,10 +129,13 @@ function EditorPage() {
         shownBackdrop: true,
         backDropMessage: "Đang lưu bản nháp mới...",
       });
-      await createThumbnail();
-      await saveComponentsAction(pageId, projectId, {
+
+      const data = encryptData(publicKey, {
         data: { lg: lgComponents, sm: smComponents, xs: xsComponents },
       });
+
+      await createThumbnail();
+      await saveComponentsAction(pageId, projectId, data);
       setEdited(false);
       router.refresh();
       setShowMessage({

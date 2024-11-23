@@ -3,6 +3,7 @@ import { getUserBalance, getUserInfo } from "@/app/actions/usersActions";
 import { HeaderHomeProps } from "@/types/header";
 import HomeLayoutWrapper from "@/ui/Home/HomeLayoutWrapper";
 import { getProjectStorage } from "@/app/actions/projectActions";
+import { getPublicKey } from "@/app/actions/rsaActions";
 
 export const metadata: Metadata = {
   title: {
@@ -16,6 +17,7 @@ const fetchUserProfile = async () => {
   "use server";
   const balance = await getUserBalance();
   const userInfo = await getUserInfo();
+  const publicKey = await getPublicKey();
   return {
     id: userInfo?.id,
     balance: balance,
@@ -25,6 +27,7 @@ const fetchUserProfile = async () => {
     expiration_date: userInfo?.expiration_date,
     start_plan_date: userInfo?.start_plan_date,
     total_media_sizes: userInfo?.total_media_sizes,
+    publicKey: btoa(publicKey),
   };
 };
 
