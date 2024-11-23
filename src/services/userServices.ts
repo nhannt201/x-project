@@ -10,6 +10,7 @@ import _pick from "lodash/pick";
 import { getKey, setKey, delAll } from "@/lib/redis";
 import dayjs from "dayjs";
 import { cancelPlanAction } from "@/app/actions/usersActions";
+import { sendEmailExpiration } from "@/services/mailServices";
 
 interface ErrorResponse {
   status: number;
@@ -259,9 +260,9 @@ export const validPlanUpgrade = async (user: UserResponseData) => {
 };
 
 // for cronjob
-export async function getUserExpirationPlan() {
+export async function cronUserExpirationPlan() {
   const params = {
-    fields: ["expiration_date"],
+    fields: ["expiration_date", "email"],
     populate: {
       plan_upgrade: true,
     },
@@ -273,6 +274,24 @@ export async function getUserExpirationPlan() {
       },
     },
   };
-  const userData = await strapiApi.get(`/users`, { params });
-  // console.log(userData, "userData");
+  const userRepo = await strapiApi.get(`/users`, { params });
+  const userData = userRepo.data as UserResponseData[];
+
+  const filteredData = userData.filter((u) => u.expiration_date !== null);
+  try {
+    console.log("Đang tiến hành kiểm tra các gói nâng cấp sắp hết hạn...");
+    const emailPromises = filteredData.map((item) =>
+      sendEmailExpiration(
+        item.email,
+        item.expiration_date as string,
+        item.plan_upgrade,
+      ),
+    );
+    await Promise.all(emailPromises);
+    console.log(
+      "Quá trình kiểm tra hoàn tất. Cron đã chuyển về trạng thái ngủ cho đến ngày tiếp theo.",
+    );
+  } catch (error) {
+    console.log("Lỗi khi gửi email:", error);
+  }
 }
