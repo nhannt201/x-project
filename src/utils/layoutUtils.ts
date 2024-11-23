@@ -1,4 +1,5 @@
 import {
+  ComponentData,
   ComponentInitType,
   ComponentOption,
   ComponentType,
@@ -8,8 +9,12 @@ import {
 import { Layout } from "react-grid-layout";
 import { v4 as uuid } from "uuid";
 import { RxComponent1 } from "react-icons/rx";
-import _sumBy from "lodash/sumBy";
 import _has from "lodash/has";
+import _forEach from "lodash/forEach";
+import _isArray from "lodash/isArray";
+import _isObject from "lodash/isObject";
+import _get from "lodash/get";
+import _cloneDeep from "lodash/cloneDeep";
 
 export const LAYOUT_STEP_SCALE = 10;
 
@@ -239,35 +244,77 @@ export const isGroupItems = (
   return Boolean(comp);
 };
 
-// true là show và false là ẩn comp theo mặc định.
 export function extractCompState(components: ComponentType[]): {
   [id: string]: boolean;
 } {
   const result: { [id: string]: boolean } = {};
+  const processedIds = new Set<string>();
 
   function traverse(currentComponents: ComponentType[]) {
-    for (const component of currentComponents) {
+    _forEach(currentComponents, (component) => {
       const { id, data } = component;
 
-      if (data && typeof data === "object") {
-        if ("hiddenByDefault" in data) {
+      if (!id) return; // Bỏ qua nếu không có id
+
+      // Kiểm tra nếu id đã được xử lý thì bỏ qua
+      if (processedIds.has(id)) {
+        return;
+      }
+
+      // Đánh dấu id đã được xử lý
+      processedIds.add(id);
+
+      if (_isObject(data)) {
+        if (_has(data, "hiddenByDefault")) {
           result[id] = !Boolean(data.hiddenByDefault);
         } else {
           result[id] = true;
         }
 
-        if (Array.isArray((data as GroupItemData).data)) {
-          traverse((data as GroupItemData).data);
+        if (_isArray(_get(data, "data"))) {
+          traverse(_get(data, "data") as ComponentType[]);
         }
       } else {
         result[id] = true;
       }
-    }
+    });
   }
 
   traverse(components);
 
   return result;
+}
+
+function isGroupItemData(data: ComponentData): data is GroupItemData {
+  return (data as GroupItemData).data !== undefined;
+}
+export function renewCompIds(data: ComponentData): ComponentData {
+  if (isGroupItemData(data)) {
+    const newData = _cloneDeep(data);
+
+    function updateComponentIds(comp: ComponentType): void {
+      // Tạo id mới
+      const newId = uuid();
+      comp.id = newId;
+      comp.layout.i = newId;
+
+      if (comp.name) {
+        comp.name = `Bản sao của ${comp.name}`;
+      }
+
+      if (comp.type === "group" && isGroupItemData(comp.data)) {
+        comp.data.data.forEach((child) => updateComponentIds(child));
+      }
+    }
+
+    newData.data.forEach((component) => updateComponentIds(component));
+
+    newData.layout.i = uuid();
+
+    return newData;
+  } else {
+    return data;
+  }
 }
 
 export function convertComponentOptions(
@@ -310,26 +357,4 @@ export function convertReuseList(
     width: r.config.layout.w,
     height: r.config.layout.h,
   }));
-}
-
-export function countTotalComponent(items: ComponentType[]): number {
-  return _sumBy(items, (item) => {
-    let count = 0;
-
-    // Kiểm tra nếu đối tượng có thuộc tính 'type'
-    if (_has(item, "type") && item.type !== undefined) {
-      count++;
-    }
-
-    // Kiểm tra nếu đối tượng có mảng con 'data.data' để đệ quy
-    if (
-      _has(item, "data") &&
-      item.data &&
-      Array.isArray((item.data as GroupItemData).data)
-    ) {
-      count += countTotalComponent((item.data as GroupItemData).data);
-    }
-
-    return count;
-  });
 }

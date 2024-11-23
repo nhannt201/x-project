@@ -46,6 +46,7 @@ export type PlanFeatures = {
   pages: number;
   seoTools: boolean;
   exportMedia: boolean;
+  noAds: boolean;
 };
 
 export interface UserInfo {

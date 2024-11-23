@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { saveReport } from "@/app/actions/firebaseActions";
 
 interface ReportModalProps {
   onClose: () => void;
@@ -15,11 +16,9 @@ const ReportModal: React.FC<ReportModalProps> = ({ onClose }) => {
     }
   }, []);
 
-  const handleReport = () => {
+  const handleReport = async () => {
     if (reason.trim()) {
-      // Thay thế console.log bằng API hoặc xử lý báo cáo thực tế
-      console.log("Lý do báo cáo:", reason);
-      console.log("URL trang hiện tại:", currentURL);
+      await saveReport({ reason, url: currentURL });
       setSubmitted(true);
     } else {
       alert("Vui lòng nhập lý do báo cáo.");
@@ -39,6 +38,7 @@ const ReportModal: React.FC<ReportModalProps> = ({ onClose }) => {
               placeholder="Nhập lý do báo cáo..."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
+              maxLength={3000}
             />
             <div className="flex justify-end space-x-2">
               <button

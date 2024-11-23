@@ -46,6 +46,7 @@ const featuresList: Array<{ name: string; key: keyof PlanFeatures }> = [
   { name: "Tái sử dụng component", key: "componentReuse" },
   { name: "Số trang", key: "pages" },
   { name: "Công cụ hỗ trợ SEO", key: "seoTools" },
+  { name: "Không quảng cáo", key: "noAds" },
 ];
 
 function UpgradeUI({

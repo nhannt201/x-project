@@ -10,7 +10,6 @@ import { ComponentInitType, ComponentType } from "@/types/layout";
 import {
   convertComponentOptions,
   convertLayouts,
-  countTotalComponent,
   createSelectionGroup,
   createUngroupItems,
   extractCompState,
@@ -18,6 +17,7 @@ import {
   isGroupItems,
   isLayoutEqual,
   LAYOUT_STEP_SCALE,
+  renewCompIds,
 } from "@/utils/layoutUtils";
 import useGridSettings from "@/hooks/useGridSettings";
 import "../Styles/gridLayout.css";
@@ -122,14 +122,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     })),
   );
 
-  useEffect(() => {
-    setCompState(extractCompState(components));
-  }, [components, isPreview]);
+  const compState = useMemo(() => extractCompState(components), [components]);
 
-  const totalComponent = useMemo(
-    () => countTotalComponent(components) - 1,
-    [components],
-  );
+  useEffect(() => {
+    setCompState(compState);
+  }, [components, isPreview]);
 
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -273,7 +270,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   };
 
   const onDrop = (layout: Layout[], layoutItem: Layout, _event: DragEvent) => {
-    if (totalComponent >= features.componentLimit) {
+    if (Object.keys(compState).length >= features.componentLimit) {
       setMessage({
         shown: true,
         message: `Bạn đã đạt giới hạn ${features.componentLimit} thành phần trên trang này. Vui lòng nâng cấp lên gói cao hơn để tiếp tục sử dụng!`,
@@ -364,12 +361,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       const componentsToCopy = components.filter((comp) =>
         multiSelectedComponents.includes(comp.id),
       );
-      setCopiedMultiComponent(componentsToCopy.map((comp) => ({ ...comp })));
+      setCopiedMultiComponent(componentsToCopy);
       setPasteCount(0);
     } else if (clickComp != null) {
       const component = components.find((comp) => comp.id === clickComp);
       if (component) {
-        setCopiedComponent({ ...component });
+        setCopiedComponent(component);
         setPasteCount(0); // Reset paste count when copying a new component
       }
       setCopiedMultiComponent(null);
@@ -377,6 +374,16 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleCloseContextMenu();
   };
   const handlePaste = () => {
+    if (Object.keys(compState).length >= features.componentLimit) {
+      setMessage({
+        shown: true,
+        message: `Bạn đã đạt giới hạn ${features.componentLimit} thành phần trên trang này. Vui lòng nâng cấp lên gói cao hơn để tiếp tục sử dụng!`,
+        severity: "warning",
+        duration: 5000,
+      });
+      return;
+    }
+
     if (copiedMultiComponent && copiedMultiComponent.length > 0) {
       const offsetIncrement = 5; // Khoảng cách mỗi lần dán
       const totalOffset = offsetIncrement * (pasteCount + 1);
@@ -393,7 +400,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             y: copiedComp.layout.y + totalOffset,
             i: newId,
           },
-          data: copiedComp.data,
+          data: renewCompIds(copiedComp.data),
         };
       });
 
@@ -433,7 +440,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
           y: newY,
           i: newId,
         },
-        data: copiedComponent.data,
+        data: renewCompIds(copiedComponent.data),
       };
       debouncedUpdateComponents([...components, newComponent]);
       setClickComp(newId);
@@ -523,7 +530,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     if (isPreview) return;
     setIsDragging(false);
     onLayoutChange(layout);
-  }, 100);
+    console.log(Object.keys(compState).length);
+    console.log(compState);
+  }, 50);
 
   const MemoizedComponentRenderer = React.memo(ComponentRenderer);
 

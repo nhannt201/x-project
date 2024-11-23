@@ -254,7 +254,4 @@ export const advancedComponents: ComponentInitType[] = [
   },
 ];
 
-export const advancedTypes = [
-  ...advancedComponents.map((c) => c.type),
-  "group",
-];
+export const advancedTypes = [...advancedComponents.map((c) => c.type)];

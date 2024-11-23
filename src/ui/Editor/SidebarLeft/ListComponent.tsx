@@ -39,7 +39,10 @@ function ListComponent() {
     event: React.DragEvent<HTMLLIElement>,
     component: ComponentInitType,
   ) => {
-    if (!isAdvancedFeature && advancedTypes.includes(component.type)) {
+    if (
+      !isAdvancedFeature &&
+      (advancedTypes.includes(component.type) || component.type === "group")
+    ) {
       setMessage({
         shown: true,
         message:
