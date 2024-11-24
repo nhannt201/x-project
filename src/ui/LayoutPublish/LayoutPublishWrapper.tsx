@@ -18,13 +18,15 @@ import {
 } from "@/utils/constant";
 import useWindowSize from "@/hooks/useWindowSize";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import { PageSettings } from "@/types/settings";
+import { decryptHook, encryptHook } from "@/utils/clientEncryption";
 
 const DEFAULT_SM_WIDTH_DETECT = 1024;
 const DEFAULT_XS_WIDTH_DETECT = 600;
 
 type PreviewProps = {
-  components: LayoutResponsive;
-  pageData: Page;
+  components: string;
+  config: PageSettings;
   pageOptions: PageOption[];
   baseCDNUrl: string;
   isNoAds: boolean;
@@ -32,7 +34,7 @@ type PreviewProps = {
 
 const LayoutPublishWrapper: React.FC<PreviewProps> = ({
   components,
-  pageData,
+  config,
   pageOptions,
   baseCDNUrl,
   isNoAds = false,
@@ -43,7 +45,7 @@ const LayoutPublishWrapper: React.FC<PreviewProps> = ({
     heightDesktop = DEFAULT_PAGE_CONFIG.heightDesktop,
     heightTablet = DEFAULT_PAGE_CONFIG.heightTablet,
     heightMobile = DEFAULT_PAGE_CONFIG.heightMobile,
-  } = pageData.config;
+  } = config;
 
   // State để xác định khi nào component đã mount
   const [isMounted, setIsMounted] = useState(false);
@@ -80,7 +82,11 @@ const LayoutPublishWrapper: React.FC<PreviewProps> = ({
 
   const deviceType = isMobile ? "xs" : isTablet ? "sm" : "lg";
 
-  const currentComponent = components[deviceType] || [];
+  const mainComp = JSON.parse(
+    decryptHook(components, "public_domain"),
+  ) as LayoutResponsive;
+
+  const currentComponent = mainComp[deviceType] || [];
 
   useEffect(() => {
     setCompState(extractCompState(currentComponent));
@@ -95,15 +101,20 @@ const LayoutPublishWrapper: React.FC<PreviewProps> = ({
   // Tính toán tỉ lệ scale dựa trên windowWidth và zoomLevel
   const scale = (windowWidth / layoutWidthByDevice) * zoomLevel;
 
+  const currentComponentEncode = encryptHook(
+    JSON.stringify(currentComponent),
+    "encode_page",
+  );
+
   return (
     <LayoutPublish
-      pageData={pageData}
+      config={config}
       pageOptions={pageOptions}
       baseCDNUrl={baseCDNUrl}
       scale={scale}
       width={layoutWidthByDevice}
       height={layoutHeight}
-      currentComponent={currentComponent}
+      currentComponent={currentComponentEncode}
       isMounted={isMounted}
       isMobile={isMobile}
       isTablet={isTablet}

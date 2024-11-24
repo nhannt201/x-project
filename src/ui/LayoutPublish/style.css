@@ -2,3 +2,22 @@
     pointer-events: none;
     user-select: none;
 }
+.react-grid-item {
+
+    transition: none;
+}
+
+.react-grid-item img {
+    pointer-events: none;
+    user-select: none;
+}
+
+.react-grid-item > .react-resizable-handle::after {
+    content: none;
+    opacity: 0;
+}
+
+
+.react-resizable-handle {
+    opacity: 0;
+}

@@ -3,16 +3,17 @@
 import React from "react";
 import GridLayout from "react-grid-layout";
 import { ComponentType } from "@/types/layout";
-import { Page, PageOption } from "@/types/page";
-import "react-resizable/css/styles.css";
-import "../Editor/Styles/gridLayout.css";
+import { PageOption } from "@/types/page";
 import "../Editor/Styles/effect.css";
+import "./style.css";
 
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 
 import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
+import { PageSettings } from "@/types/settings";
+import { decryptHook, encryptHook } from "@/utils/clientEncryption";
 
 const LayoutPublishFooter = dynamic(() => import("@/ui/LayoutPublish/Footer"), {
   loading: () => <LoadingFullSize />,
@@ -35,10 +36,10 @@ const LayoutPublishFooter = dynamic(() => import("@/ui/LayoutPublish/Footer"), {
 // );
 
 type PreviewProps = {
-  pageData: Page;
+  config: PageSettings;
   pageOptions: PageOption[];
   baseCDNUrl: string;
-  currentComponent: ComponentType[];
+  currentComponent: string;
   isMounted: boolean;
   height: number;
   width: number;
@@ -49,7 +50,7 @@ type PreviewProps = {
 };
 
 const LayoutPublish: React.FC<PreviewProps> = ({
-  pageData,
+  config,
   pageOptions,
   baseCDNUrl,
   currentComponent,
@@ -61,8 +62,13 @@ const LayoutPublish: React.FC<PreviewProps> = ({
   isTablet,
   isNoAds,
 }) => {
-  const { backgroundColor: layoutColor, font: layoutFont } = pageData.config;
-  const layout = currentComponent.map((comp) => ({
+  const { backgroundColor: layoutColor, font: layoutFont } = config;
+
+  const currentComponentDecode = JSON.parse(
+    decryptHook(currentComponent, "encode_page"),
+  ) as ComponentType[];
+
+  const layout = currentComponentDecode.map((comp) => ({
     i: comp.layout.i,
     x: comp.layout.x,
     y: comp.layout.y,
@@ -102,7 +108,7 @@ const LayoutPublish: React.FC<PreviewProps> = ({
               autoSize={false}
               useCSSTransforms={true}
             >
-              {currentComponent.map((comp) => (
+              {currentComponentDecode.map((comp) => (
                 <div key={comp.id}>
                   <ComponentRenderer
                     component={comp}

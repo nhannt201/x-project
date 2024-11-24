@@ -53,7 +53,7 @@ interface LayoutToolbarProps {
   isPreview: boolean;
 }
 
-const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
+export default function LayoutToolbar({
   onFit,
   onChangeViewType,
   onUndo,
@@ -62,7 +62,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   canRedo,
   activeView,
   isPreview = false,
-}) => {
+}: LayoutToolbarProps) {
   const setShowPopup = useCommonState((state) => state.setShowPopup);
   const isShowPopup = useCommonState((state) => state.isShowPopup);
   const [openConfirm, setOpenConfirm] = useState(false);
@@ -567,6 +567,4 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
       />
     </div>
   );
-};
-
-export default LayoutToolbar;
+}
