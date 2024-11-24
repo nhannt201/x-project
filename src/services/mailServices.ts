@@ -37,6 +37,9 @@ export async function sendEmailExpiration(
     const isExactly7DaysAway =
       dayjs(expiration_date).diff(dayjs(), "day") === 7;
 
+    const isExactly1DaysAway =
+      dayjs(expiration_date).diff(dayjs(), "day") === 1;
+
     if (isExactly7DaysAway) {
       await sendEmail({
         to: email,
@@ -50,6 +53,34 @@ export async function sendEmailExpiration(
     <li><strong>Tên gói dịch vụ:</strong> ${plan.name}</li>
     <li><strong>Ngày hết hạn:</strong> ${dayjs(expiration_date).format("DD/MM/YYYY")}</li>
     <li><strong>Số ngày còn lại:</strong> 7 ngày</li>
+</ul>
+
+<p>Để gia hạn dịch vụ, vui lòng nhấn vào liên kết dưới đây:</p>
+<p>
+    <a href="https://uyu.vn/upgrades">
+        Gia hạn dịch vụ ngay
+    </a>
+</p>
+
+<p>Trân trọng,</p>
+<p>Đội ngũ hỗ trợ của chúng tôi</p>
+`,
+      });
+
+      console.log("Đã gửi email thông báo đến người dùng còn 7 ngày hết hạn!");
+    } else if (isExactly1DaysAway) {
+      await sendEmail({
+        to: email,
+        subject: "Thông báo dịch dụ sắp hết hạn sau 1 ngày nữa - UYU",
+        content: `<p>Chào bạn,</p>
+
+<p>Chúng tôi xin thông báo rằng dịch vụ của bạn sẽ hết hạn sau <strong>1 ngày</strong> nữa. Để đảm bảo tiếp tục sử dụng dịch vụ mà không bị gián đoạn, vui lòng gia hạn trước khi hết hạn.</p>
+
+<p>Thông tin chi tiết về dịch vụ:</p>
+<ul>
+    <li><strong>Tên gói dịch vụ:</strong> ${plan.name}</li>
+    <li><strong>Ngày hết hạn:</strong> ${dayjs(expiration_date).format("DD/MM/YYYY")}</li>
+    <li><strong>Số ngày còn lại:</strong> 1 ngày</li>
 </ul>
 
 <p>Để gia hạn dịch vụ, vui lòng nhấn vào liên kết dưới đây:</p>

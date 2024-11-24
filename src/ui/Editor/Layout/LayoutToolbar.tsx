@@ -38,6 +38,7 @@ import { jsPDF } from "jspdf";
 import { useUserContext } from "@/contexts/UserContext";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { decryptHook } from "@/utils/clientEncryption";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 interface LayoutToolbarProps {
   zoomLevel: number;
@@ -174,20 +175,36 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
   const onSyncClick = () => {
     setSmComponents([...lgComponents]);
     setXsComponents([...lgComponents]);
+    sendGTMEvent({
+      event: "toolbar",
+      value: `clicked_sync_desk_to_mobile_tablet_success`,
+    });
   };
 
   const handleSyncClick = () => {
     setOpenConfirm(true);
+    sendGTMEvent({
+      event: "toolbar",
+      value: `clicked_open_sync_desk_to_mobile_tablet`,
+    });
   };
 
   const handleConfirmSync = () => {
     setOpenConfirm(false);
     onSyncClick();
+    sendGTMEvent({
+      event: "toolbar",
+      value: `clicked_confirm_sync_desk_to_mobile_tablet`,
+    });
   };
 
   const handleOpenSetting = () => {
     setOpenSettings(true);
     setShowPopup(true);
+    sendGTMEvent({
+      event: "toolbar",
+      value: `clicked_open_edit_page`,
+    });
   };
 
   const exportPDF = () => {
@@ -217,6 +234,11 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
 
         // Lưu file PDF
         pdf.save("exported-page.pdf");
+
+        sendGTMEvent({
+          event: "toolbar",
+          value: `clicked_export_pdf`,
+        });
       });
     }
   };
@@ -236,6 +258,11 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
         link.href = imgData;
         link.download = "exported-page.png";
         link.click();
+
+        sendGTMEvent({
+          event: "toolbar",
+          value: `clicked_export_png`,
+        });
       });
     }
   };
@@ -406,10 +433,18 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                   severity: "warning",
                   duration: 4000,
                 });
+                sendGTMEvent({
+                  event: "toolbar",
+                  value: `clicked_open_seo_check_on_free`,
+                });
                 return;
               }
               setOpenSEO(true);
               setShowPopup(true);
+              sendGTMEvent({
+                event: "toolbar",
+                value: `clicked_open_seo_check`,
+              });
             }}
             className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
             aria-label="Check SEO"
@@ -472,6 +507,12 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
             rel="noopener noreferrer"
             className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
             aria-label={"Mở trang trong tab mới"}
+            onClick={() => {
+              sendGTMEvent({
+                event: "toolbar",
+                value: `clicked_open_page_new_tab`,
+              });
+            }}
           >
             <FiExternalLink size={16} />
           </Link>

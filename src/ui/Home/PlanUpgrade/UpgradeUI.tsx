@@ -30,6 +30,7 @@ import { useUserContext } from "@/contexts/UserContext";
 import _uniqWith from "lodash/uniqWith";
 import _isEqual from "lodash/isEqual";
 import { encryptData } from "@/utils/rsaClientUtils";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 dayjs.extend(customParseFormat);
 dayjs.locale("vi");
@@ -133,6 +134,10 @@ function UpgradeUI({
     }
     setSelectedPackage(pkg);
     setSelectedMonths(1); // Đặt mặc định là 1 tháng, người dùng có thể chọn thêm
+    sendGTMEvent({
+      event: "btnSelectPackage",
+      value: `clicked_select_package_${pkg.code}`,
+    });
   };
 
   const handleRenewal = () => {
@@ -147,21 +152,37 @@ function UpgradeUI({
     }
     setSelectedPackage(currentPackage);
     setSelectedMonths(1); // Đặt mặc định là 1 tháng, người dùng có thể chọn thêm
+    sendGTMEvent({
+      event: "btnRenewalPackage",
+      value: `clicked_renewal_package_${currentPackage.code}`,
+    });
   };
 
   // Sửa hàm handleCancelPackageClick để mở modal xác nhận
   const handleCancelPackageClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     setIsConfirmOpen(true);
+    sendGTMEvent({
+      event: "btnCancelPackage",
+      value: `clicked_open_cancel_package`,
+    });
   };
 
   const confirmCancelPackage = async () => {
     setIsConfirmOpen(false);
     await handleCancelPackage(false);
+    sendGTMEvent({
+      event: "btnCancelPackage",
+      value: `clicked_confirm_cancel_package`,
+    });
   };
 
   const closeConfirmModal = () => {
     setIsConfirmOpen(false);
+    sendGTMEvent({
+      event: "btnCancelPackage",
+      value: `clicked_close_cancel_package`,
+    });
   };
 
   const handleCancelPackage = async (isAutoCancel: boolean = false) => {
@@ -170,6 +191,12 @@ function UpgradeUI({
     const refund = calculateRefund(startDate!, expirationDate!, currentPackage);
 
     await cancelPlanAction();
+
+    sendGTMEvent({
+      event: "btnCancelPackage",
+      value: `cancel_package_${currentPackage.code}_success`,
+    });
+
     router.refresh();
 
     if (!isAutoCancel) {
@@ -204,6 +231,11 @@ function UpgradeUI({
         selectedMonths,
       });
       await upgradePlanAction(data);
+      sendGTMEvent({
+        event: "btnUpgradePackage",
+        value: `clicked_upgrade_package_${selectedPackage.code}_success`,
+      });
+
       router.refresh();
     }
 

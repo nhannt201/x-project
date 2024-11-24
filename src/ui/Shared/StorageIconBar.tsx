@@ -2,6 +2,7 @@ import { FaDatabase, FaTimes } from "react-icons/fa";
 import Tooltip from "@mui/material/Tooltip";
 import React, { useEffect, useRef, useState } from "react";
 import { useUserContext } from "@/contexts/UserContext";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 export default function StorageIconBar() {
   const { plan, projectStorage, total_media_sizes } = useUserContext();
@@ -36,11 +37,19 @@ export default function StorageIconBar() {
 
   const togglePopup = () => {
     setIsOpen((prev) => !prev);
+    sendGTMEvent({
+      event: "btnSidebarRightStorage",
+      value: isOpen ? "open_storage" : "close_storage",
+    });
   };
 
   const handleClickOutside = (event: MouseEvent) => {
     if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
       setIsOpen(false);
+      sendGTMEvent({
+        event: "btnSidebarRightStorage",
+        value: "close_storage_outside",
+      });
     }
   };
 

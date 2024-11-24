@@ -20,7 +20,8 @@ import Link from "next/link";
 import _isEmpty from "lodash/isEmpty";
 import useLocalStorage from "@/hooks/useLocalStorage";
 import { useUserContext } from "@/contexts/UserContext";
-import { useMessageStore } from "@/stores/useMessageStore"; // Import custom hook
+import { useMessageStore } from "@/stores/useMessageStore";
+import { sendGTMEvent } from "@next/third-parties/google"; // Import custom hook
 
 interface ProjectsProps {
   data: ListProject[];
@@ -103,6 +104,10 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
       try {
         await deleteProjectAction(isDeleteModalOpen.projectId);
         setIsDeleteModalOpen({ isOpen: false, projectId: null });
+        sendGTMEvent({
+          event: "btnDeleteProjectWeb",
+          value: `clicked_delete_project_${isDeleteModalOpen.projectId}`,
+        });
         router.refresh();
       } catch (error) {
         console.error("Error deleting project:", error);
@@ -208,7 +213,13 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
               <div className="relative" ref={filterMenuRef}>
                 <button
                   className="flex items-center h-10 px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  onClick={() => setIsFilterMenuOpen(!isFilterMenuOpen)}
+                  onClick={() => {
+                    setIsFilterMenuOpen(!isFilterMenuOpen);
+                    sendGTMEvent({
+                      event: "btnFilterMenu",
+                      value: `clicked_project_filter`,
+                    });
+                  }}
                 >
                   Lọc
                   <FaChevronDown className="ml-2" />
@@ -265,7 +276,13 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
               <div className="relative" ref={sortMenuRef}>
                 <button
                   className="flex items-center h-10 px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  onClick={() => setIsSortMenuOpen(!isSortMenuOpen)}
+                  onClick={() => {
+                    setIsSortMenuOpen(!isSortMenuOpen);
+                    sendGTMEvent({
+                      event: "btnSortMenu",
+                      value: `clicked_project_sort`,
+                    });
+                  }}
                 >
                   Sắp xếp
                   <FaChevronDown className="ml-2" />
@@ -357,7 +374,13 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
               </p>
               <button
                 className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                onClick={() => setIsModalOpen(true)}
+                onClick={() => {
+                  setIsModalOpen(true);
+                  sendGTMEvent({
+                    event: "btnCreateNewWebsite",
+                    value: "clicked_create_project",
+                  });
+                }}
               >
                 <FaPlus className="mr-2" />
                 Tạo trang web mới
@@ -376,6 +399,12 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                     href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
                     className="block flex-1"
                     prefetch
+                    onClick={() => {
+                      sendGTMEvent({
+                        event: "linkOpenWebProject",
+                        value: `clicked_open_project_${project.documentId}`,
+                      });
+                    }}
                   >
                     <Image
                       src={
@@ -402,6 +431,12 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                       <Link
                         href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
                         prefetch
+                        onClick={() => {
+                          sendGTMEvent({
+                            event: "linkOpenWebProject",
+                            value: `clicked_open_project_${project.documentId}`,
+                          });
+                        }}
                       >
                         <h3 className="text-xl font-semibold text-gray-800 w-60 truncate">
                           {project.name}
@@ -447,6 +482,12 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                     href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
                     className="col-span-2 flex items-center space-x-4"
                     prefetch
+                    onClick={() => {
+                      sendGTMEvent({
+                        event: "linkOpenWebProject",
+                        value: `clicked_open_project_${project.documentId}`,
+                      });
+                    }}
                   >
                     <div>
                       <h3 className="text-lg font-semibold text-gray-800 w-96 truncate">
@@ -520,6 +561,10 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
             project={isEditModalOpen.project}
             onSave={() => {
               setIsEditModalOpen({ isOpen: false, project: null });
+              sendGTMEvent({
+                event: "btnSaveEditProjectWeb",
+                value: `clicked_save_project_in_home`,
+              });
               router.refresh();
             }}
           />

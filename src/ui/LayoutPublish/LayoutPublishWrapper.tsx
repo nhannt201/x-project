@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { LayoutResponsive } from "@/types/layout";
 import { Page, PageOption } from "@/types/page";
 import "react-resizable/css/styles.css";
-import "../Editor/Styles/gridLayout.css";
+import "./style.css";
 import "../Editor/Styles/effect.css";
 
 import LayoutPublish from "@/ui/LayoutPublish/LayoutPublish";

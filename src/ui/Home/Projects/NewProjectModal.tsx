@@ -21,6 +21,7 @@ import { strings } from "@/ui/Home/Projects/strings";
 import { Template } from "@/types/template";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 interface NewProjectModalProps {
   isOpen: boolean;
@@ -236,6 +237,11 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
       if (!status) {
         setField("isLoading", false);
       }
+
+      sendGTMEvent({
+        event: "btnCreateWebsite",
+        value: `clicked_create_new_website_on_popup`,
+      });
 
       setState({
         name: "",

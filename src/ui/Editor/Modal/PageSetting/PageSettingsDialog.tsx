@@ -22,6 +22,7 @@ import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";
 import { decryptHook } from "@/utils/clientEncryption";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 // Định nghĩa các tab có thể chọn
 type ActiveTab = "general" | "advanced";
@@ -288,6 +289,11 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         backDropMessage: "Đang lưu thông tin...",
       });
 
+      sendGTMEvent({
+        event: "editPage",
+        value: `clicked_save_page_success`,
+      });
+
       const data = encryptData(publicKey, settings);
       await saveThumbnailAndConfigAction({
         indexId: currentPage.id,
@@ -322,6 +328,10 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   const handleCancel = () => {
     onClose();
     dispatch({ type: "RESET_SETTINGS", payload: DEFAULT_PAGE_CONFIG });
+    sendGTMEvent({
+      event: "editPage",
+      value: `clicked_close_edit_page`,
+    });
   };
 
   // Xác định xem có thể lưu hay không

@@ -6,6 +6,7 @@ import { LuComponent } from "react-icons/lu";
 import { CgPexels } from "react-icons/cg";
 import Tooltip from "@mui/material/Tooltip";
 import { ActiveEditorTab } from "@/types/editor";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 interface FixedIconSidebarProps {
   onToggleTab: (tab: ActiveEditorTab) => void;
@@ -21,7 +22,13 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
       {/* Page List Button */}
       <Tooltip title="Danh sách trang" placement="right">
         <button
-          onClick={() => onToggleTab("pageList")}
+          onClick={() => {
+            onToggleTab("pageList");
+            sendGTMEvent({
+              event: "btnSidebarLeft",
+              value: `clicked_page_list`,
+            });
+          }}
           className={`p-1.5 rounded ${
             activeTab === "pageList"
               ? "bg-blue-500 text-white"
@@ -36,7 +43,13 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
       {/* Components Button */}
       <Tooltip title="Các thành phần" placement="right">
         <button
-          onClick={() => onToggleTab("components")}
+          onClick={() => {
+            onToggleTab("components");
+            sendGTMEvent({
+              event: "btnSidebarLeft",
+              value: `clicked_components`,
+            });
+          }}
           className={`p-1.5 rounded ${
             activeTab === "components"
               ? "bg-blue-500 text-white"
@@ -50,7 +63,13 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
 
       <Tooltip title="Kho ảnh miễn phí Pexels" placement="right">
         <button
-          onClick={() => onToggleTab("pexels")}
+          onClick={() => {
+            onToggleTab("pexels");
+            sendGTMEvent({
+              event: "btnSidebarLeft",
+              value: `clicked_pexels`,
+            });
+          }}
           className={`p-1.5 rounded ${
             activeTab === "pexels"
               ? "bg-blue-500 text-white"
@@ -64,7 +83,13 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
 
       <Tooltip title="Đa phương tiện" placement="right">
         <button
-          onClick={() => onToggleTab("media")}
+          onClick={() => {
+            onToggleTab("media");
+            sendGTMEvent({
+              event: "btnSidebarLeft",
+              value: `clicked_media`,
+            });
+          }}
           className={`p-1.5 rounded ${
             activeTab === "media"
               ? "bg-blue-500 text-white"

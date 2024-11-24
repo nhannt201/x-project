@@ -4,6 +4,7 @@ import { ComponentInitType } from "@/types/layout";
 import { PexelsImageFile, PexelsImages } from "@/types/media";
 import { getPexelsImages, getPexelsCurated } from "@/services/pexelsServices";
 import SearchInput from "@/ui/Shared/SearchInput";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 const PexelsComponent: React.FC = () => {
   const [images, setImages] = useState<PexelsImageFile[]>([]);
@@ -98,6 +99,12 @@ const PexelsComponent: React.FC = () => {
     component: ComponentInitType,
   ) => {
     const { type, data } = component;
+
+    sendGTMEvent({
+      event: "dragComponent",
+      value: `dragged_type_${type}_on_pexels`,
+    });
+
     event.dataTransfer.setData(
       "componentData",
       JSON.stringify({

@@ -3,19 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  FaProjectDiagram,
-  FaCog,
-  // FaFlask,
-  FaHistory,
-  FaBoxOpen,
-  // FaShoppingCart,
-  // FaChartLine,
-} from "react-icons/fa";
-import {
-  // MdDashboard,
-  MdPayments,
-} from "react-icons/md";
+import { FaProjectDiagram, FaCog, FaHistory, FaBoxOpen } from "react-icons/fa";
+import { MdPayments } from "react-icons/md";
+
+import { sendGTMEvent } from "@next/third-parties/google";
 
 import Tooltip from "@mui/material/Tooltip";
 
@@ -23,21 +14,18 @@ const SidebarLeft: React.FC = () => {
   const pathname = usePathname();
 
   const navItems = [
-    // { name: 'Trang tổng quan', icon: <MdDashboard />, href: '/dashboard', comingSoon: false },
     {
       name: "Dự án web",
       icon: <FaProjectDiagram />,
       href: "/projects",
       comingSoon: false,
     },
-    // { name: 'E-commerce Solutions', icon: <FaShoppingCart />, href: '/ecommerce-solutions', comingSoon: true },
     {
       name: "Nâng cấp dịch vụ",
       icon: <FaBoxOpen />,
       href: "/upgrades",
       comingSoon: false,
     },
-    // { name: 'Phân tích', icon: <FaChartLine />, href: '/analytics', comingSoon: true },
     {
       name: "Lịch sử giao dịch",
       icon: <FaHistory />,
@@ -78,6 +66,9 @@ const SidebarLeft: React.FC = () => {
               }`}
               aria-label={item.name}
               prefetch
+              onClick={() =>
+                sendGTMEvent({ event: "btnSidebarLeftHome", value: item.name })
+              }
             >
               {item.icon}
             </Link>

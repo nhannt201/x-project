@@ -12,7 +12,8 @@ import { isValidDomain, isValidSubdomain } from "@/utils/projectUltils";
 import { useMessageStore } from "@/stores/useMessageStore";
 import debounce from "lodash/debounce";
 import { useUserContext } from "@/contexts/UserContext";
-import { encryptData } from "@/utils/rsaClientUtils"; // Import debounce từ lodash
+import { encryptData } from "@/utils/rsaClientUtils";
+import { sendGTMEvent } from "@next/third-parties/google"; // Import debounce từ lodash
 
 interface ProjectSettingsModalProps {
   onClose: () => void;
@@ -253,6 +254,12 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
         projectIndex,
         fileIcon: faviconTemp.file,
       });
+
+      sendGTMEvent({
+        event: "editProject",
+        value: `clicked_save_project_success`,
+      });
+
       router.refresh();
       onClose();
       reset(); // Reset store sau khi lưu thành công
@@ -375,6 +382,10 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
           onCancel={() => {
             onClose();
             reset(); // Reset store khi hủy
+            sendGTMEvent({
+              event: "editProject",
+              value: `clicked_close_edit_project`,
+            });
           }}
           onSave={handleSave}
           isDisabled={isSaveDisabled}

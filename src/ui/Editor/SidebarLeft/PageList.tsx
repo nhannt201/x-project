@@ -27,6 +27,7 @@ import { FaCopy, FaTrash } from "react-icons/fa";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 function PageList() {
   const router = useRouter();
@@ -103,6 +104,10 @@ function PageList() {
   const addPage = () => {
     setNewPageName("Trang mới");
     setOpenNewPageDialog(true);
+    sendGTMEvent({
+      event: "btnCreateNewPage",
+      value: `clicked_open_create_new_page`,
+    });
   };
 
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -112,6 +117,10 @@ function PageList() {
   const handleDeleteClick = (page: Page) => {
     setPageToDelete(page);
     setOpenDialog(true);
+    sendGTMEvent({
+      event: "btnDeletePage",
+      value: `clicked_open_delete_page`,
+    });
   };
 
   const handleConfirmDelete = async () => {
@@ -123,6 +132,10 @@ function PageList() {
     });
     if (pageToDelete) {
       try {
+        sendGTMEvent({
+          event: "btnDeletePage",
+          value: `clicked_delete_page_success`,
+        });
         await deletePageAction({ projectId, pageId: pageToDelete.documentId });
         const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId);
         // Sử dụng router.replace thay vì router.push để tránh thêm vào history
@@ -154,6 +167,10 @@ function PageList() {
   const handleCancelDelete = () => {
     setPageToDelete(null);
     setOpenDialog(false);
+    sendGTMEvent({
+      event: "btnDeletePage",
+      value: `clicked_close_delete_page`,
+    });
   };
 
   const handleDuplicatePage = (page: Page) => {
@@ -164,8 +181,16 @@ function PageList() {
           "Bạn đã đạt đến giới hạn số lượng trang. Vui lòng nâng cấp lên gói cao hơn để tiếp tục.",
         severity: "warning",
       });
+      sendGTMEvent({
+        event: "btnDuplicatePage",
+        value: `clicked_open_duplicate_page_when_reach_maximum`,
+      });
       return;
     }
+    sendGTMEvent({
+      event: "btnDuplicatePage",
+      value: `clicked_open_duplicate_page`,
+    });
     setPageToDuplicate(page);
     setNewPageName("Bản sao của " + page.config.title);
     setOpenNewPageDialog(true);
@@ -191,6 +216,10 @@ function PageList() {
           "Bạn đã đạt đến giới hạn số lượng trang. Vui lòng nâng cấp lên gói cao hơn để tiếp tục.",
         severity: "warning",
       });
+      sendGTMEvent({
+        event: "btnDuplicatePage",
+        value: `clicked_confirm_duplicate_page_when_reach_maximum`,
+      });
       return;
     }
 
@@ -201,6 +230,10 @@ function PageList() {
       });
 
       try {
+        sendGTMEvent({
+          event: "btnDuplicatePage",
+          value: `clicked_confirm_duplicate_page_success`,
+        });
         const newPage = await duplicatePageAction({
           title: newPageName,
           projectId,

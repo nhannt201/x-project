@@ -28,6 +28,7 @@ import ConfirmLeavePage from "@/ui/Editor/Modal/ConfirmLeavePage";
 import { usePageStore } from "@/stores/usePageStore";
 import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -91,6 +92,10 @@ const Header: FC<HeaderProps> = ({
   const toggleSettings = () => {
     setIsSettingsOpen(!isSettingsOpen);
     setShowPopup(!isSettingsOpen);
+    sendGTMEvent({
+      event: "header_editor",
+      value: `clicked_${isSettingsOpen ? "open" : "close"}_project_setting`,
+    });
   };
 
   const isPublishedPage = Boolean(currentPage?.is_published);
@@ -103,6 +108,10 @@ const Header: FC<HeaderProps> = ({
         switch (event.key) {
           case "s":
             handleSave();
+            sendGTMEvent({
+              event: "header_editor",
+              value: `clicked_ctrl_s_to_save_page`,
+            });
             event.preventDefault();
             break;
           default:
@@ -145,6 +154,10 @@ const Header: FC<HeaderProps> = ({
             action === "publish" ? "Đã xuất bản web!" : "Đã hủy xuất bản web!",
           severity: "success",
         });
+        sendGTMEvent({
+          event: "header_editor",
+          value: `clicked_${action}_web`,
+        });
       } else if (type === "page") {
         await publishPageAction(
           dataId.pageId,
@@ -159,6 +172,10 @@ const Header: FC<HeaderProps> = ({
               ? "Đã xuất bản trang mới nhất!"
               : "Đã hủy xuất bản trang!",
           severity: "success",
+        });
+        sendGTMEvent({
+          event: "header_editor",
+          value: `clicked_${action}_page`,
         });
       }
 
@@ -187,7 +204,6 @@ const Header: FC<HeaderProps> = ({
     });
 
     try {
-      // Giả sử publishPageAction được sử dụng để xuất bản phiên bản mới nhất
       await publishPageAction(dataId.pageId, dataId.projectId, true); // Tham số 'true' để chỉ xuất bản
       setMessage({
         shown: true,
@@ -213,6 +229,10 @@ const Header: FC<HeaderProps> = ({
   // Hàm xử lý cho nút "Xuất bản phiên bản mới nhất"
   const handlePublishButtonClick = async () => {
     if (isDraftPage) {
+      sendGTMEvent({
+        event: "header_editor",
+        value: `clicked_publish_new_version_page`,
+      });
       await handlePublishLatestVersion();
     }
   };
@@ -384,7 +404,13 @@ const Header: FC<HeaderProps> = ({
             {/* Nút Lưu */}
             <Tooltip title="Lưu (Ctrl/Cmd + S)" placement="bottom">
               <button
-                onClick={handleSave}
+                onClick={() => {
+                  handleSave();
+                  sendGTMEvent({
+                    event: "header_editor",
+                    value: `clicked_btn_save`,
+                  });
+                }}
                 className="w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center transition-colors duration-200"
                 aria-label="Lưu"
                 disabled={isProcessing}
@@ -399,7 +425,13 @@ const Header: FC<HeaderProps> = ({
             {showPreview ? (
               <Tooltip title="Chỉnh sửa" placement="left">
                 <button
-                  onClick={handleEdit}
+                  onClick={() => {
+                    handleEdit();
+                    sendGTMEvent({
+                      event: "header_editor",
+                      value: `clicked_edit_page_mode`,
+                    });
+                  }}
                   className="w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center transition-colors duration-200"
                   aria-label="Chỉnh sửa"
                 >
@@ -409,7 +441,13 @@ const Header: FC<HeaderProps> = ({
             ) : (
               <Tooltip title="Xem trước" placement="bottom">
                 <button
-                  onClick={handlePreview}
+                  onClick={() => {
+                    handlePreview();
+                    sendGTMEvent({
+                      event: "header_editor",
+                      value: `clicked_preview_page_mode`,
+                    });
+                  }}
                   className="w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center transition-colors duration-200"
                   aria-label="Xem trước"
                 >

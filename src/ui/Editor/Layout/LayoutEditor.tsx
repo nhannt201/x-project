@@ -61,6 +61,7 @@ import useComponentsStore from "@/stores/useComponentsStore";
 import { useShallow } from "zustand/react/shallow";
 import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
+import { sendGTMEvent } from "@next/third-parties/google";
 const ComponentRenderer = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
   {
@@ -177,6 +178,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const { zoom, setZoom, zoomIn, zoomOut, resetZoom } = useGridSettings();
   const handleFit = () => {
     if (gridRef.current) {
+      sendGTMEvent({
+        event: "toolbar",
+        value: `clicked_fit_zoom`,
+      });
+
       const containerWidth = gridRef.current.clientWidth;
 
       const zoomWidth = (containerWidth - PADDING * 4) / DEFAULT_LG_WIDTH;
@@ -548,6 +554,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const handleChangeViewType = (activeType: ViewType) => {
     setActiveView(activeType);
     setZoom(1);
+    sendGTMEvent({
+      event: "toolbar",
+      value: `clicked_change_device_view_${activeView}`,
+    });
   };
 
   const handleGroup = () => {

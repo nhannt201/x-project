@@ -10,6 +10,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import { FaMoneyBillWave, FaCheckCircle, FaHeadset } from "react-icons/fa";
 import { getConfirmPayment } from "@/services/paymentServices";
 import Image from "next/image";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 function RechargePage({ config }: { config: PaymentConfig }) {
   const route = useRouter();
@@ -50,6 +51,10 @@ function RechargePage({ config }: { config: PaymentConfig }) {
       const url = `https://img.vietqr.io/image/MB-${accountNumber}-compact.png?amount=${payNeedAmount}&addInfo=${code}`;
       setQrCodeUrl(url);
       await startCountdown();
+      sendGTMEvent({
+        event: "btnDeposit",
+        value: `clicked_create_deposit_${selectedAmount}`,
+      });
       // Removed startApiCheck();
     } catch (error) {
       console.error(error);
@@ -111,6 +116,10 @@ function RechargePage({ config }: { config: PaymentConfig }) {
     setSelectedAmount(null);
     setShowCancelConfirm(false);
     if (intervalId) clearInterval(intervalId);
+    sendGTMEvent({
+      event: "btnCancelDeposit",
+      value: `clicked_cancel_deposit_${selectedAmount}`,
+    });
   };
 
   const resetTransaction = () => {

@@ -16,6 +16,7 @@ import Tooltip from "@mui/material/Tooltip";
 import UploadModal from "@/ui/Editor/Modal/UploadModal";
 import EditMediaPopup from "@/ui/Editor/Modal/EditMediaPopup";
 import { decryptHook } from "@/utils/clientEncryption";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 const MediaComponent: React.FC = () => {
   const { plan, projectStorage } = useUserContext();
@@ -59,10 +60,18 @@ const MediaComponent: React.FC = () => {
 
   const openUploadModal = () => {
     setIsUploadOpen(true);
+    sendGTMEvent({
+      event: "btnUploadMedia",
+      value: `clicked_open_modal_upload_media`,
+    });
   };
 
   const closeUploadModal = () => {
     setIsUploadOpen(false);
+    sendGTMEvent({
+      event: "btnUploadMedia",
+      value: `clicked_close_modal_upload_media`,
+    });
   };
 
   const loadMore = () => {
@@ -93,6 +102,10 @@ const MediaComponent: React.FC = () => {
     component: ComponentInitType,
   ) => {
     const { type, data, name, width, height } = component;
+    sendGTMEvent({
+      event: "dragComponent",
+      value: `dragged_type_${type}_on_media`,
+    });
     event.dataTransfer.setData(
       "componentData",
       JSON.stringify({
