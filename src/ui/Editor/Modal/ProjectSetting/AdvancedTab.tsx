@@ -15,6 +15,8 @@ interface AdvancedTabProps {
   showSiteNameInTitle: boolean;
   onShowSiteNameInTitleChange: (value: boolean) => void;
   projectName: string;
+  gtmId?: string;
+  handleGTMIDChange: (value: string) => void;
 }
 
 const AdvancedTab: React.FC<AdvancedTabProps> = ({
@@ -30,6 +32,8 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
   showSiteNameInTitle,
   onShowSiteNameInTitleChange,
   projectName,
+  gtmId,
+  handleGTMIDChange,
 }) => {
   return (
     <div className="space-y-4 p-6">
@@ -80,6 +84,25 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
           </label>
         </div>
       )}
+      {/* Mã theo dõi GA GTM */}
+      <div className="mb-4">
+        <label htmlFor="gtmId" className="block text-sm font-medium mb-1">
+          Mã theo dõi Google Analytics/Google Tag Manager
+        </label>
+        <input
+          type="text"
+          id="gtmId"
+          className={`w-full p-2 px-4 border ${
+            domainError ? "border-red-500" : "border-gray-300"
+          } rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
+          placeholder="Nhập mã theo dõi web, ví dụ GTM-XXX, G-XXX)"
+          value={gtmId}
+          onChange={(e) => handleGTMIDChange(e.target.value)}
+          required
+          maxLength={253}
+        />
+      </div>
+
       {/* Tên Miền Tùy Chỉnh */}
       <div className="mb-4">
         <label

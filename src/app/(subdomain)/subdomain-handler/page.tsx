@@ -8,6 +8,8 @@ import { convertPageOptions } from "@/utils/projectUltils";
 import { determineDomainInfo, fetchProject } from "@/utils/subdomainUltils";
 import { OpenGraphType } from "next/dist/lib/metadata/types/opengraph-types";
 import LayoutPublishWrapper from "@/ui/LayoutPublish/LayoutPublishWrapper";
+import { GoogleTagManager } from "@next/third-parties/google";
+import React from "react";
 
 interface SubdomainHandlerProps {
   searchParams: Promise<{ path?: string; subdomain?: string }>;
@@ -129,7 +131,7 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
   }
 
   const {
-    project: { page_layouts, default_page },
+    project: { page_layouts, default_page, gtmId },
     isNoAds,
   } = await fetchProject(subdomain, isSubdomain, path);
 
@@ -151,13 +153,16 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
   const pageOptions = convertPageOptions(page_layouts);
   const baseCDNUrl = process.env.CDN_URL! + "/" + process.env.S3_BUCKET_NAME!;
   return (
-    <LayoutPublishWrapper
-      components={pageData.data}
-      pageData={pageData}
-      pageOptions={pageOptions}
-      baseCDNUrl={baseCDNUrl}
-      isNoAds={isNoAds}
-    />
+    <>
+      {gtmId && <GoogleTagManager gtmId={gtmId} />}
+      <LayoutPublishWrapper
+        components={pageData.data}
+        pageData={pageData}
+        pageOptions={pageOptions}
+        baseCDNUrl={baseCDNUrl}
+        isNoAds={isNoAds}
+      />
+    </>
   );
 };
 

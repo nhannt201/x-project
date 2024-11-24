@@ -43,7 +43,7 @@ export const fetchProject = async (
         },
       },
     },
-    fields: ["name", "subdomain", "domain", "config", "is_published"],
+    fields: ["name", "subdomain", "domain", "config", "is_published", "gtmId"],
     filters: {
       is_deleted: {
         $ne: true,

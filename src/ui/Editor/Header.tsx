@@ -83,6 +83,7 @@ const Header: FC<HeaderProps> = ({
     isShowSiteNameInTitle: projectData.config.is_show_site_name_in_title,
     iconUrl: projectData.favicon?.url,
     webType: projectData.type,
+    gtmId: projectData.gtmId,
   };
 
   useEffect(() => {

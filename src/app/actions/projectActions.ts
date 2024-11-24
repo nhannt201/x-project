@@ -208,6 +208,7 @@ export async function updateProjectAction(
     domain?: string;
     default_page?: string;
     config?: ProjectConfig;
+    gtmId?: string;
   };
 
   if (!isValidSubdomain(data.subdomain)) {

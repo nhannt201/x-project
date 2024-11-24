@@ -19,6 +19,7 @@ export interface Project {
   favicon: ImageData | Partial<ImageData> | null;
   type: OpenGraphType;
   config: ProjectConfig;
+  gtmId?: string;
 }
 
 export type ProjectConfig = {

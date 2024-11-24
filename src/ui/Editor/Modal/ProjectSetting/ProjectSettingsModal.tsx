@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FC, useMemo, useEffect } from "react";
+import React, { FC, useMemo, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import GeneralTab from "./GeneralTab";
@@ -28,6 +28,7 @@ interface ProjectSettingsModalProps {
     iconUrl?: string;
     webType: string;
     isShowSiteNameInTitle: boolean;
+    gtmId?: string;
   };
   projectIndex: number;
 }
@@ -56,6 +57,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     iconUrl,
     webType,
     isShowSiteNameInTitle,
+    gtmId,
     setField,
     checkSubdomain,
     checkDomain,
@@ -94,6 +96,14 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setField("projectName", value);
     setField("errors", { ...errors, projectName: "" });
   };
+
+  const debouncedHandleGTMIDChange = useCallback(
+    debounce((value: string) => {
+      setField("gtmId", value);
+      setField("errors", { ...errors, gtmId: "" });
+    }, 50),
+    [],
+  );
 
   const handleSubdomainChange = (value: string) => {
     setField("customSubdomain", value);
@@ -241,6 +251,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
         domain: customDomain,
         default_page: defaultPage.value,
         type: webType,
+        gtmId,
         config: {
           restrict_to_custom_domain: restrictAccess,
           is_show_search_engine: isPublicWeb,
@@ -374,6 +385,8 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
               projectName={projectName}
               showSiteNameInTitle={isShowSiteNameInTitle}
               onShowSiteNameInTitleChange={handleShowSiteNameInTitle}
+              handleGTMIDChange={debouncedHandleGTMIDChange}
+              gtmId={gtmId === null ? "" : gtmId}
             />
           )}
         </form>

@@ -32,6 +32,7 @@ interface ProjectSettingsState {
   isPublicWeb: boolean;
   iconUrl?: string;
   webType: string;
+  gtmId?: string;
   isShowSiteNameInTitle: boolean;
   setField: (field: keyof ProjectSettingsState, value: unknown) => void;
   initialize: (
@@ -55,6 +56,7 @@ interface ProjectSettingsModalProps {
     iconUrl?: string;
     webType: string;
     isShowSiteNameInTitle: boolean;
+    gtmId?: string;
   };
   projectIndex: number;
 }
@@ -75,6 +77,7 @@ const useProjectSettingsStore = create<ProjectSettingsState>((set, get) => ({
   iconUrl: "",
   webType: "",
   isShowSiteNameInTitle: false,
+  gtmId: "",
 
   // Hàm để thiết lập giá trị cho một trường cụ thể
   setField: (field, value) =>
@@ -103,6 +106,7 @@ const useProjectSettingsStore = create<ProjectSettingsState>((set, get) => ({
       iconUrl: initialSettings.iconUrl,
       webType: initialSettings.webType,
       isShowSiteNameInTitle: initialSettings.isShowSiteNameInTitle,
+      gtmId: initialSettings.gtmId,
     }),
 
   // Hàm kiểm tra subdomain với debounce

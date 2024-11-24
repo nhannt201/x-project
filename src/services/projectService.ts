@@ -96,6 +96,7 @@ export const updateProject = async (
     is_published?: boolean;
     is_draft?: boolean;
     type?: string;
+    gtmId?: string;
   },
 ) => {
   const cookieStore = await cookies();
