@@ -1,0 +1,66 @@
+.show-arrow-resizable > .react-resizable-handle {
+  opacity: 1;
+}
+
+.react-resizable-handle {
+  background-color: #ffffff;
+  border-radius: 50%;
+  width: 14px !important;
+  height: 14px !important;
+  box-shadow: 0 0 2px #111827;
+  position: absolute;
+  z-index: 10;
+  cursor: pointer;
+  margin: -2px;
+  border: 2px solid rgb(37 99 235);
+  opacity: 0;
+}
+
+.react-grid-item > .react-resizable-handle.react-resizable-handle-n {
+  top: -5px; /* Thụt ra ngoài */
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.react-grid-item > .react-resizable-handle.react-resizable-handle-e {
+  right: -5px; /* Thụt ra ngoài */
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.react-grid-item > .react-resizable-handle.react-resizable-handle-s {
+  bottom: -5px; /* Thụt ra ngoài */
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.react-grid-item > .react-resizable-handle.react-resizable-handle-w {
+  left: -5px; /* Thụt ra ngoài */
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.react-grid-item > .react-resizable-handle.react-resizable-handle-ne {
+  top: -5px; /* Thụt ra ngoài */
+  right: -5px;
+}
+
+.react-grid-item > .react-resizable-handle.react-resizable-handle-nw {
+  top: -5px; /* Thụt ra ngoài */
+  left: -5px;
+}
+
+.react-grid-item > .react-resizable-handle.react-resizable-handle-se {
+  bottom: -5px; /* Thụt ra ngoài */
+  right: -5px;
+}
+
+.react-grid-item > .react-resizable-handle.react-resizable-handle-sw {
+  bottom: -5px; /* Thụt ra ngoài */
+  left: -5px;
+}
+
+.react-grid-item > .react-resizable-handle::after {
+  content: none; /* Loại bỏ nội dung mặc định */
+  opacity: 0;
+}

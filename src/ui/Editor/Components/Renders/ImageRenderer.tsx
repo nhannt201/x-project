@@ -22,7 +22,6 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
     borderRadius,
     priority,
   } = data as ImageType;
-
   // Xác định kích thước width và height
   const width =
     customWidth === "auto" || customWidth === undefined
@@ -42,12 +41,13 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
 
   // Tính toán imagePath nếu baseCDNUrl được cung cấp
   const imagePath = useMemo(() => {
+    if (!(_isEmpty(src) || src === undefined)) {
+      return src;
+    }
+
     if (baseCDNUrl) {
       if (!(_isEmpty(hashName) || hashName === undefined)) {
         return `${baseCDNUrl}/${hashName}`;
-      }
-      if (!(_isEmpty(src) || src === undefined)) {
-        return src;
       } else {
         return null;
       }

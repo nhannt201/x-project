@@ -32,9 +32,10 @@
     visibility: hidden;
 }
 
+/* Bỏ qua hiệu ứng màu placholder mặc định */
 .react-grid-item.react-grid-placeholder {
-    background: red;
-    opacity: 0.2;
+    background: transparent !important;
+    opacity: 1;
     transition-duration: 100ms;
     z-index: 2;
     -webkit-user-select: none;
@@ -52,17 +53,6 @@
     position: absolute;
     width: 20px;
     height: 20px;
-}
-
-.react-grid-item > .react-resizable-handle::after {
-    content: "";
-    position: absolute;
-    right: 3px;
-    bottom: 3px;
-    width: 5px;
-    height: 5px;
-    border-right: 2px solid rgba(0, 0, 0, 0.4);
-    border-bottom: 2px solid rgba(0, 0, 0, 0.4);
 }
 
 .react-resizable-hide > .react-resizable-handle {

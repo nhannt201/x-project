@@ -22,7 +22,7 @@ import {
 import useGridSettings from "@/hooks/useGridSettings";
 import "../Styles/gridLayout.css";
 import "../Styles/effect.css";
-import "react-resizable/css/styles.css";
+import "../Styles/customResize.css";
 import LayoutToolbar from "./LayoutToolbar";
 import useContextMenu from "@/hooks/useContextMenu";
 import useUndoRedo from "@/hooks/useUndoRedo";
@@ -543,13 +543,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setIsDragging(true);
   }, [handleCloseContextMenu]);
 
-  const onDragStop = debounce((layout: Layout[]) => {
+  const onDragStop = (layout: Layout[]) => {
     if (isPreview) return;
     setIsDragging(false);
     onLayoutChange(layout);
-  }, 50);
-
-  const MemoizedComponentRenderer = React.memo(ComponentRenderer);
+  };
 
   const handleChangeViewType = (activeType: ViewType) => {
     setActiveView(activeType);
@@ -690,10 +688,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       className={
         isPreview
           ? ""
-          : `grid-item border-b hover:bg-gray-100 cursor-pointer bg-transparent ${
+          : `grid-item hover:outline hover:outline-2 hover:outline-blue-600 cursor-pointer bg-transparent ${
               comp.id === clickComp || multiSelectedComponents.includes(comp.id)
-                ? "border border-gray-800"
-                : "border border-gray-300"
+                ? "outline outline-2  outline-blue-600 show-arrow-resizable"
+                : ""
             }`
       }
       onDoubleClick={(e) => {
@@ -709,8 +707,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
           });
           return;
         }
-
         if (isPreview) return;
+
         if (!isDragging) {
           setSelectedComponent(comp.id);
           setClickComp(comp.id);
@@ -729,17 +727,17 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         }
         setSelectedComponent(null);
       }}
-      onClick={(e) => {
-        e.stopPropagation();
-        if (isPreview) return;
-        if (!isDragging) {
-          handleCloseContextMenu();
-          setClickComp(comp.id);
-          setMultiSelectedComponents([]);
-        }
-      }}
+      // onClick={(e) => {
+      //   e.stopPropagation();
+      //   if (isPreview) return;
+      //   if (!isDragging) {
+      //     handleCloseContextMenu();
+      //     setClickComp(comp.id);
+      //     setMultiSelectedComponents([]);
+      //   }
+      // }}
     >
-      <MemoizedComponentRenderer
+      <ComponentRenderer
         component={comp}
         isEditMode={!isPreview}
         isPreview={isPreview}
