@@ -51,6 +51,7 @@ interface LayoutToolbarProps {
   canRedo: boolean;
   activeView: ViewType;
   isPreview: boolean;
+  handleSave: () => void;
 }
 
 export default function LayoutToolbar({
@@ -62,6 +63,7 @@ export default function LayoutToolbar({
   canRedo,
   activeView,
   isPreview = false,
+  handleSave,
 }: LayoutToolbarProps) {
   const setShowPopup = useCommonState((state) => state.setShowPopup);
   const isShowPopup = useCommonState((state) => state.isShowPopup);
@@ -564,6 +566,7 @@ export default function LayoutToolbar({
           setOpenSettings(false);
           setShowPopup(false);
         }}
+        handleSave={handleSave}
       />
     </div>
   );

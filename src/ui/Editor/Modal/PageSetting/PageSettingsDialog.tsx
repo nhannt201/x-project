@@ -93,11 +93,13 @@ const reducer = (state: SettingsState, action: Action): SettingsState => {
 interface PageSettingsDialogProps {
   open: boolean;
   onClose: () => void;
+  handleSave: () => void;
 }
 
 const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   open,
   onClose,
+  handleSave,
 }) => {
   const router = useRouter();
 
@@ -253,7 +255,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
     validateTitle();
   }, [settings.title, validateTitle, open]);
 
-  const handleSave = async () => {
+  const handleSaveConfig = async () => {
     // Kiểm tra đường dẫn tùy chỉnh và tiêu đề trước khi lưu
     const isTitleOkay = validateTitle();
     if (!customPathValid || !isTitleOkay) {
@@ -302,6 +304,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         data,
         fileList: tempFile,
       });
+
+      // Save page luôn vì chung trang.
+      handleSave();
 
       router.refresh();
       onClose();
@@ -420,7 +425,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                 Hủy
               </button>
               <button
-                onClick={handleSave}
+                onClick={handleSaveConfig}
                 disabled={!canSave}
                 className={`px-4 py-2 rounded transition-colors duration-200 ${
                   !canSave || isSaving
