@@ -31,6 +31,7 @@ export interface PlanUpgradeResponse {
   code: string;
   priceMonthly: number;
   features: PlanFeatures;
+  can_renewal: boolean;
 }
 
 export type PlanFeatures = {

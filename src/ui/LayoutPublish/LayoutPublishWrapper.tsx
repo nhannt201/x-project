@@ -4,10 +4,10 @@ import React, { useEffect, useState } from "react";
 import { LayoutResponsive } from "@/types/layout";
 import { Page, PageOption } from "@/types/page";
 import "react-resizable/css/styles.css";
-import "../../Styles/gridLayout.css";
-import "../../Styles/effect.css";
+import "../Editor/Styles/gridLayout.css";
+import "../Editor/Styles/effect.css";
 
-import LayoutPublish from "@/ui/Editor/Layout/LayoutPublish/LayoutPublish";
+import LayoutPublish from "@/ui/LayoutPublish/LayoutPublish";
 import { useCompStateStore } from "@/stores/useCompStateStore";
 import { extractCompState } from "@/utils/layoutUtils";
 import {

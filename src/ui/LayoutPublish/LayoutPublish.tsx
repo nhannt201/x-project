@@ -5,8 +5,8 @@ import GridLayout from "react-grid-layout";
 import { ComponentType } from "@/types/layout";
 import { Page, PageOption } from "@/types/page";
 import "react-resizable/css/styles.css";
-import "../../Styles/gridLayout.css";
-import "../../Styles/effect.css";
+import "../Editor/Styles/gridLayout.css";
+import "../Editor/Styles/effect.css";
 
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 
@@ -14,13 +14,10 @@ import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 
-const LayoutPublishFooter = dynamic(
-  () => import("@/ui/Editor/Layout/LayoutPublish/Footer"),
-  {
-    loading: () => <LoadingFullSize />,
-    ssr: false,
-  },
-);
+const LayoutPublishFooter = dynamic(() => import("@/ui/LayoutPublish/Footer"), {
+  loading: () => <LoadingFullSize />,
+  ssr: false,
+});
 
 // const ComponentGroupRender = dynamic(
 //   () => import("@/ui/Editor/Components/ComponentGroupRender"),

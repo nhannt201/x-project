@@ -7,7 +7,7 @@ import _isEmpty from "lodash/isEmpty";
 import { convertPageOptions } from "@/utils/projectUltils";
 import { determineDomainInfo, fetchProject } from "@/utils/subdomainUltils";
 import { OpenGraphType } from "next/dist/lib/metadata/types/opengraph-types";
-import LayoutPublishWrapper from "@/ui/Editor/Layout/LayoutPublish/LayoutPublishWrapper";
+import LayoutPublishWrapper from "@/ui/LayoutPublish/LayoutPublishWrapper";
 
 interface SubdomainHandlerProps {
   searchParams: Promise<{ path?: string; subdomain?: string }>;

@@ -290,13 +290,15 @@ function UpgradeUI({
           )}
           {currentPackage.code !== "free" && (
             <div className="flex space-x-4">
-              <button
-                className="flex items-center bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition-colors duration-300"
-                onClick={handleRenewal}
-              >
-                <FaRegCalendarAlt className="mr-2" />
-                Gia hạn gói
-              </button>
+              {currentPackage.can_renewal && (
+                <button
+                  className="flex items-center bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition-colors duration-300"
+                  onClick={handleRenewal}
+                >
+                  <FaRegCalendarAlt className="mr-2" />
+                  Gia hạn gói
+                </button>
+              )}
               <button
                 className="flex items-center bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition-colors duration-300"
                 onClick={handleCancelPackageClick}
