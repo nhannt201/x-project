@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  assetPrefix:
+    process.env.NODE_ENV === "production" ? "https://cdn.uyu.vn/cache/" : "",
   experimental: {
     ppr: "incremental",
     // how many times Next.js will retry failed page generation attempts
