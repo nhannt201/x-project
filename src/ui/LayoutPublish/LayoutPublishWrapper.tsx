@@ -24,22 +24,20 @@ import { decryptHook, encryptHook } from "@/utils/clientEncryption";
 const DEFAULT_SM_WIDTH_DETECT = 1024;
 const DEFAULT_XS_WIDTH_DETECT = 600;
 
-type PreviewProps = {
-  components: string;
+type InputPreviewProps = {
+  components: LayoutResponsive;
   config: PageSettings;
   pageOptions: PageOption[];
   baseCDNUrl: string;
   isNoAds: boolean;
 };
 
-const LayoutPublishWrapper: React.FC<PreviewProps> = ({
-  components,
-  config,
-  pageOptions,
-  baseCDNUrl,
-  isNoAds = false,
-}) => {
+const LayoutPublishWrapper = ({ value }: { value: string }) => {
   const setCompState = useCompStateStore((state) => state.setCompState);
+
+  const { components, config, pageOptions, baseCDNUrl, isNoAds } = JSON.parse(
+    decryptHook(value, "public_domain"),
+  ) as InputPreviewProps;
 
   const {
     heightDesktop = DEFAULT_PAGE_CONFIG.heightDesktop,
@@ -82,11 +80,7 @@ const LayoutPublishWrapper: React.FC<PreviewProps> = ({
 
   const deviceType = isMobile ? "xs" : isTablet ? "sm" : "lg";
 
-  const mainComp = JSON.parse(
-    decryptHook(components, "public_domain"),
-  ) as LayoutResponsive;
-
-  const currentComponent = mainComp[deviceType] || [];
+  const currentComponent = components[deviceType] || [];
 
   useEffect(() => {
     setCompState(extractCompState(currentComponent));
@@ -101,26 +95,26 @@ const LayoutPublishWrapper: React.FC<PreviewProps> = ({
   // Tính toán tỉ lệ scale dựa trên windowWidth và zoomLevel
   const scale = (windowWidth / layoutWidthByDevice) * zoomLevel;
 
+  const data = {
+    config,
+    pageOptions,
+    baseCDNUrl,
+    scale,
+    width: layoutWidthByDevice,
+    height: layoutHeight,
+    currentComponent,
+    isMounted,
+    isMobile,
+    isTablet,
+    isNoAds,
+  };
+
   const currentComponentEncode = encryptHook(
-    JSON.stringify(currentComponent),
+    JSON.stringify(data),
     "encode_page",
   );
 
-  return (
-    <LayoutPublish
-      config={config}
-      pageOptions={pageOptions}
-      baseCDNUrl={baseCDNUrl}
-      scale={scale}
-      width={layoutWidthByDevice}
-      height={layoutHeight}
-      currentComponent={currentComponentEncode}
-      isMounted={isMounted}
-      isMobile={isMobile}
-      isTablet={isTablet}
-      isNoAds={isNoAds}
-    />
-  );
+  return <LayoutPublish data={currentComponentEncode} />;
 };
 
 export default LayoutPublishWrapper;

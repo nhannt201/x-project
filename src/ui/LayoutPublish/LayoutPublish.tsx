@@ -39,7 +39,7 @@ type PreviewProps = {
   config: PageSettings;
   pageOptions: PageOption[];
   baseCDNUrl: string;
-  currentComponent: string;
+  currentComponent: ComponentType[];
   isMounted: boolean;
   height: number;
   width: number;
@@ -49,26 +49,24 @@ type PreviewProps = {
   isNoAds: boolean;
 };
 
-const LayoutPublish: React.FC<PreviewProps> = ({
-  config,
-  pageOptions,
-  baseCDNUrl,
-  currentComponent,
-  isMounted,
-  height,
-  width,
-  scale,
-  isMobile,
-  isTablet,
-  isNoAds,
-}) => {
+const LayoutPublish = ({ data }: { data: string }) => {
+  const {
+    config,
+    pageOptions,
+    baseCDNUrl,
+    currentComponent,
+    isMounted,
+    height,
+    width,
+    scale,
+    isMobile,
+    isTablet,
+    isNoAds,
+  } = JSON.parse(decryptHook(data, "encode_page")) as PreviewProps;
+
   const { backgroundColor: layoutColor, font: layoutFont } = config;
 
-  const currentComponentDecode = JSON.parse(
-    decryptHook(currentComponent, "encode_page"),
-  ) as ComponentType[];
-
-  const layout = currentComponentDecode.map((comp) => ({
+  const layout = currentComponent.map((comp) => ({
     i: comp.layout.i,
     x: comp.layout.x,
     y: comp.layout.y,
@@ -108,7 +106,7 @@ const LayoutPublish: React.FC<PreviewProps> = ({
               autoSize={false}
               useCSSTransforms={true}
             >
-              {currentComponentDecode.map((comp) => (
+              {currentComponent.map((comp) => (
                 <div key={comp.id}>
                   <ComponentRenderer
                     component={comp}

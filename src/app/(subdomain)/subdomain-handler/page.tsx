@@ -153,21 +153,17 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
   const pageOptions = convertPageOptions(page_layouts);
   const baseCDNUrl = process.env.CDN_URL! + "/" + process.env.S3_BUCKET_NAME!;
   const config = pageData.config;
+  const value = {
+    components: pageData.data,
+    config,
+    pageOptions,
+    baseCDNUrl,
+    isNoAds,
+  };
 
-  const components = encryptHook(
-    JSON.stringify(pageData.data),
-    "public_domain",
-  );
+  const dataEncoded = encryptHook(JSON.stringify(value), "public_domain");
 
-  return (
-    <LayoutPublishWrapper
-      components={components}
-      config={config}
-      pageOptions={pageOptions}
-      baseCDNUrl={baseCDNUrl}
-      isNoAds={isNoAds}
-    />
-  );
+  return <LayoutPublishWrapper value={dataEncoded} />;
 };
 
 export default SubdomainHandler;
