@@ -174,7 +174,7 @@ export default function MenuItems({
               }`}
               onClick={redoHistory.length > 0 ? handleRedo : undefined}
             >
-              Làm lại (Ctrl+Y)
+              Hoàn lại (Ctrl+Y)
             </li>
             <li
               className={`px-4 py-2 ${

@@ -727,15 +727,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         }
         setSelectedComponent(null);
       }}
-      // onClick={(e) => {
-      //   e.stopPropagation();
-      //   if (isPreview) return;
-      //   if (!isDragging) {
-      //     handleCloseContextMenu();
-      //     setClickComp(comp.id);
-      //     setMultiSelectedComponents([]);
-      //   }
-      // }}
     >
       <ComponentRenderer
         component={comp}

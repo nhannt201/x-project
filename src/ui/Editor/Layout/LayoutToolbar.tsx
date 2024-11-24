@@ -400,8 +400,8 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
             <TooltipButton
               title={
                 canRedo
-                  ? "Làm lại (Ctrl/Cmd + Y)"
-                  : "Không còn thao tác để làm lại"
+                  ? "Hoàn lại (Ctrl/Cmd + Y)"
+                  : "Không còn thao tác để hoàn lại"
               }
               onClick={onRedo}
               disabled={!canRedo}
@@ -410,7 +410,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
                   ? "bg-gray-600 hover:bg-gray-500"
                   : "bg-gray-400 cursor-not-allowed"
               }`}
-              aria-label="Làm lại"
+              aria-label="Hoàn lại"
             >
               <FaRedo size={16} />
             </TooltipButton>
