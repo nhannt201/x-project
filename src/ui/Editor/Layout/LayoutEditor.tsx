@@ -19,7 +19,6 @@ import {
   LAYOUT_STEP_SCALE,
   renewCompIds,
 } from "@/utils/layoutUtils";
-import useGridSettings from "@/hooks/useGridSettings";
 import "../Styles/gridLayout.css";
 import "../Styles/effect.css";
 import "../Styles/customResize.css";
@@ -62,6 +61,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
+import { useZoomStore } from "@/stores/useZoomStore";
 const ComponentRenderer = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
   {
@@ -175,14 +175,16 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   // Kiểm tra đã click vào component để thực hiện event key.
   const [clickComp, setClickComp] = useState<string | null>(null);
-  const { zoom, setZoom, zoomIn, zoomOut, resetZoom } = useGridSettings();
+  const { zoom, setZoom, resetZoom } = useZoomStore(
+    useShallow((state) => ({
+      setZoom: state.setZoom,
+      resetZoom: state.resetZoom,
+      zoom: state.zoom,
+    })),
+  );
+
   const handleFit = () => {
     if (gridRef.current) {
-      sendGTMEvent({
-        event: "toolbar",
-        value: `clicked_fit_zoom`,
-      });
-
       const containerWidth = gridRef.current.clientWidth;
 
       const zoomWidth = (containerWidth - PADDING * 4) / DEFAULT_LG_WIDTH;
@@ -247,8 +249,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const [pasteCount, setPasteCount] = useState(0);
 
   useEffect(() => {
-    setZoom(1);
-  }, [setZoom]);
+    resetZoom();
+  }, []);
 
   const layout = useMemo(
     () => convertLayouts(components, isPreview),
@@ -551,7 +553,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const handleChangeViewType = (activeType: ViewType) => {
     setActiveView(activeType);
-    setZoom(1);
+    resetZoom();
     sendGTMEvent({
       event: "toolbar",
       value: `clicked_change_device_view_${activeView}`,
@@ -813,11 +815,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       />
 
       <LayoutToolbar
-        zoomLevel={zoom}
-        onZoomIn={zoomIn}
-        onZoomOut={zoomOut}
         onFit={handleFit}
-        onReset={resetZoom}
         onChangeViewType={handleChangeViewType}
         onRedo={handleRedo}
         onUndo={handleUndo}

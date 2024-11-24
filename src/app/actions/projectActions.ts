@@ -14,7 +14,7 @@ import {
 } from "@/utils/projectUltils";
 import isEmpty from "lodash/isEmpty";
 import _isEmpty from "lodash/isEmpty";
-import { DEFAULT_FREE_PLAN, DEFAULT_PAGE_CONFIG } from "@/utils/constant";
+import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { getUser, getUserBasics, getUserParams } from "@/services/userServices";
 import { updateProjectCover, uploadFileStrapi } from "@/services/uploadService";
 import _truncate from "lodash/truncate";

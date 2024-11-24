@@ -39,12 +39,10 @@ import { useUserContext } from "@/contexts/UserContext";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
+import { useZoomStore } from "@/stores/useZoomStore";
+import { useShallow } from "zustand/react/shallow";
 
 interface LayoutToolbarProps {
-  zoomLevel: number;
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  onReset: () => void;
   onFit: () => void;
   onChangeViewType: (viewType: ViewType) => void;
   onUndo: () => void;
@@ -56,11 +54,7 @@ interface LayoutToolbarProps {
 }
 
 const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
-  zoomLevel,
-  onZoomIn,
-  onZoomOut,
   onFit,
-  onReset,
   onChangeViewType,
   onUndo,
   onRedo,
@@ -85,6 +79,15 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
 
   const setMessage = useMessageStore((state) => state.setMessage);
 
+  const { zoom, zoomIn, zoomOut, resetZoom } = useZoomStore(
+    useShallow((state) => ({
+      zoomIn: state.zoomIn,
+      zoomOut: state.zoomOut,
+      resetZoom: state.resetZoom,
+      zoom: state.zoom,
+    })),
+  );
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isPreview || isShowPopup) return;
@@ -92,15 +95,15 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
         switch (event.key) {
           case "+":
           case "=":
-            onZoomIn();
+            zoomIn();
             event.preventDefault();
             break;
           case "-":
-            onZoomOut();
+            zoomOut();
             event.preventDefault();
             break;
           case "0":
-            onReset();
+            resetZoom();
             event.preventDefault();
             break;
           case "f":
@@ -134,9 +137,9 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
 
       if (event.ctrlKey || event.metaKey) {
         if (event.deltaY < 0) {
-          onZoomIn();
+          zoomIn();
         } else if (event.deltaY > 0) {
-          onZoomOut();
+          zoomOut();
         }
         event.preventDefault();
       }
@@ -149,9 +152,9 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
       window.removeEventListener("wheel", handleWheel);
     };
   }, [
-    onZoomIn,
-    onZoomOut,
-    onReset,
+    zoomIn,
+    zoomOut,
+    resetZoom,
     onFit,
     onUndo,
     onRedo,
@@ -281,13 +284,13 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
         {!isPreview && (
           <>
             <span className="text-white text-center text-xs">
-              {Math.round(zoomLevel * 100)}%
+              {Math.round(zoom * 100)}%
             </span>
 
             {/* Zoom Out Button */}
             <TooltipButton
               title="Thu nhỏ (Ctrl/Cmd + - hoặc cuộn xuống)"
-              onClick={onZoomOut}
+              onClick={zoomOut}
               className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
               aria-label="Thu nhỏ"
             >
@@ -297,7 +300,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
             {/* Zoom In Button */}
             <TooltipButton
               title="Phóng to (Ctrl/Cmd + + hoặc cuộn lên)"
-              onClick={onZoomIn}
+              onClick={zoomIn}
               className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
               aria-label="Phóng to"
             >
@@ -322,7 +325,7 @@ const LayoutToolbar: React.FC<LayoutToolbarProps> = ({
             {/* Reset Button */}
             <TooltipButton
               title="Đặt lại (Ctrl/Cmd + 0)"
-              onClick={onReset}
+              onClick={resetZoom}
               className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
               aria-label="Đặt lại"
             >

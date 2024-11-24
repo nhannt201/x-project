@@ -20,7 +20,10 @@ const Collapsed: React.FC<CollapsedProps> = ({ onToggle, children }) => {
     >
       {/* Đưa nút ra ngoài phần `children` */}
       <button
-        onClick={onToggle}
+        onClick={() => {
+          onToggle();
+          setShowPopup(false);
+        }}
         className="absolute top-1.5 -right-10 z-50 flex items-center justify-center h-8 w-8 bg-white text-gray-600 rounded-full opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity duration-300 focus:outline-none border border-gray-300"
         aria-label="Thu nhỏ sidebar"
       >

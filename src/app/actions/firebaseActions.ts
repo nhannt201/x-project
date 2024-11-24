@@ -36,5 +36,7 @@ export async function saveReport(data: { reason: string; url: string }) {
       time,
       url,
     });
-  } catch (error) {}
+  } catch (error) {
+    console.error("Error while send report: " + error);
+  }
 }

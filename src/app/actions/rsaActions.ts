@@ -2,8 +2,6 @@
 import { readFileSync } from "fs";
 import path from "path";
 import { getKey, setKey } from "@/lib/redis";
-import { StrapiResponse } from "@/types/strapi";
-import { ReuseComponent } from "@/types/layout";
 
 export async function getPublicKey(): Promise<string> {
   const key = `publicKey`;

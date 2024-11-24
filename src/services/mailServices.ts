@@ -33,7 +33,7 @@ export async function sendEmailExpiration(
   expiration_date: string,
   plan: PlanUpgradeResponse,
 ) {
-  return new Promise(async (resolve, reject) => {
+  return new Promise(async (resolve) => {
     const isExactly7DaysAway =
       dayjs(expiration_date).diff(dayjs(), "day") === 7;
 
