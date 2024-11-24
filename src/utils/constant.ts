@@ -131,6 +131,7 @@ export const MAX_FILE_SIZE_UPLOAD = 20; // 100MB
 export const DEFAULT_FREE_PLAN: PlanUpgradeResponse = {
   code: "free",
   name: "Miễn phí",
+  can_renewal: false,
   priceMonthly: 0,
   features: {
     freeDomain: true, // Di chuyển lên đầu
