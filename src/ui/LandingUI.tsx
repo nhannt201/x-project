@@ -32,7 +32,7 @@ import {
 import { Rnd } from "react-rnd";
 import Link from "next/link";
 import Image from "next/image";
-import styles from "./animation.module.css";
+import styles from "../styles/ladi/animation.module.css";
 
 // Import GSAP and ScrollTrigger
 import { gsap } from "gsap";

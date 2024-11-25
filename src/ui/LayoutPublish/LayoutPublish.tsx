@@ -4,7 +4,6 @@ import React from "react";
 import GridLayout from "react-grid-layout";
 import { ComponentType } from "@/types/layout";
 import { PageOption } from "@/types/page";
-import "./style.css";
 
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 
@@ -13,6 +12,7 @@ import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 import { PageSettings } from "@/types/settings";
 import { decryptHook } from "@/utils/clientEncryption";
+import { LayoutPublishWrapper } from "@/styles/publish/styled";
 
 const LayoutPublishFooter = dynamic(() => import("@/ui/LayoutPublish/Footer"), {
   loading: () => <LoadingFullSize />,
@@ -75,33 +75,35 @@ const LayoutPublish = ({ data }: { data: string }) => {
               transformOrigin: "top center",
             }}
           >
-            <GridLayout
-              className="layout"
-              layout={layout}
-              cols={DEFAULT_COLS}
-              rowHeight={DEFAULT_ROWS_HEIGHT}
-              width={width}
-              isResizable={false}
-              isDraggable={false}
-              compactType={null} // Cho phép grid items đè lên nhau
-              margin={[0, 0]} // Không có margin giữa các items
-              containerPadding={[0, 0]}
-              allowOverlap={true}
-              autoSize={false}
-              useCSSTransforms={true}
-            >
-              {currentComponent.map((comp) => (
-                <div key={comp.id}>
-                  <ComponentRenderer
-                    component={comp}
-                    pageOptions={pageOptions}
-                    baseCDNUrl={baseCDNUrl}
-                    isMobile={isMobile}
-                    isTablet={isTablet}
-                  />
-                </div>
-              ))}
-            </GridLayout>
+            <LayoutPublishWrapper>
+              <GridLayout
+                className="layout"
+                layout={layout}
+                cols={DEFAULT_COLS}
+                rowHeight={DEFAULT_ROWS_HEIGHT}
+                width={width}
+                isResizable={false}
+                isDraggable={false}
+                compactType={null} // Cho phép grid items đè lên nhau
+                margin={[0, 0]} // Không có margin giữa các items
+                containerPadding={[0, 0]}
+                allowOverlap={true}
+                autoSize={false}
+                useCSSTransforms={true}
+              >
+                {currentComponent.map((comp) => (
+                  <div key={comp.id}>
+                    <ComponentRenderer
+                      component={comp}
+                      pageOptions={pageOptions}
+                      baseCDNUrl={baseCDNUrl}
+                      isMobile={isMobile}
+                      isTablet={isTablet}
+                    />
+                  </div>
+                ))}
+              </GridLayout>
+            </LayoutPublishWrapper>
           </div>
         )}
       </div>

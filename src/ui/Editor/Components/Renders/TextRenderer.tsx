@@ -76,7 +76,6 @@ const TextRenderer: React.FC<RenderComponentProps> = ({ data }) => {
 
   const spacingClass = spacingClasses[paragraphSpacing || "none"];
 
-  // Styles động
   const style: React.CSSProperties = {
     color: textColor || "#000000",
     backgroundColor: backgroundColor || "transparent",

@@ -19,8 +19,8 @@ import {
   LAYOUT_STEP_SCALE,
   renewCompIds,
 } from "@/utils/layoutUtils";
-import "../Styles/gridLayout.css";
-import "../Styles/customResize.css";
+import "@/styles/editor/gridLayout.css";
+import "@/styles/editor/customResize.css";
 import LayoutToolbar from "./LayoutToolbar";
 import useContextMenu from "@/hooks/useContextMenu";
 import useUndoRedo from "@/hooks/useUndoRedo";

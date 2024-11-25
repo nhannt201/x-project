@@ -1,4 +1,4 @@
-import "./uyuApp.css";
+import "../../styles/uyuApp.css";
 import { GoogleTagManager } from "@next/third-parties/google";
 import React from "react";
 import StyledComponentsRegistry from "@/lib/registry";

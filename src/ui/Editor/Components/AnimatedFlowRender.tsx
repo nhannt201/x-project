@@ -11,7 +11,7 @@ import {
 } from "@/types/layout";
 import { PageOption } from "@/types/page";
 import { useCompStateStore } from "@/stores/useCompStateStore";
-import { AnimatedDiv } from "@/ui/Editor/Styles/styled"; // Import styled component
+import { AnimatedDiv } from "@/styles/editor/styled"; // Import styled component
 
 interface AnimatedComponentProps {
   data: ComponentData;

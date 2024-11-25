@@ -1,6 +1,6 @@
 import React from "react";
 import { Metadata } from "next";
-import LandingPageUI from "@/ui/LandingPage/LandingUI";
+import LandingPageUI from "@/ui/LandingUI";
 
 export const metadata: Metadata = {
   title: "UYU - Trình Tạo Website Tùy Chỉnh Miễn Phí",
