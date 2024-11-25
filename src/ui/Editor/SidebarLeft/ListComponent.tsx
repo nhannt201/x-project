@@ -130,7 +130,7 @@ function ListComponent() {
       />
 
       <div
-        className={`flex-grow overflow-y-auto pr-1 transition-all duration-500 ease-in-out`}
+        className={`flex-grow overflow-y-auto pr-1`}
         style={{ height: "calc(100vh - 300px)" }}
       >
         {(Object.keys(groups) as GroupName[]).map((groupName) => (
