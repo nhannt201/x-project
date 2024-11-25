@@ -70,7 +70,7 @@ const LayoutPublish = ({ data }: { data: string }) => {
             style={{
               backgroundColor: layoutColor,
               width: `${width}px`,
-              height: `${height}px`,
+              height: `${Math.round(height * scale)}px`,
               transform: `scale(${scale})`,
               transformOrigin: "top center",
             }}

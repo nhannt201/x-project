@@ -1,7 +1,7 @@
 // AnimatedFlowRender.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
   ComponentData,
@@ -34,14 +34,78 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
 
   const setCompState = useCompStateStore((state) => state.setCompState);
   const compState = useCompStateStore((state) => state.compState);
-  const isShowInitial = compState[id] !== undefined ? compState[id] : true;
+  const isShowInitial = compState[id] !== undefined ? compState[id] : false; // Đặt mặc định là false
 
   const [shouldRender, setShouldRender] = useState(isShowInitial);
   const [currentEffect, setCurrentEffect] = useState<string>("");
 
-  const { appearEffect, hoverEffect, clickEffect, hideEffect } =
-    data as EffectType;
+  const {
+    appearEffect,
+    hoverEffect,
+    clickEffect,
+    hideEffect,
+    isVisibleOnScroll = false,
+  } = data as EffectType;
 
+  // Thêm ref để quan sát phần tử
+  const elementRef = useRef<HTMLDivElement>(null);
+  const [isInView, setIsInView] = useState(false);
+
+  // Thiết lập IntersectionObserver
+  useEffect(() => {
+    if (!isVisibleOnScroll) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setIsInView(true);
+            observer.disconnect(); // Ngắt quan sát sau khi đã hiển thị
+          }
+        });
+      },
+      {
+        threshold: 0.1, // Tỉ lệ phần trăm phần tử cần hiển thị trước khi gọi callback
+      },
+    );
+
+    if (elementRef.current) {
+      observer.observe(elementRef.current);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [isVisibleOnScroll]);
+
+  // Cập nhật shouldRender dựa trên isVisibleOnScroll và isInView
+  useEffect(() => {
+    if (isVisibleOnScroll) {
+      if (isInView) {
+        setShouldRender(true);
+        if (appearEffect && appearEffect !== "none") {
+          setCurrentEffect(appearEffect);
+          const appearTimeout = setTimeout(() => {
+            setCurrentEffect("");
+          }, 1000); // Điều chỉnh thời gian phù hợp với duration của appearEffect
+          return () => clearTimeout(appearTimeout);
+        } else {
+          setCurrentEffect("");
+        }
+      }
+    } else {
+      setShouldRender(isShowInitial);
+    }
+  }, [isVisibleOnScroll, isInView, isShowInitial, appearEffect]);
+
+  // Cập nhật isInView khi isShowInitial thay đổi
+  useEffect(() => {
+    if (isShowInitial) {
+      setIsInView(true);
+    }
+  }, [isShowInitial]);
+
+  // Hiệu ứng khi modeEdit
   useEffect(() => {
     if (modeEdit) {
       if (appearEffect && appearEffect !== "none") {
@@ -72,6 +136,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
     }
   }, [appearEffect, hideEffect, modeEdit]);
 
+  // Hiệu ứng khi không phải modeEdit
   useEffect(() => {
     if (modeEdit) return;
 
@@ -226,14 +291,25 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
         ? { onClick: handleTrigger }
         : {};
 
+  const defaultHiddenByScroll = isVisibleOnScroll && !isInView;
+
+  if (id === "b509ffe7-f34d-411a-a9a9-81a27c26d9e9") {
+    console.log({ isVisibleOnScroll, isInView, isShowInitial });
+  }
+
   const renderFlowAction = () => {
     return (
       <AnimatedDiv
+        ref={elementRef} // Thêm ref vào AnimatedDiv
         $currentEffect={currentEffect}
         $hoverEffect={handleHoverEffect}
         $clickEffect={handleClickEffect}
         {...sizeProps}
         {...eventHandlers}
+        style={{
+          opacity: defaultHiddenByScroll ? 0 : isShowInitial ? 1 : 1,
+          // Bạn có thể thay thế phần thứ hai nếu có điều kiện khác
+        }}
       >
         {children}
       </AnimatedDiv>

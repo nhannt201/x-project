@@ -10,7 +10,8 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     hideEffect: hideEffectData,
     hoverEffect: hoverEffectData,
     clickEffect: clickEffectData,
-    hiddenByDefault: hiddenByDefaultData, // Lấy hiddenByDefault từ dữ liệu
+    hiddenByDefault: hiddenByDefaultData,
+    isVisibleOnScroll: isVisibleOnScrollData = false,
   } = data as EffectType;
 
   const [appearEffect, setAppearEffect] = useState<EffectList>(
@@ -27,6 +28,10 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   );
   const [hiddenByDefault, setHiddenByDefault] = useState<boolean>(
     hiddenByDefaultData || false,
+  ); // Thêm state cho hiddenByDefault
+
+  const [isVisibleOnScroll, setIsVisibleOnScroll] = useState<boolean>(
+    isVisibleOnScrollData || false,
   ); // Thêm state cho hiddenByDefault
 
   const effectOptions = [
@@ -73,8 +78,16 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
       hoverEffect,
       clickEffect,
       hiddenByDefault,
+      isVisibleOnScroll,
     });
-  }, [appearEffect, hideEffect, hoverEffect, clickEffect, hiddenByDefault]);
+  }, [
+    appearEffect,
+    hideEffect,
+    hoverEffect,
+    clickEffect,
+    hiddenByDefault,
+    isVisibleOnScroll,
+  ]);
 
   return (
     <div className="space-y-4">
@@ -92,6 +105,23 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           className="ml-2 block text-sm text-gray-900"
         >
           Mặc định ẩn thành phần này
+        </label>
+      </div>
+
+      {/* Checkbox chọn ẩn đi mặc định */}
+      <div className="flex items-center">
+        <input
+          id="isVisibleOnScroll"
+          type="checkbox"
+          checked={isVisibleOnScroll}
+          onChange={(e) => setIsVisibleOnScroll(e.target.checked)}
+          className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+        />
+        <label
+          htmlFor="isVisibleOnScroll"
+          className="ml-2 block text-sm text-gray-900"
+        >
+          Hiển thị thành phần này khi cuộn đến
         </label>
       </div>
 

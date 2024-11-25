@@ -20,7 +20,6 @@ import {
   renewCompIds,
 } from "@/utils/layoutUtils";
 import "../Styles/gridLayout.css";
-// import "../Styles/effect.css";
 import "../Styles/customResize.css";
 import LayoutToolbar from "./LayoutToolbar";
 import useContextMenu from "@/hooks/useContextMenu";
@@ -238,7 +237,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const debouncedUpdateComponents = useCallback(
     debounce((newComponents: ComponentType[]) => {
       updateComponents(newComponents);
-    }, 100),
+    }, 50),
     [updateComponents],
   );
 

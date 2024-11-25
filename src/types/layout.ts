@@ -272,6 +272,7 @@ export type EffectType = {
   clickEffect?: EffectList;
   hideEffect?: EffectList;
   hiddenByDefault?: boolean;
+  isVisibleOnScroll?: boolean;
 };
 
 export type DataSEO = {
