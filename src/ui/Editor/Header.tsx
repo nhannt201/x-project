@@ -291,9 +291,9 @@ const Header: FC<HeaderProps> = ({
         </div>
 
         {/* Các nút nằm bên phải */}
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-3">
           <div
-            className={`flex items-center space-x-2 ${
+            className={`flex items-center space-x-3 ${
               showPreview && "invisible"
             }`}
           >

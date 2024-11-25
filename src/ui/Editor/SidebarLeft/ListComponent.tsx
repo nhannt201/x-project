@@ -39,7 +39,6 @@ function ListComponent() {
     plan: { features },
   } = useUserContext();
 
-  // Quản lý mảng "Tái sử dụng" bằng state để có thể thêm/xóa
   const reusableComponents = useMemo(
     () => convertReuseList(reuseComponents),
     [reuseComponents],
@@ -92,10 +91,8 @@ function ListComponent() {
     setExpandedGroups({ [groupName]: !expandedGroups[groupName] });
   };
 
-  // Định nghĩa kiểu cho tên nhóm
   type GroupName = "Cơ bản" | "Nâng Cao" | "Tái sử dụng";
 
-  // Kết hợp các nhóm component vào một đối tượng
   const groups: { [key in GroupName]: ComponentInitType[] } = useMemo(() => {
     const filterComponents = (components: ComponentInitType[]) =>
       components.filter((comp) =>
@@ -109,7 +106,6 @@ function ListComponent() {
     };
   }, [searchQuery, reusableComponents]);
 
-  // State và hàm xử lý cho Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string>("");
 
@@ -134,7 +130,7 @@ function ListComponent() {
       />
 
       <div
-        className="flex-grow overflow-y-auto"
+        className={`flex-grow overflow-y-auto pr-1 transition-all duration-500 ease-in-out`}
         style={{ height: "calc(100vh - 300px)" }}
       >
         {(Object.keys(groups) as GroupName[]).map((groupName) => (
@@ -175,12 +171,11 @@ function ListComponent() {
                         >
                           {name}
                         </span>
-                        {/* Biểu tượng Edit */}
                         {groupName === "Tái sử dụng" && (
                           <button
                             className="text-gray-600 hover:text-gray-800"
                             onClick={(e) => {
-                              e.stopPropagation(); // Ngăn sự kiện click lan ra ngoài
+                              e.stopPropagation();
                               if (!isAdvancedFeature) {
                                 setMessage({
                                   shown: true,
@@ -208,7 +203,6 @@ function ListComponent() {
         ))}
       </div>
 
-      {/* Modal */}
       {currentReuse && selectedId.length > 0 && (
         <EditReuseCompModal
           isOpen={isModalOpen}
