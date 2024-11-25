@@ -22,7 +22,8 @@ export type ComponentData =
   | IframeType
   | YouTubeEmbedType
   | HeaderType
-  | PostListType;
+  | PostListType
+  | SlideshowType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -45,6 +46,33 @@ export type ComponentType = {
   name?: string;
   layout: Layout;
   data: ComponentData;
+};
+
+export type ObjectFitType =
+  | "cover"
+  | "contain"
+  | "fill"
+  | "scale-down"
+  | "none";
+
+export type SlideshowItem = {
+  id: string;
+  src?: string;
+  hashName?: string;
+  linkType: "page" | "custom" | null;
+  pageId?: string;
+  link?: string;
+  target?: "_self" | "_blank";
+  width?: number; // Chiều rộng ảnh (px)
+  height?: number; // Chiều cao ảnh (px)
+  objectFit?: ObjectFitType; // Kiểu hiển thị ảnh
+};
+
+export type SlideshowType = {
+  showButtons: boolean;
+  displayDuration: number; // Thời gian hiển thị mỗi ảnh (ms)
+  transitionEffect: "slide" | "fade"; // Hiệu ứng chuyển tiếp
+  slideshowItems: SlideshowItem[];
 };
 
 export type PostListType = {

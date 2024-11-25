@@ -14,6 +14,7 @@ import { PageOption } from "@/types/page";
 import PostListEditor from "@/ui/Editor/Components/Editors/PostListEditor";
 import ErrorFallback from "@/ui/Shared/ErrorFallback";
 import { ErrorBoundary } from "next/dist/client/components/error-boundary";
+import SlideshowEditor from "@/ui/Editor/Components/Editors/SlideshowEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -69,6 +70,14 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
       case "postList":
         return (
           <PostListEditor
+            data={data}
+            updateData={updateData}
+            pageOptions={pageOptions}
+          />
+        );
+      case "slideShow":
+        return (
+          <SlideshowEditor
             data={data}
             updateData={updateData}
             pageOptions={pageOptions}

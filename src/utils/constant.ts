@@ -13,6 +13,7 @@ import { LuShapes } from "react-icons/lu";
 import { MdLineWeight, MdWebAsset } from "react-icons/md";
 import { FaYoutube } from "react-icons/fa";
 import { TbListDetails } from "react-icons/tb";
+import { TbSlideshow } from "react-icons/tb";
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
@@ -254,6 +255,14 @@ export const advancedComponents: ComponentInitType[] = [
     icon: TbListDetails,
     width: 4,
     height: 3,
+  },
+  {
+    type: "slideShow",
+    name: "Trình chiếu ảnh",
+    data: {},
+    icon: TbSlideshow,
+    width: 6,
+    height: 8,
   },
 ];
 

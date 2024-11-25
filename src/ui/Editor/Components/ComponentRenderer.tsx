@@ -19,6 +19,7 @@ import ErrorFallback from "@/ui/Shared/ErrorFallback";
 import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 import HeaderRenderer from "@/ui/Editor/Components/Renders/HeaderRenderer";
 import PostListRenderer from "@/ui/Editor/Components/Renders/PostListRenderer";
+import SlideshowRenderer from "@/ui/Editor/Components/Renders/SlideshowRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -110,6 +111,14 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       case "postList":
         return (
           <PostListRenderer
+            data={data}
+            pageOptions={pageOptions}
+            isPreview={isPreview}
+          />
+        );
+      case "slideShow":
+        return (
+          <SlideshowRenderer
             data={data}
             pageOptions={pageOptions}
             isPreview={isPreview}
