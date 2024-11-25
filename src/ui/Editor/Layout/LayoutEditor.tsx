@@ -684,6 +684,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const gridItems = components.map((comp) => (
     <div
+      title={comp.name}
+      aria-label={comp.name}
       key={comp.id}
       id={`grid-item-${comp.id}`}
       className={
@@ -727,6 +729,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
           setMultiSelectedComponents([]);
         }
         setSelectedComponent(null);
+      }}
+      onClick={() => {
+        setClickComp(null);
       }}
     >
       <ComponentRenderer
