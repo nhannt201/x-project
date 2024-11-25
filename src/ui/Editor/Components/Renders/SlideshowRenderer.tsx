@@ -1,4 +1,3 @@
-// components/SlideshowRenderer.tsx
 import React, { useEffect, useRef, useState, useCallback, memo } from "react";
 import { RenderComponentProps } from "@/types/editor";
 import { SlideshowItem, SlideshowType } from "@/types/layout";
@@ -70,17 +69,6 @@ const SlideshowRenderer: React.FC<
       slideshowRef.current = setInterval(() => {
         nextSlide();
       }, displayDuration);
-    }
-  };
-
-  // Hiệu ứng chuyển tiếp
-  const getTransitionClass = () => {
-    switch (transitionEffect) {
-      case "fade":
-        return "transition-opacity duration-1000";
-      case "slide":
-      default:
-        return "transition-transform duration-1000";
     }
   };
 
@@ -169,7 +157,7 @@ const Slide: React.FC<SlideProps> = ({
         } else {
           setImagePath(null);
         }
-      } catch (err) {
+      } catch {
         setError("Không thể tải hình ảnh.");
         setImagePath(null);
       } finally {

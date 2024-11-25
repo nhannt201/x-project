@@ -23,7 +23,8 @@ export type ComponentData =
   | YouTubeEmbedType
   | HeaderType
   | PostListType
-  | SlideshowType;
+  | SlideshowType
+  | MapEmbedType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -47,6 +48,18 @@ export type ComponentType = {
   layout: Layout;
   data: ComponentData;
 };
+
+export interface MapEmbedType {
+  query: string; // Địa điểm hoặc tọa độ
+  zoom?: string; // Mức zoom của bản đồ (ví dụ: "14")
+  maptype?: "roadmap" | "satellite"; // Loại bản đồ: chỉ còn 'roadmap' và 'satellite'
+  language?: string; // Ngôn ngữ hiển thị (mặc định: "vi")
+  region?: string; // Khu vực hiển thị (mặc định: "VN")
+  borderRadius?: number;
+  borderThickness?: number;
+  borderColor?: string;
+  height?: number;
+}
 
 export type ObjectFitType =
   | "cover"

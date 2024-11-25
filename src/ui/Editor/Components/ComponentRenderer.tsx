@@ -20,6 +20,7 @@ import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 import HeaderRenderer from "@/ui/Editor/Components/Renders/HeaderRenderer";
 import PostListRenderer from "@/ui/Editor/Components/Renders/PostListRenderer";
 import SlideshowRenderer from "@/ui/Editor/Components/Renders/SlideshowRenderer";
+import MapEmbedRenderer from "@/ui/Editor/Components/Renders/MapEmbedRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -125,6 +126,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             isEditMode={isEditMode}
           />
         );
+      case "googleMaps":
+        return <MapEmbedRenderer data={data} />;
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }

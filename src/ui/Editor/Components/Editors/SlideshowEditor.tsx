@@ -1,4 +1,3 @@
-// components/SlideshowEditor.tsx
 import React, { useState, useEffect } from "react";
 import { EditorComponentProps } from "@/types/editor";
 import { SlideshowItem, SlideshowType, ObjectFitType } from "@/types/layout";
@@ -6,6 +5,7 @@ import { v4 as uuidv4 } from "uuid";
 import debounce from "lodash/debounce";
 import PopupSelectMedia from "@/ui/Editor/Modal/PopupSelectMedia";
 import { getTempMediaUrlFromKey } from "@/app/actions/mediaActions";
+import Image from "next/image";
 
 interface PageOption {
   id: string;
@@ -88,10 +88,6 @@ const SlideshowEditor: React.FC<
     selectedValue: string,
     isHashName: boolean,
   ) => {
-    const imageUrl = isHashName
-      ? await getTempMediaUrlFromKey(selectedValue)
-      : selectedValue;
-
     if (editingItemId) {
       // Thay thế ảnh cũ
       updateSlideshowItem(editingItemId, {
@@ -169,7 +165,7 @@ const SlideshowEditor: React.FC<
           onChange={(e) =>
             debounceUpdate("displayDuration", parseInt(e.target.value))
           }
-          className="mt-1 block w-full border border-gray-300 bg-gray-100 text-gray-800 rounded-md p-2"
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
           min={1000}
         />
       </div>
@@ -182,7 +178,7 @@ const SlideshowEditor: React.FC<
         <select
           value={transitionEffect}
           onChange={(e) => debounceUpdate("transitionEffect", e.target.value)}
-          className="mt-1 block w-full border border-gray-300 bg-gray-100 text-gray-800 rounded-md p-2"
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
         >
           <option value="slide">Lướt (Slide)</option>
           <option value="fade">Nổi dần (Fade)</option>
@@ -207,13 +203,15 @@ const SlideshowEditor: React.FC<
               <div className="mb-4">
                 {imageUrl ? (
                   <div
-                    className="w-full h-48 bg-gray-200 flex items-center justify-center rounded cursor-pointer"
+                    className=" bg-gray-200 flex items-center justify-center rounded cursor-pointer"
                     onClick={() => handleOpenPopup(item.id)}
                   >
-                    <img
+                    <Image
                       src={imageUrl}
                       alt={`Ảnh ${index + 1}`}
-                      className="object-cover w-full h-full rounded"
+                      className="object-cover"
+                      width={400}
+                      height={300}
                     />
                   </div>
                 ) : (
@@ -288,7 +286,7 @@ const SlideshowEditor: React.FC<
                       onChange={(e) =>
                         updateSlideshowItem(item.id, { pageId: e.target.value })
                       }
-                      className="ml-2 block w-full border border-gray-300 bg-gray-100 text-gray-800 rounded-md p-2"
+                      className="ml-2 block mt-1  w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                     >
                       <option value="">-- Chọn trang --</option>
                       {pageOptions.map((page) => (
@@ -327,7 +325,7 @@ const SlideshowEditor: React.FC<
                       onChange={(e) =>
                         updateSlideshowItem(item.id, { link: e.target.value })
                       }
-                      className="ml-2 block w-full border border-gray-300 bg-gray-100 text-gray-800 rounded-md p-2"
+                      className="ml-2 mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                       placeholder="https://example.com"
                     />
                   )}
@@ -347,7 +345,7 @@ const SlideshowEditor: React.FC<
                         target: e.target.value as "_self" | "_blank",
                       })
                     }
-                    className="mt-1 block w-full border border-gray-300 bg-gray-100 text-gray-800 rounded-md p-2"
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                   >
                     <option value="_self">Trang hiện tại</option>
                     <option value="_blank">Tab mới</option>
@@ -373,7 +371,7 @@ const SlideshowEditor: React.FC<
                           width: parseInt(e.target.value),
                         })
                       }
-                      className="mt-1 block w-full border border-gray-300 bg-gray-100 text-gray-800 rounded-md p-2"
+                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                       min={100}
                     />
                   </div>
@@ -389,7 +387,7 @@ const SlideshowEditor: React.FC<
                           height: parseInt(e.target.value),
                         })
                       }
-                      className="mt-1 block w-full border border-gray-300 bg-gray-100 text-gray-800 rounded-md p-2"
+                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                       min={100}
                     />
                   </div>
@@ -407,7 +405,7 @@ const SlideshowEditor: React.FC<
                       objectFit: e.target.value as ObjectFitType,
                     })
                   }
-                  className="mt-1 block w-full border border-gray-300 bg-gray-100 text-gray-800 rounded-md p-2"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                 >
                   <option value="cover">Che phủ</option>
                   <option value="contain">Chứa</option>

@@ -9,6 +9,8 @@ import {
   FiSquare,
   FiVideo,
 } from "react-icons/fi";
+import { SiGooglemaps } from "react-icons/si";
+
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight, MdWebAsset } from "react-icons/md";
 import { FaYoutube } from "react-icons/fa";
@@ -160,7 +162,7 @@ export const MAX_LAYOUT_HEIGHT = 5000;
 export const basicComponents: ComponentInitType[] = [
   {
     type: "text",
-    name: "Văn bản mới",
+    name: "Văn bản",
     data: {
       content: "Văn bản mới",
     },
@@ -226,6 +228,14 @@ export const basicComponents: ComponentInitType[] = [
     name: "Youtube",
     data: {},
     icon: FaYoutube,
+    width: 4,
+    height: 3,
+  },
+  {
+    type: "googleMaps",
+    name: "Bản đồ",
+    data: {},
+    icon: SiGooglemaps,
     width: 4,
     height: 3,
   },

@@ -72,7 +72,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
         });
       },
       {
-        threshold: 0.1, // Tỉ lệ phần trăm phần tử cần hiển thị trước khi gọi callback
+        threshold: 0.2, // Tỉ lệ phần trăm phần tử cần hiển thị trước khi gọi callback
       },
     );
 
