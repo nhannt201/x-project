@@ -1,4 +1,4 @@
-// styled.ts
+// effect.styled.ts
 import styled, { keyframes, css } from "styled-components";
 
 /* -------------------- Keyframes -------------------- */

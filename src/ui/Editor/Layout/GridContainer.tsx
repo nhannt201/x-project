@@ -5,6 +5,8 @@ import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
 import React, { useState } from "react";
 import _forEach from "lodash/forEach";
 import _round from "lodash/round";
+import "@/styles/editor/gridLayout.css";
+import "@/styles/editor/customResize.css";
 
 const GridLayout = WidthProvider(RGL);
 
