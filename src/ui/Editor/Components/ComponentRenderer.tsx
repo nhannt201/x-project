@@ -159,7 +159,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     );
   }
 
-  const allowOverflow = ["header"];
+  const allowOverflow = ["header", "group"];
 
   return (
     <AnimatedFlowRender

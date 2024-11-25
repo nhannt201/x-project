@@ -3,6 +3,20 @@ import styled, { keyframes, css } from "styled-components";
 
 /* -------------------- Keyframes -------------------- */
 
+// Hiệu ứng di chuyển sang trái liên tục
+export const moveLeft = keyframes`
+  0% { transform: translateX(0); }
+  50% { transform: translateX(-20px); }
+  100% { transform: translateX(0); }
+`;
+
+// Hiệu ứng di chuyển sang phải liên tục
+export const moveRight = keyframes`
+  0% { transform: translateX(0); }
+  50% { transform: translateX(20px); }
+  100% { transform: translateX(0); }
+`;
+
 // Appear Effects
 export const zoomIn = keyframes`
     from {
@@ -248,6 +262,8 @@ const effectAnimations: { [key: string]: ReturnType<typeof keyframes> } = {
   pulse,
   grow,
   shrink,
+  moveLeft,
+  moveRight,
   // Hide Effects
   "hide-fadeOut": fadeOut,
   "hide-zoomOut": zoomOut,
@@ -384,6 +400,14 @@ export const AnimatedDiv = styled.div<AnimatedDivProps>`
         css`
           transform: translateX(10px);
         `}
+        ${props.$hoverEffect === "moveLeft" &&
+        css`
+          animation: ${moveLeft} 2s linear infinite;
+        `}
+        ${props.$hoverEffect === "moveRight" &&
+        css`
+          animation: ${moveRight} 2s linear infinite;
+        `}
       }
     `}
 
@@ -467,6 +491,14 @@ export const AnimatedDiv = styled.div<AnimatedDivProps>`
                     ${props.$clickEffect === "bounceRight" &&
         css`
           transform: translateX(20px);
+        `}
+        ${props.$clickEffect === "moveLeft" &&
+        css`
+          animation: ${moveLeft} 2s linear infinite;
+        `}
+        ${props.$clickEffect === "moveRight" &&
+        css`
+          animation: ${moveRight} 2s linear infinite;
         `}
       }
     `}

@@ -52,6 +52,8 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     { value: "pulse", label: "Đập nhịp" },
     { value: "grow", label: "Tăng kích thước" },
     { value: "shrink", label: "Giảm kích thước" },
+    { value: "moveLeft", label: "Di chuyển sang trái" },
+    { value: "moveRight", label: "Di chuyển sang phải" },
   ];
 
   const hideEffectOptions = [
