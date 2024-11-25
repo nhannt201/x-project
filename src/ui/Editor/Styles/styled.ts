@@ -292,35 +292,33 @@ export const AnimatedDiv = styled.div<AnimatedDivProps>`
       height: 100%;
     `}
 
-        /* Hover Effect */
-    ${(props) =>
+    /* Base Transition */
+    transition: transform 0.3s ease, opacity 0.3s ease;
+
+  /* Hover Effect */
+  ${(props) =>
     props.$hoverEffect &&
     css`
       &:hover {
         ${props.$hoverEffect === "zoomIn" &&
         css`
           transform: scale(1.1);
-          transition: transform 0.3s ease;
         `}
         ${props.$hoverEffect === "zoomOut" &&
         css`
           transform: scale(0.9);
-          transition: transform 0.3s ease;
         `}
                     ${props.$hoverEffect === "fadeIn" &&
         css`
           opacity: 1;
-          transition: opacity 0.3s ease;
         `}
                     ${props.$hoverEffect === "fadeOut" &&
         css`
           opacity: 0.5;
-          transition: opacity 0.3s ease;
         `}
                     ${props.$hoverEffect === "partialFade" &&
         css`
           opacity: 0.5;
-          transition: opacity 0.3s ease;
         `}
                     ${props.$hoverEffect === "continuousRotate" &&
         css`
@@ -329,42 +327,34 @@ export const AnimatedDiv = styled.div<AnimatedDivProps>`
                     ${props.$hoverEffect === "bounceUp" &&
         css`
           transform: translateY(-10px);
-          transition: transform 0.3s ease;
         `}
                     ${props.$hoverEffect === "bounceDown" &&
         css`
           transform: translateY(10px);
-          transition: transform 0.3s ease;
         `}
                     ${props.$hoverEffect === "slideInLeft" &&
         css`
           transform: translateX(10px);
-          transition: transform 0.3s ease;
         `}
                     ${props.$hoverEffect === "slideInRight" &&
         css`
           transform: translateX(-10px);
-          transition: transform 0.3s ease;
         `}
                     ${props.$hoverEffect === "slideInUp" &&
         css`
           transform: translateY(-10px);
-          transition: transform 0.3s ease;
         `}
                     ${props.$hoverEffect === "slideInDown" &&
         css`
           transform: translateY(10px);
-          transition: transform 0.3s ease;
         `}
                     ${props.$hoverEffect === "flipX" &&
         css`
           transform: rotateX(180deg);
-          transition: transform 0.3s ease;
         `}
                     ${props.$hoverEffect === "flipY" &&
         css`
           transform: rotateY(180deg);
-          transition: transform 0.3s ease;
         `}
                     ${props.$hoverEffect === "shake" &&
         css`
@@ -373,7 +363,6 @@ export const AnimatedDiv = styled.div<AnimatedDivProps>`
                     ${props.$hoverEffect === "blackAndWhite" &&
         css`
           filter: grayscale(100%);
-          transition: filter 0.3s ease;
         `}
                     ${props.$hoverEffect === "pulse" &&
         css`
@@ -382,27 +371,23 @@ export const AnimatedDiv = styled.div<AnimatedDivProps>`
                     ${props.$hoverEffect === "grow" &&
         css`
           transform: scale(1.2);
-          transition: transform 0.3s ease;
         `}
                     ${props.$hoverEffect === "shrink" &&
         css`
           transform: scale(0.8);
-          transition: transform 0.3s ease;
         `}
                     ${props.$hoverEffect === "bounceLeft" &&
         css`
           transform: translateX(-10px);
-          transition: transform 0.3s ease;
         `}
                     ${props.$hoverEffect === "bounceRight" &&
         css`
           transform: translateX(10px);
-          transition: transform 0.3s ease;
         `}
       }
     `}
 
-        /* Click Effect */
+  /* Click Effect */
     ${(props) =>
     props.$clickEffect &&
     css`
@@ -410,94 +395,78 @@ export const AnimatedDiv = styled.div<AnimatedDivProps>`
         ${props.$clickEffect === "zoomIn" &&
         css`
           transform: scale(1.2);
-          transition: transform 0.2s ease;
         `}
         ${props.$clickEffect === "zoomOut" &&
         css`
           transform: scale(0.8);
-          transition: transform 0.2s ease;
         `}
-        ${props.$clickEffect === "fadeIn" &&
+                    ${props.$clickEffect === "fadeIn" &&
         css`
           opacity: 1;
-          transition: opacity 0.2s ease;
         `}
-        ${props.$clickEffect === "fadeOut" &&
+                    ${props.$clickEffect === "fadeOut" &&
         css`
           opacity: 0;
-          transition: opacity 0.2s ease;
         `}
-        ${props.$clickEffect === "partialFade" &&
+                    ${props.$clickEffect === "partialFade" &&
         css`
           opacity: 0.5;
-          transition: opacity 0.2s ease;
         `}
-        ${props.$clickEffect === "continuousRotate" &&
+                    ${props.$clickEffect === "continuousRotate" &&
         css`
           animation: ${continuousRotate} 3s linear infinite;
         `}
-        ${props.$clickEffect === "bounceUp" &&
+                    ${props.$clickEffect === "bounceUp" &&
         css`
           transform: translateY(-20px);
-          transition: transform 0.2s ease;
         `}
-        ${props.$clickEffect === "bounceDown" &&
+                    ${props.$clickEffect === "bounceDown" &&
         css`
           transform: translateY(20px);
-          transition: transform 0.2s ease;
         `}
-        ${props.$clickEffect === "slideInLeft" &&
+                    ${props.$clickEffect === "slideInLeft" &&
         css`
           transform: translateX(-20px);
-          transition: transform 0.2s ease;
         `}
-        ${props.$clickEffect === "slideInRight" &&
+                    ${props.$clickEffect === "slideInRight" &&
         css`
           transform: translateX(20px);
-          transition: transform 0.2s ease;
         `}
-        ${props.$clickEffect === "flipX" &&
+                    ${props.$clickEffect === "flipX" &&
         css`
           transform: rotateX(360deg);
-          transition: transform 0.2s ease;
         `}
-        ${props.$clickEffect === "flipY" &&
+                    ${props.$clickEffect === "flipY" &&
         css`
           transform: rotateY(360deg);
-          transition: transform 0.2s ease;
         `}
-        ${props.$clickEffect === "shake" &&
+                    ${props.$clickEffect === "shake" &&
         css`
           animation: ${shake} 0.5s;
         `}
-        ${props.$clickEffect === "blackAndWhite" &&
+                    ${props.$clickEffect === "blackAndWhite" &&
         css`
           filter: grayscale(100%);
-          transition: filter 0.2s ease;
         `}
-        ${props.$clickEffect === "pulse" &&
+                    ${props.$clickEffect === "pulse" &&
         css`
           animation: ${pulse} 0.5s;
         `}
-        ${props.$clickEffect === "grow" &&
+                    ${props.$clickEffect === "grow" &&
         css`
           transform: scale(2);
-          transition: transform 0.2s ease;
         `}
-        ${props.$clickEffect === "shrink" &&
+                    ${props.$clickEffect === "shrink" &&
         css`
           transform: scale(0.4);
-          transition: transform 0.2s ease;
         `}
-        ${props.$clickEffect === "bounceLeft" &&
+                    ${props.$clickEffect === "bounceLeft" &&
         css`
           transform: translateX(-20px);
-          transition: transform 0.2s ease;
         `}
-        ${props.$clickEffect === "bounceRight" &&
+                    ${props.$clickEffect === "bounceRight" &&
         css`
           transform: translateX(20px);
-          transition: transform 0.2s ease;
         `}
       }
     `}

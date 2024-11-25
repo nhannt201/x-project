@@ -11,7 +11,7 @@ import {
 } from "@/types/layout";
 import { PageOption } from "@/types/page";
 import { useCompStateStore } from "@/stores/useCompStateStore";
-import { AnimatedDiv } from "@/ui/Editor/Styles/styled";
+import { AnimatedDiv } from "@/ui/Editor/Styles/styled"; // Import styled component
 
 interface AnimatedComponentProps {
   data: ComponentData;
@@ -62,6 +62,9 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
           }, hideDuration);
 
           return () => clearTimeout(hideTimeout);
+        } else {
+          // Khi hideEffect = "none", đặt lại currentEffect để các hiệu ứng hover hoạt động
+          setCurrentEffect("");
         }
       }, showDuration);
 
@@ -76,6 +79,11 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
       setShouldRender(true);
       if (appearEffect && appearEffect !== "none") {
         setCurrentEffect(appearEffect);
+        // Đặt lại currentEffect sau khi hoàn thành hiệu ứng appear
+        const appearTimeout = setTimeout(() => {
+          setCurrentEffect("");
+        }, 1000); // Đảm bảo thời gian trùng với duration của appearEffect
+        return () => clearTimeout(appearTimeout);
       } else {
         setCurrentEffect("");
       }
