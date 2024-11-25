@@ -34,7 +34,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
 
   const setCompState = useCompStateStore((state) => state.setCompState);
   const compState = useCompStateStore((state) => state.compState);
-  const isShowInitial = compState[id] !== undefined ? compState[id] : false; // Đặt mặc định là false
+  const isShowInitial = compState[id] !== undefined ? compState[id] : true;
 
   const [shouldRender, setShouldRender] = useState(isShowInitial);
   const [currentEffect, setCurrentEffect] = useState<string>("");
@@ -45,11 +45,18 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
     clickEffect,
     hideEffect,
     isVisibleOnScroll = false,
+    hiddenByDefault = false,
   } = data as EffectType;
 
   // Thêm ref để quan sát phần tử
   const elementRef = useRef<HTMLDivElement>(null);
   const [isInView, setIsInView] = useState(false);
+
+  useEffect(() => {
+    if (hiddenByDefault && isShowInitial) {
+      setIsInView(true);
+    }
+  }, [isShowInitial]);
 
   // Thiết lập IntersectionObserver
   useEffect(() => {
@@ -86,7 +93,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
         if (appearEffect && appearEffect !== "none") {
           setCurrentEffect(appearEffect);
           const appearTimeout = setTimeout(() => {
-            setCurrentEffect("");
+            // setCurrentEffect("");
           }, 1000); // Điều chỉnh thời gian phù hợp với duration của appearEffect
           return () => clearTimeout(appearTimeout);
         } else {
@@ -97,13 +104,6 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
       setShouldRender(isShowInitial);
     }
   }, [isVisibleOnScroll, isInView, isShowInitial, appearEffect]);
-
-  // Cập nhật isInView khi isShowInitial thay đổi
-  useEffect(() => {
-    if (isShowInitial) {
-      setIsInView(true);
-    }
-  }, [isShowInitial]);
 
   // Hiệu ứng khi modeEdit
   useEffect(() => {
@@ -293,10 +293,6 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
 
   const defaultHiddenByScroll = isVisibleOnScroll && !isInView;
 
-  if (id === "b509ffe7-f34d-411a-a9a9-81a27c26d9e9") {
-    console.log({ isVisibleOnScroll, isInView, isShowInitial });
-  }
-
   const renderFlowAction = () => {
     return (
       <AnimatedDiv
@@ -307,8 +303,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
         {...sizeProps}
         {...eventHandlers}
         style={{
-          opacity: defaultHiddenByScroll ? 0 : isShowInitial ? 1 : 1,
-          // Bạn có thể thay thế phần thứ hai nếu có điều kiện khác
+          opacity: defaultHiddenByScroll ? 0 : 1,
         }}
       >
         {children}
