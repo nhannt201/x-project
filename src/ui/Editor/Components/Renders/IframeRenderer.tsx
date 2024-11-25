@@ -46,6 +46,8 @@ const IframeRenderer: React.FC<RenderComponentProps> = ({ data }) => {
             borderRadius: borderRadius ? `${borderRadius}px` : "0px",
           }}
           allowFullScreen
+          loading={"lazy"}
+          referrerPolicy="no-referrer-when-downgrade"
         ></iframe>
       ) : (
         <div className="text-red-500">
