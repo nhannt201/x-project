@@ -122,6 +122,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             data={data}
             pageOptions={pageOptions}
             isPreview={isPreview}
+            isEditMode={isEditMode}
           />
         );
       default:

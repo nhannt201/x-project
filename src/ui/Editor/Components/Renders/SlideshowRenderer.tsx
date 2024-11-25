@@ -16,7 +16,7 @@ interface PageOption {
 
 const SlideshowRenderer: React.FC<
   RenderComponentProps & { pageOptions: PageOption[]; isPreview?: boolean }
-> = ({ data, pageOptions = [], isPreview = false }) => {
+> = ({ data, pageOptions = [], isPreview = false, isEditMode }) => {
   const {
     showButtons = true,
     displayDuration = 3000,
@@ -43,6 +43,8 @@ const SlideshowRenderer: React.FC<
 
   // Tự động chuyển đổi ảnh
   useEffect(() => {
+    if (isEditMode) return;
+
     if (slideshowItems.length > 1) {
       slideshowRef.current = setInterval(() => {
         nextSlide();
