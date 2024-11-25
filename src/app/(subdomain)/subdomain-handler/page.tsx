@@ -3,7 +3,6 @@ import { Metadata } from "next";
 
 import _trimStart from "lodash/trimStart";
 import _isEmpty from "lodash/isEmpty";
-import _pick from "lodash/pick";
 
 import { convertPageOptions } from "@/utils/projectUltils";
 import { determineDomainInfo, fetchProject } from "@/utils/subdomainUltils";

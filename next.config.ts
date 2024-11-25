@@ -17,11 +17,6 @@ const nextConfig: NextConfig = {
     },
     webpackMemoryOptimizations: true,
   },
-  // compiler: {
-  //   removeConsole: {
-  //     exclude: ["error"],
-  //   },
-  // },
   images: {
     remotePatterns: [
       // Accept any url
@@ -82,6 +77,9 @@ const nextConfig: NextConfig = {
     ],
   },
   productionBrowserSourceMaps: false, // Tắt source maps trong môi trường production
+  compiler: {
+    styledComponents: true,
+  },
 };
 
 export default nextConfig;

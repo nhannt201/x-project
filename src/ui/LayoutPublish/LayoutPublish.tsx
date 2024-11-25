@@ -4,7 +4,6 @@ import React from "react";
 import GridLayout from "react-grid-layout";
 import { ComponentType } from "@/types/layout";
 import { PageOption } from "@/types/page";
-import "../Editor/Styles/effect.css";
 import "./style.css";
 
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
@@ -13,27 +12,12 @@ import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 import { PageSettings } from "@/types/settings";
-import { decryptHook, encryptHook } from "@/utils/clientEncryption";
+import { decryptHook } from "@/utils/clientEncryption";
 
 const LayoutPublishFooter = dynamic(() => import("@/ui/LayoutPublish/Footer"), {
   loading: () => <LoadingFullSize />,
   ssr: false,
 });
-
-// const ComponentGroupRender = dynamic(
-//   () => import("@/ui/Editor/Components/ComponentGroupRender"),
-//   {
-//     loading: () => <LoadingFullSize />,
-//     ssr: true,
-//   },
-// );
-// const ComponentRenderer = dynamic(
-//   () => import("@/ui/Editor/Components/ComponentRenderer"),
-//   {
-//     loading: () => <LoadingFullSize />,
-//     ssr: true,
-//   },
-// );
 
 type PreviewProps = {
   config: PageSettings;

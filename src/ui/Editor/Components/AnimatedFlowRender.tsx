@@ -1,3 +1,4 @@
+// AnimatedFlowRender.tsx
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -10,6 +11,7 @@ import {
 } from "@/types/layout";
 import { PageOption } from "@/types/page";
 import { useCompStateStore } from "@/stores/useCompStateStore";
+import { AnimatedDiv } from "@/ui/Editor/Styles/styled";
 
 interface AnimatedComponentProps {
   data: ComponentData;
@@ -42,20 +44,25 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
 
   useEffect(() => {
     if (modeEdit) {
-      setCurrentEffect(`effect-${appearEffect}`);
+      if (appearEffect && appearEffect !== "none") {
+        setCurrentEffect(appearEffect);
+      }
       setShouldRender(true);
 
       const showDuration = 1000;
       const hideDuration = 1000;
 
       const showTimeout = setTimeout(() => {
-        setCurrentEffect(`effect-hide-${hideEffect}`);
-        const hideTimeout = setTimeout(() => {
-          setCurrentEffect(`effect-${appearEffect}`);
-          setShouldRender(true);
-        }, hideDuration);
+        if (hideEffect && hideEffect !== "none") {
+          setCurrentEffect(`hide-${hideEffect}`);
+          const hideTimeout = setTimeout(() => {
+            // Sau khi hideEffect kết thúc, hiển thị bình thường mà không có hiệu ứng
+            setCurrentEffect("");
+            setShouldRender(true);
+          }, hideDuration);
 
-        return () => clearTimeout(hideTimeout);
+          return () => clearTimeout(hideTimeout);
+        }
       }, showDuration);
 
       return () => clearTimeout(showTimeout);
@@ -68,13 +75,13 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
     if (isShowInitial) {
       setShouldRender(true);
       if (appearEffect && appearEffect !== "none") {
-        setCurrentEffect(`effect-${appearEffect}`);
+        setCurrentEffect(appearEffect);
       } else {
         setCurrentEffect("");
       }
     } else {
       if (hideEffect && hideEffect !== "none") {
-        setCurrentEffect(`effect-hide-${hideEffect}`);
+        setCurrentEffect(`hide-${hideEffect}`);
 
         const animationDuration = 1000;
         const timeout = setTimeout(() => {
@@ -90,17 +97,15 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
   }, [isShowInitial, appearEffect, hideEffect, modeEdit]);
 
   if (!shouldRender && !modeEdit) {
-    return <div className="invisible">{children}</div>;
+    return <div style={{ visibility: "hidden" }}>{children}</div>;
   }
 
   if (!data) {
     return <>{children}</>;
   }
 
-  // Update: Destructure triggerType and actions from data
   const { triggerType, actions } = data as FlowType;
 
-  // Check for effects
   const hasAppearEffect = modeEdit
     ? appearEffect
     : appearEffect && appearEffect !== "none";
@@ -111,16 +116,16 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
     return <>{children}</>;
   }
 
-  const hoverClickClass = [
-    hasHoverEffect ? `effect-hover-${hoverEffect}` : "",
-    hasClickEffect ? `effect-click-${clickEffect} cursor-pointer` : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  // Xử lý các hiệu ứng hover và click
+  const handleHoverEffect = hasHoverEffect ? hoverEffect : undefined;
+  const handleClickEffect = hasClickEffect ? clickEffect : undefined;
 
-  const getSizeClass = modeEdit ? "" : "w-full h-full";
+  // Xác định kích thước dựa trên modeEdit
+  const sizeProps = {
+    $widthFull: !modeEdit,
+    $heightFull: !modeEdit,
+  };
 
-  // Update: Function to get path from pageOptions based on action
   const getPath = (action: FlowAction): string => {
     if (action.actionType === "openPage") {
       if (action.pageId) {
@@ -140,7 +145,6 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
     return "";
   };
 
-  // Update: Function to execute individual actions
   const executeAction = (action: FlowAction) => {
     switch (action.actionType) {
       case "openPage": {
@@ -201,13 +205,12 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
     }
   };
 
-  // Update: Function to handle the trigger event
   const handleTrigger = () => {
     if (actions && actions.length > 0) {
       actions.forEach((action) => executeAction(action));
     }
   };
-  // Update: Determine event handlers based on triggerType
+
   const eventHandlers =
     triggerType === "onDoubleClick"
       ? { onDoubleClick: handleTrigger }
@@ -215,49 +218,21 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
         ? { onClick: handleTrigger }
         : {};
 
-  const wrappedWithHoverClick =
-    hasHoverEffect || hasClickEffect ? (
-      <div className={`${getSizeClass} ${hoverClickClass}`}>{children}</div>
-    ) : (
-      children
-    );
-
-  // Update: Function to render content based on actions and triggerType
   const renderFlowAction = () => {
-    if (triggerType === "onClick" || triggerType === "onDoubleClick") {
-      return (
-        <div
-          className={`block ${getSizeClass} ${currentEffect}`}
-          {...eventHandlers}
-        >
-          {wrappedWithHoverClick}
-        </div>
-      );
-    }
-
     return (
-      <div
-        className={`block ${getSizeClass} ${currentEffect}`}
+      <AnimatedDiv
+        $currentEffect={currentEffect}
+        $hoverEffect={handleHoverEffect}
+        $clickEffect={handleClickEffect}
+        {...sizeProps}
         {...eventHandlers}
       >
-        {wrappedWithHoverClick}
-      </div>
+        {children}
+      </AnimatedDiv>
     );
   };
 
-  const finalClassName = modeEdit
-    ? actions &&
-      actions.some(
-        (action) =>
-          action.actionType === "show" || action.actionType === "hide",
-      )
-      ? hasAppearEffect
-        ? `effect-${appearEffect} ${getSizeClass}`
-        : `${getSizeClass}`
-      : `${getSizeClass} ${currentEffect}`.trim()
-    : `${getSizeClass} ${currentEffect}`.trim();
-
-  return <div className={`${finalClassName}`}>{renderFlowAction()}</div>;
+  return <>{renderFlowAction()}</>;
 };
 
 export default AnimatedFlowRender;
