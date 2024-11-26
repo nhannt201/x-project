@@ -27,7 +27,8 @@ export type ComponentData =
   | MapEmbedType
   | ClockType
   | DateDisplayType
-  | KeywordDisplayType;
+  | KeywordDisplayType
+  | SearchType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -51,6 +52,24 @@ export type ComponentType = {
   layout: Layout;
   data: ComponentData;
 };
+
+// Search
+
+export interface SearchType {
+  borderRadius?: number;
+  borderThickness?: number;
+  borderColor?: string;
+  backgroundColor?: string;
+  shadow?: string;
+  placeholder?: string;
+  fontSize?: number;
+  dropdownBackgroundColor?: string;
+  dropdownTextColor?: string;
+  openInNewTab?: boolean; // Thuộc tính để xác định mở trang trong tab mới
+  // Thêm các thuộc tính tùy chỉnh khác nếu cần
+}
+
+// Keywords
 
 export type KeywordFormatOptions =
   | "uppercase"

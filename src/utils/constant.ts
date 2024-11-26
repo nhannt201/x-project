@@ -14,7 +14,7 @@ import { FaRegClock } from "react-icons/fa";
 import { CiCalendarDate } from "react-icons/ci";
 import { FaTags } from "react-icons/fa";
 import { TfiLayoutSidebarNone } from "react-icons/tfi";
-
+import { FiSearch } from "react-icons/fi";
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight, MdWebAsset } from "react-icons/md";
 import { FaYoutube } from "react-icons/fa";
@@ -310,8 +310,27 @@ export const advancedComponents: ComponentInitType[] = [
     width: 6,
     height: 8,
   },
+  {
+    type: "searchBar",
+    name: "Thanh tìm kiếm",
+    data: {},
+    icon: FiSearch,
+    width: 4,
+    height: 2,
+  },
 ];
 
 export const advancedTypes = [...advancedComponents.map((c) => c.type)];
 
 export const NONE_COMPS = ["group", "emptySpace"];
+
+export const shadowOptions = [
+  { value: "shadow-sm", label: "Đổ bóng nhỏ" },
+  { value: "shadow", label: "Đổ bóng mặc định" },
+  { value: "shadow-md", label: "Đổ bóng trung bình" },
+  { value: "shadow-lg", label: "Đổ bóng lớn" },
+  { value: "shadow-xl", label: "Đổ bóng rất lớn" },
+  { value: "shadow-2xl", label: "Đổ bóng 2x lớn" },
+  { value: "shadow-inner", label: "Đổ bóng bên trong" },
+  { value: "shadow-none", label: "Không có đổ bóng" },
+];

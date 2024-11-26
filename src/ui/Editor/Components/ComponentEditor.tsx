@@ -19,6 +19,7 @@ import MapEmbedEditor from "@/ui/Editor/Components/Editors/MapEmbedEditor";
 import ClockEditor from "@/ui/Editor/Components/Editors/ClockEditor";
 import PostDateDisplayEditor from "@/ui/Editor/Components/Editors/PostDateDisplayEditor";
 import PostKeywordDisplayEditor from "@/ui/Editor/Components/Editors/PostKeywordDisplayEditor";
+import SearchEditor from "@/ui/Editor/Components/Editors/SearchEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -107,6 +108,8 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
             pageOptions={pageOptions}
           />
         );
+      case "searchBar":
+        return <SearchEditor data={data} updateData={updateData} />;
       // Thêm các case khác cho các component khác
       default:
         return <div>Bạn không thể chỉnh sửa thành phần này!</div>;

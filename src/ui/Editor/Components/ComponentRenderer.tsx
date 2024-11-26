@@ -25,6 +25,7 @@ import ClockRenderer from "@/ui/Editor/Components/Renders/ClockRenderer";
 import PostDateDisplayRenderer from "@/ui/Editor/Components/Renders/PostDateDisplayRenderer";
 import PostKeywordDisplayRenderer from "@/ui/Editor/Components/Renders/PostKeywordDisplayRenderer";
 import RotateRender from "@/ui/Editor/Components/RotateRender";
+import SearchRenderer from "@/ui/Editor/Components/Renders/SearchRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -144,12 +145,21 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         );
       case "emptySpace":
         return <div />;
+      case "searchBar":
+        return (
+          <SearchRenderer
+            data={data}
+            pageOptions={pageOptions}
+            isPreview={isPreview}
+          />
+        );
+
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }
   };
 
-  const allowOverflow = ["header", "group"];
+  const allowOverflow = ["header", "group", "searchBar"];
   const { rotation = 0 } = data as EffectType;
   const isAllowOverflow = allowOverflow.includes(type) || rotation > 0;
 

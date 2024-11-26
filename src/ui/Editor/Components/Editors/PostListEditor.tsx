@@ -4,22 +4,12 @@ import Select, { MultiValue } from "react-select";
 import debounce from "lodash/debounce";
 import { PostListType } from "@/types/layout";
 import { PageOption } from "@/types/page";
+import { shadowOptions } from "@/utils/constant";
 
 interface OptionType {
   value: string;
   label: string;
 }
-
-const shadowOptions = [
-  { value: "shadow-sm", label: "Đổ bóng nhỏ" },
-  { value: "shadow", label: "Đổ bóng mặc định" },
-  { value: "shadow-md", label: "Đổ bóng trung bình" },
-  { value: "shadow-lg", label: "Đổ bóng lớn" },
-  { value: "shadow-xl", label: "Đổ bóng rất lớn" },
-  { value: "shadow-2xl", label: "Đổ bóng 2x lớn" },
-  { value: "shadow-inner", label: "Đổ bóng bên trong" },
-  { value: "shadow-none", label: "Không có đổ bóng" },
-];
 
 // Custom ClearIndicator component that renders nothing
 const ClearIndicator = () => null;
