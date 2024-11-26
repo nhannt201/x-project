@@ -23,6 +23,7 @@ import SlideshowRenderer from "@/ui/Editor/Components/Renders/SlideshowRenderer"
 import MapEmbedRenderer from "@/ui/Editor/Components/Renders/MapEmbedRenderer";
 import ClockRenderer from "@/ui/Editor/Components/Renders/ClockRenderer";
 import PostDateDisplayRenderer from "@/ui/Editor/Components/Renders/PostDateDisplayRenderer";
+import PostKeywordDisplayRenderer from "@/ui/Editor/Components/Renders/PostKeywordDisplayRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -111,14 +112,6 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             isPreview={isPreview}
           />
         );
-      case "postList":
-        return (
-          <PostListRenderer
-            data={data}
-            pageOptions={pageOptions}
-            isPreview={isPreview}
-          />
-        );
       case "slideShow":
         return (
           <SlideshowRenderer
@@ -132,9 +125,21 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         return <MapEmbedRenderer data={data} />;
       case "clock":
         return <ClockRenderer data={data} isEditMode={isEditMode} />;
+      case "postList":
+        return (
+          <PostListRenderer
+            data={data}
+            pageOptions={pageOptions}
+            isPreview={isPreview}
+          />
+        );
       case "postDate":
         return (
           <PostDateDisplayRenderer data={data} pageOptions={pageOptions} />
+        );
+      case "postKeywords":
+        return (
+          <PostKeywordDisplayRenderer data={data} pageOptions={pageOptions} />
         );
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;

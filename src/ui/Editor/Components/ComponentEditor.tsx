@@ -18,6 +18,7 @@ import SlideshowEditor from "@/ui/Editor/Components/Editors/SlideshowEditor";
 import MapEmbedEditor from "@/ui/Editor/Components/Editors/MapEmbedEditor";
 import ClockEditor from "@/ui/Editor/Components/Editors/ClockEditor";
 import PostDateDisplayEditor from "@/ui/Editor/Components/Editors/PostDateDisplayEditor";
+import PostKeywordDisplayEditor from "@/ui/Editor/Components/Editors/PostKeywordDisplayEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -38,7 +39,7 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
       data: {
         ...data,
         ...newData,
-      },
+      } as unknown as ComponentData,
     });
   };
 
@@ -70,14 +71,6 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
             pageOptions={pageOptions}
           />
         );
-      case "postList":
-        return (
-          <PostListEditor
-            data={data}
-            updateData={updateData}
-            pageOptions={pageOptions}
-          />
-        );
       case "slideShow":
         return (
           <SlideshowEditor
@@ -90,9 +83,25 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
         return <MapEmbedEditor data={data} updateData={updateData} />;
       case "clock":
         return <ClockEditor data={data} updateData={updateData} />;
+      case "postList":
+        return (
+          <PostListEditor
+            data={data}
+            updateData={updateData}
+            pageOptions={pageOptions}
+          />
+        );
       case "postDate":
         return (
           <PostDateDisplayEditor
+            data={data}
+            updateData={updateData}
+            pageOptions={pageOptions}
+          />
+        );
+      case "postKeywords":
+        return (
+          <PostKeywordDisplayEditor
             data={data}
             updateData={updateData}
             pageOptions={pageOptions}

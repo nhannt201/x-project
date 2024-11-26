@@ -12,6 +12,7 @@ import {
 import { SiGooglemaps } from "react-icons/si";
 import { FaRegClock } from "react-icons/fa";
 import { CiCalendarDate } from "react-icons/ci";
+import { FaTags } from "react-icons/fa";
 
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight, MdWebAsset } from "react-icons/md";
@@ -281,6 +282,14 @@ export const advancedComponents: ComponentInitType[] = [
     name: "Ngày đăng/Cập nhật",
     data: {},
     icon: CiCalendarDate,
+    width: 3,
+    height: 2,
+  },
+  {
+    type: "postKeywords",
+    name: "Thẻ/Từ khóa",
+    data: {},
+    icon: FaTags,
     width: 3,
     height: 2,
   },

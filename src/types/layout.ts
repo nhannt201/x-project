@@ -26,7 +26,8 @@ export type ComponentData =
   | SlideshowType
   | MapEmbedType
   | ClockType
-  | DateDisplayType;
+  | DateDisplayType
+  | KeywordDisplayType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -51,6 +52,26 @@ export type ComponentType = {
   data: ComponentData;
 };
 
+export type KeywordFormatOptions =
+  | "uppercase"
+  | "lowercase"
+  | "capitalize"
+  | "none";
+
+export interface KeywordDisplayStyles {
+  textColor: string;
+  backgroundColor: string;
+  borderColor: string;
+  borderWidth: number;
+  borderRadius: number;
+  fontSize: number;
+}
+
+export interface KeywordDisplayType {
+  pageId: string; // ID của trang được chọn
+  format: KeywordFormatOptions;
+  styles: Partial<KeywordDisplayStyles>;
+}
 export type DateFormatOptions =
   | "DD/MM/YYYY HH:mm"
   | "DD/YY/MM hh:mm"

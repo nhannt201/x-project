@@ -22,7 +22,7 @@ export interface Page {
 export interface PageOption {
   id: string;
   title: string;
-  keywords?: string;
+  keywords: string;
   path: string;
   description?: string;
   thumbnailUrl?: string;
