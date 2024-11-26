@@ -16,6 +16,7 @@ import ErrorFallback from "@/ui/Shared/ErrorFallback";
 import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 import SlideshowEditor from "@/ui/Editor/Components/Editors/SlideshowEditor";
 import MapEmbedEditor from "@/ui/Editor/Components/Editors/MapEmbedEditor";
+import ClockEditor from "@/ui/Editor/Components/Editors/ClockEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -86,6 +87,8 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
         );
       case "googleMaps":
         return <MapEmbedEditor data={data} updateData={updateData} />;
+      case "clock":
+        return <ClockEditor data={data} updateData={updateData} />;
       // Thêm các case khác cho các component khác
       default:
         return <div>Bạn không thể chỉnh sửa thành phần này!</div>;

@@ -24,7 +24,8 @@ export type ComponentData =
   | HeaderType
   | PostListType
   | SlideshowType
-  | MapEmbedType;
+  | MapEmbedType
+  | ClockType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -48,6 +49,13 @@ export type ComponentType = {
   layout: Layout;
   data: ComponentData;
 };
+
+export interface ClockType {
+  timeFormat?: "12h" | "24h"; // Định dạng thời gian 12 giờ hoặc 24 giờ
+  color?: string; // Màu chữ của đồng hồ
+  fontSize?: number; // Kích cỡ chữ
+  fontWeight?: "normal" | "bold" | "lighter"; // Độ đậm của chữ
+}
 
 export interface MapEmbedType {
   query: string; // Địa điểm hoặc tọa độ

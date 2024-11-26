@@ -14,7 +14,7 @@ import { PageSettings } from "@/types/settings";
 import { decryptHook } from "@/utils/clientEncryption";
 import { LayoutPublishWrapper } from "@/styles/publish/styled";
 
-const LayoutPublishFooter = dynamic(() => import("@/ui/LayoutPublish/Footer"), {
+const LayoutPublishFooter = dynamic(() => import("@/ui/Subdomain/Footer"), {
   loading: () => <LoadingFullSize />,
   ssr: false,
 });

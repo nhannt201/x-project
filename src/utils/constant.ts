@@ -10,6 +10,7 @@ import {
   FiVideo,
 } from "react-icons/fi";
 import { SiGooglemaps } from "react-icons/si";
+import { FaRegClock } from "react-icons/fa";
 
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight, MdWebAsset } from "react-icons/md";
@@ -236,6 +237,14 @@ export const basicComponents: ComponentInitType[] = [
     name: "Bản đồ",
     data: {},
     icon: SiGooglemaps,
+    width: 4,
+    height: 3,
+  },
+  {
+    type: "clock",
+    name: "Đồng hồ",
+    data: {},
+    icon: FaRegClock,
     width: 4,
     height: 3,
   },
