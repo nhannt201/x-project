@@ -182,6 +182,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
               height: `${height}px`,
               padding: 8,
             }}
+            className={`w-full h-full ${isAllowOverflow ? "" : "overflow-hidden"}`}
           >
             <RotateRender data={data}>{renderComponent()}</RotateRender>
           </div>

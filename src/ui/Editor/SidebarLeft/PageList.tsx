@@ -198,7 +198,7 @@ function PageList() {
 
   // Confirm creating a new page or duplicating a page
   const handleConfirmNewPage = async () => {
-    if (pageToDelete === null) return;
+    if (pageToDuplicate === null) return;
 
     if (newPageName.trim() === "") {
       setMessage({

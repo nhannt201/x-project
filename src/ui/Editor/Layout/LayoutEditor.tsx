@@ -6,7 +6,7 @@ import React, {
   useMemo,
 } from "react";
 import { Layout } from "react-grid-layout";
-import { ComponentInitType, ComponentType, EffectType } from "@/types/layout";
+import { ComponentInitType, ComponentType } from "@/types/layout";
 import {
   convertComponentOptions,
   convertLayouts,
@@ -52,7 +52,6 @@ import { useCompStateStore } from "@/stores/useCompStateStore";
 import { useActiveViewStore } from "@/stores/useActiveViewStore";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { addGroupComponent } from "@/app/actions/componentActions";
-import { useRouter } from "next/navigation";
 import useComponentsStore from "@/stores/useComponentsStore";
 import { useShallow } from "zustand/react/shallow";
 import { useUserContext } from "@/contexts/UserContext";
@@ -105,8 +104,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const setRenewReuseAPI = useStateActionsStore(
     (state) => state.setRenewReuseAPI,
   );
-
-  const router = useRouter();
 
   const {
     contextMenu,

@@ -42,20 +42,6 @@ const PostKeywordDisplayEditor: React.FC<EditorComponentProps> = ({
     };
   }, [debounceUpdateStyles]);
 
-  // Hàm lấy danh sách keywords từ trang được chọn
-  const getKeywordsFromSelectedPage = (): string[] => {
-    const selectedPage = pageOptions.find((page) => page.id === pageId);
-    if (selectedPage && selectedPage.keywords) {
-      return selectedPage.keywords
-        .split(",")
-        .map((keyword) => keyword.trim())
-        .filter((keyword) => keyword !== "");
-    }
-    return [];
-  };
-
-  const availableKeywords = getKeywordsFromSelectedPage();
-
   // Handler cập nhật pageId
   const handlePageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newPageId = e.target.value;

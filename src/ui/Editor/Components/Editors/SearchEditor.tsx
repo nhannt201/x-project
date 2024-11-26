@@ -1,5 +1,3 @@
-// src/components/SearchEditor.tsx
-
 import React, { useCallback, useEffect } from "react";
 import { SearchType } from "@/types/layout";
 import debounce from "lodash/debounce";

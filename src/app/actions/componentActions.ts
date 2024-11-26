@@ -7,8 +7,6 @@ import {
   updateReuseComponent,
 } from "@/services/componentServices";
 import { sortLatestData } from "@/utils/commonUltils";
-import { getPublicKey } from "@/app/actions/rsaActions";
-import { encryptData } from "@/utils/rsaClientUtils";
 import { encryptHook } from "@/utils/clientEncryption";
 
 export async function addGroupComponent(config: ComponentType) {
