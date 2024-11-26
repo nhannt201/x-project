@@ -321,7 +321,7 @@ export type FlowActionType =
   | "hide"
   | "show";
 
-export type FlowTriggerType = "onClick" | "onDoubleClick" | "none";
+export type FlowTriggerType = "onClick" | "onDoubleClick" | "onHover" | "none";
 
 export type FlowAction = {
   actionType: FlowActionType;

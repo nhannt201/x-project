@@ -61,6 +61,7 @@ const FlowEditor: React.FC<EditorComponentProps & FlowEditorProps> = ({
     { value: "none", label: "Không có" },
     { value: "onClick", label: "Khi nhấn" },
     { value: "onDoubleClick", label: "Khi nhấn đúp" },
+    { value: "onHover", label: "Khi di chuột vào" },
   ];
 
   const allActionOptions: FlowActionOption[] = [

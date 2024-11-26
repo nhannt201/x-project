@@ -100,9 +100,20 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
           setCurrentEffect("");
         }
       }
-    } else {
-      setShouldRender(isShowInitial);
+    } else if (isShowInitial) {
+      // Chỉ đặt shouldRender thành true khi isShowInitial là true
+      setShouldRender(true);
+      if (appearEffect && appearEffect !== "none") {
+        setCurrentEffect(appearEffect);
+        const appearTimeout = setTimeout(() => {
+          // setCurrentEffect("");
+        }, 1000);
+        return () => clearTimeout(appearTimeout);
+      } else {
+        setCurrentEffect("");
+      }
     }
+    // Không đặt shouldRender thành false ở đây
   }, [isVisibleOnScroll, isInView, isShowInitial, appearEffect]);
 
   // Hiệu ứng khi modeEdit
@@ -289,7 +300,9 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
       ? { onDoubleClick: handleTrigger }
       : triggerType === "onClick"
         ? { onClick: handleTrigger }
-        : {};
+        : triggerType === "onHover"
+          ? { onPointerEnter: handleTrigger }
+          : {};
 
   const defaultHiddenByScroll = isVisibleOnScroll && !isInView;
 
