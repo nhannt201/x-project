@@ -163,7 +163,7 @@ const Popup: React.FC<PopupProps> = ({
                 }`}
               >
                 <div
-                  className={`p-4 h-full overflow-y-auto  font-${font || " sans"}`}
+                  className={`p-4 h-full overflow-y-auto  font-${font || " sans"} flex justify-center items-center`}
                 >
                   <ComponentRenderer
                     component={selectedCompTemp}

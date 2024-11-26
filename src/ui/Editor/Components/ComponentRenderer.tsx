@@ -167,27 +167,37 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     const width = (containerWidth / DEFAULT_COLS) * layout.w * 10;
     const height = DEFAULT_ROWS_HEIGHT * layout.h * 10;
     return (
-      <AnimatedFlowRender
-        data={data}
-        pageOptions={pageOptions}
-        modeEdit
-        id={id}
-        isPreview={isPreview}
+      <div
+        style={{
+          width: `${width}px`,
+          maxWidth: `${width}px`,
+          height: `${height}px`,
+          padding: 8,
+        }}
+        className="w-full h-full"
       >
-        <ErrorBoundary errorComponent={ErrorFallback}>
+        <AnimatedFlowRender
+          data={data}
+          pageOptions={pageOptions}
+          modeEdit
+          id={id}
+          isPreview={isPreview}
+        >
           <div
+            className="w-full h-full"
             style={{
               width: `${width}px`,
               maxWidth: `${width}px`,
               height: `${height}px`,
               padding: 8,
             }}
-            className={`w-full h-full ${isAllowOverflow ? "" : "overflow-hidden"}`}
           >
-            <RotateRender data={data}>{renderComponent()}</RotateRender>
+            <ErrorBoundary errorComponent={ErrorFallback}>
+              <RotateRender data={data}>{renderComponent()}</RotateRender>
+            </ErrorBoundary>
           </div>
-        </ErrorBoundary>
-      </AnimatedFlowRender>
+        </AnimatedFlowRender>
+      </div>
     );
   }
 
