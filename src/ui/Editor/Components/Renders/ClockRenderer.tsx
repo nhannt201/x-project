@@ -5,8 +5,8 @@ import { ClockType } from "@/types/layout";
 // Hàm định dạng thời gian
 const getFormattedTime = (date: Date, format: string | undefined) => {
   return format === "12h"
-    ? date.toLocaleTimeString("en-US", { hour12: true })
-    : date.toLocaleTimeString("en-US", { hour12: false });
+    ? date.toLocaleTimeString("vi-VN", { hour12: true })
+    : date.toLocaleTimeString("vi-VN", { hour12: false });
 };
 
 const ClockRenderer: React.FC<RenderComponentProps> = ({
