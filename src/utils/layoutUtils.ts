@@ -184,17 +184,17 @@ export function createSelectionGroup(
     isResizable: false,
   };
 
-  const convertNewCompIds = selectedComponents.map((c) => {
-    const newId = uuid();
-    return {
-      ...c,
-      id: newId,
-      layout: {
-        ...c.layout,
-        i: newId,
-      },
-    };
-  });
+  // const convertNewCompIds = selectedComponents.map((c) => {
+  //   const newId = uuid();
+  //   return {
+  //     ...c,
+  //     id: newId,
+  //     layout: {
+  //       ...c.layout,
+  //       i: newId,
+  //     },
+  //   };
+  // });
 
   return {
     id,
@@ -202,7 +202,7 @@ export function createSelectionGroup(
     layout: groupLayout,
     name: `Nhóm ${multiSelectedComponents.length} thành phần`,
     data: {
-      data: convertNewCompIds,
+      data: selectedComponents,
       layout: groupLayout,
     },
   };
@@ -215,10 +215,9 @@ export const createUngroupItems = (selectedGroup: ComponentType) => {
   const newX = newGroupLayout.x - oldLayoutGroup.x;
   const newY = newGroupLayout.y - oldLayoutGroup.y;
   return groupedItems.map((i) => {
-    const { type, data, layout, name } = i;
-    const newId = uuid();
+    const { id, type, data, layout, name } = i;
     return {
-      id: newId,
+      id,
       type,
       data,
       name,
@@ -226,7 +225,7 @@ export const createUngroupItems = (selectedGroup: ComponentType) => {
         ...layout,
         x: layout.x + newX,
         y: layout.y + newY,
-        i: newId,
+        i: id,
       },
     };
   });

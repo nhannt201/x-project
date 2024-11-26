@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { FiChevronDown, FiChevronRight, FiEdit } from "react-icons/fi";
 
 import SearchInput from "@/ui/Shared/SearchInput";
@@ -19,11 +19,13 @@ import { useUserContext } from "@/contexts/UserContext";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
+import { useStateActionsStore } from "@/stores/useStateActionsStore";
+import { getReuseComponent } from "@/app/actions/componentActions";
 
 function ListComponent() {
   const { publicKey } = useUserContext();
   const { data } = useProjectContext();
-  const { reuseComponents } = useMemo(() => {
+  const { reuseComponents: defaultReuse } = useMemo(() => {
     return JSON.parse(
       decryptHook(data as string, publicKey),
     ) as ProjectContextProps;
@@ -39,9 +41,27 @@ function ListComponent() {
     plan: { features },
   } = useUserContext();
 
+  const isRenewReuseAPI = useStateActionsStore(
+    (state) => state.isRenewReuseAPI,
+  );
+  const setRenewReuseAPI = useStateActionsStore(
+    (state) => state.setRenewReuseAPI,
+  );
+
+  const [reuseItems, setReuseItems] = useState(defaultReuse || []);
+
+  useEffect(() => {
+    if (!isRenewReuseAPI) return;
+    (async () => {
+      const data = await getReuseComponent();
+      setReuseItems(JSON.parse(decryptHook(data, "actions_state")));
+      setRenewReuseAPI(false);
+    })();
+  }, [isRenewReuseAPI]);
+
   const reusableComponents = useMemo(
-    () => convertReuseList(reuseComponents),
-    [reuseComponents],
+    () => convertReuseList(reuseItems),
+    [reuseItems],
   );
   const isAdvancedFeature =
     features.advancedComponents && features.componentReuse;
@@ -119,7 +139,7 @@ function ListComponent() {
     setSelectedId("");
   };
 
-  const currentReuse = reuseComponents.find((r) => r.documentId === selectedId);
+  const currentReuse = reuseItems.find((r) => r.documentId === selectedId);
 
   return (
     <div className="flex flex-col h-full w-full">

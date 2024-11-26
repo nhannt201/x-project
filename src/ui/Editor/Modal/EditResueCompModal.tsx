@@ -6,7 +6,7 @@ import {
   deleteGroupComponent,
   updateGroupComponent,
 } from "@/app/actions/componentActions";
-import { useRouter } from "next/navigation";
+import { useStateActionsStore } from "@/stores/useStateActionsStore";
 
 interface EditReuseCompModalProps {
   isOpen: boolean;
@@ -20,7 +20,9 @@ const EditReuseCompModal: React.FC<EditReuseCompModalProps> = ({
   currentReuse,
 }) => {
   const setMessage = useMessageStore((state) => state.setMessage);
-  const router = useRouter();
+  const setRenewReuseAPI = useStateActionsStore(
+    (state) => state.setRenewReuseAPI,
+  );
   const [name, setName] = useState(currentReuse.name);
 
   if (!isOpen) return null;
@@ -50,7 +52,7 @@ const EditReuseCompModal: React.FC<EditReuseCompModalProps> = ({
     });
 
     await updateGroupComponent({ name, docId: currentReuse.documentId });
-    router.refresh();
+    setRenewReuseAPI(true);
 
     setMessage({
       shownBackdrop: false,
@@ -68,7 +70,7 @@ const EditReuseCompModal: React.FC<EditReuseCompModalProps> = ({
     });
 
     await deleteGroupComponent(currentReuse.documentId);
-    router.refresh();
+    setRenewReuseAPI(true);
 
     setMessage({
       shownBackdrop: false,

@@ -7,6 +7,9 @@ import {
   updateReuseComponent,
 } from "@/services/componentServices";
 import { sortLatestData } from "@/utils/commonUltils";
+import { getPublicKey } from "@/app/actions/rsaActions";
+import { encryptData } from "@/utils/rsaClientUtils";
+import { encryptHook } from "@/utils/clientEncryption";
 
 export async function addGroupComponent(config: ComponentType) {
   const userInfo = await getUserInfo();
@@ -26,6 +29,11 @@ export async function getGroupComponent() {
   if (components === null) return [];
 
   return sortLatestData(components.data);
+}
+
+export async function getReuseComponent() {
+  const data = await getGroupComponent();
+  return encryptHook(JSON.stringify(data), "actions_state");
 }
 
 async function verifyMyGroup(groupDocId: string) {

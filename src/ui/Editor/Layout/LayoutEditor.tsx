@@ -59,6 +59,7 @@ import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { useZoomStore } from "@/stores/useZoomStore";
+import { useStateActionsStore } from "@/stores/useStateActionsStore";
 const ComponentRenderer = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
   {
@@ -99,6 +100,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const setMessage = useMessageStore((state) => state.setMessage);
 
   const isShowPopup = useCommonState((state) => state.isShowPopup);
+
+  const setRenewReuseAPI = useStateActionsStore(
+    (state) => state.setRenewReuseAPI,
+  );
 
   const router = useRouter();
 
@@ -598,7 +603,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     }
     try {
       await addGroupComponent(newGroupComponent);
-      router.refresh();
+      setRenewReuseAPI(true);
       handleCloseContextMenu();
 
       setMessage({
@@ -643,7 +648,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         name: "Tái sử dụng 1 nhóm",
       };
       await addGroupComponent(newReuseComp);
-      router.refresh();
+      setRenewReuseAPI(true);
       handleCloseContextMenu();
 
       setMessage({
