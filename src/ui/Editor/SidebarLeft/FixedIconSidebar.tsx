@@ -7,6 +7,8 @@ import { CgPexels } from "react-icons/cg";
 import Tooltip from "@mui/material/Tooltip";
 import { ActiveEditorTab } from "@/types/editor";
 import { sendGTMEvent } from "@next/third-parties/google";
+import { MdAnimation } from "react-icons/md";
+import { useMessageStore } from "@/stores/useMessageStore";
 
 interface FixedIconSidebarProps {
   onToggleTab: (tab: ActiveEditorTab) => void;
@@ -17,6 +19,8 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
   onToggleTab,
   activeTab,
 }) => {
+  const setMessage = useMessageStore((state) => state.setMessage);
+
   return (
     <div className="w-12 bg-gray-800 flex flex-col items-center py-4 space-y-3 overflow-visible">
       {/* Page List Button */}
@@ -98,6 +102,28 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
           aria-label="Đa phương tiện"
         >
           <BiImage size={20} />
+        </button>
+      </Tooltip>
+
+      <Tooltip title="Hoạt ảnh" placement="right">
+        <button
+          onClick={() => {
+            // onToggleTab("media");
+            setMessage({
+              message:
+                "Tính năng hoạt ảnh sẽ sớm ra mắt. Cảm ơn bạn đã tương tác!",
+              severity: "info",
+              shown: true,
+            });
+            sendGTMEvent({
+              event: "btnSidebarLeft",
+              value: `clicked_animation`,
+            });
+          }}
+          className={`p-1.5 rounded bg-gray-700 text-white hover:bg-gray-600`}
+          aria-label="Hoạt ảnh"
+        >
+          <MdAnimation size={20} />
         </button>
       </Tooltip>
 

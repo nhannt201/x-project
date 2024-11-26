@@ -280,7 +280,7 @@ export default function LayoutToolbar({
     } transition-colors duration-200 flex items-center`;
 
   return (
-    <div className="fixed right-0 flex flex-col items-center bg-gray-800 p-2 w-12 h-screen shadow-lg z-10">
+    <div className="fixed right-0 flex flex-col items-center bg-gray-800 p-2 w-12 h-screen shadow-lg z-10  overflow-y-auto">
       {/* Toolbar Buttons Section */}
       <div className="flex flex-col space-y-3 items-center">
         {!isPreview && (
