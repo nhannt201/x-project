@@ -64,5 +64,6 @@ export function convertPageOptions(pages: Page[]): PageOption[] {
     thumbnailUrl: page.thumbnail?.url,
     avatarUrl: page.avatar?.url,
     updatedAt: page.updatedAt,
+    createdAt: page.createdAt,
   }));
 }

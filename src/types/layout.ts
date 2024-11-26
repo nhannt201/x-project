@@ -25,7 +25,8 @@ export type ComponentData =
   | PostListType
   | SlideshowType
   | MapEmbedType
-  | ClockType;
+  | ClockType
+  | DateDisplayType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -49,6 +50,32 @@ export type ComponentType = {
   layout: Layout;
   data: ComponentData;
 };
+
+export type DateFormatOptions =
+  | "DD/MM/YYYY HH:mm"
+  | "DD/YY/MM hh:mm"
+  | "MM-DD-YYYY HH:mm"
+  | "dddd, D MMMM YYYY" // Định dạng mặc định mới
+  | "dddd, D MMMM YYYY, HH:mm:ss"
+  | "custom"; // Thêm 'custom' vào các lựa chọn định dạng
+
+export interface DateDisplayStyles {
+  textColor: string;
+  fontSize: number;
+  backgroundColor: string;
+  borderColor: string;
+  borderWidth: number;
+  borderRadius: number;
+  fontWeight: "normal" | "bold" | "bolder" | "lighter";
+}
+
+export interface DateDisplayType {
+  pageId: string; // ID của trang được chọn
+  dateType: "createdAt" | "updatedAt";
+  format: DateFormatOptions;
+  customFormat?: string; // Trường mới để lưu định dạng tùy chỉnh
+  styles: Partial<DateDisplayStyles>;
+}
 
 export interface ClockType {
   timeFormat?: "12h" | "24h"; // Định dạng thời gian 12 giờ hoặc 24 giờ

@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 import { SiGooglemaps } from "react-icons/si";
 import { FaRegClock } from "react-icons/fa";
+import { CiCalendarDate } from "react-icons/ci";
 
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight, MdWebAsset } from "react-icons/md";
@@ -274,6 +275,14 @@ export const advancedComponents: ComponentInitType[] = [
     icon: TbListDetails,
     width: 4,
     height: 3,
+  },
+  {
+    type: "postDate",
+    name: "Ngày đăng/Cập nhật",
+    data: {},
+    icon: CiCalendarDate,
+    width: 3,
+    height: 2,
   },
   {
     type: "slideShow",

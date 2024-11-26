@@ -17,6 +17,7 @@ import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 import SlideshowEditor from "@/ui/Editor/Components/Editors/SlideshowEditor";
 import MapEmbedEditor from "@/ui/Editor/Components/Editors/MapEmbedEditor";
 import ClockEditor from "@/ui/Editor/Components/Editors/ClockEditor";
+import PostDateDisplayEditor from "@/ui/Editor/Components/Editors/PostDateDisplayEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -89,6 +90,14 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
         return <MapEmbedEditor data={data} updateData={updateData} />;
       case "clock":
         return <ClockEditor data={data} updateData={updateData} />;
+      case "postDate":
+        return (
+          <PostDateDisplayEditor
+            data={data}
+            updateData={updateData}
+            pageOptions={pageOptions}
+          />
+        );
       // Thêm các case khác cho các component khác
       default:
         return <div>Bạn không thể chỉnh sửa thành phần này!</div>;

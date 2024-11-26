@@ -19,29 +19,6 @@ export interface Page {
   avatar: ImageData | null;
 }
 
-export interface PageParams {
-  filters?: {
-    title?: {
-      $contains?: string;
-    };
-    config?: {
-      path?: {
-        $eq?: string;
-      };
-    };
-    project?: {
-      documentId: string;
-    };
-    populate?: object | object[] | string | string[];
-    fields?: string | string[];
-  };
-  sort?: string;
-  pagination?: {
-    page?: number;
-    pageSize?: number;
-  };
-}
-
 export interface PageOption {
   id: string;
   title: string;
@@ -51,4 +28,5 @@ export interface PageOption {
   thumbnailUrl?: string;
   avatarUrl?: string;
   updatedAt: string;
+  createdAt: string;
 }
