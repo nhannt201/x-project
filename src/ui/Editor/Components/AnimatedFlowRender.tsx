@@ -302,7 +302,9 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
         ? { onClick: handleTrigger }
         : triggerType === "onHover"
           ? { onPointerEnter: handleTrigger }
-          : {};
+          : triggerType === "onLeave"
+            ? { onPointerLeave: handleTrigger }
+            : {};
 
   const defaultHiddenByScroll = isVisibleOnScroll && !isInView;
 

@@ -13,6 +13,7 @@ import { SiGooglemaps } from "react-icons/si";
 import { FaRegClock } from "react-icons/fa";
 import { CiCalendarDate } from "react-icons/ci";
 import { FaTags } from "react-icons/fa";
+import { TfiLayoutSidebarNone } from "react-icons/tfi";
 
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight, MdWebAsset } from "react-icons/md";
@@ -195,6 +196,14 @@ export const basicComponents: ComponentInitType[] = [
     height: 3,
   },
   {
+    type: "emptySpace",
+    name: "Vùng trống",
+    data: {},
+    icon: TfiLayoutSidebarNone,
+    width: 3,
+    height: 3,
+  },
+  {
     type: "image",
     name: "Hình ảnh",
     data: { borderColor: "#fff" },
@@ -304,3 +313,5 @@ export const advancedComponents: ComponentInitType[] = [
 ];
 
 export const advancedTypes = [...advancedComponents.map((c) => c.type)];
+
+export const NONE_COMPS = ["group", "emptySpace"];

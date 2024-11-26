@@ -141,6 +141,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         return (
           <PostKeywordDisplayRenderer data={data} pageOptions={pageOptions} />
         );
+      case "emptySpace":
+        return <div />;
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }

@@ -8,12 +8,13 @@ import {
 } from "react-icons/md";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ComponentEditor from "../Components/ComponentEditor";
-import { ComponentOption, ComponentType } from "@/types/layout";
+import { ComponentData, ComponentOption, ComponentType } from "@/types/layout";
 import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import FlowEditor from "@/ui/Editor/Components/Editors/FlowEditor";
 import EffectEditor from "@/ui/Editor/Components/Editors/EffectEditor";
 import AdvancedEditor from "@/ui/Editor/Components/Editors/AdvancedEditor";
 import { PageOption } from "@/types/page";
+import { NONE_COMPS } from "@/utils/constant";
 
 interface PopupProps {
   isPopupOpen: boolean;
@@ -45,7 +46,8 @@ const Popup: React.FC<PopupProps> = ({
 
   const [isVerticalLayout, setIsVerticalLayout] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
-  const isGroupComponent = selectedComp?.type === "group";
+
+  const isNoneComponent = NONE_COMPS.includes(selectedComp?.type ?? "");
   const [activeTab, setActiveTab] = useState<
     "general" | "flow" | "effect" | "advanced"
   >("general");
@@ -55,7 +57,7 @@ const Popup: React.FC<PopupProps> = ({
     if (isPopupOpen) {
       setIsVerticalLayout(false);
       setIsFullScreen(false);
-      setActiveTab(isGroupComponent ? "flow" : "general");
+      setActiveTab(isNoneComponent ? "flow" : "general");
     }
   }, [isPopupOpen]);
 
@@ -153,32 +155,36 @@ const Popup: React.FC<PopupProps> = ({
             className={`flex-1 flex ${!isVerticalLayout ? "min-h-[70vh]" : ""}`}
           >
             {/* Panel 1 */}
-            <Panel
-              defaultSize={50}
-              className={`relative flex flex-col ${
-                !isVerticalLayout ? "min-h-[70vh]" : ""
-              }`}
-            >
-              <div
-                className={`p-4 h-full overflow-y-auto  font-${font || " sans"}`}
+            {!isNoneComponent && (
+              <Panel
+                defaultSize={50}
+                className={`relative flex flex-col ${
+                  !isVerticalLayout ? "min-h-[70vh]" : ""
+                }`}
               >
-                <ComponentRenderer
-                  component={selectedCompTemp}
-                  isEditPopup={true}
-                  containerWidth={containerWidth}
-                  pageOptions={pageOptions}
-                />
-              </div>
-            </Panel>
+                <div
+                  className={`p-4 h-full overflow-y-auto  font-${font || " sans"}`}
+                >
+                  <ComponentRenderer
+                    component={selectedCompTemp}
+                    isEditPopup={true}
+                    containerWidth={containerWidth}
+                    pageOptions={pageOptions}
+                  />
+                </div>
+              </Panel>
+            )}
 
             {/* Gutter */}
-            <PanelResizeHandle
-              className={`flex items-center justify-center bg-gray-300 ${
-                isVerticalLayout
-                  ? "h-2 cursor-row-resize"
-                  : "w-2 cursor-col-resize"
-              } hover:bg-gray-400 transition-colors duration-200`}
-            ></PanelResizeHandle>
+            {!isNoneComponent && (
+              <PanelResizeHandle
+                className={`flex items-center justify-center bg-gray-300 ${
+                  isVerticalLayout
+                    ? "h-2 cursor-row-resize"
+                    : "w-2 cursor-col-resize"
+                } hover:bg-gray-400 transition-colors duration-200`}
+              ></PanelResizeHandle>
+            )}
 
             {/* Panel 2 */}
             <Panel
@@ -191,7 +197,7 @@ const Popup: React.FC<PopupProps> = ({
                 {/* Tabs */}
                 <div className="mb-4 border-b border-gray-200">
                   <nav className="flex space-x-4">
-                    {!isGroupComponent && (
+                    {!isNoneComponent && (
                       <button
                         className={`px-3 py-2 font-medium text-sm ${
                           activeTab === "general"
@@ -238,7 +244,7 @@ const Popup: React.FC<PopupProps> = ({
 
                 {/* Tab Content */}
                 <div className="flex-1 overflow-y-auto p-6">
-                  {activeTab === "general" && !isGroupComponent && (
+                  {activeTab === "general" && !isNoneComponent && (
                     <ComponentEditor
                       component={selectedCompTemp}
                       pageOptions={pageOptions}
@@ -264,7 +270,7 @@ const Popup: React.FC<PopupProps> = ({
                             data: {
                               ...selectedCompTemp.data,
                               ...newProps,
-                            },
+                            } as unknown as ComponentData,
                           });
                         }
                       }}
@@ -280,7 +286,7 @@ const Popup: React.FC<PopupProps> = ({
                             data: {
                               ...selectedCompTemp.data,
                               ...newProps,
-                            },
+                            } as unknown as ComponentData,
                           });
                         }
                       }}
