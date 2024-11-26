@@ -1,5 +1,5 @@
 import React from "react";
-import { ComponentType } from "@/types/layout";
+import { ComponentType, EffectType } from "@/types/layout";
 import TextRenderer from "./Renders/TextRenderer";
 import ButtonRenderer from "./Renders/ButtonRenderer";
 import ShapeRenderer from "./Renders/ShapeRenderer";
@@ -24,6 +24,7 @@ import MapEmbedRenderer from "@/ui/Editor/Components/Renders/MapEmbedRenderer";
 import ClockRenderer from "@/ui/Editor/Components/Renders/ClockRenderer";
 import PostDateDisplayRenderer from "@/ui/Editor/Components/Renders/PostDateDisplayRenderer";
 import PostKeywordDisplayRenderer from "@/ui/Editor/Components/Renders/PostKeywordDisplayRenderer";
+import RotateRender from "@/ui/Editor/Components/RotateRender";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -148,6 +149,10 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     }
   };
 
+  const allowOverflow = ["header", "group"];
+  const { rotation = 0 } = data as EffectType;
+  const isAllowOverflow = allowOverflow.includes(type) || rotation > 0;
+
   if (isEditPopup) {
     const width = (containerWidth / DEFAULT_COLS) * layout.w * 10;
     const height = DEFAULT_ROWS_HEIGHT * layout.h * 10;
@@ -168,7 +173,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
               padding: 8,
             }}
           >
-            {renderComponent()}
+            <RotateRender data={data}>{renderComponent()}</RotateRender>
           </div>
         </ErrorBoundary>
       </AnimatedFlowRender>
@@ -179,15 +184,13 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     return (
       <ErrorBoundary errorComponent={ErrorFallback}>
         <div
-          className={`w-full h-full overflow-hidden pointer-events-none select-none`}
+          className={`w-full h-full ${rotation > 0 ? "" : "overflow-hidden"} pointer-events-none select-none`}
         >
-          {renderComponent()}
+          <RotateRender data={data}>{renderComponent()}</RotateRender>
         </div>
       </ErrorBoundary>
     );
   }
-
-  const allowOverflow = ["header", "group"];
 
   return (
     <AnimatedFlowRender
@@ -198,9 +201,9 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     >
       <ErrorBoundary errorComponent={ErrorFallback}>
         <div
-          className={`w-full h-full ${allowOverflow.includes(type) ? "" : "overflow-hidden"}`}
+          className={`w-full h-full ${isAllowOverflow ? "" : "overflow-hidden"}`}
         >
-          {renderComponent()}
+          <RotateRender data={data}>{renderComponent()}</RotateRender>
         </div>
       </ErrorBoundary>
     </AnimatedFlowRender>

@@ -375,6 +375,7 @@ export type EffectType = {
   hideEffect?: EffectList;
   hiddenByDefault?: boolean;
   isVisibleOnScroll?: boolean;
+  rotation?: number;
 };
 
 export type DataSEO = {

@@ -6,7 +6,7 @@ import React, {
   useMemo,
 } from "react";
 import { Layout } from "react-grid-layout";
-import { ComponentInitType, ComponentType } from "@/types/layout";
+import { ComponentInitType, ComponentType, EffectType } from "@/types/layout";
 import {
   convertComponentOptions,
   convertLayouts,
@@ -60,6 +60,7 @@ import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { useZoomStore } from "@/stores/useZoomStore";
 import { useStateActionsStore } from "@/stores/useStateActionsStore";
+import CustomGridItem from "@/ui/Editor/Layout/CustomGridItem";
 const ComponentRenderer = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
   {
@@ -688,7 +689,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   );
 
   const gridItems = components.map((comp) => (
-    <div
+    <CustomGridItem
       title={comp.name}
       aria-label={comp.name}
       key={comp.id}
@@ -747,7 +748,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         isMobile={activeView === "mobile"}
         isTablet={activeView === "tablet"}
       />
-    </div>
+    </CustomGridItem>
   ));
 
   const transformScale = isPreview ? (gridWidth ?? 1) / DEFAULT_LG_WIDTH : zoom;

@@ -1,5 +1,3 @@
-// src/ui/Editor/Components/EffectEditor.tsx
-
 import { EffectList, EffectType } from "@/types/layout";
 import React, { useEffect, useState } from "react";
 import { EditorComponentProps } from "@/types/editor";
@@ -12,6 +10,7 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     clickEffect: clickEffectData,
     hiddenByDefault: hiddenByDefaultData,
     isVisibleOnScroll: isVisibleOnScrollData = false,
+    rotation: rotationData = 0,
   } = data as EffectType;
 
   const [appearEffect, setAppearEffect] = useState<EffectList>(
@@ -28,11 +27,13 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   );
   const [hiddenByDefault, setHiddenByDefault] = useState<boolean>(
     hiddenByDefaultData || false,
-  ); // Thêm state cho hiddenByDefault
+  );
 
   const [isVisibleOnScroll, setIsVisibleOnScroll] = useState<boolean>(
     isVisibleOnScrollData || false,
-  ); // Thêm state cho hiddenByDefault
+  );
+
+  const [rotation, setRotation] = useState<number>(rotationData);
 
   const effectOptions = [
     { value: "none", label: "Không có" },
@@ -79,6 +80,7 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
       clickEffect,
       hiddenByDefault,
       isVisibleOnScroll,
+      rotation,
     });
   }, [
     appearEffect,
@@ -87,6 +89,7 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     clickEffect,
     hiddenByDefault,
     isVisibleOnScroll,
+    rotation,
   ]);
 
   return (
@@ -195,6 +198,24 @@ const EffectEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
             </option>
           ))}
         </select>
+      </div>
+
+      {/* Khu vực chỉnh góc xoay */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Xoay thành phần (0 - 180 độ)
+        </label>
+        <input
+          type="range"
+          min="0"
+          max="180"
+          value={rotation}
+          onChange={(e) => setRotation(Number(e.target.value))}
+          className="mt-1 block w-full"
+        />
+        <div className="text-sm text-gray-500 mt-1">
+          Góc hiện tại: {rotation}°
+        </div>
       </div>
     </div>
   );
