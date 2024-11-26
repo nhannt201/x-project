@@ -99,20 +99,18 @@ const TextRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     );
   } else {
     // Nếu là Paragraph
-    // Chia nội dung thành các đoạn văn dựa trên hai ký tự xuống dòng (\n\n)
-    const paragraphs = content ? content.split(/\n{2,}/) : [];
+    // Chia nội dung thành các dòng dựa trên ký tự xuống dòng (\n)
+    const lines = content ? content.split(/\n/) : [];
 
     return (
       <>
-        {paragraphs.map((para, index) => (
+        {lines.map((line, index) => (
           <p
             key={index}
             style={style}
-            className={`${textStylesClasses} ${alignmentClass} ${
-              index !== paragraphs.length - 1 ? spacingClass : ""
-            } whitespace-pre-wrap`.trim()}
+            className={`${textStylesClasses} ${alignmentClass} ${spacingClass} whitespace-pre-wrap`.trim()}
           >
-            {para}
+            {line || "\u00A0"}
           </p>
         ))}
       </>
