@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "fast": "next dev --turbo",
-    "build": "next build && node obfuscate.js",
+    "build": "next build && node obfuscatejs.js",
     "start": "next start",
     "lint": "next lint"
   },

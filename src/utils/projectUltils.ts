@@ -58,8 +58,8 @@ export function convertPageOptions(pages: Page[]): PageOption[] {
   return pages.map((page) => ({
     id: page.documentId,
     title: page.config.title,
-    description: page.config.description,
-    keywords: page.config.keywords,
+    description: page.config.description ?? "",
+    keywords: page.config.keywords ?? "",
     path: page.config.path,
     thumbnailUrl: page.thumbnail?.url,
     avatarUrl: page.avatar?.url,
