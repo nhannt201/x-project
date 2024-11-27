@@ -162,7 +162,7 @@ export const DEFAULT_FREE_PLAN: PlanUpgradeResponse = {
 export const DEFAULT_EXPIRES_IN = 3600; // 1h
 
 export const MIN_LAYOUT_HEIGHT = 100;
-export const MAX_LAYOUT_HEIGHT = 5000;
+export const MAX_LAYOUT_HEIGHT = 10000;
 
 // Tách các nhóm component ra thành mảng riêng
 export const basicComponents: ComponentInitType[] = [

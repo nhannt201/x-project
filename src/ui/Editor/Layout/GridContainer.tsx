@@ -529,7 +529,7 @@ function GridContainer({
           containerPadding={[0, 0]}
           allowOverlap={true}
           autoSize={false}
-          resizeHandles={["sw", "nw", "se", "ne"]}
+          resizeHandles={["sw", "nw", "se", "ne", "n", "e", "w", "s"]}
           preventCollision={false}
           useCSSTransforms={true}
           isResizable={!isPreview}
