@@ -3,17 +3,14 @@ import GridLayout from "react-grid-layout";
 import { ComponentOption, ComponentType, GroupItemData } from "@/types/layout";
 import {
   DEFAULT_COLS,
-  DEFAULT_LG_WIDTH,
   DEFAULT_ROWS_HEIGHT,
-  DEFAULT_SM_WIDTH,
   DEFAULT_STEP_SCALE,
-  DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
 import { PageOption } from "@/types/page";
 import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
-import { useActiveViewStore } from "@/stores/useActiveViewStore";
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
+import { useGroupItemStore } from "@/stores/useGroupItemStore";
 
 const ComponentRendererLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
@@ -46,6 +43,8 @@ const ComponentGroupRender: React.FC<GroupRenderProps> = ({
   isEditMode = false,
   isPreview = false,
 }) => {
+  const layoutWidth = useGroupItemStore((state) => state.layoutWidth);
+
   const { data } = component;
   const { data: currentLayout, layout: fixedLayout } = data as GroupItemData;
   const { x: parentX, y: parentY } = fixedLayout;
@@ -63,21 +62,6 @@ const ComponentGroupRender: React.FC<GroupRenderProps> = ({
     [currentLayout, parentX, parentY],
   );
 
-  // Chỉ lấy state activeView cần thiết để giảm số lần render lại
-  const activeView = useActiveViewStore((state) => state.activeView);
-
-  // Sử dụng useMemo để ghi nhớ width dựa trên activeView
-  const layoutWidthComputed = useMemo(() => {
-    switch (activeView) {
-      case "desktop":
-        return DEFAULT_LG_WIDTH;
-      case "tablet":
-        return DEFAULT_SM_WIDTH;
-      default:
-        return DEFAULT_XS_WIDTH;
-    }
-  }, [activeView]);
-
   const Render = isEditMode ? ComponentRendererLazy : ComponentRenderer;
   const Layout = isEditMode ? GridLayoutLazy : GridLayout;
 
@@ -87,7 +71,7 @@ const ComponentGroupRender: React.FC<GroupRenderProps> = ({
       layout={layout}
       cols={DEFAULT_COLS}
       rowHeight={DEFAULT_ROWS_HEIGHT}
-      width={layoutWidthComputed}
+      width={layoutWidth}
       isResizable={false}
       isDraggable={false}
       compactType={null}

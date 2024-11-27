@@ -17,6 +17,7 @@ import useWindowSize from "@/hooks/useWindowSize";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { PageSettings } from "@/types/settings";
 import { decryptHook, encryptHook } from "@/utils/clientEncryption";
+import { useGroupItemStore } from "@/stores/useGroupItemStore";
 
 const DEFAULT_SM_WIDTH_DETECT = 1024;
 const DEFAULT_XS_WIDTH_DETECT = 600;
@@ -35,6 +36,8 @@ const LayoutPublishWrapper = ({ value }: { value: string }) => {
   const { components, config, pageOptions, baseCDNUrl, isNoAds } = JSON.parse(
     decryptHook(value, "public_domain"),
   ) as InputPreviewProps;
+
+  const setLayoutWidth = useGroupItemStore((state) => state.setLayoutWidth);
 
   const {
     heightDesktop = DEFAULT_PAGE_CONFIG.heightDesktop,
@@ -88,6 +91,10 @@ const LayoutPublishWrapper = ({ value }: { value: string }) => {
     : isTablet
       ? DEFAULT_SM_WIDTH
       : DEFAULT_LG_WIDTH;
+
+  useEffect(() => {
+    setLayoutWidth(layoutWidthByDevice);
+  }, [layoutWidthByDevice]);
 
   // Tính toán tỉ lệ scale dựa trên windowWidth và zoomLevel
   const scale = (windowWidth / layoutWidthByDevice) * zoomLevel;

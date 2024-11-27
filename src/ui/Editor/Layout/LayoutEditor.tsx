@@ -61,6 +61,7 @@ import { useZoomStore } from "@/stores/useZoomStore";
 import { useStateActionsStore } from "@/stores/useStateActionsStore";
 import CustomGridItem from "@/ui/Editor/Layout/CustomGridItem";
 import { usePageStore } from "@/stores/usePageStore";
+import { useGroupItemStore } from "@/stores/useGroupItemStore";
 
 const ComponentRenderer = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
@@ -145,6 +146,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             : state.setXsComponents,
     })),
   );
+
+  const setLayoutWidth = useGroupItemStore((state) => state.setLayoutWidth);
 
   const compState = useMemo(() => extractCompState(components), [components]);
 
@@ -237,6 +240,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       : activeView === "tablet"
         ? DEFAULT_SM_WIDTH
         : DEFAULT_XS_WIDTH;
+
+  useEffect(() => {
+    setLayoutWidth(layoutWidthComputed);
+  }, [layoutWidthComputed]);
 
   const {
     actionHistory,
