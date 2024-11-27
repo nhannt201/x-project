@@ -5,12 +5,27 @@ import Select, {
   NoticeProps,
   OptionProps,
   SingleValue,
+  MenuListProps,
+  ActionMeta,
+  MultiValue,
 } from "react-select";
 import { SearchType } from "@/types/layout";
 import { PageOption } from "@/types/page";
 import { useRouter } from "next/navigation";
 import { FiSearch } from "react-icons/fi";
 import { RenderComponentProps } from "@/types/editor";
+
+const CustomMenuList: React.FC<MenuListProps<PageOption>> = ({
+  children,
+  ...props
+}) => {
+  const maxVisibleOptions = 5;
+  return (
+    <components.MenuList {...props}>
+      {React.Children.toArray(children).slice(0, maxVisibleOptions)}
+    </components.MenuList>
+  );
+};
 
 const CustomNoOptionsMessage = (props: NoticeProps<PageOption>) => {
   return (
@@ -43,19 +58,23 @@ const SearchRenderer: React.FC<RenderComponentProps> = ({
   const data = input as SearchType;
   const router = useRouter();
 
-  const handleSelect = (option: SingleValue<PageOption>) => {
-    if (option) {
+  const handleSelect = (
+    option: SingleValue<PageOption> | MultiValue<PageOption>,
+  ) => {
+    // Kiểm tra nếu option là SingleValue
+    if (option && !Array.isArray(option)) {
+      const opt = option as PageOption;
       if (isPreview) {
         alert(
-          `Hành động này sẽ mở trang "${option.title}" với đường dẫn "/${option.path}" sau khi bạn xuất bản`,
+          `Hành động này sẽ mở trang "${opt.title}" với đường dẫn "/${opt.path}" sau khi bạn xuất bản`,
         );
         return;
       }
 
       if (data.openInNewTab) {
-        window.open(`/${option.path}`, "_blank");
+        window.open(`/${opt.path}`, "_blank");
       } else {
-        router.push(`/${option.path}`);
+        router.push(`/${opt.path}`);
       }
     }
   };
@@ -155,7 +174,8 @@ const SearchRenderer: React.FC<RenderComponentProps> = ({
           IndicatorSeparator: () => null,
           DropdownIndicator: () => <FiSearch className="mr-2 text-xl" />,
           NoOptionsMessage: CustomNoOptionsMessage,
-          Option: CustomOption, // Sử dụng component tùy chỉnh cho option
+          Option: CustomOption,
+          MenuList: CustomMenuList,
         }}
         menuPortalTarget={document.body}
         menuPosition="fixed"
