@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { ComponentType, EffectType } from "@/types/layout";
 import TextRenderer from "./Renders/TextRenderer";
 import ButtonRenderer from "./Renders/ButtonRenderer";
@@ -40,6 +40,7 @@ const ComponentGroupRenderLazy = dynamic(
   },
 );
 
+// Định nghĩa kiểu cho props
 type ComponentRendererProps = {
   component: ComponentType;
   isEditMode?: boolean;
@@ -52,6 +53,7 @@ type ComponentRendererProps = {
   isTablet?: boolean;
 };
 
+// Component chính
 const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   component,
   isEditMode = false,
@@ -64,7 +66,9 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   isTablet = false,
 }) => {
   const { data, layout, type, id } = component;
-  const renderComponent = () => {
+
+  // Sử dụng useMemo để ghi nhớ renderComponent
+  const renderedComponent = useMemo(() => {
     switch (type) {
       case "text":
         return <TextRenderer data={data} />;
@@ -158,20 +162,39 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             isPreview={isPreview}
           />
         );
-
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }
-  };
+  }, [
+    type,
+    data,
+    baseCDNUrl,
+    isEditMode,
+    component,
+    pageOptions,
+    isPreview,
+    isMobile,
+    isTablet,
+  ]);
 
-  const allowOverflow = ["header", "group", "searchBar"];
+  // Xác định xem có cho phép overflow hay không
+  const allowOverflow = useMemo(() => ["header", "group", "searchBar"], []);
   const { rotation = 0 } = data as EffectType;
-  const isAllowOverflow = allowOverflow.includes(type) || rotation > 0;
+  const isAllowOverflow = useMemo(
+    () => allowOverflow.includes(type) || rotation > 0,
+    [allowOverflow, type, rotation],
+  );
 
   if (isEditPopup) {
-    const width =
-      (containerWidth / DEFAULT_COLS) * layout.w * DEFAULT_STEP_SCALE;
-    const height = DEFAULT_ROWS_HEIGHT * layout.h * DEFAULT_STEP_SCALE;
+    const width = useMemo(
+      () => (containerWidth / DEFAULT_COLS) * layout.w * DEFAULT_STEP_SCALE,
+      [containerWidth, layout.w],
+    );
+    const height = useMemo(
+      () => DEFAULT_ROWS_HEIGHT * layout.h * DEFAULT_STEP_SCALE,
+      [layout.h],
+    );
+
     return (
       <div
         style={{
@@ -200,7 +223,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
           >
             <ErrorBoundary errorComponent={ErrorFallback}>
               <RotateRender data={data} type={type}>
-                {renderComponent()}
+                {renderedComponent}
               </RotateRender>
             </ErrorBoundary>
           </div>
@@ -213,9 +236,11 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     return (
       <ErrorBoundary errorComponent={ErrorFallback}>
         <div
-          className={`w-full h-full ${rotation > 0 ? "" : "overflow-hidden"} pointer-events-none select-none`}
+          className={`w-full h-full ${
+            rotation > 0 ? "" : "overflow-hidden"
+          } pointer-events-none select-none`}
         >
-          <RotateRender data={data}>{renderComponent()}</RotateRender>
+          <RotateRender data={data}>{renderedComponent}</RotateRender>
         </div>
       </ErrorBoundary>
     );
@@ -230,13 +255,35 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     >
       <ErrorBoundary errorComponent={ErrorFallback}>
         <div
-          className={`w-full h-full ${isAllowOverflow ? "" : "overflow-hidden"}`}
+          className={`w-full h-full ${
+            isAllowOverflow ? "" : "overflow-hidden"
+          }`}
         >
-          <RotateRender data={data}>{renderComponent()}</RotateRender>
+          <RotateRender data={data}>{renderedComponent}</RotateRender>
         </div>
       </ErrorBoundary>
     </AnimatedFlowRender>
   );
 };
 
-export default ComponentRenderer;
+// Hàm so sánh tùy chỉnh để React.memo biết khi nào component nên render lại
+const areEqual = (
+  prevProps: ComponentRendererProps,
+  nextProps: ComponentRendererProps,
+) => {
+  // So sánh từng prop
+  return (
+    prevProps.component === nextProps.component &&
+    prevProps.isEditMode === nextProps.isEditMode &&
+    prevProps.isEditPopup === nextProps.isEditPopup &&
+    prevProps.containerWidth === nextProps.containerWidth &&
+    prevProps.pageOptions === nextProps.pageOptions &&
+    prevProps.baseCDNUrl === nextProps.baseCDNUrl &&
+    prevProps.isPreview === nextProps.isPreview &&
+    prevProps.isMobile === nextProps.isMobile &&
+    prevProps.isTablet === nextProps.isTablet
+  );
+};
+
+// Sử dụng React.memo với hàm so sánh tùy chỉnh
+export default React.memo(ComponentRenderer, areEqual);

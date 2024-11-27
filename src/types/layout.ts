@@ -300,7 +300,12 @@ export type ShapeType = {
   customWidth?: number | "auto";
   customHeight?: number | "auto";
   backgroundColor?: string;
+  backgroundOpacity?: number;
+  hoverEnabled?: boolean; // Thêm thuộc tính bật/tắt hover
   hoverColor?: string;
+  hoverOpacity?: number;
+  borderColor?: string; // Thêm thuộc tính màu viền
+  borderWidth?: number; // Thêm thuộc tính độ dày viền
   borderRadius?: {
     topLeft: BorderRadiusValue;
     topRight: BorderRadiusValue;

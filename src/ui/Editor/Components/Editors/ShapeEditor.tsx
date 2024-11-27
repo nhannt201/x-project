@@ -1,3 +1,4 @@
+// ShapeEditor.tsx
 import React, { useState, useCallback, useEffect } from "react";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
@@ -13,7 +14,12 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     customHeight,
     customWidth,
     backgroundColor = "#000",
+    backgroundOpacity = 1, // Giá trị mặc định độ trong suốt
+    hoverEnabled = true, // Thuộc tính bật/tắt hover
     hoverColor = "#000",
+    hoverOpacity = 1, // Giá trị mặc định độ trong suốt hover
+    borderColor = "#000", // Màu viền mặc định
+    borderWidth = 1, // Độ dày viền mặc định
     borderRadius,
   } = data as ShapeType;
 
@@ -53,7 +59,7 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     { label: "Mọi góc đều 50%", value: "50%" },
   ];
 
-  // Tạo một hàm debounce cho việc chỉnh sửa màu nền với độ trễ 200ms
+  // Tạo các hàm debounce riêng biệt cho màu, độ trong suốt, viền và hover
   const debouncedEditBackgroundColor = useCallback(
     debounce((newColor: string) => {
       updateData({ backgroundColor: newColor });
@@ -61,9 +67,44 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     [updateData],
   );
 
+  const debouncedEditBackgroundOpacity = useCallback(
+    debounce((newOpacity: number) => {
+      updateData({ backgroundOpacity: newOpacity });
+    }, 200),
+    [updateData],
+  );
+
   const debouncedEditHoverColor = useCallback(
     debounce((newColor: string) => {
       updateData({ hoverColor: newColor });
+    }, 200),
+    [updateData],
+  );
+
+  const debouncedEditHoverOpacity = useCallback(
+    debounce((newOpacity: number) => {
+      updateData({ hoverOpacity: newOpacity });
+    }, 200),
+    [updateData],
+  );
+
+  const debouncedEditBorderColor = useCallback(
+    debounce((newColor: string) => {
+      updateData({ borderColor: newColor });
+    }, 200),
+    [updateData],
+  );
+
+  const debouncedEditBorderWidth = useCallback(
+    debounce((newWidth: number) => {
+      updateData({ borderWidth: newWidth });
+    }, 200),
+    [updateData],
+  );
+
+  const debouncedToggleHover = useCallback(
+    debounce((enabled: boolean) => {
+      updateData({ hoverEnabled: enabled });
     }, 200),
     [updateData],
   );
@@ -183,20 +224,120 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         />
       </div>
 
-      {/* Màu hover */}
+      {/* Độ trong suốt nền */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
-          Màu Hover:
+          Độ Trong Suốt Nền:
+        </label>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={(backgroundOpacity || 1) * 100}
+          onChange={(e) => {
+            const newOpacity = parseInt(e.target.value) / 100;
+            debouncedEditBackgroundOpacity(newOpacity);
+          }}
+          className="mt-1 block w-full"
+        />
+        <span className="text-sm text-gray-600">
+          {(backgroundOpacity || 1) * 100}%
+        </span>
+      </div>
+
+      {/* Bật/Tắt Hover */}
+      <div className="flex items-center space-x-2">
+        <input
+          type="checkbox"
+          name="hoverEnabled"
+          checked={hoverEnabled}
+          onChange={(e) => {
+            debouncedToggleHover(e.target.checked);
+          }}
+          className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+        />
+        <label
+          htmlFor="hoverEnabled"
+          className="block text-sm font-medium text-gray-700"
+        >
+          Bật Hover
+        </label>
+      </div>
+
+      {/* Màu hover */}
+      {hoverEnabled && (
+        <>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">
+              Màu Hover:
+            </label>
+            <input
+              type="color"
+              name="hoverColor"
+              value={hoverColor || "#ffffff"}
+              onChange={(e) => {
+                debouncedEditHoverColor(e.target.value);
+              }}
+              className="mt-1 block w-full h-10 p-0 border-0 rounded-md"
+            />
+          </div>
+
+          {/* Độ trong suốt hover */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700">
+              Độ Trong Suốt Hover:
+            </label>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={(hoverOpacity || 1) * 100}
+              onChange={(e) => {
+                const newOpacity = parseInt(e.target.value) / 100;
+                debouncedEditHoverOpacity(newOpacity);
+              }}
+              className="mt-1 block w-full"
+            />
+            <span className="text-sm text-gray-600">
+              {(hoverOpacity || 1) * 100}%
+            </span>
+          </div>
+        </>
+      )}
+
+      {/* Màu Viền */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Màu Viền:
         </label>
         <input
           type="color"
-          name="hoverColor"
-          value={hoverColor || "#ffffff"}
+          name="borderColor"
+          value={borderColor || "#000000"}
           onChange={(e) => {
-            debouncedEditHoverColor(e.target.value);
+            debouncedEditBorderColor(e.target.value);
           }}
           className="mt-1 block w-full h-10 p-0 border-0 rounded-md"
         />
+      </div>
+
+      {/* Độ Dày Viền */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Độ Dày Viền (px):
+        </label>
+        <input
+          type="range"
+          min="0"
+          max="20"
+          value={borderWidth || 1}
+          onChange={(e) => {
+            const newWidth = parseInt(e.target.value);
+            debouncedEditBorderWidth(newWidth);
+          }}
+          className="mt-1 block w-full"
+        />
+        <span className="text-sm text-gray-600">{borderWidth}px</span>
       </div>
 
       {/* Border Radius */}
@@ -450,8 +591,6 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           />
         </div>
       </div>
-
-      {/* Nếu cần thêm các trường khác như Màu Viền, bạn có thể thêm ở đây */}
     </div>
   );
 };
