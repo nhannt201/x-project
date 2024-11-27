@@ -232,6 +232,116 @@ function GridContainer({
     setHighlightLine(defaultHighlight);
   };
 
+  // Hàm để render các đường highlight
+  const renderHighlightLines = () => {
+    const lines = [];
+
+    if (highlightLine.x !== -1) {
+      lines.push(
+        <div
+          key="highlight-x"
+          style={{
+            position: "absolute",
+            left: `${(highlightLine.x * layoutWidthComputed) / DEFAULT_COLS}px`,
+            top: 0,
+            width: "2px",
+            height: "100%",
+            backgroundColor: "rgb(59 130 246)",
+            pointerEvents: "none",
+            zIndex: 10, // Đảm bảo z-index cao
+          }}
+        />,
+      );
+    }
+    if (highlightLine.right !== -1) {
+      lines.push(
+        <div
+          key="highlight-right"
+          style={{
+            position: "absolute",
+            left: `${(highlightLine.right * layoutWidthComputed) / DEFAULT_COLS}px`,
+            top: 0,
+            width: "2px",
+            height: "100%",
+            backgroundColor: "rgb(59 130 246)",
+            pointerEvents: "none",
+            zIndex: 10,
+          }}
+        />,
+      );
+    }
+    if (highlightLine.y !== -1) {
+      lines.push(
+        <div
+          key="highlight-y"
+          style={{
+            position: "absolute",
+            top: `${highlightLine.y * DEFAULT_ROWS_HEIGHT}px`,
+            left: 0,
+            width: "100%",
+            height: "2px",
+            backgroundColor: "rgb(59 130 246)",
+            pointerEvents: "none",
+            zIndex: 10,
+          }}
+        />,
+      );
+    }
+    if (highlightLine.bottom !== -1) {
+      lines.push(
+        <div
+          key="highlight-bottom"
+          style={{
+            position: "absolute",
+            top: `${highlightLine.bottom * DEFAULT_ROWS_HEIGHT}px`,
+            left: 0,
+            width: "100%",
+            height: "2px",
+            backgroundColor: "rgb(59 130 246)",
+            pointerEvents: "none",
+            zIndex: 10,
+          }}
+        />,
+      );
+    }
+    if (highlightLine.midX !== -1) {
+      lines.push(
+        <div
+          key="highlight-midX"
+          style={{
+            position: "absolute",
+            left: `${(highlightLine.midX * layoutWidthComputed) / DEFAULT_COLS}px`,
+            top: 0,
+            width: "2px",
+            height: "100%",
+            backgroundColor: "rgb(37 99 235)",
+            pointerEvents: "none",
+            zIndex: 10,
+          }}
+        />,
+      );
+    }
+    if (highlightLine.midY !== -1) {
+      lines.push(
+        <div
+          key="highlight-midY"
+          style={{
+            position: "absolute",
+            top: `${highlightLine.midY * DEFAULT_ROWS_HEIGHT}px`,
+            left: 0,
+            width: "100%",
+            height: "2px",
+            backgroundColor: "rgb(37 99 235)",
+            pointerEvents: "none",
+            zIndex: 10,
+          }}
+        />,
+      );
+    }
+
+    return lines;
+  };
+
   return (
     <div
       className={`flex-1 overflow-auto relative mr-12 bg-gray-200 layout-editor-detect font-${
@@ -346,6 +456,7 @@ function GridContainer({
                 borderTop: "2px dashed #3B82F6",
                 backgroundColor: "rgba(59, 130, 246, 0.1)",
                 pointerEvents: "none",
+                zIndex: 5, // Đảm bảo margins có z-index thấp hơn highlight
               }}
             />
             {/* Right Margin */}
@@ -359,6 +470,7 @@ function GridContainer({
                 borderRight: "2px dashed #3B82F6",
                 backgroundColor: "rgba(59, 130, 246, 0.1)",
                 pointerEvents: "none",
+                zIndex: 5,
               }}
             />
             {/* Bottom Margin */}
@@ -372,6 +484,7 @@ function GridContainer({
                 borderBottom: "2px dashed #3B82F6",
                 backgroundColor: "rgba(59, 130, 246, 0.1)",
                 pointerEvents: "none",
+                zIndex: 5,
               }}
             />
             {/* Left Margin */}
@@ -385,90 +498,13 @@ function GridContainer({
                 borderLeft: "2px dashed #3B82F6",
                 backgroundColor: "rgba(59, 130, 246, 0.1)",
                 pointerEvents: "none",
+                zIndex: 5,
               }}
             />
           </>
         )}
 
-        {/* Hiển Thị Đường Line Căn Lề khi margins được bật */}
-        {highlightLine.x !== -1 && (
-          <div
-            style={{
-              position: "absolute",
-              left: `${(highlightLine.x * layoutWidthComputed) / DEFAULT_COLS}px`,
-              top: 0,
-              width: "2px",
-              height: "100%",
-              backgroundColor: "rgb(59 130 246)",
-              pointerEvents: "none",
-            }}
-          />
-        )}
-        {highlightLine.right !== -1 && (
-          <div
-            style={{
-              position: "absolute",
-              left: `${(highlightLine.right * layoutWidthComputed) / DEFAULT_COLS}px`,
-              top: 0,
-              width: "2px",
-              height: "100%",
-              backgroundColor: "rgb(59 130 246)",
-              pointerEvents: "none",
-            }}
-          />
-        )}
-        {highlightLine.y !== -1 && (
-          <div
-            style={{
-              position: "absolute",
-              top: `${highlightLine.y * DEFAULT_ROWS_HEIGHT}px`,
-              left: 0,
-              width: "100%",
-              height: "2px",
-              backgroundColor: "rgb(59 130 246)",
-              pointerEvents: "none",
-            }}
-          />
-        )}
-        {highlightLine.bottom !== -1 && (
-          <div
-            style={{
-              position: "absolute",
-              top: `${highlightLine.bottom * DEFAULT_ROWS_HEIGHT}px`,
-              left: 0,
-              width: "100%",
-              height: "2px",
-              backgroundColor: "rgb(59 130 246)",
-              pointerEvents: "none",
-            }}
-          />
-        )}
-        {highlightLine.midX !== -1 && (
-          <div
-            style={{
-              position: "absolute",
-              left: `${(highlightLine.midX * layoutWidthComputed) / DEFAULT_COLS}px`,
-              top: 0,
-              width: "2px",
-              height: "100%",
-              backgroundColor: "rgb(37 99 235)",
-              pointerEvents: "none",
-            }}
-          />
-        )}
-        {highlightLine.midY !== -1 && (
-          <div
-            style={{
-              position: "absolute",
-              top: `${highlightLine.midY * DEFAULT_ROWS_HEIGHT}px`,
-              left: 0,
-              width: "100%",
-              height: "2px",
-              backgroundColor: "rgb(37 99 235)",
-              pointerEvents: "none",
-            }}
-          />
-        )}
+        {/* Render GridLayout trước các đường highlight */}
         <GridLayout
           className="layout h-full"
           layout={layout}
@@ -502,6 +538,9 @@ function GridContainer({
         >
           {children}
         </GridLayout>
+
+        {/* Render các đường highlight sau GridLayout để đảm bảo chúng nằm trên cùng */}
+        {renderHighlightLines()}
       </div>
     </div>
   );
