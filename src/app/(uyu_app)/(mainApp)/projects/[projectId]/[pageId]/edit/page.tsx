@@ -4,10 +4,10 @@ import EditorPageSkeleton from "@/ui/Editor/EditorPageSkeleton";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import EditorWrapper from "@/ui/Editor/EditorWrapper";
-import { getMyMedia } from "@/app/actions/mediaActions";
-import { getGroupComponent } from "@/app/actions/componentActions";
+import { getMyMedia } from "@/actions/mediaActions";
+import { getGroupComponent } from "@/actions/componentActions";
 import { encryptHook } from "@/utils/clientEncryption";
-import { getPublicKey } from "@/app/actions/rsaActions";
+import { getPublicKey } from "@/actions/rsaActions";
 import { createProjectValues } from "@/utils/createProjectValues";
 
 export const experimental_ppr = true;

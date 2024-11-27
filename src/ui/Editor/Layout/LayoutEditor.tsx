@@ -51,7 +51,7 @@ import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 import { useCompStateStore } from "@/stores/useCompStateStore";
 import { useActiveViewStore } from "@/stores/useActiveViewStore";
 import { useMessageStore } from "@/stores/useMessageStore";
-import { addGroupComponent } from "@/app/actions/componentActions";
+import { addGroupComponent } from "@/actions/componentActions";
 import useComponentsStore from "@/stores/useComponentsStore";
 import { useShallow } from "zustand/react/shallow";
 import { useUserContext } from "@/contexts/UserContext";

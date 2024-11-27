@@ -5,7 +5,7 @@ import Link from "next/link";
 import _isEmpty from "lodash/isEmpty";
 import { PaymentInvoice } from "@/types/payment";
 import { useRouter } from "next/navigation";
-import { cancelInvoice } from "@/app/actions/paymentActions";
+import { cancelInvoice } from "@/actions/paymentActions";
 import Image from "next/image";
 import { formatVNPrice } from "@/utils/paymentUltils";
 

@@ -7,7 +7,7 @@ import React, {
 } from "react";
 import { useRouter } from "next/navigation";
 import debounce from "lodash/debounce";
-import { saveThumbnailAndConfigAction } from "@/app/actions/pageActions";
+import { saveThumbnailAndConfigAction } from "@/actions/pageActions";
 import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
 
 import GeneralSettings from "./GeneralSettings";

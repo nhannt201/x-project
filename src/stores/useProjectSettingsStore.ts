@@ -3,7 +3,7 @@ import { debounce } from "lodash";
 import {
   checkSubdomainAction,
   checkDomainAction,
-} from "@/app/actions/projectActions";
+} from "@/actions/projectActions";
 import { isValidSubdomain, isValidDomain } from "@/utils/projectUltils";
 
 interface DefaultPage {

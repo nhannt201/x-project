@@ -2,7 +2,7 @@ import { FaComments, FaTimes } from "react-icons/fa";
 import Tooltip from "@mui/material/Tooltip";
 import React, { useRef, useState } from "react";
 import { useMessageStore } from "@/stores/useMessageStore";
-import { sendUserFeedback } from "@/app/actions/usersActions";
+import { sendUserFeedback } from "@/actions/usersActions";
 import { sendGTMEvent } from "@next/third-parties/google";
 
 const FeedbackIconBar: React.FC = () => {

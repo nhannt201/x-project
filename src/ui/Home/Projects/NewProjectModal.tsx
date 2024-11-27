@@ -13,7 +13,7 @@ import {
 import {
   checkSubdomainAction,
   createProjectAction,
-} from "@/app/actions/projectActions";
+} from "@/actions/projectActions";
 import { FiAlertCircle } from "react-icons/fi";
 import { AiOutlineDown } from "react-icons/ai";
 import TemplateSelectionModal from "@/ui/Home/Projects/TemplateSelectModal";

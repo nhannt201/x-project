@@ -5,7 +5,7 @@ import { useMessageStore } from "@/stores/useMessageStore";
 import {
   deleteGroupComponent,
   updateGroupComponent,
-} from "@/app/actions/componentActions";
+} from "@/actions/componentActions";
 import { useStateActionsStore } from "@/stores/useStateActionsStore";
 
 interface EditReuseCompModalProps {

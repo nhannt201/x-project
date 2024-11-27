@@ -7,7 +7,7 @@ import {
   uploadFilesStrapi,
 } from "@/services/uploadService";
 import { getUserBasics } from "@/services/userServices";
-import { getUserStorage } from "@/app/actions/usersActions";
+import { getUserStorage } from "@/actions/usersActions";
 import { decryptData } from "@/utils/rsaServerUtils";
 
 export const uploadFiles = async (

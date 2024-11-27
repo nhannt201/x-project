@@ -1,9 +1,9 @@
 import { Metadata } from "next";
-import { getUserBalance, getUserInfo } from "@/app/actions/usersActions";
+import { getUserBalance, getUserInfo } from "@/actions/usersActions";
 import { HeaderHomeProps } from "@/types/header";
 import HomeLayoutWrapper from "@/ui/Home/HomeLayoutWrapper";
-import { getProjectStorage } from "@/app/actions/projectActions";
-import { getPublicKey } from "@/app/actions/rsaActions";
+import { getProjectStorage } from "@/actions/projectActions";
+import { getPublicKey } from "@/actions/rsaActions";
 
 export const metadata: Metadata = {
   title: {

@@ -3,7 +3,7 @@ import axios from "axios";
 import {
   getUserMediaAction,
   updateUserMediaAction,
-} from "@/app/actions/usersActions";
+} from "@/actions/usersActions";
 import _isPlainObject from "lodash/isPlainObject";
 import _reduce from "lodash/reduce";
 import { Formats, ImageData, UploadedFileData } from "@/types/strapi";

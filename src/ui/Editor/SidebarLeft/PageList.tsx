@@ -14,7 +14,7 @@ import {
   createPageAction,
   deletePageAction,
   duplicatePageAction,
-} from "@/app/actions/pageActions";
+} from "@/actions/pageActions";
 import { deleteAndGetNextItem } from "@/utils/commonUltils";
 import {
   ProjectContextProps,

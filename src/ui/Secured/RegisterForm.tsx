@@ -2,7 +2,7 @@
 
 import { useState, ChangeEvent, FormEvent } from "react";
 import Link from "next/link";
-import { registerUser } from "@/app/actions/registerActions";
+import { registerUser } from "@/actions/registerActions";
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
 import Footer from "./Footer";
 import Image from "next/image";

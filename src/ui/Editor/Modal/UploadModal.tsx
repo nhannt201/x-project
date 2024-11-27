@@ -9,7 +9,7 @@ import {
   allowedFileTypes,
   MAX_FILE_SIZE_UPLOAD,
 } from "@/utils/constant";
-import { uploadFiles } from "@/app/actions/uploadActions";
+import { uploadFiles } from "@/actions/uploadActions";
 
 interface UploadModalProps {
   isOpen: boolean;

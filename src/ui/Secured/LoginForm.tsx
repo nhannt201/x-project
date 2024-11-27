@@ -4,7 +4,7 @@ import { useState, ChangeEvent, FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { loginUser } from "@/app/actions/loginActions";
+import { loginUser } from "@/actions/loginActions";
 import { FaUser, FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
 import Footer from "./Footer";
 

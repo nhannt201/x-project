@@ -3,7 +3,7 @@ import { RenderComponentProps } from "@/types/editor";
 import { VideoType } from "@/types/layout";
 import _isEmpty from "lodash/isEmpty";
 import { FaExclamationTriangle, FaVideo } from "react-icons/fa";
-import { getTempMediaUrlFromKey } from "@/app/actions/mediaActions";
+import { getTempMediaUrlFromKey } from "@/actions/mediaActions";
 
 const VideoRenderer: React.FC<RenderComponentProps> = ({
   data,

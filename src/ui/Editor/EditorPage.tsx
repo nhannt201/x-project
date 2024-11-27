@@ -9,9 +9,9 @@ import ListComponent from "./SidebarLeft/ListComponent";
 import LayoutEditor from "./Layout/LayoutEditor";
 import { ComponentType } from "@/types/layout";
 import { useRouter } from "next/navigation";
-import { saveComponentsAction } from "@/app/actions/pageActions";
+import { saveComponentsAction } from "@/actions/pageActions";
 import html2canvas from "html2canvas-pro";
-import { updateCoverAction } from "@/app/actions/projectActions";
+import { updateCoverAction } from "@/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
 import PexelsComponent from "@/ui/Editor/SidebarLeft/PexelsComponent";
 import {

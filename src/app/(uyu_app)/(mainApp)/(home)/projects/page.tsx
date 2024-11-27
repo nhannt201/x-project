@@ -1,7 +1,7 @@
 import Projects from "@/ui/Home/Projects/Projects";
 import { Suspense } from "react";
 import ProjectsPageSkeleton from "@/ui/Home/Projects/ProjectsPageSkeleton";
-import { getProjectsByUser } from "@/app/actions/projectActions";
+import { getProjectsByUser } from "@/actions/projectActions";
 
 export const experimental_ppr = true;
 

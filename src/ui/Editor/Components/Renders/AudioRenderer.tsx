@@ -10,7 +10,7 @@ import { AudioType } from "@/types/layout";
 import _isEmpty from "lodash/isEmpty";
 // Import các biểu tượng từ react-icons
 import { FaExclamationTriangle, FaMusic } from "react-icons/fa";
-import { getTempMediaUrlFromKey } from "@/app/actions/mediaActions";
+import { getTempMediaUrlFromKey } from "@/actions/mediaActions";
 
 const AudioRenderer: React.FC<RenderComponentProps> = ({
   data,

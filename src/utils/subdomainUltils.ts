@@ -4,7 +4,7 @@ import { getProjects } from "@/services/projectService";
 import _head from "lodash/head";
 import _isEmpty from "lodash/isEmpty";
 import { Project } from "@/types/project";
-import { getProjectPlan } from "@/app/actions/projectActions";
+import { getProjectPlan } from "@/actions/projectActions";
 
 // Hàm chia sẻ để lấy project
 export const fetchProject = async (

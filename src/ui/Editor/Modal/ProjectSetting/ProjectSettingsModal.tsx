@@ -7,7 +7,7 @@ import GeneralTab from "./GeneralTab";
 import AdvancedTab from "./AdvancedTab";
 import ActionButtons from "./ActionButtons";
 import useProjectSettingsStore from "@/stores/useProjectSettingsStore"; // Import store
-import { saveProjectAction } from "@/app/actions/projectActions";
+import { saveProjectAction } from "@/actions/projectActions";
 import { isValidDomain, isValidSubdomain } from "@/utils/projectUltils";
 import { useMessageStore } from "@/stores/useMessageStore";
 import debounce from "lodash/debounce";

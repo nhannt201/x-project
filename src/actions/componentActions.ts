@@ -1,6 +1,6 @@
 "use server";
 import { ComponentType } from "@/types/layout";
-import { getUserInfo } from "@/app/actions/usersActions";
+import { getUserInfo } from "@/actions/usersActions";
 import {
   createReuseComponent,
   getReuseComponents,

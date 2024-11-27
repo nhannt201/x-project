@@ -3,7 +3,7 @@
 import React from "react";
 import { FaBell, FaCog, FaSignOutAlt, FaArrowUp } from "react-icons/fa";
 import Tooltip from "@mui/material/Tooltip";
-import { logoutUser } from "@/app/actions/logoutActions";
+import { logoutUser } from "@/actions/logoutActions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";

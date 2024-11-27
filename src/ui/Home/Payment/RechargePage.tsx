@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  cancelInvoice,
-  createInvoiceDefault,
-} from "@/app/actions/paymentActions";
+import { cancelInvoice, createInvoiceDefault } from "@/actions/paymentActions";
 import { PaymentConfig } from "@/types/payment";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, Suspense } from "react";

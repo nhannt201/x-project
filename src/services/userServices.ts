@@ -9,7 +9,7 @@ import { redirect } from "next/navigation";
 import _pick from "lodash/pick";
 import { getKey, setKey, delAll } from "@/lib/redis";
 import dayjs from "dayjs";
-import { cancelPlanAction } from "@/app/actions/usersActions";
+import { cancelPlanAction } from "@/actions/usersActions";
 import { sendEmailExpiration } from "@/services/mailServices";
 
 interface ErrorResponse {

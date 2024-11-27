@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { updateUserAction } from "@/app/actions/usersActions";
+import { updateUserAction } from "@/actions/usersActions";
 import { AccountParams, UserInfo } from "@/types/user";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";

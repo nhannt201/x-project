@@ -1,6 +1,6 @@
 import "server-only";
 import { NextResponse } from "next/server";
-import { getInvoice, paidInvoice } from "@/app/actions/paymentActions";
+import { getInvoice, paidInvoice } from "@/actions/paymentActions";
 
 interface TransactionData {
   gateway: string;

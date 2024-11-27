@@ -14,11 +14,11 @@ import {
   isValidCustomPath,
   isValidKeywordPath,
 } from "@/utils/layoutUtils";
-import { publishMediaOnPage } from "@/app/actions/mediaActions";
+import { publishMediaOnPage } from "@/actions/mediaActions";
 
 import { Project } from "@/types/project";
-import { verifyMyProject } from "@/app/actions/projectActions";
-import { getUserStorage } from "@/app/actions/usersActions";
+import { verifyMyProject } from "@/actions/projectActions";
+import { getUserStorage } from "@/actions/usersActions";
 import { decryptData } from "@/utils/rsaServerUtils";
 
 export async function duplicatePageAction({

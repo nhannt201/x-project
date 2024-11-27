@@ -6,7 +6,6 @@ import Select, {
   OptionProps,
   SingleValue,
   MenuListProps,
-  ActionMeta,
   MultiValue,
 } from "react-select";
 import { SearchType } from "@/types/layout";

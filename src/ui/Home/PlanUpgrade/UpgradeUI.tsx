@@ -13,10 +13,7 @@ import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { PlanFeatures, PlanUpgradeResponse } from "@/types/user";
 import { useMessageStore } from "@/stores/useMessageStore";
-import {
-  cancelPlanAction,
-  upgradePlanAction,
-} from "@/app/actions/usersActions";
+import { cancelPlanAction, upgradePlanAction } from "@/actions/usersActions";
 import { useRouter } from "next/navigation";
 import {
   calculateRefund,

@@ -3,8 +3,8 @@ import Image from "next/image";
 import { MediaType } from "@/types/media";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useRouter } from "next/navigation";
-import { updateFilePublicStatus } from "@/app/actions/mediaActions";
-import { deleteMedia, updateMediaInfo } from "@/app/actions/uploadActions";
+import { updateFilePublicStatus } from "@/actions/mediaActions";
+import { deleteMedia, updateMediaInfo } from "@/actions/uploadActions";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";
 

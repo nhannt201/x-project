@@ -2,7 +2,7 @@
 import axios from "axios";
 import strapiApi from "../lib/strapiApi";
 import { PaymentInvoice } from "@/types/payment";
-import { checkAccessPayment, getInvoice } from "@/app/actions/paymentActions";
+import { checkAccessPayment, getInvoice } from "@/actions/paymentActions";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { deleteUserCache } from "@/services/userServices";

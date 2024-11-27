@@ -10,7 +10,7 @@ import { delKey, getKey, setKey } from "@/lib/redis";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 import { DEFAULT_EXPIRES_IN } from "@/utils/constant";
 import { cookies } from "next/headers";
-import { checkIsValidMyFile } from "@/app/actions/mediaActions";
+import { checkIsValidMyFile } from "@/actions/mediaActions";
 
 import { checkUrl } from "@/utils/commonUltils";
 

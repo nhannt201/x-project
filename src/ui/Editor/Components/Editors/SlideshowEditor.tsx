@@ -4,7 +4,7 @@ import { SlideshowItem, SlideshowType, ObjectFitType } from "@/types/layout";
 import { v4 as uuidv4 } from "uuid";
 import debounce from "lodash/debounce";
 import PopupSelectMedia from "@/ui/Editor/Modal/PopupSelectMedia";
-import { getTempMediaUrlFromKey } from "@/app/actions/mediaActions";
+import { getTempMediaUrlFromKey } from "@/actions/mediaActions";
 import Image from "next/image";
 
 interface PageOption {

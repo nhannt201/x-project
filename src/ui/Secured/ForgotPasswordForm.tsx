@@ -2,7 +2,7 @@
 
 import { useState, ChangeEvent, FormEvent } from "react";
 import Link from "next/link";
-import { forgotPassword } from "@/app/actions/forgotPasswordActions";
+import { forgotPassword } from "@/actions/forgotPasswordActions";
 import { FaEnvelope } from "react-icons/fa";
 import Footer from "./Footer";
 import Image from "next/image";

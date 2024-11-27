@@ -4,7 +4,7 @@ import { RenderComponentProps } from "@/types/editor";
 import { ImageType } from "@/types/layout";
 import _isEmpty from "lodash/isEmpty";
 import { FaExclamationTriangle, FaImage } from "react-icons/fa";
-import { getTempMediaUrlFromKey } from "@/app/actions/mediaActions";
+import { getTempMediaUrlFromKey } from "@/actions/mediaActions";
 
 const ImageRenderer: React.FC<RenderComponentProps> = ({
   data,

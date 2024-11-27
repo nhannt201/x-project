@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { confirmEmail } from "@/app/actions/confirmEmailActions";
+import { confirmEmail } from "@/actions/confirmEmailActions";
 import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import Footer from "./Footer";
 import Link from "next/link";

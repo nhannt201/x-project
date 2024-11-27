@@ -20,7 +20,7 @@ import { useMessageStore } from "@/stores/useMessageStore";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { useStateActionsStore } from "@/stores/useStateActionsStore";
-import { getReuseComponent } from "@/app/actions/componentActions";
+import { getReuseComponent } from "@/actions/componentActions";
 
 function ListComponent() {
   const { publicKey } = useUserContext();

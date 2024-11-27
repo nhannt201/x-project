@@ -60,7 +60,7 @@ export async function getTempMediaUrl(
   expiresIn: number = DEFAULT_EXPIRES_IN,
 ): Promise<string> {
   const key = _last(_split(url, "/"));
-  if (!url || !key) return "#";
+  if (!url || !key) return "";
 
   return getSignedUrlForPrivateFile(key, expiresIn);
 }
@@ -68,7 +68,7 @@ export async function getTempMediaUrl(
 export async function getTempMediaUrlFromKey(
   key: string | undefined,
 ): Promise<string> {
-  if (!key) return "#";
+  if (!key) return "";
 
   return getSignedUrlForPrivateFile(key);
 }

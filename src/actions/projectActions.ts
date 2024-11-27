@@ -21,12 +21,12 @@ import _truncate from "lodash/truncate";
 import { ListProject, Project, ProjectConfig } from "@/types/project";
 import { ImageData } from "@/types/strapi";
 import _sum from "lodash/sum";
-import { getTempMediaUrl } from "@/app/actions/mediaActions";
-import { getUserStorage } from "@/app/actions/usersActions";
+import { getTempMediaUrl } from "@/actions/mediaActions";
+import { getUserStorage } from "@/actions/usersActions";
 import { PlanFeatures } from "@/types/user";
 import { getKey, setKey } from "@/lib/redis";
 import { decryptData } from "@/utils/rsaServerUtils";
-import { getPublicKey } from "@/app/actions/rsaActions";
+import { getPublicKey } from "@/actions/rsaActions";
 import { encryptData } from "@/utils/rsaClientUtils";
 
 function convertProjectClient(projects: Project[]) {

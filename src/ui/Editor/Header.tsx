@@ -14,8 +14,8 @@ import ProjectSettingsModal from "./Modal/ProjectSetting/ProjectSettingsModal";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { publishProjectAction } from "@/app/actions/projectActions";
-import { publishPageAction } from "@/app/actions/pageActions";
+import { publishProjectAction } from "@/actions/projectActions";
+import { publishPageAction } from "@/actions/pageActions";
 import Tooltip from "@mui/material/Tooltip";
 import {
   ProjectContextProps,

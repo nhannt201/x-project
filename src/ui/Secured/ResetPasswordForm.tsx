@@ -5,7 +5,7 @@
 import { useState, ChangeEvent, FormEvent } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { resetPassword } from "@/app/actions/resetPasswordActions";
+import { resetPassword } from "@/actions/resetPasswordActions";
 import { FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
 import Footer from "./Footer";
 import Image from "next/image";

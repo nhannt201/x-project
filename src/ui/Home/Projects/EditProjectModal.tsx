@@ -12,7 +12,7 @@ import {
 import {
   checkSubdomainAction,
   updateProjectAction,
-} from "@/app/actions/projectActions";
+} from "@/actions/projectActions";
 import { ListProject } from "@/types/project";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";

@@ -14,7 +14,7 @@ import NewProjectModal from "./NewProjectModal";
 import EditProjectModal from "./EditProjectModal";
 import { ListProject } from "@/types/project";
 import Image from "next/image";
-import { deleteProjectAction } from "@/app/actions/projectActions";
+import { deleteProjectAction } from "@/actions/projectActions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import _isEmpty from "lodash/isEmpty";

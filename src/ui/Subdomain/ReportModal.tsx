@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { saveReport } from "@/app/actions/firebaseActions";
+import { saveReport } from "@/actions/firebaseActions";
 
 interface ReportModalProps {
   onClose: () => void;

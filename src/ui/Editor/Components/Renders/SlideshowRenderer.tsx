@@ -4,7 +4,7 @@ import { SlideshowItem, SlideshowType } from "@/types/layout";
 import Image from "next/image";
 import Link from "next/link";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
-import { getTempMediaUrlFromKey } from "@/app/actions/mediaActions";
+import { getTempMediaUrlFromKey } from "@/actions/mediaActions";
 import _isEmpty from "lodash/isEmpty";
 
 interface PageOption {
