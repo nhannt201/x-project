@@ -836,6 +836,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const selectedComp = components.find((comp) => comp.id === selectedComponent);
 
+  // console.log(Object.keys(compState).length);
+
   return (
     <div className={`flex flex-col flex-1 overflow-hidden`}>
       <GridContainer

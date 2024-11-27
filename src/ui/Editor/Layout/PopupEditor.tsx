@@ -155,36 +155,32 @@ const Popup: React.FC<PopupProps> = ({
             className={`flex-1 flex ${!isVerticalLayout ? "min-h-[70vh]" : ""}`}
           >
             {/* Panel 1 */}
-            {!isNoneComponent && (
-              <Panel
-                defaultSize={50}
-                className={`relative flex flex-col ${
-                  !isVerticalLayout ? "min-h-[70vh]" : ""
-                }`}
+            <Panel
+              defaultSize={50}
+              className={`relative flex flex-col ${
+                !isVerticalLayout ? "min-h-[70vh]" : ""
+              }`}
+            >
+              <div
+                className={`p-4 h-full overflow-y-auto  font-${font || " sans"} flex justify-center`}
               >
-                <div
-                  className={`p-4 h-full overflow-y-auto  font-${font || " sans"} flex justify-center`}
-                >
-                  <ComponentRenderer
-                    component={selectedCompTemp}
-                    isEditPopup={true}
-                    containerWidth={containerWidth}
-                    pageOptions={pageOptions}
-                  />
-                </div>
-              </Panel>
-            )}
+                <ComponentRenderer
+                  component={selectedCompTemp}
+                  isEditPopup={true}
+                  containerWidth={containerWidth}
+                  pageOptions={pageOptions}
+                />
+              </div>
+            </Panel>
 
             {/* Gutter */}
-            {!isNoneComponent && (
-              <PanelResizeHandle
-                className={`flex items-center justify-center bg-gray-300 ${
-                  isVerticalLayout
-                    ? "h-2 cursor-row-resize"
-                    : "w-2 cursor-col-resize"
-                } hover:bg-gray-400 transition-colors duration-200`}
-              ></PanelResizeHandle>
-            )}
+            <PanelResizeHandle
+              className={`flex items-center justify-center bg-gray-300 ${
+                isVerticalLayout
+                  ? "h-2 cursor-row-resize"
+                  : "w-2 cursor-col-resize"
+              } hover:bg-gray-400 transition-colors duration-200`}
+            ></PanelResizeHandle>
 
             {/* Panel 2 */}
             <Panel
