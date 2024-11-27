@@ -38,10 +38,18 @@ export const updatePage = async (
   status: "published" | "draft" = "draft",
 ) => {
   const keyProject = `projects:${projectId}*`;
+
+  const pageData = await getPage(id);
+
+  const { config: oldConfig } = pageData.data;
   const response = await strapiApi.put(`/page-layouts/${id}?status=${status}`, {
     data: {
       is_draft: status === "draft",
       ...post,
+      config: {
+        ...oldConfig,
+        ...post.config,
+      },
     },
   });
   await delAll(keyProject);

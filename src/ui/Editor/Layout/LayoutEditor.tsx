@@ -60,6 +60,7 @@ import { sendGTMEvent } from "@next/third-parties/google";
 import { useZoomStore } from "@/stores/useZoomStore";
 import { useStateActionsStore } from "@/stores/useStateActionsStore";
 import CustomGridItem from "@/ui/Editor/Layout/CustomGridItem";
+import { usePageStore } from "@/stores/usePageStore";
 
 const ComponentRenderer = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
@@ -101,6 +102,14 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const setMessage = useMessageStore((state) => state.setMessage);
 
   const isShowPopup = useCommonState((state) => state.isShowPopup);
+
+  const setMargins = usePageStore((state) => state.setMargins);
+
+  useEffect(() => {
+    if (pageData.config.margins) {
+      setMargins(pageData.config.margins);
+    }
+  }, [pageData.config.margins]);
 
   const setRenewReuseAPI = useStateActionsStore(
     (state) => state.setRenewReuseAPI,

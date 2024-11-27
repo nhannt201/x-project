@@ -9,6 +9,9 @@ import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { RxMargin } from "react-icons/rx"; // Import RxMargin từ react-icons/rx
 import "@/styles/editor/gridLayout.css";
 import "@/styles/editor/customResize.css";
+import { MarginsPage } from "@/types/settings";
+import { usePageStore } from "@/stores/usePageStore";
+import { useCommonState } from "@/stores/useCommonState";
 
 const GridLayout = WidthProvider(RGL);
 
@@ -31,13 +34,6 @@ interface GridContainerProps {
   onDragStart: () => void;
   onDragStop: (layout: Layout[]) => void;
   children: React.ReactNode;
-}
-
-interface Margins {
-  top: number;
-  right: number;
-  bottom: number;
-  left: number;
 }
 
 function GridContainer({
@@ -77,13 +73,10 @@ function GridContainer({
     bottom: number;
   }>(defaultHighlight);
 
-  // Trạng thái cho margins và hiển thị
-  const [margins, setMargins] = useState<Margins>({
-    top: 50,
-    right: 50,
-    bottom: 50,
-    left: 50,
-  });
+  const margins = usePageStore((state) => state.margins);
+  const setMargins = usePageStore((state) => state.setMargins);
+  const setShowPopup = useCommonState((state) => state.setShowPopup);
+
   const [showMargins, setShowMargins] = useState<boolean>(false);
   const [showMarginControls, setShowMarginControls] = useState<boolean>(false);
 
@@ -112,10 +105,7 @@ function GridContainer({
 
   const handleMarginChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setMargins((prev) => ({
-      ...prev,
-      [name]: Number(value),
-    }));
+    setMargins({ ...margins, [name]: Number(value) });
   };
 
   const toggleShowMargins = () => {
@@ -124,6 +114,7 @@ function GridContainer({
 
   const toggleMarginControls = () => {
     setShowMarginControls((prev) => !prev);
+    setShowPopup(!showMarginControls);
   };
 
   const handleDragOrResize = (

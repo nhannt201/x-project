@@ -1,3 +1,10 @@
+export type MarginsPage = {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+};
+
 export interface PageSettings {
   width?: number;
   backgroundColor: string;
@@ -10,4 +17,5 @@ export interface PageSettings {
   heightTablet: number;
   heightMobile: number;
   hideSEO: boolean;
+  margins?: MarginsPage;
 }
