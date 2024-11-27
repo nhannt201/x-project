@@ -15,6 +15,7 @@ import EffectEditor from "@/ui/Editor/Components/Editors/EffectEditor";
 import AdvancedEditor from "@/ui/Editor/Components/Editors/AdvancedEditor";
 import { PageOption } from "@/types/page";
 import { NONE_COMPS } from "@/utils/constant";
+import { usePageStore } from "@/stores/usePageStore";
 
 interface PopupProps {
   isPopupOpen: boolean;
@@ -23,7 +24,6 @@ interface PopupProps {
   setComponents: (component: ComponentType[]) => void;
   containerWidth: number;
   components: ComponentType[];
-  font: string | undefined;
   pageOptions: PageOption[];
   componentOptions: ComponentOption[];
 }
@@ -35,7 +35,6 @@ const Popup: React.FC<PopupProps> = ({
   setComponents,
   containerWidth,
   components,
-  font,
   pageOptions,
   componentOptions,
 }) => {
@@ -43,6 +42,7 @@ const Popup: React.FC<PopupProps> = ({
   const [selectedCompTemp, setComponentTemp] = useState<
     ComponentType | undefined
   >(selectedComp);
+  const { font } = usePageStore((state) => state.config);
 
   const [isVerticalLayout, setIsVerticalLayout] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);

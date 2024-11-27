@@ -1,23 +1,22 @@
 import { create } from "zustand";
-import { MarginsPage } from "@/types/settings";
+import { PageSettings } from "@/types/settings";
+import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 
 type PageStoreType = {
   edited: boolean;
-  setEdited: (val: boolean) => void;
-  margins: MarginsPage;
-  setMargins: (margins: MarginsPage) => void;
+  setEdited: (newEdited: boolean) => void;
+  config: PageSettings;
+  setPageConfig: (config: Partial<PageSettings>) => void;
 };
 
 export const usePageStore = create<PageStoreType>((set) => ({
-  edited: false,
-  setEdited: (edited: boolean = false) => {
-    set({ edited });
+  config: DEFAULT_PAGE_CONFIG,
+  setPageConfig: (config: Partial<PageSettings>) => {
+    const oldConfigs = usePageStore.getState().config;
+    set({ config: { ...oldConfigs, ...config } });
   },
-  margins: { top: 50, right: 50, bottom: 50, left: 50 },
-  setMargins: (margins: MarginsPage) => {
-    if (!margins) return;
-
-    const currentMargins = usePageStore.getState().margins;
-    set({ ...currentMargins, margins });
+  edited: false,
+  setEdited: (newEdited: boolean) => {
+    set({ edited: newEdited });
   },
 }));

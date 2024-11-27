@@ -1,5 +1,5 @@
 import React from "react";
-import { PageSettings } from "@/types/settings";
+import { MarginsPage, PageSettings } from "@/types/settings";
 import {
   LIST_FONTS,
   MAX_LAYOUT_HEIGHT,
@@ -15,8 +15,6 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
   settings,
   setSettings,
 }) => {
-  // Định nghĩa giá trị tối thiểu và tối đa
-
   // Hàm xử lý thay đổi chiều cao
   const handleHeightChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -75,6 +73,26 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
     }
   };
 
+  // Hàm xử lý thay đổi margin
+  const handleMarginChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    device: "Desktop" | "Tablet" | "Mobile",
+    side: "top" | "right" | "bottom" | "left",
+  ) => {
+    const value = parseInt(e.target.value, 10) || 0;
+    const deviceType = device.toLowerCase() as "desktop" | "tablet" | "mobile";
+    const oldDeviceMargins = settings.margins[deviceType] as MarginsPage;
+    setSettings({
+      margins: {
+        ...settings.margins,
+        [device.toLowerCase()]: {
+          ...oldDeviceMargins,
+          [side]: value,
+        },
+      },
+    });
+  };
+
   return (
     <div className="p-6">
       <div className="grid grid-cols-1 gap-6">
@@ -116,6 +134,23 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
               </option>
             ))}
           </select>
+        </div>
+
+        {/* Màu Bố Cục */}
+        <div className="space-y-2">
+          <label
+            htmlFor="layoutColor"
+            className="block text-gray-700 font-medium"
+          >
+            Màu Bố Cục:
+          </label>
+          <input
+            type="color"
+            id="layoutColor"
+            value={settings.backgroundColor || "#ffffff"}
+            onChange={(e) => setSettings({ backgroundColor: e.target.value })}
+            className="mt-1 w-16 h-10 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
         </div>
 
         {/* Chiều Cao Bố Cục Theo Thiết Bị */}
@@ -182,21 +217,238 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
           </div>
         </div>
 
-        {/* Màu Bố Cục */}
-        <div className="space-y-2">
-          <label
-            htmlFor="layoutColor"
-            className="block text-gray-700 font-medium"
-          >
-            Màu Bố Cục:
-          </label>
-          <input
-            type="color"
-            id="layoutColor"
-            value={settings.backgroundColor || "#ffffff"}
-            onChange={(e) => setSettings({ backgroundColor: e.target.value })}
-            className="mt-1 w-16 h-10 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+        {/* Thêm phần cài đặt Margins */}
+        <div className="space-y-4">
+          <span className="block text-gray-700 font-medium">
+            Cài Đặt Margins Theo Thiết Bị (px):
+          </span>
+
+          {/* Desktop Margins */}
+          <div className="space-y-2">
+            <h4 className="text-gray-600 font-semibold">Desktop:</h4>
+            <div className="grid grid-cols-2 gap-4">
+              {/* Trên */}
+              <div>
+                <label
+                  htmlFor="desktopMarginTop"
+                  className="block text-gray-500"
+                >
+                  Trên:
+                </label>
+                <input
+                  type="number"
+                  id="desktopMarginTop"
+                  value={settings.margins.desktop.top}
+                  onChange={(e) => handleMarginChange(e, "Desktop", "top")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={0}
+                  placeholder="0"
+                />
+              </div>
+              {/* Phải */}
+              <div>
+                <label
+                  htmlFor="desktopMarginRight"
+                  className="block text-gray-500"
+                >
+                  Phải:
+                </label>
+                <input
+                  type="number"
+                  id="desktopMarginRight"
+                  value={settings.margins.desktop.right}
+                  onChange={(e) => handleMarginChange(e, "Desktop", "right")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={0}
+                  placeholder="0"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="desktopMarginBottom"
+                  className="block text-gray-500"
+                >
+                  Dưới:
+                </label>
+                <input
+                  type="number"
+                  id="desktopMarginBottom"
+                  value={settings.margins.desktop.bottom}
+                  onChange={(e) => handleMarginChange(e, "Desktop", "bottom")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={0}
+                  placeholder="0"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="desktopMarginLeft"
+                  className="block text-gray-500"
+                >
+                  Trái:
+                </label>
+                <input
+                  type="number"
+                  id="desktopMarginLeft"
+                  value={settings.margins.desktop.left}
+                  onChange={(e) => handleMarginChange(e, "Desktop", "left")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={0}
+                  placeholder="0"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Tablet Margins */}
+          <div className="space-y-2">
+            <h4 className="text-gray-600 font-semibold">Tablet:</h4>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="tabletMarginTop"
+                  className="block text-gray-500"
+                >
+                  Trên:
+                </label>
+                <input
+                  type="number"
+                  id="tabletMarginTop"
+                  value={settings.margins.tablet.top}
+                  onChange={(e) => handleMarginChange(e, "Tablet", "top")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={0}
+                  placeholder="0"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="tabletMarginRight"
+                  className="block text-gray-500"
+                >
+                  Phải:
+                </label>
+                <input
+                  type="number"
+                  id="tabletMarginRight"
+                  value={settings.margins.tablet.right}
+                  onChange={(e) => handleMarginChange(e, "Tablet", "right")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={0}
+                  placeholder="0"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="tabletMarginBottom"
+                  className="block text-gray-500"
+                >
+                  Dưới:
+                </label>
+                <input
+                  type="number"
+                  id="tabletMarginBottom"
+                  value={settings.margins.tablet.bottom}
+                  onChange={(e) => handleMarginChange(e, "Tablet", "bottom")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={0}
+                  placeholder="0"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="tabletMarginLeft"
+                  className="block text-gray-500"
+                >
+                  Trái:
+                </label>
+                <input
+                  type="number"
+                  id="tabletMarginLeft"
+                  value={settings.margins.tablet.left}
+                  onChange={(e) => handleMarginChange(e, "Tablet", "left")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={0}
+                  placeholder="0"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile Margins */}
+          <div className="space-y-2">
+            <h4 className="text-gray-600 font-semibold">Mobile:</h4>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="mobileMarginTop"
+                  className="block text-gray-500"
+                >
+                  Trên:
+                </label>
+                <input
+                  type="number"
+                  id="mobileMarginTop"
+                  value={settings.margins.mobile.top}
+                  onChange={(e) => handleMarginChange(e, "Mobile", "top")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={0}
+                  placeholder="0"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="mobileMarginRight"
+                  className="block text-gray-500"
+                >
+                  Phải:
+                </label>
+                <input
+                  type="number"
+                  id="mobileMarginRight"
+                  value={settings.margins.mobile.right}
+                  onChange={(e) => handleMarginChange(e, "Mobile", "right")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={0}
+                  placeholder="0"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="mobileMarginBottom"
+                  className="block text-gray-500"
+                >
+                  Dưới:
+                </label>
+                <input
+                  type="number"
+                  id="mobileMarginBottom"
+                  value={settings.margins.mobile.bottom}
+                  onChange={(e) => handleMarginChange(e, "Mobile", "bottom")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={0}
+                  placeholder="0"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="mobileMarginLeft"
+                  className="block text-gray-500"
+                >
+                  Trái:
+                </label>
+                <input
+                  type="number"
+                  id="mobileMarginLeft"
+                  value={settings.margins.mobile.left}
+                  onChange={(e) => handleMarginChange(e, "Mobile", "left")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={0}
+                  placeholder="0"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

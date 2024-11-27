@@ -54,11 +54,17 @@ function EditorPage() {
     initializeComponents(currentPage.data || {});
   }, [currentPage.data, initializeComponents]);
 
+  const setPageConfig = usePageStore((state) => state.setPageConfig);
+
+  useEffect(() => {
+    setPageConfig(currentPage.config);
+  }, [currentPage.config]);
+
   const { pageId, projectId } = dataId;
 
   const isEdited = usePageStore((state) => state.edited);
   const setEdited = usePageStore((state) => state.setEdited);
-  const margins = usePageStore((state) => state.margins);
+
   const setShowMessage = useMessageStore((state) => state.setMessage);
   const setSEOData = useSEOStore((state) => state.setDataSEO);
   const setShowPopup = useCommonState((state) => state.setShowPopup);
@@ -153,7 +159,6 @@ function EditorPage() {
 
       const data = encryptData(publicKey, {
         data: { lg: lgComponents, sm: smComponents, xs: xsComponents },
-        config: { margins },
       });
 
       await createThumbnail();

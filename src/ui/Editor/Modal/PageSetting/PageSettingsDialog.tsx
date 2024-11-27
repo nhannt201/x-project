@@ -17,12 +17,13 @@ import {
   useProjectContext,
 } from "@/contexts/ProjectContext";
 import { useMessageStore } from "@/stores/useMessageStore";
-import { PageSettings } from "@/types/settings";
+import { PageSettings, MarginsConfig, MarginsPage } from "@/types/settings";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
+import { usePageStore } from "@/stores/usePageStore";
 
 // Định nghĩa các tab có thể chọn
 type ActiveTab = "general" | "advanced";
@@ -93,20 +94,20 @@ const reducer = (state: SettingsState, action: Action): SettingsState => {
 interface PageSettingsDialogProps {
   open: boolean;
   onClose: () => void;
-  handleSave: () => void;
 }
 
 const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   open,
   onClose,
-  handleSave,
 }) => {
-  const router = useRouter();
-
   const { publicKey } = useUserContext();
   const { data } = useProjectContext();
 
-  const { currentPage, dataId, pageOptions } = useMemo(() => {
+  const {
+    currentPage: { id: pageIndex, thumbnail, avatar },
+    dataId,
+    pageOptions,
+  } = useMemo(() => {
     return JSON.parse(
       decryptHook(data as string, publicKey),
     ) as ProjectContextProps;
@@ -114,6 +115,8 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
   const { projectId, pageId } = dataId;
   const setMessage = useMessageStore((state) => state.setMessage);
+  const setPageConfig = usePageStore((state) => state.setPageConfig);
+  const config = usePageStore((state) => state.config);
   const [state, dispatch] = useReducer(reducer, initialState);
   const {
     settings,
@@ -137,7 +140,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   // Effect để reset trạng thái khi mở dialog hoặc currentPage thay đổi
   useEffect(() => {
     if (open) {
-      dispatch({ type: "SET_SETTINGS", payload: currentPage.config });
+      dispatch({ type: "SET_SETTINGS", payload: config });
       dispatch({ type: "SET_ACTIVE_TAB", payload: "general" });
 
       // Reset các trạng thái liên quan đến đường dẫn tùy chỉnh và tiêu đề
@@ -148,7 +151,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       dispatch({ type: "SET_TITLE_ERROR", payload: "" });
       dispatch({ type: "SET_IS_SAVING", payload: false });
     }
-  }, [open, currentPage.config]);
+  }, [open, config]);
 
   // Hàm validate đường dẫn tùy chỉnh với debounce
   const validateCustomPath = useCallback(
@@ -156,7 +159,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       const trimmedPath = path.trim();
 
       // Nếu đường dẫn chưa thay đổi so với đường dẫn hiện tại, bỏ qua kiểm tra
-      if (trimmedPath === currentPage.config.path) {
+      if (trimmedPath === config.path) {
         dispatch({ type: "SET_CUSTOM_PATH_VALID", payload: true });
         dispatch({ type: "SET_CUSTOM_PATH_ERROR", payload: "" });
         dispatch({ type: "SET_IS_CHECKING_PATH", payload: false });
@@ -189,7 +192,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       try {
         // Kiểm tra xem đường dẫn đã tồn tại chưa
         const exists = pageOptions.find((page) => page.path === trimmedPath);
-        if (exists && currentPage.config.path !== trimmedPath) {
+        if (exists && config.path !== trimmedPath) {
           dispatch({ type: "SET_CUSTOM_PATH_VALID", payload: false });
           dispatch({
             type: "SET_CUSTOM_PATH_ERROR",
@@ -210,7 +213,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
       }
     }, 500),
     [
-      currentPage.config.path,
+      config.path,
       pageOptions,
       projectId, // Dường như projectId không được sử dụng, có thể loại bỏ nếu không cần
     ],
@@ -296,19 +299,18 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         value: `clicked_save_page_success`,
       });
 
+      // save in client.
+      setPageConfig(settings);
+
       const data = encryptData(publicKey, settings);
       await saveThumbnailAndConfigAction({
-        indexId: currentPage.id,
+        indexId: pageIndex,
         pageId,
         projectId,
         data,
         fileList: tempFile,
       });
 
-      // Save page luôn vì chung trang.
-      handleSave();
-
-      router.refresh();
       onClose();
       dispatch({ type: "RESET_SETTINGS", payload: DEFAULT_PAGE_CONFIG });
       setMessage({
@@ -397,8 +399,8 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                   titleValid={titleValid}
                   titleError={titleError}
                   setTempFile={setTempFile}
-                  thumbnailUrl={currentPage.thumbnail?.url ?? ""}
-                  avatarUrl={currentPage.avatar?.url ?? ""}
+                  thumbnailUrl={thumbnail?.url ?? ""}
+                  avatarUrl={avatar?.url ?? ""}
                 />
               )}
 

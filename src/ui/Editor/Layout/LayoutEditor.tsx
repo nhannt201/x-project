@@ -91,7 +91,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const { publicKey } = useUserContext();
   const { data } = useProjectContext();
 
-  const { currentPage: pageData, pageOptions } = useMemo(() => {
+  const { pageOptions } = useMemo(() => {
     return JSON.parse(
       decryptHook(data as string, publicKey),
     ) as ProjectContextProps;
@@ -104,13 +104,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const isShowPopup = useCommonState((state) => state.isShowPopup);
 
-  const setMargins = usePageStore((state) => state.setMargins);
-
-  useEffect(() => {
-    if (pageData.config.margins) {
-      setMargins(pageData.config.margins);
-    }
-  }, [pageData.config.margins]);
+  const {
+    heightDesktop = DEFAULT_PAGE_CONFIG.heightDesktop,
+    heightTablet = DEFAULT_PAGE_CONFIG.heightTablet,
+    heightMobile = DEFAULT_PAGE_CONFIG.heightMobile,
+  } = usePageStore((state) => state.config);
 
   const setRenewReuseAPI = useStateActionsStore(
     (state) => state.setRenewReuseAPI,
@@ -122,8 +120,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleContextMenu,
     handleCloseContextMenu,
   } = useContextMenu();
-
-  const font = pageData.config.font;
 
   const setCompState = useCompStateStore((state) => state.setCompState);
   const {
@@ -219,13 +215,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       }, 0);
     }
   };
-
-  const {
-    heightDesktop = DEFAULT_PAGE_CONFIG.heightDesktop,
-    heightTablet = DEFAULT_PAGE_CONFIG.heightTablet,
-    heightMobile = DEFAULT_PAGE_CONFIG.heightMobile,
-    backgroundColor: layoutColor,
-  } = pageData.config;
 
   const layoutHeight: number =
     activeView === "desktop"
@@ -857,21 +846,18 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   return (
     <div className={`flex flex-col flex-1 overflow-hidden`}>
       <GridContainer
-        font={font}
         isPreview={isPreview}
         handleBgContext={handleBgContext}
         handleBackgroundClick={handleBackgroundClick}
         gridRef={gridRef}
         layoutWidthComputed={layoutWidthComputed}
         layoutHeight={layoutHeight}
-        layoutColor={layoutColor}
         transformScale={transformScale}
         layoutRef={layoutRef}
         layout={layout}
         maxRows={maxRows}
         onLayoutChange={onLayoutChange}
         onDrop={onDrop}
-        zoom={zoom}
         onDragStart={onDragStart}
         onDragStop={onDragStop}
       >
@@ -918,7 +904,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         }}
         key={`componentEditor${selectedComp?.id}`}
         containerWidth={layoutWidthComputed}
-        font={font}
         pageOptions={pageOptions}
         componentOptions={componentOptions}
       />

@@ -20,6 +20,12 @@ import { MdLineWeight, MdWebAsset } from "react-icons/md";
 import { FaYoutube } from "react-icons/fa";
 import { TbListDetails } from "react-icons/tb";
 import { TbSlideshow } from "react-icons/tb";
+export const DEFAULT_PAGE_MARGINS = {
+  top: 50,
+  right: 50,
+  bottom: 50,
+  left: 50,
+};
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
@@ -30,6 +36,11 @@ export const DEFAULT_PAGE_CONFIG: PageSettings = {
   heightTablet: 1300,
   heightMobile: 960,
   hideSEO: false,
+  margins: {
+    mobile: DEFAULT_PAGE_MARGINS,
+    tablet: DEFAULT_PAGE_MARGINS,
+    desktop: DEFAULT_PAGE_MARGINS,
+  },
 };
 
 export const DEFAULT_PROJECT_CONFIG: ProjectConfig = {

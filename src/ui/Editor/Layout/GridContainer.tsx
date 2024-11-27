@@ -2,56 +2,48 @@
 
 import RGL, { WidthProvider, Layout } from "react-grid-layout";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import _forEach from "lodash/forEach";
 import _round from "lodash/round";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { RxMargin } from "react-icons/rx"; // Import RxMargin từ react-icons/rx
 import "@/styles/editor/gridLayout.css";
 import "@/styles/editor/customResize.css";
-import { MarginsPage } from "@/types/settings";
 import { usePageStore } from "@/stores/usePageStore";
-import { useCommonState } from "@/stores/useCommonState";
+import { useActiveViewStore } from "@/stores/useActiveViewStore";
+import { useZoomStore } from "@/stores/useZoomStore";
 
 const GridLayout = WidthProvider(RGL);
 
 interface GridContainerProps {
-  font?: string;
   isPreview: boolean;
   handleBgContext: (e: React.MouseEvent) => void;
   handleBackgroundClick: (e: React.MouseEvent) => void;
   gridRef: React.RefObject<HTMLDivElement>;
   layoutWidthComputed: number;
   layoutHeight: number;
-  layoutColor: string;
   transformScale: number;
   layoutRef: React.RefObject<HTMLDivElement>;
   layout: Layout[];
   maxRows: number;
   onLayoutChange: (layout: Layout[]) => void;
   onDrop: (layout: Layout[], layoutItem: Layout, _event: DragEvent) => void;
-  zoom: number;
   onDragStart: () => void;
   onDragStop: (layout: Layout[]) => void;
   children: React.ReactNode;
 }
 
 function GridContainer({
-  font,
   isPreview,
   handleBgContext,
   handleBackgroundClick,
   gridRef,
   layoutWidthComputed,
   layoutHeight,
-  layoutColor,
   transformScale,
   layoutRef,
   layout,
   maxRows,
   onLayoutChange,
   onDrop,
-  zoom,
   onDragStart,
   onDragStop,
   children,
@@ -73,49 +65,20 @@ function GridContainer({
     bottom: number;
   }>(defaultHighlight);
 
-  const margins = usePageStore((state) => state.margins);
-  const setMargins = usePageStore((state) => state.setMargins);
-  const setShowPopup = useCommonState((state) => state.setShowPopup);
+  const zoom = useZoomStore((state) => state.zoom);
+  const {
+    margins,
+    backgroundColor: layoutColor,
+    font,
+  } = usePageStore((state) => state.config);
+  const activeView = useActiveViewStore((state) => state.activeView);
+  const currentMargins = margins[activeView];
 
-  const [showMargins, setShowMargins] = useState<boolean>(false);
-  const [showMarginControls, setShowMarginControls] = useState<boolean>(false);
+  const [showMargins] = useState<boolean>(true); // Luôn hiển thị margins
 
-  // Ref để phát hiện click ngoài bảng điều khiển
-  const marginControlsRef = useRef<HTMLDivElement>(null);
-
-  // Xử lý đóng bảng điều khiển khi click ra ngoài
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        marginControlsRef.current &&
-        !marginControlsRef.current.contains(event.target as Node)
-      ) {
-        setShowMarginControls(false);
-      }
-    }
-    if (showMarginControls) {
-      document.addEventListener("mousedown", handleClickOutside);
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [showMarginControls]);
-
-  const handleMarginChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setMargins({ ...margins, [name]: Number(value) });
-  };
-
-  const toggleShowMargins = () => {
-    setShowMargins((prev) => !prev);
-  };
-
-  const toggleMarginControls = () => {
-    setShowMarginControls((prev) => !prev);
-    setShowPopup(!showMarginControls);
-  };
+  // Tính toán kích thước nội dung
+  const contentWidth = layoutWidthComputed;
+  const contentHeight = layoutHeight;
 
   const handleDragOrResize = (
     layout: Layout[],
@@ -351,83 +314,7 @@ function GridContainer({
       onContextMenu={handleBgContext}
       ref={gridRef}
     >
-      {/* Bảng Điều Khiển Margins chỉ hiển thị khi không ở chế độ xem trước */}
-      {!isPreview && (
-        <div className="absolute top-4 right-4 z-10 flex flex-col items-end space-y-2">
-          {/* Nút Bật/Tắt Thước Đo Margins */}
-          <button
-            onClick={toggleShowMargins}
-            className="p-2 bg-white rounded shadow hover:bg-gray-100"
-            title="Bật/Tắt Thước Đo Lề"
-          >
-            {showMargins ? <FaEyeSlash /> : <FaEye />}
-          </button>
-          {/* Nút Bật/Tắt Controls */}
-          <button
-            onClick={toggleMarginControls}
-            className="p-2 bg-white rounded shadow hover:bg-gray-100 mt-2"
-            title="Cài Đặt Lề"
-          >
-            <RxMargin /> {/* Sử dụng RxMargin thay cho FaMargin */}
-          </button>
-        </div>
-      )}
-
-      {/* Controls nhập giá trị Margins chỉ hiển thị khi không ở chế độ xem trước */}
-      {!isPreview && showMarginControls && (
-        <div
-          className="absolute top-16 right-4 z-20 bg-white p-4 rounded shadow-md"
-          ref={marginControlsRef}
-        >
-          <h3 className="text-lg font-semibold mb-2">Cài Đặt Lề</h3>
-          <div className="flex flex-col space-y-2">
-            <div className="flex items-center">
-              <label className="w-16">Trên:</label>
-              <input
-                type="number"
-                name="top"
-                value={margins.top}
-                onChange={handleMarginChange}
-                className="w-full px-2 py-1 border rounded"
-                min={0}
-              />
-            </div>
-            <div className="flex items-center">
-              <label className="w-16">Phải:</label>
-              <input
-                type="number"
-                name="right"
-                value={margins.right}
-                onChange={handleMarginChange}
-                className="w-full px-2 py-1 border rounded"
-                min={0}
-              />
-            </div>
-            <div className="flex items-center">
-              <label className="w-16">Dưới:</label>
-              <input
-                type="number"
-                name="bottom"
-                value={margins.bottom}
-                onChange={handleMarginChange}
-                className="w-full px-2 py-1 border rounded"
-                min={0}
-              />
-            </div>
-            <div className="flex items-center">
-              <label className="w-16">Trái:</label>
-              <input
-                type="number"
-                name="left"
-                value={margins.left}
-                onChange={handleMarginChange}
-                className="w-full px-2 py-1 border rounded"
-                min={0}
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Không còn các nút điều khiển margins */}
 
       <div
         id="detect-export-media"
@@ -452,7 +339,7 @@ function GridContainer({
                 top: 0,
                 left: 0,
                 width: "100%",
-                height: `${margins.top}px`,
+                height: `${currentMargins.top}px`,
                 borderTop: "2px dashed #3B82F6",
                 backgroundColor: "rgba(59, 130, 246, 0.1)",
                 pointerEvents: "none",
@@ -465,7 +352,7 @@ function GridContainer({
               style={{
                 top: 0,
                 right: 0,
-                width: `${margins.right}px`,
+                width: `${currentMargins.right}px`,
                 height: "100%",
                 borderRight: "2px dashed #3B82F6",
                 backgroundColor: "rgba(59, 130, 246, 0.1)",
@@ -480,7 +367,7 @@ function GridContainer({
                 bottom: 0,
                 left: 0,
                 width: "100%",
-                height: `${margins.bottom}px`,
+                height: `${currentMargins.bottom}px`,
                 borderBottom: "2px dashed #3B82F6",
                 backgroundColor: "rgba(59, 130, 246, 0.1)",
                 pointerEvents: "none",
@@ -493,7 +380,7 @@ function GridContainer({
               style={{
                 top: 0,
                 left: 0,
-                width: `${margins.left}px`,
+                width: `${currentMargins.left}px`,
                 height: "100%",
                 borderLeft: "2px dashed #3B82F6",
                 backgroundColor: "rgba(59, 130, 246, 0.1)",
