@@ -313,11 +313,9 @@ export type ShapeType = {
     bottomLeft: BorderRadiusValue;
   };
 };
-export type ToggleableFormattingStyle =
-  | "bold"
-  | "italic"
-  | "underline"
-  | "lineThrough"; // Sử dụng camelCase
+// types/layout.ts
+
+export type ToggleableFormattingStyle = "italic" | "underline" | "lineThrough"; // Đã loại bỏ "bold"
 
 export type TextType = {
   textType?: "paragraph" | "heading";
@@ -326,9 +324,17 @@ export type TextType = {
   fontSize?: number;
   textColor?: string;
   backgroundColor?: string;
+  fontWeight?:
+    | "light"
+    | "normal"
+    | "medium"
+    | "semibold"
+    | "bold"
+    | "extrabold"
+    | "black"; // Thêm thuộc tính fontWeight
   textStyles?: ToggleableFormattingStyle[];
-  textAlignment?: "left" | "center" | "right" | "justify"; // Thêm thuộc tính căn lề
-  paragraphSpacing?: "none" | "small" | "medium" | "large"; // Thêm thuộc tính khoảng cách đoạn văn
+  textAlignment?: "left" | "center" | "right" | "justify"; // Thuộc tính căn lề
+  paragraphSpacing?: "none" | "small" | "medium" | "large"; // Thuộc tính khoảng cách đoạn văn
 };
 
 export type FontWeight = "normal" | "bold" | "bolder" | "lighter" | number;

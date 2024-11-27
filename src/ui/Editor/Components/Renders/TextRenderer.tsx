@@ -14,6 +14,7 @@ const TextRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     headingLevel,
     textAlignment,
     paragraphSpacing,
+    fontWeight, // Thêm fontWeight
   } = data as TextType;
 
   // Hàm xác định các lớp TailwindCSS dựa trên textStyles
@@ -23,8 +24,6 @@ const TextRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     return textStyles
       .map((style) => {
         switch (style) {
-          case "bold":
-            return "font-bold";
           case "italic":
             return "italic";
           case "underline":
@@ -38,16 +37,38 @@ const TextRenderer: React.FC<RenderComponentProps> = ({ data }) => {
       .join(" ");
   };
 
-  const textStylesClasses = getTextStylesClasses();
+  // Hàm xác định lớp fontWeight từ giá trị fontWeight
+  const getFontWeightClass = (): string => {
+    switch (fontWeight) {
+      case "light":
+        return "font-light";
+      case "normal":
+        return "font-normal";
+      case "medium":
+        return "font-medium";
+      case "semibold":
+        return "font-semibold";
+      case "bold":
+        return "font-bold";
+      case "extrabold":
+        return "font-extrabold";
+      case "black":
+        return "font-black";
+      default:
+        return "font-normal";
+    }
+  };
+
+  const textStylesClasses = `${getTextStylesClasses()} ${getFontWeightClass()}`;
 
   // Các lớp TailwindCSS cho các cấp độ Heading
   const headingClasses: { [key: string]: string } = {
-    h1: "text-4xl font-bold",
-    h2: "text-3xl font-bold",
-    h3: "text-2xl font-bold",
-    h4: "text-xl font-semibold",
-    h5: "text-lg font-semibold",
-    h6: "text-base font-medium",
+    h1: "text-4xl",
+    h2: "text-3xl",
+    h3: "text-2xl",
+    h4: "text-xl",
+    h5: "text-lg",
+    h6: "text-base",
   };
 
   // Xác định thẻ Heading

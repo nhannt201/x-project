@@ -15,6 +15,7 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     backgroundColor,
     textAlignment,
     paragraphSpacing,
+    fontWeight, // Thêm fontWeight
   } = data as TextType;
 
   const debouncedEditColor = useCallback(
@@ -62,6 +63,10 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => {
     updateData({ content: e.target.value });
+  };
+
+  const handleFontWeightChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    updateData({ fontWeight: e.target.value as TextType["fontWeight"] });
   };
 
   return (
@@ -169,25 +174,34 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         </div>
       )}
 
+      {/* Độ Đậm Nhạt */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Độ Đậm Nhạt:
+        </label>
+        <select
+          name="fontWeight"
+          value={fontWeight || "normal"}
+          onChange={handleFontWeightChange}
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        >
+          <option value="light">Nhẹ</option>
+          <option value="normal">Bình Thường</option>
+          <option value="medium">Trung Bình</option>
+          <option value="semibold">Bán Đậm</option>
+          <option value="bold">Đậm</option>
+          <option value="extrabold">Rất Đậm</option>
+          <option value="black">Cực Đậm</option>
+        </select>
+      </div>
+
       {/* Kiểu chữ */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
           Kiểu Chữ:
         </label>
         <div className="mt-2 flex space-x-2">
-          {textType === "paragraph" && (
-            <button
-              type="button"
-              className={`px-4 py-2 border rounded-md focus:outline-none ${
-                textStyles?.includes("bold")
-                  ? "bg-indigo-500 text-white"
-                  : "bg-white text-gray-700"
-              }`}
-              onClick={() => toggleStyle("bold")}
-            >
-              Đậm
-            </button>
-          )}
+          {/* Đã loại bỏ nút "Đậm" */}
           <button
             type="button"
             className={`px-4 py-2 border rounded-md focus:outline-none ${
