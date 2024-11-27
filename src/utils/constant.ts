@@ -20,12 +20,6 @@ import { MdLineWeight, MdWebAsset } from "react-icons/md";
 import { FaYoutube } from "react-icons/fa";
 import { TbListDetails } from "react-icons/tb";
 import { TbSlideshow } from "react-icons/tb";
-export const DEFAULT_PAGE_MARGINS = {
-  top: 50,
-  right: 50,
-  bottom: 50,
-  left: 50,
-};
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
@@ -37,9 +31,24 @@ export const DEFAULT_PAGE_CONFIG: PageSettings = {
   heightMobile: 960,
   hideSEO: false,
   margins: {
-    mobile: DEFAULT_PAGE_MARGINS,
-    tablet: DEFAULT_PAGE_MARGINS,
-    desktop: DEFAULT_PAGE_MARGINS,
+    mobile: {
+      top: 10,
+      right: 10,
+      bottom: 10,
+      left: 10,
+    },
+    tablet: {
+      top: 20,
+      right: 20,
+      bottom: 20,
+      left: 20,
+    },
+    desktop: {
+      top: 25,
+      right: 50,
+      bottom: 25,
+      left: 50,
+    },
   },
 };
 
@@ -172,7 +181,7 @@ export const DEFAULT_FREE_PLAN: PlanUpgradeResponse = {
 
 export const DEFAULT_EXPIRES_IN = 3600; // 1h
 
-export const MIN_LAYOUT_HEIGHT = 100;
+export const MIN_LAYOUT_HEIGHT = 0;
 export const MAX_LAYOUT_HEIGHT = 10000;
 
 // Tách các nhóm component ra thành mảng riêng

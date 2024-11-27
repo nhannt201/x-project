@@ -7,6 +7,8 @@ type PageStoreType = {
   setEdited: (newEdited: boolean) => void;
   config: PageSettings;
   setPageConfig: (config: Partial<PageSettings>) => void;
+  showMargins: boolean;
+  setShowMargins: (showMargins: boolean) => void;
 };
 
 export const usePageStore = create<PageStoreType>((set) => ({
@@ -18,5 +20,9 @@ export const usePageStore = create<PageStoreType>((set) => ({
   edited: false,
   setEdited: (newEdited: boolean) => {
     set({ edited: newEdited });
+  },
+  showMargins: true,
+  setShowMargins: (showMargins: boolean) => {
+    set({ showMargins });
   },
 }));

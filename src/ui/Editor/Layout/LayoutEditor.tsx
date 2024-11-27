@@ -78,7 +78,6 @@ type LayoutProps = {
   selectedComponent: string | null;
   gridRef: React.RefObject<HTMLDivElement>;
   isPreview: boolean;
-  handleSave: () => void;
 };
 
 const LayoutEditor: React.FC<LayoutProps> = ({
@@ -86,7 +85,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   selectedComponent,
   gridRef,
   isPreview = false,
-  handleSave,
 }) => {
   const { publicKey } = useUserContext();
   const { data } = useProjectContext();
@@ -917,7 +915,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         canUndo={actionHistory.length > 0}
         activeView={activeView}
         isPreview={isPreview}
-        handleSave={handleSave}
         totalComps={Object.keys(compState).length}
       />
 

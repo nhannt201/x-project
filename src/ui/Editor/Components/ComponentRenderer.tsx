@@ -185,15 +185,18 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     [allowOverflow, type, rotation],
   );
 
+  // Move useMemo hooks outside of conditional blocks
+  const computedWidth = useMemo(() => {
+    return (containerWidth / DEFAULT_COLS) * layout.w * DEFAULT_STEP_SCALE;
+  }, [containerWidth, layout.w]);
+
+  const computedHeight = useMemo(() => {
+    return DEFAULT_ROWS_HEIGHT * layout.h * DEFAULT_STEP_SCALE;
+  }, [layout.h]);
+
   if (isEditPopup) {
-    const width = useMemo(
-      () => (containerWidth / DEFAULT_COLS) * layout.w * DEFAULT_STEP_SCALE,
-      [containerWidth, layout.w],
-    );
-    const height = useMemo(
-      () => DEFAULT_ROWS_HEIGHT * layout.h * DEFAULT_STEP_SCALE,
-      [layout.h],
-    );
+    const width = computedWidth;
+    const height = computedHeight;
 
     return (
       <div

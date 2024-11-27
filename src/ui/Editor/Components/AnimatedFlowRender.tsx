@@ -12,7 +12,6 @@ import {
 import { PageOption } from "@/types/page";
 import { useCompStateStore } from "@/stores/useCompStateStore";
 import { AnimatedDiv } from "@/styles/editor/effect.styled";
-import _isEmpty from "lodash/isEmpty"; // Import styled component
 
 interface AnimatedComponentProps {
   data: ComponentData;

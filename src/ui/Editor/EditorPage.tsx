@@ -239,7 +239,6 @@ function EditorPage() {
             selectedComponent={selectedComponent}
             gridRef={gridRef}
             isPreview={showPreview}
-            handleSave={handleSave}
           />
         </ErrorBoundary>
       </div>

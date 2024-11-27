@@ -2,14 +2,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   FaCog,
   FaExpand,
-  FaRedo,
-  FaUndo,
   FaSearchPlus,
   FaSearchMinus,
   FaDesktop,
   FaMobileAlt,
   FaSync,
   FaTabletAlt,
+  FaEye,
+  FaEyeSlash,
 } from "react-icons/fa";
 import { TbSeo, TbZoomReset } from "react-icons/tb";
 import { BsFiletypePdf } from "react-icons/bs";
@@ -41,6 +41,7 @@ import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { useZoomStore } from "@/stores/useZoomStore";
 import { useShallow } from "zustand/react/shallow";
+import { usePageStore } from "@/stores/usePageStore";
 
 interface LayoutToolbarProps {
   onFit: () => void;
@@ -51,7 +52,6 @@ interface LayoutToolbarProps {
   canRedo: boolean;
   activeView: ViewType;
   isPreview: boolean;
-  handleSave: () => void;
   totalComps: number;
 }
 
@@ -64,7 +64,6 @@ export default function LayoutToolbar({
   canRedo,
   activeView,
   isPreview = false,
-  handleSave,
   totalComps,
 }: LayoutToolbarProps) {
   const setShowPopup = useCommonState((state) => state.setShowPopup);
@@ -76,6 +75,9 @@ export default function LayoutToolbar({
   const lgComponents = useComponentsStore((state) => state.lgComponents);
   const setSmComponents = useComponentsStore((state) => state.setSmComponents);
   const setXsComponents = useComponentsStore((state) => state.setXsComponents);
+
+  const showMargins = usePageStore((state) => state.showMargins);
+  const setShowMargins = usePageStore((state) => state.setShowMargins);
 
   const {
     plan: { features },
@@ -386,40 +388,41 @@ export default function LayoutToolbar({
 
             <div className="w-full h-px bg-gray-700 my-2"></div>
 
-            {/* Undo Button */}
             <TooltipButton
-              title={
-                canUndo
-                  ? "Hoàn tác (Ctrl/Cmd + Z)"
-                  : "Không còn thao tác để hoàn tác"
+              title={showMargins ? "Hiển thị căn lề trang" : "Ẩn căn lề trang"}
+              onClick={() => {
+                setShowMargins(!showMargins);
+                sendGTMEvent({
+                  event: "toolbar",
+                  value: `clicked_set_${showMargins ? "show" : "hide"}_margins`,
+                });
+              }}
+              className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
+              aria-label={
+                showMargins ? "Hiển thị căn lề trang" : "Ẩn căn lề trang"
               }
-              onClick={onUndo}
-              disabled={!canUndo}
-              className={`p-1.5 text-white rounded transition-colors duration-200 flex items-center ${
-                canUndo
-                  ? "bg-gray-600 hover:bg-gray-500"
-                  : "bg-gray-400 cursor-not-allowed"
-              }`}
-              aria-label="Hoàn tác"
             >
-              <FaUndo size={16} />
+              {showMargins ? <FaEye size={16} /> : <FaEyeSlash size={16} />}
             </TooltipButton>
+
             <TooltipButton
-              title={
-                canRedo
-                  ? "Hoàn lại (Ctrl/Cmd + Y)"
-                  : "Không còn thao tác để hoàn lại"
-              }
-              onClick={onRedo}
-              disabled={!canRedo}
-              className={`p-1.5 text-white rounded transition-colors duration-200 flex items-center ${
-                canRedo
-                  ? "bg-gray-600 hover:bg-gray-500"
-                  : "bg-gray-400 cursor-not-allowed"
-              }`}
-              aria-label="Hoàn lại"
+              title="Hẹn giờ chạy"
+              onClick={() => {
+                setMessage({
+                  message:
+                    "Tính năng hẹn giờ chạy sẽ sớm ra mắt. Cảm ơn bạn đã tương tác!",
+                  shown: true,
+                  severity: "info",
+                });
+                sendGTMEvent({
+                  event: "toolbar",
+                  value: `clicked_set_time_play`,
+                });
+              }}
+              className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
+              aria-label="Hẹn giờ chạy"
             >
-              <FaRedo size={16} />
+              <TbClockPlay size={16} />
             </TooltipButton>
           </>
         )}
@@ -461,28 +464,6 @@ export default function LayoutToolbar({
         </Tooltip>
 
         <StorageIconBar />
-
-        {!isPreview && (
-          <TooltipButton
-            title="Hẹn giờ chạy"
-            onClick={() => {
-              setMessage({
-                message:
-                  "Tính năng hẹn giờ chạy sẽ sớm ra mắt. Cảm ơn bạn đã tương tác!",
-                shown: true,
-                severity: "info",
-              });
-              sendGTMEvent({
-                event: "toolbar",
-                value: `clicked_set_time_play`,
-              });
-            }}
-            className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
-            aria-label="Hẹn giờ chạy"
-          >
-            <TbClockPlay size={16} />
-          </TooltipButton>
-        )}
 
         {isPreview && (
           <>
@@ -600,7 +581,6 @@ export default function LayoutToolbar({
             setOpenSettings(false);
             setShowPopup(false);
           }}
-          handleSave={handleSave}
         />
       )}
     </div>

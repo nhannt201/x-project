@@ -5,7 +5,6 @@ import React, {
   useReducer,
   useMemo,
 } from "react";
-import { useRouter } from "next/navigation";
 import debounce from "lodash/debounce";
 import { saveThumbnailAndConfigAction } from "@/actions/pageActions";
 import { isValidCustomPath, isValidKeywordPath } from "@/utils/layoutUtils";
@@ -17,7 +16,7 @@ import {
   useProjectContext,
 } from "@/contexts/ProjectContext";
 import { useMessageStore } from "@/stores/useMessageStore";
-import { PageSettings, MarginsConfig, MarginsPage } from "@/types/settings";
+import { PageSettings } from "@/types/settings";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";

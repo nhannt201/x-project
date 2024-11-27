@@ -71,14 +71,9 @@ function GridContainer({
     backgroundColor: layoutColor,
     font,
   } = usePageStore((state) => state.config);
+  const showMargins = usePageStore((state) => state.showMargins);
   const activeView = useActiveViewStore((state) => state.activeView);
   const currentMargins = margins[activeView];
-
-  const [showMargins] = useState<boolean>(true); // Luôn hiển thị margins
-
-  // Tính toán kích thước nội dung
-  const contentWidth = layoutWidthComputed;
-  const contentHeight = layoutHeight;
 
   const handleDragOrResize = (
     layout: Layout[],
