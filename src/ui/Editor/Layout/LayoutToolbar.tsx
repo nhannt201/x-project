@@ -14,7 +14,7 @@ import {
 import { TbSeo, TbZoomReset } from "react-icons/tb";
 import { BsFiletypePdf } from "react-icons/bs";
 import { IoMdImages } from "react-icons/io";
-
+import { TbClockPlay } from "react-icons/tb";
 import Tooltip from "@mui/material/Tooltip";
 import { ViewType } from "@/types/editor";
 import Link from "next/link";
@@ -459,6 +459,28 @@ export default function LayoutToolbar({
         </Tooltip>
 
         <StorageIconBar />
+
+        {!isPreview && (
+          <TooltipButton
+            title="Hẹn giờ chạy"
+            onClick={() => {
+              setMessage({
+                message:
+                  "Tính năng hẹn giờ chạy sẽ sớm ra mắt. Cảm ơn bạn đã tương tác!",
+                shown: true,
+                severity: "info",
+              });
+              sendGTMEvent({
+                event: "toolbar",
+                value: `clicked_set_time_play`,
+              });
+            }}
+            className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
+            aria-label="Hẹn giờ chạy"
+          >
+            <TbClockPlay size={16} />
+          </TooltipButton>
+        )}
 
         {isPreview && (
           <>
