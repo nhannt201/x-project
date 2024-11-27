@@ -137,7 +137,9 @@ const VideoEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
 
   const handleSelectFile = (selectedValue: string, isHashName: boolean) => {
     if (isHashName) {
-      updateData({ hashName: selectedValue });
+      updateData({ hashName: selectedValue, src: undefined });
+    } else {
+      updateData({ src: selectedValue, hashName: undefined });
     }
   };
 

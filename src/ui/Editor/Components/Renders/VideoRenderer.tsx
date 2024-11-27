@@ -12,6 +12,7 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
 }) => {
   const {
     hashName,
+    src, // Thêm trường src
     borderColor,
     borderThickness,
     customWidth,
@@ -38,23 +39,30 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
   // Trạng thái cho videoPath, lỗi và loading
   const [videoPathState, setVideoPathState] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(!baseCDNUrl);
+  const [isLoading, setIsLoading] = useState<boolean>(
+    !baseCDNUrl && !_isEmpty(hashName),
+  );
   const [retryCount, setRetryCount] = useState<number>(0);
   const maxRetries = 3; // Số lần thử lại tối đa
 
-  // Tính toán videoPath nếu baseCDNUrl được cung cấp
-  const videoPath = useMemo(() => {
-    if (baseCDNUrl) {
-      if (!(_isEmpty(hashName) || hashName === undefined)) {
-        return `${baseCDNUrl}/${hashName}`;
-      }
-      return null;
+  // Tính toán videoSrc
+  const videoSrc = useMemo(() => {
+    if (src && src.trim() !== "") {
+      return src;
+    } else if (baseCDNUrl && hashName && !_isEmpty(hashName)) {
+      return `${baseCDNUrl}/${hashName}`;
+    } else {
+      return videoPathState;
     }
-    return videoPathState;
-  }, [baseCDNUrl, hashName, videoPathState]);
+  }, [src, baseCDNUrl, hashName, videoPathState]);
 
   // Hàm fetchVideoPath được định nghĩa với useCallback để có thể gọi lại từ handleError
   const fetchVideoPath = useCallback(async () => {
+    if (src && src.trim() !== "") {
+      // Nếu src được cung cấp, không cần fetch videoPath
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
     try {
@@ -73,18 +81,23 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
     } finally {
       setIsLoading(false);
     }
-  }, [hashName]);
+  }, [hashName, src]);
 
-  // Sử dụng useEffect chỉ khi không có baseCDNUrl
+  // Sử dụng useEffect chỉ khi không có src và không có baseCDNUrl
   useEffect(() => {
-    if (!baseCDNUrl) {
+    if (!src && !baseCDNUrl && !_isEmpty(hashName)) {
       fetchVideoPath();
+    } else {
+      setIsLoading(false); // Không cần tải nếu src hoặc baseCDNUrl có sẵn
     }
-  }, [baseCDNUrl, fetchVideoPath]);
+  }, [baseCDNUrl, hashName, fetchVideoPath, src]);
 
   // Hàm xử lý lỗi khi video không tải được
   const handleError = () => {
-    if (retryCount < maxRetries) {
+    if (src && src.trim() !== "") {
+      // Nếu src được cung cấp, không thử lại
+      setError("Không thể tải video từ URL đã cung cấp.");
+    } else if (retryCount < maxRetries) {
       setRetryCount((prev) => prev + 1);
       fetchVideoPath();
     } else {
@@ -109,15 +122,16 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
       {/* Hiển thị skeleton loading hoặc spinner khi đang tải */}
       {isLoading && (
         <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
-          {/*<FaSpinner className="text-gray-500 text-3xl animate-spin" />*/}
-          {/*<span className="ml-2 text-gray-500">Đang tải...</span>*/}
+          {/* Bạn có thể sử dụng biểu tượng hoặc spinner ở đây */}
+          {/* <FaSpinner className="text-gray-500 text-3xl animate-spin" /> */}
+          {/* <span className="ml-2 text-gray-500">Đang tải...</span> */}
         </div>
       )}
 
-      {/* Hiển thị Video nếu videoPath tồn tại và không đang tải */}
-      {!isLoading && videoPath ? (
+      {/* Hiển thị Video nếu videoSrc tồn tại và không đang tải */}
+      {!isLoading && videoSrc ? (
         <video
-          src={videoPath}
+          src={videoSrc}
           controls={isEditMode ? false : controls}
           autoPlay={isEditMode ? false : autoPlay}
           playsInline={isEditMode ? false : autoPlay}

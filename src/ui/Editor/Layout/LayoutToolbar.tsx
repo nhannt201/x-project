@@ -593,14 +593,16 @@ export default function LayoutToolbar({
         />
       )}
 
-      <PageSettingsDialog
-        open={openSettings}
-        onClose={() => {
-          setOpenSettings(false);
-          setShowPopup(false);
-        }}
-        handleSave={handleSave}
-      />
+      {!isPreview && (
+        <PageSettingsDialog
+          open={openSettings}
+          onClose={() => {
+            setOpenSettings(false);
+            setShowPopup(false);
+          }}
+          handleSave={handleSave}
+        />
+      )}
     </div>
   );
 }

@@ -250,7 +250,8 @@ export interface AudioType {
 export type ObjectFit = "fill" | "contain" | "cover" | "none" | "scale-down";
 
 export interface VideoType {
-  hashName: string;
+  src?: string;
+  hashName?: string;
   customWidth?: number | "auto";
   customHeight?: number | "auto";
   borderRadius?: number;
