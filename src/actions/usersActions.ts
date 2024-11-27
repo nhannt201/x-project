@@ -218,7 +218,7 @@ export async function cancelPlanAction() {
 
   await sendEmail({
     to: userInfo.email,
-    subject: `Hủy gói thành công ${plan_upgrade.name} - UYU`,
+    subject: `Hủy gói ${plan_upgrade.name} thành công - UYU`,
     content: `<p>Chào bạn,</p>
 <p>Chúng tôi rất tiếc khi phải thông báo rằng gói <strong>${plan_upgrade.name}</strong> của bạn đã bị hủy thành công.</p>
 <p>Thông tin về việc hủy gói dịch vụ:</p>
