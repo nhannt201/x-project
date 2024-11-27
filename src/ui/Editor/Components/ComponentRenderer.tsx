@@ -7,7 +7,11 @@ import ImageRenderer from "./Renders/ImageRenderer";
 import VideoRenderer from "./Renders/VideoRenderer";
 import LineRenderer from "./Renders/LineRenderer";
 import AudioRenderer from "./Renders/AudioRenderer";
-import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
+import {
+  DEFAULT_COLS,
+  DEFAULT_ROWS_HEIGHT,
+  DEFAULT_STEP_SCALE,
+} from "@/utils/constant";
 import AnimatedFlowRender from "./AnimatedFlowRender";
 import { PageOption } from "@/types/page";
 import ComponentGroupRender from "@/ui/Editor/Components/ComponentGroupRender";
@@ -26,6 +30,7 @@ import PostDateDisplayRenderer from "@/ui/Editor/Components/Renders/PostDateDisp
 import PostKeywordDisplayRenderer from "@/ui/Editor/Components/Renders/PostKeywordDisplayRenderer";
 import RotateRender from "@/ui/Editor/Components/RotateRender";
 import SearchRenderer from "@/ui/Editor/Components/Renders/SearchRenderer";
+import EmptySpaceRenderer from "@/ui/Editor/Components/Renders/EmptySpaceRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -144,7 +149,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
           <PostKeywordDisplayRenderer data={data} pageOptions={pageOptions} />
         );
       case "emptySpace":
-        return <div />;
+        return <EmptySpaceRenderer data={data} pageOptions={pageOptions} />;
       case "searchBar":
         return (
           <SearchRenderer
@@ -164,8 +169,9 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   const isAllowOverflow = allowOverflow.includes(type) || rotation > 0;
 
   if (isEditPopup) {
-    const width = (containerWidth / DEFAULT_COLS) * layout.w * 10;
-    const height = DEFAULT_ROWS_HEIGHT * layout.h * 10;
+    const width =
+      (containerWidth / DEFAULT_COLS) * layout.w * DEFAULT_STEP_SCALE;
+    const height = DEFAULT_ROWS_HEIGHT * layout.h * DEFAULT_STEP_SCALE;
     return (
       <div
         style={{
@@ -193,7 +199,9 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             }}
           >
             <ErrorBoundary errorComponent={ErrorFallback}>
-              <RotateRender data={data}>{renderComponent()}</RotateRender>
+              <RotateRender data={data} type={type}>
+                {renderComponent()}
+              </RotateRender>
             </ErrorBoundary>
           </div>
         </AnimatedFlowRender>

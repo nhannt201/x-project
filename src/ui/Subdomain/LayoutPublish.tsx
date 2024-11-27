@@ -5,7 +5,11 @@ import GridLayout from "react-grid-layout";
 import { ComponentType } from "@/types/layout";
 import { PageOption } from "@/types/page";
 
-import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
+import {
+  DEFAULT_COLS,
+  DEFAULT_ROWS_HEIGHT,
+  DEFAULT_STEP_SCALE,
+} from "@/utils/constant";
 
 import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
 import dynamic from "next/dynamic";
@@ -54,8 +58,8 @@ const LayoutPublish = ({ data }: { data: string }) => {
     i: comp.layout.i,
     x: comp.layout.x,
     y: comp.layout.y,
-    w: Math.round(comp.layout.w * 10),
-    h: Math.round(comp.layout.h * 10),
+    w: Math.round(comp.layout.w * DEFAULT_STEP_SCALE),
+    h: Math.round(comp.layout.h * DEFAULT_STEP_SCALE),
   }));
 
   return (

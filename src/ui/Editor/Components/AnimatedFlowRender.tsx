@@ -11,7 +11,8 @@ import {
 } from "@/types/layout";
 import { PageOption } from "@/types/page";
 import { useCompStateStore } from "@/stores/useCompStateStore";
-import { AnimatedDiv } from "@/styles/editor/effect.styled"; // Import styled component
+import { AnimatedDiv } from "@/styles/editor/effect.styled";
+import _isEmpty from "lodash/isEmpty"; // Import styled component
 
 interface AnimatedComponentProps {
   data: ComponentData;
@@ -317,6 +318,11 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
         $clickEffect={handleClickEffect}
         {...sizeProps}
         {...eventHandlers}
+        className={
+          eventHandlers?.onClick || eventHandlers?.onDoubleClick
+            ? "cursor-pointer"
+            : ""
+        }
         style={{
           opacity: defaultHiddenByScroll ? 0 : 1,
         }}

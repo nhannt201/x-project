@@ -28,7 +28,8 @@ export type ComponentData =
   | ClockType
   | DateDisplayType
   | KeywordDisplayType
-  | SearchType;
+  | SearchType
+  | EmptySpaceType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -52,6 +53,14 @@ export type ComponentType = {
   layout: Layout;
   data: ComponentData;
 };
+
+// Empty space
+
+export interface EmptySpaceType {
+  borderColor?: string;
+  borderThickness?: number;
+  borderRadius?: number;
+}
 
 // Search
 

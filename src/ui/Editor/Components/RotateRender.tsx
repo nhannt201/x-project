@@ -9,13 +9,19 @@ interface AnimatedComponentProps {
   data: ComponentData;
   children?: React.ReactNode;
   modeEdit?: boolean;
+  type?: string;
 }
 
-const RotateRender: React.FC<AnimatedComponentProps> = ({ data, children }) => {
+const RotateRender: React.FC<AnimatedComponentProps> = ({
+  data,
+  children,
+  type,
+}) => {
   const { rotation } = data as EffectType;
+  const listUnFullSize = ["button"];
   return (
     <div
-      className="w-full h-full"
+      className={listUnFullSize.includes(type ?? "") ? "" : "w-full h-full"}
       style={{
         transform: `rotate(${rotation}deg)`,
       }}

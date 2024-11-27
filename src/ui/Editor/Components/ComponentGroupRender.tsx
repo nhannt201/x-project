@@ -6,6 +6,7 @@ import {
   DEFAULT_LG_WIDTH,
   DEFAULT_ROWS_HEIGHT,
   DEFAULT_SM_WIDTH,
+  DEFAULT_STEP_SCALE,
   DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
 import { PageOption } from "@/types/page";
@@ -34,8 +35,8 @@ export default function ComponentGroupRender({
     i: comp.layout.i,
     x: comp.layout.x - parentX,
     y: comp.layout.y - parentY,
-    w: Math.round(comp.layout.w * 10),
-    h: Math.round(comp.layout.h * 10),
+    w: Math.round(comp.layout.w * DEFAULT_STEP_SCALE),
+    h: Math.round(comp.layout.h * DEFAULT_STEP_SCALE),
   }));
 
   const activeView = useActiveViewStore((state) => state.activeView);

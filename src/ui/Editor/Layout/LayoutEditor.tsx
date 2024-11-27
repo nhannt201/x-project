@@ -16,7 +16,6 @@ import {
   getDropComponent,
   isGroupItems,
   isLayoutEqual,
-  LAYOUT_STEP_SCALE,
   renewCompIds,
 } from "@/utils/layoutUtils";
 import LayoutToolbar from "./LayoutToolbar";
@@ -28,6 +27,7 @@ import {
   DEFAULT_LG_WIDTH,
   DEFAULT_PAGE_CONFIG,
   DEFAULT_SM_WIDTH,
+  DEFAULT_STEP_SCALE,
   DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
 import PopupEditor from "@/ui/Editor/Layout/PopupEditor";
@@ -60,6 +60,7 @@ import { sendGTMEvent } from "@next/third-parties/google";
 import { useZoomStore } from "@/stores/useZoomStore";
 import { useStateActionsStore } from "@/stores/useStateActionsStore";
 import CustomGridItem from "@/ui/Editor/Layout/CustomGridItem";
+
 const ComponentRenderer = dynamic(
   () => import("@/ui/Editor/Components/ComponentRenderer"),
   {
@@ -278,8 +279,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             ...comp.layout,
             x: layoutItem.x,
             y: layoutItem.y,
-            w: layoutItem.w / LAYOUT_STEP_SCALE, // Divide back to restore original size
-            h: layoutItem.h / LAYOUT_STEP_SCALE, // Divide back to restore original size
+            w: layoutItem.w / DEFAULT_STEP_SCALE, // Divide back to restore original size
+            h: layoutItem.h / DEFAULT_STEP_SCALE, // Divide back to restore original size
             i: comp.id,
           },
           data: comp.data,
@@ -431,10 +432,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     } else if (copiedComponent) {
       const newId = uuid();
       const componentWidth = Math.round(
-        copiedComponent.layout.w * LAYOUT_STEP_SCALE,
+        copiedComponent.layout.w * DEFAULT_STEP_SCALE,
       );
       const componentHeight = Math.round(
-        copiedComponent.layout.h * LAYOUT_STEP_SCALE,
+        copiedComponent.layout.h * DEFAULT_STEP_SCALE,
       );
 
       const offsetIncrement = 5; // Grid units per paste
@@ -844,18 +845,33 @@ const LayoutEditor: React.FC<LayoutProps> = ({
             selectByClick={true}
             selectFromInside={false}
             ratio={0}
+            toggleContinueSelect={["shift"]} // Added this line
             onSelect={(e) => {
               const selectedIds = e.selected.map(
                 (el) => el.getAttribute("id")?.replace("grid-item-", "") || "",
               );
-              if (selectedIds && selectedIds.length > 0)
-                setMultiSelectedComponents(selectedIds);
+              if (selectedIds.length > 0) {
+                const isShiftPressed = e.inputEvent.shiftKey;
+                if (isShiftPressed) {
+                  // Append to existing selection
+                  setMultiSelectedComponents((prev) =>
+                    Array.from(new Set([...prev, ...selectedIds])),
+                  );
+                } else {
+                  // Replace with new selection
+                  setMultiSelectedComponents(selectedIds);
+                }
+              } else if (!e.isDragStartEnd) {
+                // Đã sửa ở đây
+                // Clear selection nếu không có gì được chọn và không phải là drag start
+                setMultiSelectedComponents([]);
+              }
             }}
             onDragStart={(e) => {
               if (
                 e.inputEvent.target.classList.contains("grid-item") &&
                 multiSelectedComponents.includes(
-                  e.inputEvent.target.getAttribute("data-grid-id"),
+                  e.inputEvent.target.getAttribute("data-grid-id") || "",
                 )
               ) {
                 e.stop();

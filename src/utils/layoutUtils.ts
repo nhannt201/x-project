@@ -15,8 +15,7 @@ import _isArray from "lodash/isArray";
 import _isObject from "lodash/isObject";
 import _get from "lodash/get";
 import _cloneDeep from "lodash/cloneDeep";
-
-export const LAYOUT_STEP_SCALE = 10;
+import { DEFAULT_STEP_SCALE } from "@/utils/constant";
 
 export const isLayoutEqual = (
   newLayout: Layout[],
@@ -32,8 +31,8 @@ export const isLayoutEqual = (
     return (
       layout.x === layoutItem.x &&
       layout.y === layoutItem.y &&
-      layout.w === layoutItem.w / LAYOUT_STEP_SCALE && // Chia lại để khôi phục kích thước ban đầu
-      layout.h === layoutItem.h / LAYOUT_STEP_SCALE // Chia lại để khôi phục kích thước ban đầu
+      layout.w === layoutItem.w / DEFAULT_STEP_SCALE && // Chia lại để khôi phục kích thước ban đầu
+      layout.h === layoutItem.h / DEFAULT_STEP_SCALE // Chia lại để khôi phục kích thước ban đầu
     );
   });
 };
@@ -125,8 +124,8 @@ export const getDropComponent = (
   if (!componentData) return {};
 
   const { type, data, height, width, name } = JSON.parse(componentData);
-  if (layoutItem.y + height * LAYOUT_STEP_SCALE > maxRows) {
-    layoutItem.y = maxRows - height * LAYOUT_STEP_SCALE;
+  if (layoutItem.y + height * DEFAULT_STEP_SCALE > maxRows) {
+    layoutItem.y = maxRows - height * DEFAULT_STEP_SCALE;
   }
   return {
     type,
@@ -147,8 +146,8 @@ export const convertLayouts = (
       i: comp.id,
       x: comp.layout.x,
       y: comp.layout.y,
-      w: Math.round(comp.layout.w * LAYOUT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
-      h: Math.round(comp.layout.h * LAYOUT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
+      w: Math.round(comp.layout.w * DEFAULT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
+      h: Math.round(comp.layout.h * DEFAULT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
       minW: 3,
       minH: 2,
       isResizable: isPreview ? false : !isGroup,

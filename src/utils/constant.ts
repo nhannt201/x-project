@@ -45,6 +45,8 @@ export const DEFAULT_XS_WIDTH = 320;
 export const DEFAULT_COLS = 120;
 export const DEFAULT_ROWS_HEIGHT = 3;
 
+export const DEFAULT_STEP_SCALE = 10;
+
 export const LIST_FONTS = [
   { label: "Alegreya", value: "Alegreya" },
   { label: "Arimo", value: "Arimo" },
@@ -322,7 +324,7 @@ export const advancedComponents: ComponentInitType[] = [
 
 export const advancedTypes = [...advancedComponents.map((c) => c.type)];
 
-export const NONE_COMPS = ["group", "emptySpace"];
+export const NONE_COMPS = ["group"];
 
 export const shadowOptions = [
   { value: "shadow-sm", label: "Đổ bóng nhỏ" },
