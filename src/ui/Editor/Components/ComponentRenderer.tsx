@@ -174,7 +174,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
           height: `${height}px`,
           padding: 8,
         }}
-        className="w-full h-full"
+        className="w-full h-full mt-8"
       >
         <AnimatedFlowRender
           data={data}
