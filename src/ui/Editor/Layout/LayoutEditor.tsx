@@ -536,6 +536,88 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setSelectedComponent,
   });
 
+  // Thêm useEffect để xử lý phím mũi tên
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!clickComp || isPreview || isShowPopup) return;
+
+      const component = components.find((comp) => comp.id === clickComp);
+      if (!component) return;
+
+      let newX = component.layout.x;
+      let newY = component.layout.y;
+
+      // Xác định khoảng cách di chuyển dựa trên các phím điều khiển
+      let moveAmount = 1 / DEFAULT_STEP_SCALE; // Di chuyển mặc định 1 đơn vị grid
+
+      if (e.shiftKey) {
+        moveAmount = 5 * moveAmount; // Nếu giữ Shift, di chuyển 5 đơn vị
+      }
+
+      if (e.ctrlKey || e.metaKey) {
+        moveAmount = 10 * moveAmount; // Nếu giữ Ctrl (Windows) hoặc Command (Mac), di chuyển 10 đơn vị
+      }
+
+      // Nếu cả Shift và Ctrl/Command được giữ, ưu tiên di chuyển lớn hơn
+      if (e.shiftKey && (e.ctrlKey || e.metaKey)) {
+        moveAmount = 10 * moveAmount;
+      }
+
+      let shouldUpdate = false;
+
+      switch (e.key) {
+        case "ArrowUp":
+          newY = Math.max(component.layout.y - moveAmount, 0);
+          shouldUpdate = true;
+          e.preventDefault();
+          break;
+        case "ArrowDown":
+          newY = component.layout.y + moveAmount;
+          shouldUpdate = true;
+          e.preventDefault();
+          break;
+        case "ArrowLeft":
+          newX = Math.max(component.layout.x - moveAmount, 0);
+          shouldUpdate = true;
+          e.preventDefault();
+          break;
+        case "ArrowRight":
+          newX = component.layout.x + moveAmount;
+          shouldUpdate = true;
+          e.preventDefault();
+          break;
+        default:
+          return; // Không xử lý các phím khác
+      }
+
+      if (
+        shouldUpdate &&
+        (newX !== component.layout.x || newY !== component.layout.y)
+      ) {
+        const updatedComponent = {
+          ...component,
+          layout: {
+            ...component.layout,
+            x: newX,
+            y: newY,
+          },
+        };
+
+        const updatedComponents = components.map((comp) =>
+          comp.id === clickComp ? updatedComponent : comp,
+        );
+
+        debouncedUpdateComponents(updatedComponents);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [clickComp, components, debouncedUpdateComponents, isPreview]);
+
   const handleBgContext = (e: React.MouseEvent) => {
     if (isPreview) return;
 
@@ -735,7 +817,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         setSelectedComponent(null);
       }}
       onClick={() => {
-        setClickComp(null);
+        setSelectedComponent(null);
+        setClickComp(comp.id);
       }}
     >
       <ComponentRenderer
