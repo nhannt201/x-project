@@ -52,6 +52,7 @@ interface LayoutToolbarProps {
   activeView: ViewType;
   isPreview: boolean;
   handleSave: () => void;
+  totalComps: number;
 }
 
 export default function LayoutToolbar({
@@ -64,6 +65,7 @@ export default function LayoutToolbar({
   activeView,
   isPreview = false,
   handleSave,
+  totalComps,
 }: LayoutToolbarProps) {
   const setShowPopup = useCommonState((state) => state.setShowPopup);
   const isShowPopup = useCommonState((state) => state.isShowPopup);
@@ -545,15 +547,24 @@ export default function LayoutToolbar({
           </Link>
         </Tooltip>
       ) : (
-        <Tooltip title="Cài đặt trang" placement="left" disableInteractive>
-          <button
-            onClick={handleOpenSetting}
-            className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
-            aria-label="Settings"
+        <div className="flex flex-col space-y-3 items-center">
+          <Tooltip title="Cài đặt trang" placement="left" disableInteractive>
+            <button
+              onClick={handleOpenSetting}
+              className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+              aria-label="Settings"
+            >
+              <FaCog size={16} />
+            </button>
+          </Tooltip>
+          <TooltipButton
+            title={`Đã dùng ${totalComps}/${features.componentLimit} thành phần`}
+            className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
+            aria-label={`Đã dùng ${totalComps} thành phần`}
           >
-            <FaCog size={16} />
-          </button>
-        </Tooltip>
+            <span className="text-white text-center text-xs">{totalComps}</span>
+          </TooltipButton>
+        </div>
       )}
 
       {/* SEO Checker Modal */}
