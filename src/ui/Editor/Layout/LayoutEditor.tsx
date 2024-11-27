@@ -252,8 +252,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const [pasteCount, setPasteCount] = useState(0);
 
   useEffect(() => {
-    resetZoom();
-  }, []);
+    if (isPreview) {
+      resetZoom();
+    }
+  }, [isPreview, resetZoom]);
 
   const layout = useMemo(
     () => convertLayouts(components, isPreview),

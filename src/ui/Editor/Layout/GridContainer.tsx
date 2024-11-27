@@ -2,9 +2,11 @@
 
 import RGL, { WidthProvider, Layout } from "react-grid-layout";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import _forEach from "lodash/forEach";
 import _round from "lodash/round";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { RxMargin } from "react-icons/rx"; // Import RxMargin từ react-icons/rx
 import "@/styles/editor/gridLayout.css";
 import "@/styles/editor/customResize.css";
 
@@ -29,6 +31,13 @@ interface GridContainerProps {
   onDragStart: () => void;
   onDragStop: (layout: Layout[]) => void;
   children: React.ReactNode;
+}
+
+interface Margins {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
 }
 
 function GridContainer({
@@ -60,13 +69,62 @@ function GridContainer({
     bottom: -1,
   };
   const [highlightLine, setHighlightLine] = useState<{
-    x: number; // Left line
-    y: number; // Top line
-    midX: number; // Middle vertical line (X center)
-    midY: number; // Middle horizontal line (Y center)
-    right: number; // Right line
-    bottom: number; // Bottom line
+    x: number;
+    y: number;
+    midX: number;
+    midY: number;
+    right: number;
+    bottom: number;
   }>(defaultHighlight);
+
+  // Trạng thái cho margins và hiển thị
+  const [margins, setMargins] = useState<Margins>({
+    top: 50,
+    right: 50,
+    bottom: 50,
+    left: 50,
+  });
+  const [showMargins, setShowMargins] = useState<boolean>(false);
+  const [showMarginControls, setShowMarginControls] = useState<boolean>(false);
+
+  // Ref để phát hiện click ngoài bảng điều khiển
+  const marginControlsRef = useRef<HTMLDivElement>(null);
+
+  // Xử lý đóng bảng điều khiển khi click ra ngoài
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        marginControlsRef.current &&
+        !marginControlsRef.current.contains(event.target as Node)
+      ) {
+        setShowMarginControls(false);
+      }
+    }
+    if (showMarginControls) {
+      document.addEventListener("mousedown", handleClickOutside);
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showMarginControls]);
+
+  const handleMarginChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setMargins((prev) => ({
+      ...prev,
+      [name]: Number(value),
+    }));
+  };
+
+  const toggleShowMargins = () => {
+    setShowMargins((prev) => !prev);
+  };
+
+  const toggleMarginControls = () => {
+    setShowMarginControls((prev) => !prev);
+  };
 
   const handleDragOrResize = (
     layout: Layout[],
@@ -89,7 +147,7 @@ function GridContainer({
     const middleLineY = -1;
 
     // Tạo một đối tượng để lưu trữ các giá trị cần update
-    const highlightLine = {
+    const newHighlightLine = {
       x: leftLine,
       y: topLine,
       midX: middleLineX,
@@ -107,53 +165,76 @@ function GridContainer({
           h: targetHeight,
         } = item;
 
-        // ** Top Line Alignment **
+        // ** Căn lề trên **
         if (_round(Math.abs(currentY - targetY), 2) < 0.5) {
-          highlightLine.y = targetY;
+          newHighlightLine.y = targetY;
         }
 
-        // ** Bottom Line Alignment **
+        // ** Căn lề dưới **
         if (
           _round(
             Math.abs(currentY + currentHeight - (targetY + targetHeight)),
             2,
           ) < 0.5
         ) {
-          highlightLine.bottom = targetY + targetHeight;
+          newHighlightLine.bottom = targetY + targetHeight;
         }
 
-        // ** Left Line Alignment **
+        // ** Căn lề trái **
         if (_round(Math.abs(currentX - targetX), 2) < 0.5) {
-          highlightLine.x = targetX;
+          newHighlightLine.x = targetX;
         }
 
-        // ** Right Line Alignment **
+        // ** Căn lề phải **
         if (
           _round(
             Math.abs(currentX + currentWidth - (targetX + targetWidth)),
             2,
           ) < 0.5
         ) {
-          highlightLine.right = targetX + targetWidth;
+          newHighlightLine.right = targetX + targetWidth;
         }
 
-        // ** Middle Vertical Alignment (X center) **
+        // ** Căn giữa theo chiều dọc (X center) **
         const currentMidX = currentX + currentWidth / 2;
         const targetMidX = targetX + targetWidth / 2;
         if (_round(Math.abs(currentMidX - targetMidX), 2) < 0.5) {
-          highlightLine.midX = targetMidX;
+          newHighlightLine.midX = targetMidX;
         }
 
-        // ** Middle Horizontal Alignment (Y center) **
+        // ** Căn giữa theo chiều ngang (Y center) **
         const currentMidY = currentY + currentHeight / 2;
         const targetMidY = targetY + targetHeight / 2;
         if (_round(Math.abs(currentMidY - targetMidY), 2) < 0.5) {
-          highlightLine.midY = targetMidY;
+          newHighlightLine.midY = targetMidY;
         }
       }
     });
 
-    setHighlightLine(highlightLine);
+    // Kiểm tra căn lề với margins nếu margins được bật và không ở chế độ xem trước
+    if (showMargins && !isPreview) {
+      // Căn lề với margin trái
+      if (_round(Math.abs(currentX - 0), 2) < 0.5) {
+        newHighlightLine.x = 0;
+      }
+      // Căn lề với margin phải
+      if (_round(Math.abs(currentX + currentWidth - DEFAULT_COLS), 2) < 0.5) {
+        newHighlightLine.right = DEFAULT_COLS;
+      }
+      // Căn lề với margin trên
+      if (_round(Math.abs(currentY - 0), 2) < 0.5) {
+        newHighlightLine.y = 0;
+      }
+      // Căn lề với margin dưới
+      if (
+        _round(Math.abs(currentY + currentHeight - DEFAULT_ROWS_HEIGHT), 2) <
+        0.5
+      ) {
+        newHighlightLine.bottom = DEFAULT_ROWS_HEIGHT;
+      }
+    }
+
+    setHighlightLine(newHighlightLine);
   };
 
   const handleDragStopOrResizeStop = () => {
@@ -162,11 +243,91 @@ function GridContainer({
 
   return (
     <div
-      className={`flex-1 overflow-auto relative mr-12 bg-gray-200 layout-editor-detect font-${font || "sans"}`}
+      className={`flex-1 overflow-auto relative mr-12 bg-gray-200 layout-editor-detect font-${
+        font || "sans"
+      }`}
       onClick={handleBackgroundClick}
       onContextMenu={handleBgContext}
       ref={gridRef}
     >
+      {/* Bảng Điều Khiển Margins chỉ hiển thị khi không ở chế độ xem trước */}
+      {!isPreview && (
+        <div className="absolute top-4 right-4 z-10 flex flex-col items-end space-y-2">
+          {/* Nút Bật/Tắt Thước Đo Margins */}
+          <button
+            onClick={toggleShowMargins}
+            className="p-2 bg-white rounded shadow hover:bg-gray-100"
+            title="Bật/Tắt Thước Đo Lề"
+          >
+            {showMargins ? <FaEyeSlash /> : <FaEye />}
+          </button>
+          {/* Nút Bật/Tắt Controls */}
+          <button
+            onClick={toggleMarginControls}
+            className="p-2 bg-white rounded shadow hover:bg-gray-100 mt-2"
+            title="Cài Đặt Lề"
+          >
+            <RxMargin /> {/* Sử dụng RxMargin thay cho FaMargin */}
+          </button>
+        </div>
+      )}
+
+      {/* Controls nhập giá trị Margins chỉ hiển thị khi không ở chế độ xem trước */}
+      {!isPreview && showMarginControls && (
+        <div
+          className="absolute top-16 right-4 z-20 bg-white p-4 rounded shadow-md"
+          ref={marginControlsRef}
+        >
+          <h3 className="text-lg font-semibold mb-2">Cài Đặt Lề</h3>
+          <div className="flex flex-col space-y-2">
+            <div className="flex items-center">
+              <label className="w-16">Trên:</label>
+              <input
+                type="number"
+                name="top"
+                value={margins.top}
+                onChange={handleMarginChange}
+                className="w-full px-2 py-1 border rounded"
+                min={0}
+              />
+            </div>
+            <div className="flex items-center">
+              <label className="w-16">Phải:</label>
+              <input
+                type="number"
+                name="right"
+                value={margins.right}
+                onChange={handleMarginChange}
+                className="w-full px-2 py-1 border rounded"
+                min={0}
+              />
+            </div>
+            <div className="flex items-center">
+              <label className="w-16">Dưới:</label>
+              <input
+                type="number"
+                name="bottom"
+                value={margins.bottom}
+                onChange={handleMarginChange}
+                className="w-full px-2 py-1 border rounded"
+                min={0}
+              />
+            </div>
+            <div className="flex items-center">
+              <label className="w-16">Trái:</label>
+              <input
+                type="number"
+                name="left"
+                value={margins.left}
+                onChange={handleMarginChange}
+                className="w-full px-2 py-1 border rounded"
+                min={0}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       <div
         id="detect-export-media"
         className={`mx-auto relative ${isPreview ? "" : "m-8"}`}
@@ -180,7 +341,65 @@ function GridContainer({
         }}
         ref={layoutRef}
       >
-        {/* Highlight Lines */}
+        {/* Hiển Thị Margins chỉ khi margins được bật và không ở chế độ xem trước */}
+        {showMargins && !isPreview && (
+          <>
+            {/* Top Margin */}
+            <div
+              className="absolute"
+              style={{
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: `${margins.top}px`,
+                borderTop: "2px dashed #3B82F6",
+                backgroundColor: "rgba(59, 130, 246, 0.1)",
+                pointerEvents: "none",
+              }}
+            />
+            {/* Right Margin */}
+            <div
+              className="absolute"
+              style={{
+                top: 0,
+                right: 0,
+                width: `${margins.right}px`,
+                height: "100%",
+                borderRight: "2px dashed #3B82F6",
+                backgroundColor: "rgba(59, 130, 246, 0.1)",
+                pointerEvents: "none",
+              }}
+            />
+            {/* Bottom Margin */}
+            <div
+              className="absolute"
+              style={{
+                bottom: 0,
+                left: 0,
+                width: "100%",
+                height: `${margins.bottom}px`,
+                borderBottom: "2px dashed #3B82F6",
+                backgroundColor: "rgba(59, 130, 246, 0.1)",
+                pointerEvents: "none",
+              }}
+            />
+            {/* Left Margin */}
+            <div
+              className="absolute"
+              style={{
+                top: 0,
+                left: 0,
+                width: `${margins.left}px`,
+                height: "100%",
+                borderLeft: "2px dashed #3B82F6",
+                backgroundColor: "rgba(59, 130, 246, 0.1)",
+                pointerEvents: "none",
+              }}
+            />
+          </>
+        )}
+
+        {/* Hiển Thị Đường Line Căn Lề khi margins được bật */}
         {highlightLine.x !== -1 && (
           <div
             style={{
@@ -190,6 +409,7 @@ function GridContainer({
               width: "2px",
               height: "100%",
               backgroundColor: "rgb(59 130 246)",
+              pointerEvents: "none",
             }}
           />
         )}
@@ -202,6 +422,7 @@ function GridContainer({
               width: "2px",
               height: "100%",
               backgroundColor: "rgb(59 130 246)",
+              pointerEvents: "none",
             }}
           />
         )}
@@ -214,6 +435,7 @@ function GridContainer({
               width: "100%",
               height: "2px",
               backgroundColor: "rgb(59 130 246)",
+              pointerEvents: "none",
             }}
           />
         )}
@@ -226,6 +448,7 @@ function GridContainer({
               width: "100%",
               height: "2px",
               backgroundColor: "rgb(59 130 246)",
+              pointerEvents: "none",
             }}
           />
         )}
@@ -238,6 +461,7 @@ function GridContainer({
               width: "2px",
               height: "100%",
               backgroundColor: "rgb(37 99 235)",
+              pointerEvents: "none",
             }}
           />
         )}
@@ -250,6 +474,7 @@ function GridContainer({
               width: "100%",
               height: "2px",
               backgroundColor: "rgb(37 99 235)",
+              pointerEvents: "none",
             }}
           />
         )}
