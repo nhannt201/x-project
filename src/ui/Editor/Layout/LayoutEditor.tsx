@@ -150,6 +150,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setCompState(compState);
   }, [components, isPreview]);
 
+  useEffect(() => {
+    setMessage({ shownBackdrop: false });
+  }, []);
+
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [multiSelectedComponents, setMultiSelectedComponents] = useState<

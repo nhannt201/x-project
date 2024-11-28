@@ -276,6 +276,13 @@ export default function LayoutToolbar({
     }
   };
 
+  const formatTotalComps = (value: number) => {
+    if (value >= 1000) {
+      return (value / 1000).toFixed(1) + "K";
+    }
+    return value;
+  };
+
   const getDeviceClass = (device: string) =>
     `p-1.5 ${
       activeView === device ? "bg-blue-500" : "bg-gray-600"
@@ -538,10 +545,12 @@ export default function LayoutToolbar({
           </Tooltip>
           <TooltipButton
             title={`Đã dùng ${totalComps}/${features.componentLimit} thành phần`}
-            className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
+            className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center justify-center bg-gray-600 w-7 h-7"
             aria-label={`Đã dùng ${totalComps} thành phần`}
           >
-            <span className="text-white text-center text-xs">{totalComps}</span>
+            <span className="text-white text-center text-xs">
+              {formatTotalComps(totalComps)}
+            </span>
           </TooltipButton>
         </div>
       )}

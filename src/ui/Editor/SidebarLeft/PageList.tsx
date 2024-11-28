@@ -311,6 +311,10 @@ function PageList() {
     if (targetPageId) {
       setEdited(false); // Đặt lại isEdited
       setOpenNavConfirm(false);
+      setMessage({
+        shownBackdrop: true,
+        backDropMessage: "Đang mở trang, vui lòng chờ trong giây lát...",
+      });
       router.push(`/projects/${projectId}/${targetPageId}/edit`);
       setTargetPageId(null);
     }
@@ -341,6 +345,11 @@ function PageList() {
                     setTargetPageId(page.documentId);
                     setOpenNavConfirm(true);
                   } else {
+                    setMessage({
+                      shownBackdrop: true,
+                      backDropMessage:
+                        "Đang mở trang, vui lòng chờ trong giây lát...",
+                    });
                     router.push(
                       `/projects/${projectId}/${page.documentId}/edit`,
                     );
