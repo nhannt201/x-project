@@ -426,11 +426,7 @@ export default function LayoutToolbar({
             </TooltipButton>
           </>
         )}
-      </div>
 
-      <div className="w-full h-px bg-gray-700 my-2"></div>
-
-      <div className="flex flex-col space-y-3 items-center">
         {/* Nút Check SEO */}
         <Tooltip title="Kiểm tra SEO" placement="left" disableInteractive>
           <button
@@ -464,6 +460,8 @@ export default function LayoutToolbar({
         </Tooltip>
 
         <StorageIconBar />
+
+        <div className="w-full h-px bg-gray-700 my-2"></div>
 
         {isPreview && (
           <>
