@@ -48,6 +48,8 @@ export type PlanFeatures = {
   seoTools: boolean;
   exportMedia: boolean;
   noAds: boolean;
+  advancedFeatures: boolean;
+  previewFeatures: boolean;
 };
 
 export interface UserInfo {
