@@ -16,6 +16,8 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     textAlignment,
     paragraphSpacing,
     fontWeight, // Thêm fontWeight
+    textCase, // Thêm textCase
+    lineHeight, // Thêm lineHeight
   } = data as TextType;
 
   const debouncedEditColor = useCallback(
@@ -67,6 +69,20 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
 
   const handleFontWeightChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     updateData({ fontWeight: e.target.value as TextType["fontWeight"] });
+  };
+
+  const handleTextCaseChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    updateData({ textCase: e.target.value as TextType["textCase"] });
+  };
+
+  const handleLineHeightChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseInt(e.target.value);
+    if (!isNaN(value) && value > 0) {
+      updateData({ lineHeight: value });
+    } else {
+      // Nếu người dùng nhập giá trị không hợp lệ, đặt lại lineHeight về mặc định
+      updateData({ lineHeight: undefined });
+    }
   };
 
   return (
@@ -342,6 +358,39 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
             Lớn
           </button>
         </div>
+      </div>
+
+      {/* Thêm Chức Năng Viết Hoa/Viết Thường */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Chữ Viết Hoa/Viết Thường:
+        </label>
+        <select
+          name="textCase"
+          value={textCase || "none"}
+          onChange={handleTextCaseChange}
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+        >
+          <option value="none">Không</option>
+          <option value="uppercase">Viết Hoa Tất Cả</option>
+          <option value="lowercase">Viết Thường Tất Cả</option>
+        </select>
+      </div>
+
+      {/* Thêm Chức Năng Khoảng Cách Dòng */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Khoảng Cách Dòng (px):
+        </label>
+        <input
+          type="number"
+          name="lineHeight"
+          value={lineHeight || ""}
+          onChange={handleLineHeightChange}
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          min={10}
+          placeholder="Nhập khoảng cách dòng (px)"
+        />
       </div>
 
       {/* Màu chữ */}

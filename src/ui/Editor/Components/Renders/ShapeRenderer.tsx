@@ -3,33 +3,46 @@ import React, { useState } from "react";
 import { RenderComponentProps } from "@/types/editor";
 import { ShapeType } from "@/types/layout";
 
-// Hàm chuyển đổi màu hex sang rgba
+// Hàm chuyển đổi màu hex sang rgba với kiểm tra thêm
 const hexToRGBA = (hex: string, opacity: number): string => {
-  let cleanedHex = hex.replace("#", "");
+  let cleanedHex = hex.trim().replace(/^#/, "");
+
+  // Xử lý các mã màu ngắn (3 ký tự) thành dài (6 ký tự)
   if (cleanedHex.length === 3) {
     cleanedHex = cleanedHex
       .split("")
       .map((c) => c + c)
       .join("");
   }
+
+  // Kiểm tra độ dài của chuỗi hex sau khi làm sạch
+  if (cleanedHex.length !== 6) {
+    console.warn(`Invalid hex color: ${hex}. Falling back to #000000.`);
+    cleanedHex = "000000"; // Mặc định về đen nếu không hợp lệ
+  }
+
   const bigint = parseInt(cleanedHex, 16);
   const r = (bigint >> 16) & 255;
   const g = (bigint >> 8) & 255;
   const b = bigint & 255;
-  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+
+  // Đảm bảo opacity nằm trong khoảng từ 0 đến 1
+  const clampedOpacity = Math.max(0, Math.min(opacity, 1));
+
+  return `rgba(${r}, ${g}, ${b}, ${clampedOpacity})`;
 };
 
 const ShapeRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   const {
-    backgroundColor = "#000",
+    backgroundColor = "#000000",
     backgroundOpacity = 1,
     hoverEnabled = true, // Thuộc tính bật/tắt hover
-    hoverColor = "#000",
+    hoverColor = "#000000",
     hoverOpacity = 1,
     customWidth,
     customHeight,
     borderRadius,
-    borderColor = "#000", // Màu viền mặc định
+    borderColor = "#000000", // Màu viền mặc định
     borderWidth = 1, // Độ dày viền mặc định
   } = data as ShapeType;
 
@@ -60,11 +73,17 @@ const ShapeRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     return `${tl} ${tr} ${br} ${bl}`;
   };
 
+  // Tính toán màu nền dựa trên trạng thái hover
+  const computedBackgroundColor =
+    isHovered && hoverEnabled
+      ? hexToRGBA(hoverColor, hoverOpacity)
+      : hexToRGBA(backgroundColor, backgroundOpacity);
+
+  // Thêm log để kiểm tra giá trị màu nền
+  console.log("Computed Background Color:", computedBackgroundColor);
+
   const styles: React.CSSProperties = {
-    backgroundColor:
-      isHovered && hoverEnabled
-        ? hexToRGBA(hoverColor || "#ffffff", hoverOpacity)
-        : hexToRGBA(backgroundColor || "#ffffff", backgroundOpacity),
+    backgroundColor: computedBackgroundColor,
     width,
     height,
     borderRadius: constructBorderRadius(),

@@ -176,6 +176,8 @@ export const DEFAULT_FREE_PLAN: PlanUpgradeResponse = {
     pages: 10,
     seoTools: false, // Không hỗ trợ SEO
     noAds: false,
+    advancedFeatures: false,
+    previewFeatures: false,
   },
 };
 

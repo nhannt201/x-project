@@ -15,6 +15,8 @@ const TextRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     textAlignment,
     paragraphSpacing,
     fontWeight, // Thêm fontWeight
+    textCase, // Thêm textCase
+    lineHeight, // Thêm lineHeight
   } = data as TextType;
 
   // Hàm xác định các lớp TailwindCSS dựa trên textStyles
@@ -106,6 +108,13 @@ const TextRenderer: React.FC<RenderComponentProps> = ({ data }) => {
           ? `${fontSize}px`
           : `${defaultFontSize}px`
         : undefined, // Không áp dụng fontSize cho heading
+    textTransform:
+      textCase === "uppercase"
+        ? "uppercase"
+        : textCase === "lowercase"
+          ? "lowercase"
+          : "none", // Áp dụng textCase
+    lineHeight: lineHeight ? `${lineHeight}px` : undefined, // Áp dụng lineHeight
   };
 
   if (textType === "heading") {

@@ -315,7 +315,6 @@ export type ShapeType = {
   };
 };
 // types/layout.ts
-
 export type ToggleableFormattingStyle = "italic" | "underline" | "lineThrough"; // Đã loại bỏ "bold"
 
 export type TextType = {
@@ -336,6 +335,8 @@ export type TextType = {
   textStyles?: ToggleableFormattingStyle[];
   textAlignment?: "left" | "center" | "right" | "justify"; // Thuộc tính căn lề
   paragraphSpacing?: "none" | "small" | "medium" | "large"; // Thuộc tính khoảng cách đoạn văn
+  textCase?: "uppercase" | "lowercase" | "none"; // Thuộc tính viết hoa/viết thường
+  lineHeight?: number; // Thuộc tính khoảng cách dòng
 };
 
 export type FontWeight = "normal" | "bold" | "bolder" | "lighter" | number;

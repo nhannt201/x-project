@@ -16,6 +16,7 @@ import AdvancedEditor from "@/ui/Editor/Components/Editors/AdvancedEditor";
 import { PageOption } from "@/types/page";
 import { NONE_COMPS } from "@/utils/constant";
 import { usePageStore } from "@/stores/usePageStore";
+import { useCommonState } from "@/stores/useCommonState";
 
 interface PopupProps {
   isPopupOpen: boolean;
@@ -47,6 +48,8 @@ const Popup: React.FC<PopupProps> = ({
   const [isVerticalLayout, setIsVerticalLayout] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
 
+  const setShowPopup = useCommonState((state) => state.setShowPopup);
+
   const isNoneComponent = NONE_COMPS.includes(selectedComp?.type ?? "");
   const [activeTab, setActiveTab] = useState<
     "general" | "flow" | "effect" | "advanced"
@@ -61,6 +64,11 @@ const Popup: React.FC<PopupProps> = ({
     }
   }, [isPopupOpen]);
 
+  const handleClose = () => {
+    setSelectedComponent(null);
+    setShowPopup(false);
+  };
+
   // Close popup when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -68,7 +76,7 @@ const Popup: React.FC<PopupProps> = ({
         popupRef.current &&
         !popupRef.current.contains(event.target as Node)
       ) {
-        setSelectedComponent(null);
+        handleClose();
       }
     }
 
@@ -139,7 +147,7 @@ const Popup: React.FC<PopupProps> = ({
             {/* Close Button */}
             <button
               className="text-gray-500 hover:text-gray-700 focus:outline-none"
-              onClick={() => setSelectedComponent(null)}
+              onClick={handleClose}
               aria-label="Đóng cửa sổ sửa"
             >
               <MdClose size={24} />
@@ -311,7 +319,7 @@ const Popup: React.FC<PopupProps> = ({
           <div className="flex justify-end">
             <button
               className="text-gray-500 hover:text-gray-700 px-4 py-2 rounded mr-2 focus:outline-none"
-              onClick={() => setSelectedComponent(null)}
+              onClick={handleClose}
             >
               Đóng
             </button>
@@ -323,7 +331,7 @@ const Popup: React.FC<PopupProps> = ({
                     comp.id === selectedCompTemp.id ? selectedCompTemp : comp,
                   );
                   setComponents(listComps);
-                  setSelectedComponent(null);
+                  handleClose();
                 }
               }}
             >

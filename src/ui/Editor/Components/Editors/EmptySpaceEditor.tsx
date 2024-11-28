@@ -86,14 +86,14 @@ const EmptySpaceEditor: React.FC<EditorComponentProps> = ({
         <input
           type="number"
           name="borderThickness"
-          value={borderThickness || 1}
+          value={borderThickness || 0}
           onChange={(e) => {
             const value = parseInt(e.target.value);
             if (!isNaN(value) && value >= 0) {
               debounceUpdate("borderThickness", value);
             } else {
               // Nếu người dùng nhập giá trị không hợp lệ, đặt về mặc định
-              debounceUpdate("borderThickness", 1);
+              debounceUpdate("borderThickness", 0);
             }
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
