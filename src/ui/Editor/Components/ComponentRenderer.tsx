@@ -31,6 +31,7 @@ import PostKeywordDisplayRenderer from "@/ui/Editor/Components/Renders/PostKeywo
 import RotateRender from "@/ui/Editor/Components/RotateRender";
 import SearchRenderer from "@/ui/Editor/Components/Renders/SearchRenderer";
 import EmptySpaceRenderer from "@/ui/Editor/Components/Renders/EmptySpaceRenderer";
+import MenuRenderer from "@/ui/Editor/Components/Renders/MenuRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -123,6 +124,16 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             isPreview={isPreview}
           />
         );
+      case "menuItems":
+        return (
+          <MenuRenderer
+            data={data}
+            isMobile={isMobile}
+            isTablet={isTablet}
+            pageOptions={pageOptions}
+            isPreview={isPreview}
+          />
+        );
       case "slideShow":
         return (
           <SlideshowRenderer
@@ -178,7 +189,10 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
   ]);
 
   // Xác định xem có cho phép overflow hay không
-  const allowOverflow = useMemo(() => ["header", "group", "searchBar"], []);
+  const allowOverflow = useMemo(
+    () => ["header", "group", "searchBar", "menuItems"],
+    [],
+  );
   const { rotation = 0 } = data as EffectType;
   const isAllowOverflow = useMemo(
     () => allowOverflow.includes(type) || rotation > 0,

@@ -197,6 +197,20 @@ export type MenuItem = {
   pageId?: string;
   type: "page" | "custom";
   target: "_self" | "_blank";
+  menuItemHoverBackgroundColor?: string; // Thêm thuộc tính này
+};
+
+export type MenuType = {
+  orientation?: "horizontal" | "vertical";
+  menuItems?: MenuItem[];
+  menuTextColor?: string;
+  menuHoverColor?: string;
+  menuFontSize?: number;
+  menuFontWeight?: "normal" | "bold" | "bolder" | "lighter";
+  menuItemSpacing?: number; // Cho phép bất kỳ giá trị số nào
+  headerBackgroundColor?: string; // Thêm thuộc tính này
+  menuAlignment?: "left" | "center" | "right"; // Thêm thuộc tính này
+  menuPadding?: number; // Thêm thuộc tính này, giá trị là padding trong px
 };
 
 export type HeaderType = {
@@ -314,16 +328,16 @@ export type ShapeType = {
     bottomLeft: BorderRadiusValue;
   };
 };
-// types/layout.ts
-export type ToggleableFormattingStyle = "italic" | "underline" | "lineThrough"; // Đã loại bỏ "bold"
 
+export type ToggleableFormattingStyle = "italic" | "underline" | "lineThrough"; // Đã loại bỏ "bold"
+// types/layout.ts
 export type TextType = {
   textType?: "paragraph" | "heading";
   headingLevel?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
   content?: string;
   fontSize?: number;
   textColor?: string;
-  backgroundColor?: string;
+  backgroundColor?: string; // Đảm bảo có thể nhận 'transparent'
   fontWeight?:
     | "light"
     | "normal"
@@ -337,6 +351,7 @@ export type TextType = {
   paragraphSpacing?: "none" | "small" | "medium" | "large"; // Thuộc tính khoảng cách đoạn văn
   textCase?: "uppercase" | "lowercase" | "none"; // Thuộc tính viết hoa/viết thường
   lineHeight?: number; // Thuộc tính khoảng cách dòng
+  letterSpacing?: number; // Thuộc tính khoảng cách giữa các chữ cái (px)
 };
 
 export type FontWeight = "normal" | "bold" | "bolder" | "lighter" | number;

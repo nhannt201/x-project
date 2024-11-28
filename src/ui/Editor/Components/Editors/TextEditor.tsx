@@ -1,5 +1,5 @@
 // components/TextEditor.tsx
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { TextType, ToggleableFormattingStyle } from "@/types/layout";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
@@ -15,9 +15,10 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     backgroundColor,
     textAlignment,
     paragraphSpacing,
-    fontWeight, // Thêm fontWeight
-    textCase, // Thêm textCase
-    lineHeight, // Thêm lineHeight
+    fontWeight,
+    textCase,
+    lineHeight,
+    letterSpacing,
   } = data as TextType;
 
   const debouncedEditColor = useCallback(
@@ -25,6 +26,13 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
       updateData({ [key]: newColor });
     }, 200),
     [updateData],
+  );
+
+  const [isTransparent, setIsTransparent] = useState(
+    backgroundColor === "transparent",
+  );
+  const [previousBackgroundColor, setPreviousBackgroundColor] = useState(
+    backgroundColor || "#ffffff",
   );
 
   useEffect(() => {
@@ -82,6 +90,31 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     } else {
       // Nếu người dùng nhập giá trị không hợp lệ, đặt lại lineHeight về mặc định
       updateData({ lineHeight: undefined });
+    }
+  };
+
+  const handleLetterSpacingChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const value = parseInt(e.target.value);
+    if (!isNaN(value) && value >= 0) {
+      updateData({ letterSpacing: value });
+    } else {
+      // Nếu người dùng nhập giá trị không hợp lệ, đặt lại letterSpacing về mặc định
+      updateData({ letterSpacing: undefined });
+    }
+  };
+
+  const handleTransparentToggle = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const checked = e.target.checked;
+    setIsTransparent(checked);
+    if (checked) {
+      // Lưu lại màu nền hiện tại trước khi đặt thành trong suốt
+      setPreviousBackgroundColor(backgroundColor || "#ffffff");
+      updateData({ backgroundColor: "transparent" });
+    } else {
+      // Khôi phục màu nền trước đó hoặc mặc định
+      updateData({ backgroundColor: previousBackgroundColor });
     }
   };
 
@@ -360,7 +393,7 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         </div>
       </div>
 
-      {/* Thêm Chức Năng Viết Hoa/Viết Thường */}
+      {/* Chức Năng Viết Hoa/Viết Thường */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
           Chữ Viết Hoa/Viết Thường:
@@ -377,7 +410,7 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         </select>
       </div>
 
-      {/* Thêm Chức Năng Khoảng Cách Dòng */}
+      {/* Khoảng Cách Dòng */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
           Khoảng Cách Dòng (px):
@@ -385,11 +418,27 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         <input
           type="number"
           name="lineHeight"
-          value={lineHeight || ""}
+          value={lineHeight || 0}
           onChange={handleLineHeightChange}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-          min={10}
+          min={0}
           placeholder="Nhập khoảng cách dòng (px)"
+        />
+      </div>
+
+      {/* Khoảng Cách Chữ Cái */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Khoảng Cách Chữ Cái (px):
+        </label>
+        <input
+          type="number"
+          name="letterSpacing"
+          value={letterSpacing || 0}
+          onChange={handleLetterSpacingChange}
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+          min={0}
+          placeholder="Nhập khoảng cách chữ cái (px)"
         />
       </div>
 
@@ -409,20 +458,38 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         />
       </div>
 
-      {/* Màu nền */}
+      {/* Màu nền với tùy chọn trong suốt */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
           Màu Nền:
         </label>
-        <input
-          type="color"
-          name="backgroundColor"
-          value={backgroundColor || "#ffffff"}
-          onChange={(e) => {
-            debouncedEditColor("backgroundColor", e.target.value);
-          }}
-          className="mt-1 block w-full"
-        />
+        <div className="mt-2 flex items-center space-x-2">
+          <input
+            type="color"
+            name="backgroundColor"
+            value={
+              isTransparent
+                ? previousBackgroundColor
+                : backgroundColor || "#ffffff"
+            }
+            onChange={(e) => {
+              if (!isTransparent) {
+                debouncedEditColor("backgroundColor", e.target.value);
+              }
+            }}
+            disabled={isTransparent}
+            className="mt-1 block w-1/2"
+          />
+          <label className="flex items-center space-x-1">
+            <input
+              type="checkbox"
+              checked={isTransparent}
+              onChange={handleTransparentToggle}
+              className="form-checkbox h-5 w-5 text-indigo-600"
+            />
+            <span className="text-sm text-gray-700">Nền trong suốt</span>
+          </label>
+        </div>
       </div>
     </div>
   );

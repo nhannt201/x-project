@@ -21,6 +21,7 @@ import PostDateDisplayEditor from "@/ui/Editor/Components/Editors/PostDateDispla
 import PostKeywordDisplayEditor from "@/ui/Editor/Components/Editors/PostKeywordDisplayEditor";
 import SearchEditor from "@/ui/Editor/Components/Editors/SearchEditor";
 import EmptySpaceEditor from "@/ui/Editor/Components/Editors/EmptySpaceEditor";
+import MenuEditor from "@/ui/Editor/Components/Editors/MenuEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -68,6 +69,14 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
       case "header":
         return (
           <HeaderEditor
+            data={data}
+            updateData={updateData}
+            pageOptions={pageOptions}
+          />
+        );
+      case "menuItems":
+        return (
+          <MenuEditor
             data={data}
             updateData={updateData}
             pageOptions={pageOptions}

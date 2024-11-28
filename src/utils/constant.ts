@@ -20,6 +20,7 @@ import { MdLineWeight, MdWebAsset } from "react-icons/md";
 import { FaYoutube } from "react-icons/fa";
 import { TbListDetails } from "react-icons/tb";
 import { TbSlideshow } from "react-icons/tb";
+import { IoMenu } from "react-icons/io5";
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
@@ -299,6 +300,14 @@ export const advancedComponents: ComponentInitType[] = [
     name: "Thanh tiêu đề",
     data: {},
     icon: MdWebAsset,
+    width: 4,
+    height: 3,
+  },
+  {
+    type: "menuItems",
+    name: "Danh mục",
+    data: {},
+    icon: IoMenu,
     width: 4,
     height: 3,
   },
