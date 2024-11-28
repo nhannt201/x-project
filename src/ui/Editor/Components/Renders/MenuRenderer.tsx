@@ -54,6 +54,7 @@ const MenuRenderer: React.FC<RenderComponentProps> = ({
     };
   }, [isMobileMenuOpen]);
 
+  // Định nghĩa lớp trọng lượng font sử dụng Tailwind CSS
   const fontWeightMapping: { [key: string]: string } = {
     normal: "font-normal",
     bold: "font-bold",
@@ -83,11 +84,12 @@ const MenuRenderer: React.FC<RenderComponentProps> = ({
 
     const MenuContent = () => (
       <div
-        className="flex items-center justify-center w-full h-full"
+        className={`flex items-center justify-center w-full h-full ${
+          fontWeightMapping[menuFontWeight] || "font-normal"
+        }`}
         style={{
           color: hoveredItemId === key ? menuHoverColor : menuTextColor,
           fontSize: `${menuFontSize}px`,
-          fontWeight: fontWeightMapping[menuFontWeight] || "normal",
         }}
       >
         {item.label}

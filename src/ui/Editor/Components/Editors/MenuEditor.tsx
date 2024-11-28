@@ -31,6 +31,30 @@ const MenuEditor: React.FC<EditorComponentProps> = ({
   // Sử dụng useRef để theo dõi lần render đầu tiên
   const isFirstRender = useRef(true);
 
+  // Định nghĩa debounceUpdate cho các thuộc tính toàn cục
+  const debounceUpdate = useCallback(
+    debounce((property: keyof MenuType, value: unknown) => {
+      updateData({ [property]: value });
+    }, 200),
+    [updateData],
+  );
+
+  // Định nghĩa debouncedUpdateMenuItems cho menuItems
+  const debouncedUpdateMenuItems = useCallback(
+    debounce((items: MenuItem[]) => {
+      updateData({ menuItems: items });
+    }, 200),
+    [updateData],
+  );
+
+  // Dọn dẹp debounce khi component bị unmount
+  useEffect(() => {
+    return () => {
+      debounceUpdate.cancel();
+      debouncedUpdateMenuItems.cancel();
+    };
+  }, [debounceUpdate, debouncedUpdateMenuItems]);
+
   // Cập nhật menuItems khi localMenuItems thay đổi, nhưng không vào lần render đầu tiên
   useEffect(() => {
     if (isFirstRender.current) {
@@ -53,23 +77,9 @@ const MenuEditor: React.FC<EditorComponentProps> = ({
       );
 
     if (!isEqual) {
-      updateData({ menuItems: localMenuItems });
+      debouncedUpdateMenuItems(localMenuItems);
     }
-  }, [localMenuItems, menuItems, updateData]);
-
-  const debounceUpdate = useCallback(
-    debounce((property: keyof MenuType, value: unknown) => {
-      updateData({ [property]: value });
-    }, 200),
-    [updateData],
-  );
-
-  // Dọn dẹp debounce khi component bị unmount
-  useEffect(() => {
-    return () => {
-      debounceUpdate.cancel();
-    };
-  }, [debounceUpdate]);
+  }, [localMenuItems, menuItems, debouncedUpdateMenuItems]);
 
   // Thêm menu item mới
   const addMenuItem = () => {
