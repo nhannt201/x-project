@@ -22,6 +22,7 @@ import PostKeywordDisplayEditor from "@/ui/Editor/Components/Editors/PostKeyword
 import SearchEditor from "@/ui/Editor/Components/Editors/SearchEditor";
 import EmptySpaceEditor from "@/ui/Editor/Components/Editors/EmptySpaceEditor";
 import MenuEditor from "@/ui/Editor/Components/Editors/MenuEditor";
+import MenuToggleEditor from "@/ui/Editor/Components/Editors/MenuToggleEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -82,6 +83,8 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
             pageOptions={pageOptions}
           />
         );
+      case "menuToggle":
+        return <MenuToggleEditor data={data} updateData={updateData} />;
       case "slideShow":
         return (
           <SlideshowEditor

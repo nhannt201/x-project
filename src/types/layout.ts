@@ -54,6 +54,27 @@ export type ComponentType = {
   data: ComponentData;
 };
 
+// Menu Toggle
+
+export type AvailableIcons =
+  | "FaBars"
+  | "FaTimes"
+  | "FaHome"
+  | "FaUser"
+  | "FaCog";
+
+export interface MenuToggleType {
+  icon: AvailableIcons;
+  iconSize: number;
+  padding: number; // Padding được nhập thủ công (pixel)
+  borderRadius: number;
+  backgroundColor: string;
+  hoverBackgroundColor: string;
+  borderColor: string;
+  borderThickness: number;
+  hoverBorderColor?: string;
+}
+
 // Empty space
 
 export interface EmptySpaceType {

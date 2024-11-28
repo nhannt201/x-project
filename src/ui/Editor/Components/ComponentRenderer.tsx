@@ -32,6 +32,7 @@ import RotateRender from "@/ui/Editor/Components/RotateRender";
 import SearchRenderer from "@/ui/Editor/Components/Renders/SearchRenderer";
 import EmptySpaceRenderer from "@/ui/Editor/Components/Renders/EmptySpaceRenderer";
 import MenuRenderer from "@/ui/Editor/Components/Renders/MenuRenderer";
+import MenuToggleRenderer from "@/ui/Editor/Components/Renders/MenuToggleRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -134,6 +135,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             isPreview={isPreview}
           />
         );
+      case "menuToggle":
+        return <MenuToggleRenderer data={data} />;
       case "slideShow":
         return (
           <SlideshowRenderer

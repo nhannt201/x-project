@@ -21,6 +21,7 @@ import { FaYoutube } from "react-icons/fa";
 import { TbListDetails } from "react-icons/tb";
 import { TbSlideshow } from "react-icons/tb";
 import { IoMenu } from "react-icons/io5";
+import { FaBars } from "react-icons/fa6";
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
@@ -305,9 +306,17 @@ export const advancedComponents: ComponentInitType[] = [
   },
   {
     type: "menuItems",
-    name: "Danh mục",
+    name: "Danh sách menu",
     data: {},
     icon: IoMenu,
+    width: 4,
+    height: 3,
+  },
+  {
+    type: "menuToggle",
+    name: "Nút chuyển đổi menu",
+    data: {},
+    icon: FaBars,
     width: 4,
     height: 3,
   },
