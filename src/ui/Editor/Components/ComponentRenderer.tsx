@@ -256,7 +256,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     return (
       <ErrorBoundary errorComponent={ErrorFallback}>
         <div
-          className={`w-full h-full ${
+          className={`obs w-full h-full ${
             rotation > 0 ? "" : "overflow-hidden"
           } pointer-events-none select-none`}
         >
@@ -275,7 +275,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     >
       <ErrorBoundary errorComponent={ErrorFallback}>
         <div
-          className={`w-full h-full ${
+          className={`obs w-full h-full ${
             isAllowOverflow ? "" : "overflow-hidden"
           }`}
         >

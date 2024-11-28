@@ -65,12 +65,12 @@ const LayoutPublish = ({ data }: { data: string }) => {
   return (
     <>
       <div
-        className={`flex-1 overflow-hidden relative font-${layoutFont ?? "sans"}`}
+        className={`obs flex-1 overflow-hidden relative font-${layoutFont ?? "sans"}`}
       >
         {/* Chỉ render layout sau khi component đã mount để tránh hydration issues */}
         {isMounted && (
           <div
-            className="mx-auto relative"
+            className="obs mx-auto relative"
             style={{
               backgroundColor: layoutColor,
               width: `${width}px`,
@@ -81,7 +81,7 @@ const LayoutPublish = ({ data }: { data: string }) => {
           >
             <LayoutPublishWrapper>
               <GridLayout
-                className="layout"
+                className="obs layout"
                 layout={layout}
                 cols={DEFAULT_COLS}
                 rowHeight={DEFAULT_ROWS_HEIGHT}

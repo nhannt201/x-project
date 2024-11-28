@@ -77,19 +77,19 @@ const Footer: React.FC<FooterProps> = ({ pageBgColor }) => {
   return (
     <footer
       style={{ backgroundColor: colors.bgFooter, color: colors.textColor }}
-      className="text-center py-1 px-2"
+      className="obs text-center py-1 px-2"
     >
-      <div className="flex flex-wrap items-center justify-center space-x-2 text-xs">
+      <div className="obs flex flex-wrap items-center justify-center space-x-2 text-xs">
         {footerText && (
           <>
             <Link href="https://uyu.vn" rel="nofollow" passHref>
-              <span className="cursor-pointer">{footerText}</span>
+              <span className="obs cursor-pointer">{footerText}</span>
             </Link>
             <span>|</span>
           </>
         )}
         <button
-          className="text-xs transition-colors duration-200"
+          className="obs text-xs transition-colors duration-200"
           onClick={() => setReportModalOpen(true)}
         >
           Báo cáo vi phạm

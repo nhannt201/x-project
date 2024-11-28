@@ -2,10 +2,7 @@ import React, { useState } from "react";
 import { MenuToggleType } from "@/types/layout";
 import { IconType } from "react-icons";
 import { FaBars, FaTimes, FaHome, FaUser, FaCog } from "react-icons/fa";
-
-interface RenderComponentProps {
-  data: MenuToggleType;
-}
+import { RenderComponentProps } from "@/types/editor";
 
 const iconMap: Record<string, IconType> = {
   FaBars: FaBars,
@@ -34,7 +31,7 @@ const MenuToggleRenderer: React.FC<RenderComponentProps> = ({ data }) => {
 
   return (
     <button
-      className={`flex items-center justify-center w-full h-full transition-colors duration-300 
+      className={`obs flex items-center justify-center w-full h-full transition-colors duration-300 
                  ${borderThickness > 0 ? `border` : ""}`}
       style={{
         backgroundColor: isHovered ? hoverBackgroundColor : backgroundColor,
