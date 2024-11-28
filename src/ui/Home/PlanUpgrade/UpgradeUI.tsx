@@ -38,12 +38,12 @@ const featuresList: Array<{ name: string; key: keyof PlanFeatures }> = [
   { name: "Không giới hạn băng thông", key: "unlimitedBandwidth" },
   { name: "Lưu trữ", key: "storage" },
   { name: "Giới hạn thành phần mỗi trang", key: "componentLimit" },
+  { name: "Số trang", key: "pages" },
   { name: "Số lượng website", key: "maxWebsites" },
   { name: "Xuất PDF/PNG", key: "exportMedia" },
   { name: "Component cơ bản", key: "basicComponents" },
   { name: "Component nâng cao", key: "advancedComponents" },
   { name: "Tái sử dụng component", key: "componentReuse" },
-  { name: "Số trang", key: "pages" },
   { name: "Công cụ hỗ trợ SEO", key: "seoTools" },
   { name: "Không quảng cáo", key: "noAds" },
 ];

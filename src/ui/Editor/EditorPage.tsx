@@ -6,7 +6,6 @@ import FixedIconSidebar from "./SidebarLeft/FixedIconSidebar";
 import Collapsed from "./Collapsed";
 import PageList from "./SidebarLeft/PageList";
 import ListComponent from "./SidebarLeft/ListComponent";
-import LayoutEditor from "./Layout/LayoutEditor";
 import { ComponentType } from "@/types/layout";
 import { useRouter } from "next/navigation";
 import { saveComponentsAction } from "@/actions/pageActions";
@@ -30,6 +29,13 @@ import useComponentsStore from "@/stores/useComponentsStore";
 import { encryptData } from "@/utils/rsaClientUtils";
 import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
+import dynamic from "next/dynamic";
+import LayoutEditorSkeleton from "@/ui/Editor/Layout/LayoutEditorSkeleton";
+
+const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
+  loading: () => <LayoutEditorSkeleton />,
+  ssr: false,
+});
 
 function EditorPage() {
   const gridRef = useRef<HTMLDivElement>(null);
