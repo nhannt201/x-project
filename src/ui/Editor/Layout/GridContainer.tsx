@@ -2,7 +2,7 @@
 
 import RGL, { WidthProvider, Layout } from "react-grid-layout";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
-import React, { useState } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import _forEach from "lodash/forEach";
 import _round from "lodash/round";
 import "@/styles/editor/gridLayout.css";
@@ -10,11 +10,12 @@ import "@/styles/editor/customResize.css";
 import { usePageStore } from "@/stores/usePageStore";
 import { useActiveViewStore } from "@/stores/useActiveViewStore";
 import { useZoomStore } from "@/stores/useZoomStore";
+import throttle from "lodash/throttle";
 
 const GridLayout = WidthProvider(RGL);
 
 // Đặt biến khoảng cách bên ngoài
-const DISTANCE_THRESHOLD = 100;
+const DISTANCE_THRESHOLD = 150; // Giảm giá trị từ 800px xuống 150px
 
 interface GridContainerProps {
   isPreview: boolean;
@@ -97,266 +98,266 @@ function GridContainer({
   const activeView = useActiveViewStore((state) => state.activeView);
   const currentMargins = margins[activeView];
 
-  const handleDragOrResize = (
-    layout: Layout[],
-    oldItem: Layout,
-    newItem: Layout,
-  ) => {
-    const {
-      x: currentX,
-      y: currentY,
-      w: currentWidth,
-      h: currentHeight,
-    } = newItem;
+  // Sử dụng useCallback và throttle để tối ưu hóa hàm xử lý kéo/thay đổi kích thước
+  const handleDragOrResize = useCallback(
+    throttle((layout: Layout[], oldItem: Layout, newItem: Layout) => {
+      const {
+        x: currentX,
+        y: currentY,
+        w: currentWidth,
+        h: currentHeight,
+      } = newItem;
 
-    const newHighlightLine = { ...defaultHighlight };
-    const newDistanceLines: DistanceLine[] = [];
+      const newHighlightLine = { ...defaultHighlight };
+      const newDistanceLines: DistanceLine[] = [];
 
-    _forEach(layout, (item) => {
-      if (item.i !== newItem.i) {
-        const {
-          x: targetX,
-          y: targetY,
-          w: targetWidth,
-          h: targetHeight,
-        } = item;
+      _forEach(layout, (item) => {
+        if (item.i !== newItem.i) {
+          const {
+            x: targetX,
+            y: targetY,
+            w: targetWidth,
+            h: targetHeight,
+          } = item;
 
-        // Tính toán vị trí pixel
-        const itemLeft = (currentX * layoutWidthComputed) / DEFAULT_COLS;
-        const itemRight =
-          ((currentX + currentWidth) * layoutWidthComputed) / DEFAULT_COLS;
-        const itemTop = currentY * DEFAULT_ROWS_HEIGHT;
-        const itemBottom = (currentY + currentHeight) * DEFAULT_ROWS_HEIGHT;
+          // Tính toán vị trí pixel
+          const itemLeft = (currentX * layoutWidthComputed) / DEFAULT_COLS;
+          const itemRight =
+            ((currentX + currentWidth) * layoutWidthComputed) / DEFAULT_COLS;
+          const itemTop = currentY * DEFAULT_ROWS_HEIGHT;
+          const itemBottom = (currentY + currentHeight) * DEFAULT_ROWS_HEIGHT;
 
-        const targetLeft = (targetX * layoutWidthComputed) / DEFAULT_COLS;
-        const targetRight =
-          ((targetX + targetWidth) * layoutWidthComputed) / DEFAULT_COLS;
-        const targetTop = targetY * DEFAULT_ROWS_HEIGHT;
-        const targetBottom = (targetY + targetHeight) * DEFAULT_ROWS_HEIGHT;
+          const targetLeft = (targetX * layoutWidthComputed) / DEFAULT_COLS;
+          const targetRight =
+            ((targetX + targetWidth) * layoutWidthComputed) / DEFAULT_COLS;
+          const targetTop = targetY * DEFAULT_ROWS_HEIGHT;
+          const targetBottom = (targetY + targetHeight) * DEFAULT_ROWS_HEIGHT;
 
-        // ** Căn lề và hiển thị đường highlight như trước đây **
+          // ** Căn lề và hiển thị đường highlight như trước đây **
 
-        // ** Căn lề trên **
-        if (_round(Math.abs(currentY - targetY), 2) < 0.5) {
-          newHighlightLine.y = targetY;
+          // ** Căn lề trên **
+          if (_round(Math.abs(currentY - targetY), 2) < 0.5) {
+            newHighlightLine.y = targetY;
+          }
+
+          // ** Căn lề dưới **
+          if (
+            _round(
+              Math.abs(currentY + currentHeight - (targetY + targetHeight)),
+              2,
+            ) < 0.5
+          ) {
+            newHighlightLine.bottom = targetY + targetHeight;
+          }
+
+          // ** Căn lề trái **
+          if (_round(Math.abs(currentX - targetX), 2) < 0.5) {
+            newHighlightLine.x = targetX;
+          }
+
+          // ** Căn lề phải **
+          if (
+            _round(
+              Math.abs(currentX + currentWidth - (targetX + targetWidth)),
+              2,
+            ) < 0.5
+          ) {
+            newHighlightLine.right = targetX + targetWidth;
+          }
+
+          // ** Căn giữa theo chiều dọc (X center) **
+          const currentMidX = currentX + currentWidth / 2;
+          const targetMidX = targetX + targetWidth / 2;
+          if (_round(Math.abs(currentMidX - targetMidX), 2) < 0.5) {
+            newHighlightLine.midX = targetMidX;
+          }
+
+          // ** Căn giữa theo chiều ngang (Y center) **
+          const currentMidY = currentY + currentHeight / 2;
+          const targetMidY = targetY + targetHeight / 2;
+          if (_round(Math.abs(currentMidY - targetMidY), 2) < 0.5) {
+            newHighlightLine.midY = targetMidY;
+          }
+
+          // ** Tính toán khoảng cách và hiển thị khi gần nhau (dưới DISTANCE_THRESHOLD) **
+
+          const verticalOverlap = Math.max(
+            0,
+            Math.min(itemBottom, targetBottom) - Math.max(itemTop, targetTop),
+          );
+          const horizontalOverlap = Math.max(
+            0,
+            Math.min(itemRight, targetRight) - Math.max(itemLeft, targetLeft),
+          );
+
+          // Kiểm tra khoảng cách ngang khi có trùng lặp dọc
+          if (verticalOverlap > 0) {
+            // Nếu item bên trái target
+            if (itemRight <= targetLeft) {
+              const distance = targetLeft - itemRight;
+              if (distance <= DISTANCE_THRESHOLD) {
+                newDistanceLines.push({
+                  type: "horizontal",
+                  distance: distance,
+                  startX: itemRight,
+                  endX: targetLeft,
+                  y: Math.max(itemTop, targetTop) + verticalOverlap / 2,
+                });
+              }
+            }
+            // Nếu target bên trái item
+            else if (targetRight <= itemLeft) {
+              const distance = itemLeft - targetRight;
+              if (distance <= DISTANCE_THRESHOLD) {
+                newDistanceLines.push({
+                  type: "horizontal",
+                  distance: distance,
+                  startX: targetRight,
+                  endX: itemLeft,
+                  y: Math.max(itemTop, targetTop) + verticalOverlap / 2,
+                });
+              }
+            }
+          }
+
+          // Kiểm tra khoảng cách dọc khi có trùng lặp ngang
+          if (horizontalOverlap > 0) {
+            // Nếu item ở trên target
+            if (itemBottom <= targetTop) {
+              const distance = targetTop - itemBottom;
+              if (distance <= DISTANCE_THRESHOLD) {
+                newDistanceLines.push({
+                  type: "vertical",
+                  distance: distance,
+                  startY: itemBottom,
+                  endY: targetTop,
+                  x: Math.max(itemLeft, targetLeft) + horizontalOverlap / 2,
+                });
+              }
+            }
+            // Nếu target ở trên item
+            else if (targetBottom <= itemTop) {
+              const distance = itemTop - targetBottom;
+              if (distance <= DISTANCE_THRESHOLD) {
+                newDistanceLines.push({
+                  type: "vertical",
+                  distance: distance,
+                  startY: targetBottom,
+                  endY: itemTop,
+                  x: Math.max(itemLeft, targetLeft) + horizontalOverlap / 2,
+                });
+              }
+            }
+          }
+
+          // ** Thêm trường hợp khi các item trên cùng một hàng hoặc cột và có kích thước đều nhau **
+
+          // Kiểm tra nếu các item trên cùng một hàng và có chiều cao bằng nhau
+          if (
+            _round(itemTop, 2) === _round(targetTop, 2) &&
+            _round(itemBottom - itemTop, 2) ===
+              _round(targetBottom - targetTop, 2)
+          ) {
+            // Nếu item bên trái target
+            if (itemRight <= targetLeft) {
+              const distance = targetLeft - itemRight;
+              if (distance <= DISTANCE_THRESHOLD) {
+                newDistanceLines.push({
+                  type: "horizontal",
+                  distance: distance,
+                  startX: itemRight,
+                  endX: targetLeft,
+                  y: itemTop + (itemBottom - itemTop) / 2,
+                });
+              }
+            }
+            // Nếu target bên trái item
+            else if (targetRight <= itemLeft) {
+              const distance = itemLeft - targetRight;
+              if (distance <= DISTANCE_THRESHOLD) {
+                newDistanceLines.push({
+                  type: "horizontal",
+                  distance: distance,
+                  startX: targetRight,
+                  endX: itemLeft,
+                  y: itemTop + (itemBottom - itemTop) / 2,
+                });
+              }
+            }
+          }
+
+          // Kiểm tra nếu các item trên cùng một cột và có chiều rộng bằng nhau
+          if (
+            _round(itemLeft, 2) === _round(targetLeft, 2) &&
+            _round(itemRight - itemLeft, 2) ===
+              _round(targetRight - targetLeft, 2)
+          ) {
+            // Nếu item ở trên target
+            if (itemBottom <= targetTop) {
+              const distance = targetTop - itemBottom;
+              if (distance <= DISTANCE_THRESHOLD) {
+                newDistanceLines.push({
+                  type: "vertical",
+                  distance: distance,
+                  startY: itemBottom,
+                  endY: targetTop,
+                  x: itemLeft + (itemRight - itemLeft) / 2,
+                });
+              }
+            }
+            // Nếu target ở trên item
+            else if (targetBottom <= itemTop) {
+              const distance = itemTop - targetBottom;
+              if (distance <= DISTANCE_THRESHOLD) {
+                newDistanceLines.push({
+                  type: "vertical",
+                  distance: distance,
+                  startY: targetBottom,
+                  endY: itemTop,
+                  x: itemLeft + (itemRight - itemLeft) / 2,
+                });
+              }
+            }
+          }
         }
+      });
 
-        // ** Căn lề dưới **
+      // Kiểm tra căn lề với margins nếu margins được bật và không ở chế độ xem trước
+      if (showMargins && !isPreview) {
+        // Căn lề với margin trái
+        if (_round(Math.abs(currentX - 0), 2) < 0.5) {
+          newHighlightLine.x = 0;
+        }
+        // Căn lề với margin phải
+        if (_round(Math.abs(currentX + currentWidth - DEFAULT_COLS), 2) < 0.5) {
+          newHighlightLine.right = DEFAULT_COLS;
+        }
+        // Căn lề với margin trên
+        if (_round(Math.abs(currentY - 0), 2) < 0.5) {
+          newHighlightLine.y = 0;
+        }
+        // Căn lề với margin dưới
         if (
-          _round(
-            Math.abs(currentY + currentHeight - (targetY + targetHeight)),
-            2,
-          ) < 0.5
+          _round(Math.abs(currentY + currentHeight - DEFAULT_ROWS_HEIGHT), 2) <
+          0.5
         ) {
-          newHighlightLine.bottom = targetY + targetHeight;
-        }
-
-        // ** Căn lề trái **
-        if (_round(Math.abs(currentX - targetX), 2) < 0.5) {
-          newHighlightLine.x = targetX;
-        }
-
-        // ** Căn lề phải **
-        if (
-          _round(
-            Math.abs(currentX + currentWidth - (targetX + targetWidth)),
-            2,
-          ) < 0.5
-        ) {
-          newHighlightLine.right = targetX + targetWidth;
-        }
-
-        // ** Căn giữa theo chiều dọc (X center) **
-        const currentMidX = currentX + currentWidth / 2;
-        const targetMidX = targetX + targetWidth / 2;
-        if (_round(Math.abs(currentMidX - targetMidX), 2) < 0.5) {
-          newHighlightLine.midX = targetMidX;
-        }
-
-        // ** Căn giữa theo chiều ngang (Y center) **
-        const currentMidY = currentY + currentHeight / 2;
-        const targetMidY = targetY + targetHeight / 2;
-        if (_round(Math.abs(currentMidY - targetMidY), 2) < 0.5) {
-          newHighlightLine.midY = targetMidY;
-        }
-
-        // ** Tính toán khoảng cách và hiển thị khi gần nhau (dưới DISTANCE_THRESHOLD) **
-
-        const verticalOverlap = Math.max(
-          0,
-          Math.min(itemBottom, targetBottom) - Math.max(itemTop, targetTop),
-        );
-        const horizontalOverlap = Math.max(
-          0,
-          Math.min(itemRight, targetRight) - Math.max(itemLeft, targetLeft),
-        );
-
-        // Kiểm tra khoảng cách ngang khi có trùng lặp dọc
-        if (verticalOverlap > 0) {
-          // Nếu item bên trái target
-          if (itemRight <= targetLeft) {
-            const distance = targetLeft - itemRight;
-            if (distance <= DISTANCE_THRESHOLD) {
-              newDistanceLines.push({
-                type: "horizontal",
-                distance: distance,
-                startX: itemRight,
-                endX: targetLeft,
-                y: Math.max(itemTop, targetTop) + verticalOverlap / 2,
-              });
-            }
-          }
-          // Nếu target bên trái item
-          else if (targetRight <= itemLeft) {
-            const distance = itemLeft - targetRight;
-            if (distance <= DISTANCE_THRESHOLD) {
-              newDistanceLines.push({
-                type: "horizontal",
-                distance: distance,
-                startX: targetRight,
-                endX: itemLeft,
-                y: Math.max(itemTop, targetTop) + verticalOverlap / 2,
-              });
-            }
-          }
-        }
-
-        // Kiểm tra khoảng cách dọc khi có trùng lặp ngang
-        if (horizontalOverlap > 0) {
-          // Nếu item ở trên target
-          if (itemBottom <= targetTop) {
-            const distance = targetTop - itemBottom;
-            if (distance <= DISTANCE_THRESHOLD) {
-              newDistanceLines.push({
-                type: "vertical",
-                distance: distance,
-                startY: itemBottom,
-                endY: targetTop,
-                x: Math.max(itemLeft, targetLeft) + horizontalOverlap / 2,
-              });
-            }
-          }
-          // Nếu target ở trên item
-          else if (targetBottom <= itemTop) {
-            const distance = itemTop - targetBottom;
-            if (distance <= DISTANCE_THRESHOLD) {
-              newDistanceLines.push({
-                type: "vertical",
-                distance: distance,
-                startY: targetBottom,
-                endY: itemTop,
-                x: Math.max(itemLeft, targetLeft) + horizontalOverlap / 2,
-              });
-            }
-          }
-        }
-
-        // ** Thêm trường hợp khi các item trên cùng một hàng hoặc cột và có kích thước đều nhau **
-
-        // Kiểm tra nếu các item trên cùng một hàng và có chiều cao bằng nhau
-        if (
-          _round(itemTop, 2) === _round(targetTop, 2) &&
-          _round(itemBottom - itemTop, 2) ===
-            _round(targetBottom - targetTop, 2)
-        ) {
-          // Nếu item bên trái target
-          if (itemRight <= targetLeft) {
-            const distance = targetLeft - itemRight;
-            if (distance <= DISTANCE_THRESHOLD) {
-              newDistanceLines.push({
-                type: "horizontal",
-                distance: distance,
-                startX: itemRight,
-                endX: targetLeft,
-                y: itemTop + (itemBottom - itemTop) / 2,
-              });
-            }
-          }
-          // Nếu target bên trái item
-          else if (targetRight <= itemLeft) {
-            const distance = itemLeft - targetRight;
-            if (distance <= DISTANCE_THRESHOLD) {
-              newDistanceLines.push({
-                type: "horizontal",
-                distance: distance,
-                startX: targetRight,
-                endX: itemLeft,
-                y: itemTop + (itemBottom - itemTop) / 2,
-              });
-            }
-          }
-        }
-
-        // Kiểm tra nếu các item trên cùng một cột và có chiều rộng bằng nhau
-        if (
-          _round(itemLeft, 2) === _round(targetLeft, 2) &&
-          _round(itemRight - itemLeft, 2) ===
-            _round(targetRight - targetLeft, 2)
-        ) {
-          // Nếu item ở trên target
-          if (itemBottom <= targetTop) {
-            const distance = targetTop - itemBottom;
-            if (distance <= DISTANCE_THRESHOLD) {
-              newDistanceLines.push({
-                type: "vertical",
-                distance: distance,
-                startY: itemBottom,
-                endY: targetTop,
-                x: itemLeft + (itemRight - itemLeft) / 2,
-              });
-            }
-          }
-          // Nếu target ở trên item
-          else if (targetBottom <= itemTop) {
-            const distance = itemTop - targetBottom;
-            if (distance <= DISTANCE_THRESHOLD) {
-              newDistanceLines.push({
-                type: "vertical",
-                distance: distance,
-                startY: targetBottom,
-                endY: itemTop,
-                x: itemLeft + (itemRight - itemLeft) / 2,
-              });
-            }
-          }
+          newHighlightLine.bottom = DEFAULT_ROWS_HEIGHT;
         }
       }
-    });
 
-    // Kiểm tra căn lề với margins nếu margins được bật và không ở chế độ xem trước
-    if (showMargins && !isPreview) {
-      // Căn lề với margin trái
-      if (_round(Math.abs(currentX - 0), 2) < 0.5) {
-        newHighlightLine.x = 0;
-      }
-      // Căn lề với margin phải
-      if (_round(Math.abs(currentX + currentWidth - DEFAULT_COLS), 2) < 0.5) {
-        newHighlightLine.right = DEFAULT_COLS;
-      }
-      // Căn lề với margin trên
-      if (_round(Math.abs(currentY - 0), 2) < 0.5) {
-        newHighlightLine.y = 0;
-      }
-      // Căn lề với margin dưới
-      if (
-        _round(Math.abs(currentY + currentHeight - DEFAULT_ROWS_HEIGHT), 2) <
-        0.5
-      ) {
-        newHighlightLine.bottom = DEFAULT_ROWS_HEIGHT;
-      }
-    }
+      setHighlightLine(newHighlightLine);
+      setDistanceLines(newDistanceLines);
+    }, 100), // Giới hạn gọi hàm tối đa mỗi 100ms
+    [layoutWidthComputed, showMargins, isPreview],
+  );
 
-    setHighlightLine(newHighlightLine);
-    setDistanceLines(newDistanceLines);
-  };
-
-  const handleDragStopOrResizeStop = () => {
+  const handleDragStopOrResizeStop = useCallback(() => {
     setHighlightLine(defaultHighlight);
     setDistanceLines([]);
-  };
+  }, []);
 
   // Hàm để render các đường highlight
-  const renderHighlightLines = () => {
+  const renderHighlightLines = useMemo(() => {
     const lines = [];
 
     if (highlightLine.x !== -1) {
@@ -467,10 +468,10 @@ function GridContainer({
     }
 
     return lines;
-  };
+  }, [highlightLine, layoutWidthComputed]);
 
   // Hàm để render các đường và nhãn khoảng cách
-  const renderDistanceLines = () => {
+  const renderDistanceLines = useMemo(() => {
     return distanceLines.map((line, index) => {
       if (line.type === "horizontal") {
         return (
@@ -548,7 +549,7 @@ function GridContainer({
         return null;
       }
     });
-  };
+  }, [distanceLines]);
 
   return (
     <div
@@ -672,10 +673,10 @@ function GridContainer({
         </GridLayout>
 
         {/* Render các đường highlight sau GridLayout để đảm bảo chúng nằm trên cùng */}
-        {renderHighlightLines()}
+        {renderHighlightLines}
 
         {/* Render các đường và nhãn khoảng cách */}
-        {renderDistanceLines()}
+        {renderDistanceLines}
       </div>
     </div>
   );
