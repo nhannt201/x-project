@@ -401,7 +401,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleCloseContextMenu();
   };
   const handlePaste = () => {
-    if (Object.keys(compState).length >= features.componentLimit) {
+    // Tính toán tổng số thành phần hiện tại trên trang
+    const totalItems = Object.keys(compState).length;
+
+    if (totalItems >= features.componentLimit) {
       setMessage({
         shown: true,
         message: `Bạn đã đạt giới hạn ${features.componentLimit} thành phần trên trang này. Vui lòng nâng cấp lên gói cao hơn để tiếp tục sử dụng!`,
@@ -411,7 +414,24 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       return;
     }
 
+    // Kiểm tra nếu có nhiều thành phần đã được sao chép để dán
     if (copiedMultiComponent && copiedMultiComponent.length > 0) {
+      const pastedItems = Object.keys(
+        extractCompState(copiedMultiComponent),
+      ).length;
+      const remainingCapacity = features.componentLimit - totalItems;
+
+      // Nếu số thành phần cần dán vượt quá giới hạn
+      if (pastedItems > remainingCapacity) {
+        setMessage({
+          shown: true,
+          message: `Bạn chỉ có thể dán thêm tối đa ${remainingCapacity} thành phần trên trang này.`,
+          severity: "warning",
+          duration: 5000,
+        });
+        return;
+      }
+
       const offsetIncrement = 5; // Khoảng cách mỗi lần dán
       const totalOffset = offsetIncrement * (pasteCount + 1);
 
