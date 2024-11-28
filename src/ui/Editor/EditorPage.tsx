@@ -34,7 +34,7 @@ import LayoutEditorSkeleton from "@/ui/Editor/Layout/LayoutEditorSkeleton";
 
 const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
   loading: () => <LayoutEditorSkeleton />,
-  ssr: true,
+  ssr: false,
 });
 
 function EditorPage() {

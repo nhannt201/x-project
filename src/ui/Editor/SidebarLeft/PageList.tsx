@@ -196,10 +196,7 @@ function PageList() {
     setOpenNewPageDialog(true);
   };
 
-  // Confirm creating a new page or duplicating a page
   const handleConfirmNewPage = async () => {
-    if (pageToDuplicate === null) return;
-
     if (newPageName.trim() === "") {
       setMessage({
         shown: true,

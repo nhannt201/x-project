@@ -396,7 +396,7 @@ export default function LayoutToolbar({
             <div className="w-full h-px bg-gray-700 my-2"></div>
 
             <TooltipButton
-              title={showMargins ? "Hiển thị căn lề trang" : "Ẩn căn lề trang"}
+              title={!showMargins ? "Hiển thị căn lề trang" : "Ẩn căn lề trang"}
               onClick={() => {
                 setShowMargins(!showMargins);
                 sendGTMEvent({
@@ -406,10 +406,10 @@ export default function LayoutToolbar({
               }}
               className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
               aria-label={
-                showMargins ? "Hiển thị căn lề trang" : "Ẩn căn lề trang"
+                !showMargins ? "Hiển thị căn lề trang" : "Ẩn căn lề trang"
               }
             >
-              {showMargins ? <FaEye size={16} /> : <FaEyeSlash size={16} />}
+              {!showMargins ? <FaEye size={16} /> : <FaEyeSlash size={16} />}
             </TooltipButton>
 
             <TooltipButton

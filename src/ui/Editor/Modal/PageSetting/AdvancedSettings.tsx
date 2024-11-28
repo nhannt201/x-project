@@ -165,7 +165,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
               htmlFor="layoutHeightDesktop"
               className="block text-gray-600"
             >
-              Desktop:
+              Máy tính để bàn:
             </label>
             <input
               type="number"
@@ -183,7 +183,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
           {/* Tablet */}
           <div className="space-y-2">
             <label htmlFor="layoutHeightTablet" className="block text-gray-600">
-              Tablet:
+              Máy tính bảng:
             </label>
             <input
               type="number"
@@ -201,7 +201,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
           {/* Mobile */}
           <div className="space-y-2">
             <label htmlFor="layoutHeightMobile" className="block text-gray-600">
-              Mobile:
+              Điện thoại di động:
             </label>
             <input
               type="number"
@@ -220,12 +220,16 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
         {/* Thêm phần cài đặt Margins */}
         <div className="space-y-4">
           <span className="block text-gray-700 font-medium">
-            Cài Đặt Margins Theo Thiết Bị (px):
+            Cài Đặt Căn Lề Trang Theo Thiết Bị (px):
+          </span>
+
+          <span className=" text-gray-500 text-sm">
+            Tính năng này chỉ để đo lường khi bản chỉnh sửa trang.
           </span>
 
           {/* Desktop Margins */}
           <div className="space-y-2">
-            <h4 className="text-gray-600 font-semibold">Desktop:</h4>
+            <h4 className="text-gray-600 font-semibold">Máy tính để bàn:</h4>
             <div className="grid grid-cols-2 gap-4">
               {/* Trên */}
               <div>
@@ -302,7 +306,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
 
           {/* Tablet Margins */}
           <div className="space-y-2">
-            <h4 className="text-gray-600 font-semibold">Tablet:</h4>
+            <h4 className="text-gray-600 font-semibold">Máy tính bảng:</h4>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label
@@ -377,7 +381,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
 
           {/* Mobile Margins */}
           <div className="space-y-2">
-            <h4 className="text-gray-600 font-semibold">Mobile:</h4>
+            <h4 className="text-gray-600 font-semibold">Điện thoại di động:</h4>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label

@@ -14,8 +14,6 @@ export default function useUndoRedo(
 
   useEffect(() => {
     setPresent(initialComponents);
-    setFuture([]);
-    setPast([]);
   }, [initialComponents]);
 
   const setEdited = usePageStore((state) => state.setEdited);
