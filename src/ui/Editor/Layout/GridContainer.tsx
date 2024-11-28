@@ -13,6 +13,9 @@ import { useZoomStore } from "@/stores/useZoomStore";
 
 const GridLayout = WidthProvider(RGL);
 
+// Đặt biến khoảng cách bên ngoài
+const DISTANCE_THRESHOLD = 50;
+
 interface GridContainerProps {
   isPreview: boolean;
   handleBgContext: (e: React.MouseEvent) => void;
@@ -30,6 +33,23 @@ interface GridContainerProps {
   onDragStop: (layout: Layout[]) => void;
   children: React.ReactNode;
 }
+
+// Định nghĩa kiểu dữ liệu cho distanceLines
+type DistanceLine =
+  | {
+      type: "horizontal";
+      distance: number;
+      startX: number;
+      endX: number;
+      y: number;
+    }
+  | {
+      type: "vertical";
+      distance: number;
+      startY: number;
+      endY: number;
+      x: number;
+    };
 
 function GridContainer({
   isPreview,
@@ -65,6 +85,8 @@ function GridContainer({
     bottom: number;
   }>(defaultHighlight);
 
+  const [distanceLines, setDistanceLines] = useState<DistanceLine[]>([]);
+
   const zoom = useZoomStore((state) => state.zoom);
   const {
     margins,
@@ -87,23 +109,8 @@ function GridContainer({
       h: currentHeight,
     } = newItem;
 
-    // Khởi tạo các giá trị mặc định là null
-    const topLine = -1;
-    const bottomLine = -1;
-    const leftLine = -1;
-    const rightLine = -1;
-    const middleLineX = -1;
-    const middleLineY = -1;
-
-    // Tạo một đối tượng để lưu trữ các giá trị cần update
-    const newHighlightLine = {
-      x: leftLine,
-      y: topLine,
-      midX: middleLineX,
-      midY: middleLineY,
-      right: rightLine,
-      bottom: bottomLine,
-    };
+    const newHighlightLine = { ...defaultHighlight };
+    const newDistanceLines: DistanceLine[] = [];
 
     _forEach(layout, (item) => {
       if (item.i !== newItem.i) {
@@ -113,6 +120,21 @@ function GridContainer({
           w: targetWidth,
           h: targetHeight,
         } = item;
+
+        // Tính toán vị trí pixel
+        const itemLeft = (currentX * layoutWidthComputed) / DEFAULT_COLS;
+        const itemRight =
+          ((currentX + currentWidth) * layoutWidthComputed) / DEFAULT_COLS;
+        const itemTop = currentY * DEFAULT_ROWS_HEIGHT;
+        const itemBottom = (currentY + currentHeight) * DEFAULT_ROWS_HEIGHT;
+
+        const targetLeft = (targetX * layoutWidthComputed) / DEFAULT_COLS;
+        const targetRight =
+          ((targetX + targetWidth) * layoutWidthComputed) / DEFAULT_COLS;
+        const targetTop = targetY * DEFAULT_ROWS_HEIGHT;
+        const targetBottom = (targetY + targetHeight) * DEFAULT_ROWS_HEIGHT;
+
+        // ** Căn lề và hiển thị đường highlight như trước đây **
 
         // ** Căn lề trên **
         if (_round(Math.abs(currentY - targetY), 2) < 0.5) {
@@ -157,6 +179,147 @@ function GridContainer({
         if (_round(Math.abs(currentMidY - targetMidY), 2) < 0.5) {
           newHighlightLine.midY = targetMidY;
         }
+
+        // ** Tính toán khoảng cách và hiển thị khi gần nhau (dưới DISTANCE_THRESHOLD) **
+
+        const verticalOverlap = Math.max(
+          0,
+          Math.min(itemBottom, targetBottom) - Math.max(itemTop, targetTop),
+        );
+        const horizontalOverlap = Math.max(
+          0,
+          Math.min(itemRight, targetRight) - Math.max(itemLeft, targetLeft),
+        );
+
+        // Kiểm tra khoảng cách ngang khi có trùng lặp dọc
+        if (verticalOverlap > 0) {
+          // Nếu item bên trái target
+          if (itemRight <= targetLeft) {
+            const distance = targetLeft - itemRight;
+            if (distance <= DISTANCE_THRESHOLD) {
+              newDistanceLines.push({
+                type: "horizontal",
+                distance: distance,
+                startX: itemRight,
+                endX: targetLeft,
+                y: Math.max(itemTop, targetTop) + verticalOverlap / 2,
+              });
+            }
+          }
+          // Nếu target bên trái item
+          else if (targetRight <= itemLeft) {
+            const distance = itemLeft - targetRight;
+            if (distance <= DISTANCE_THRESHOLD) {
+              newDistanceLines.push({
+                type: "horizontal",
+                distance: distance,
+                startX: targetRight,
+                endX: itemLeft,
+                y: Math.max(itemTop, targetTop) + verticalOverlap / 2,
+              });
+            }
+          }
+        }
+
+        // Kiểm tra khoảng cách dọc khi có trùng lặp ngang
+        if (horizontalOverlap > 0) {
+          // Nếu item ở trên target
+          if (itemBottom <= targetTop) {
+            const distance = targetTop - itemBottom;
+            if (distance <= DISTANCE_THRESHOLD) {
+              newDistanceLines.push({
+                type: "vertical",
+                distance: distance,
+                startY: itemBottom,
+                endY: targetTop,
+                x: Math.max(itemLeft, targetLeft) + horizontalOverlap / 2,
+              });
+            }
+          }
+          // Nếu target ở trên item
+          else if (targetBottom <= itemTop) {
+            const distance = itemTop - targetBottom;
+            if (distance <= DISTANCE_THRESHOLD) {
+              newDistanceLines.push({
+                type: "vertical",
+                distance: distance,
+                startY: targetBottom,
+                endY: itemTop,
+                x: Math.max(itemLeft, targetLeft) + horizontalOverlap / 2,
+              });
+            }
+          }
+        }
+
+        // ** Thêm trường hợp khi các item trên cùng một hàng hoặc cột và có kích thước đều nhau **
+
+        // Kiểm tra nếu các item trên cùng một hàng và có chiều cao bằng nhau
+        if (
+          _round(itemTop, 2) === _round(targetTop, 2) &&
+          _round(itemBottom - itemTop, 2) ===
+            _round(targetBottom - targetTop, 2)
+        ) {
+          // Nếu item bên trái target
+          if (itemRight <= targetLeft) {
+            const distance = targetLeft - itemRight;
+            if (distance <= DISTANCE_THRESHOLD) {
+              newDistanceLines.push({
+                type: "horizontal",
+                distance: distance,
+                startX: itemRight,
+                endX: targetLeft,
+                y: itemTop + (itemBottom - itemTop) / 2,
+              });
+            }
+          }
+          // Nếu target bên trái item
+          else if (targetRight <= itemLeft) {
+            const distance = itemLeft - targetRight;
+            if (distance <= DISTANCE_THRESHOLD) {
+              newDistanceLines.push({
+                type: "horizontal",
+                distance: distance,
+                startX: targetRight,
+                endX: itemLeft,
+                y: itemTop + (itemBottom - itemTop) / 2,
+              });
+            }
+          }
+        }
+
+        // Kiểm tra nếu các item trên cùng một cột và có chiều rộng bằng nhau
+        if (
+          _round(itemLeft, 2) === _round(targetLeft, 2) &&
+          _round(itemRight - itemLeft, 2) ===
+            _round(targetRight - targetLeft, 2)
+        ) {
+          // Nếu item ở trên target
+          if (itemBottom <= targetTop) {
+            const distance = targetTop - itemBottom;
+            if (distance <= DISTANCE_THRESHOLD) {
+              newDistanceLines.push({
+                type: "vertical",
+                distance: distance,
+                startY: itemBottom,
+                endY: targetTop,
+                x: itemLeft + (itemRight - itemLeft) / 2,
+              });
+            }
+          }
+          // Nếu target ở trên item
+          else if (targetBottom <= itemTop) {
+            const distance = itemTop - targetBottom;
+            if (distance <= DISTANCE_THRESHOLD) {
+              newDistanceLines.push({
+                type: "vertical",
+                distance: distance,
+                startY: targetBottom,
+                endY: itemTop,
+                x: itemLeft + (itemRight - itemLeft) / 2,
+              });
+            }
+          }
+        }
       }
     });
 
@@ -184,10 +347,12 @@ function GridContainer({
     }
 
     setHighlightLine(newHighlightLine);
+    setDistanceLines(newDistanceLines);
   };
 
   const handleDragStopOrResizeStop = () => {
     setHighlightLine(defaultHighlight);
+    setDistanceLines([]);
   };
 
   // Hàm để render các đường highlight
@@ -217,7 +382,9 @@ function GridContainer({
           key="highlight-right"
           style={{
             position: "absolute",
-            left: `${(highlightLine.right * layoutWidthComputed) / DEFAULT_COLS}px`,
+            left: `${
+              (highlightLine.right * layoutWidthComputed) / DEFAULT_COLS
+            }px`,
             top: 0,
             width: "2px",
             height: "100%",
@@ -268,7 +435,9 @@ function GridContainer({
           key="highlight-midX"
           style={{
             position: "absolute",
-            left: `${(highlightLine.midX * layoutWidthComputed) / DEFAULT_COLS}px`,
+            left: `${
+              (highlightLine.midX * layoutWidthComputed) / DEFAULT_COLS
+            }px`,
             top: 0,
             width: "2px",
             height: "100%",
@@ -298,6 +467,87 @@ function GridContainer({
     }
 
     return lines;
+  };
+
+  // Hàm để render các đường và nhãn khoảng cách
+  const renderDistanceLines = () => {
+    return distanceLines.map((line, index) => {
+      if (line.type === "horizontal") {
+        return (
+          <div key={`distance-${index}`}>
+            {/* Đường kẻ */}
+            <div
+              style={{
+                position: "absolute",
+                top: `${line.y}px`,
+                left: `${line.startX}px`,
+                width: `${line.endX - line.startX}px`,
+                height: "1px",
+                backgroundColor: "rgb(59 130 246)", // Màu xanh dương
+                pointerEvents: "none",
+                zIndex: 10,
+              }}
+            />
+            {/* Nhãn khoảng cách */}
+            <div
+              style={{
+                position: "absolute",
+                top: `${line.y - 20}px`,
+                left: `${(line.startX + line.endX) / 2}px`,
+                transform: "translateX(-50%)",
+                backgroundColor: "white",
+                padding: "2px 4px",
+                fontSize: "10px",
+                pointerEvents: "none",
+                zIndex: 10,
+                border: "1px solid rgb(59 130 246)",
+                borderRadius: "4px",
+              }}
+            >
+              {Math.round(line.distance)}px
+            </div>
+          </div>
+        );
+      } else if (line.type === "vertical") {
+        return (
+          <div key={`distance-${index}`}>
+            {/* Đường kẻ */}
+            <div
+              style={{
+                position: "absolute",
+                left: `${line.x}px`,
+                top: `${line.startY}px`,
+                width: "1px",
+                height: `${line.endY - line.startY}px`,
+                backgroundColor: "rgb(59 130 246)", // Màu xanh dương
+                pointerEvents: "none",
+                zIndex: 10,
+              }}
+            />
+            {/* Nhãn khoảng cách */}
+            <div
+              style={{
+                position: "absolute",
+                left: `${line.x + 5}px`,
+                top: `${(line.startY + line.endY) / 2}px`,
+                transform: "translateY(-50%)",
+                backgroundColor: "white",
+                padding: "2px 4px",
+                fontSize: "10px",
+                pointerEvents: "none",
+                zIndex: 10,
+                border: "1px solid rgb(59 130 246)",
+                borderRadius: "4px",
+              }}
+            >
+              {Math.round(line.distance)}px
+            </div>
+          </div>
+        );
+      } else {
+        return null;
+      }
+    });
   };
 
   return (
@@ -423,6 +673,9 @@ function GridContainer({
 
         {/* Render các đường highlight sau GridLayout để đảm bảo chúng nằm trên cùng */}
         {renderHighlightLines()}
+
+        {/* Render các đường và nhãn khoảng cách */}
+        {renderDistanceLines()}
       </div>
     </div>
   );
