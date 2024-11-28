@@ -42,4 +42,4 @@ const CustomGridItem = forwardRef<HTMLDivElement, CustomGridItemProps>(
 // Đặt displayName để tránh lỗi react/display-name
 CustomGridItem.displayName = "CustomGridItem";
 
-export default CustomGridItem;
+export default React.memo(CustomGridItem);

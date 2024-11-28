@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import React from "react";
 import EditorPageSkeleton from "@/ui/Editor/EditorPageSkeleton";
 import MemoryOverlay from "@/ui/Shared/MemoryOverlay";
+import EditorHookWrapper from "@/ui/Editor/EditorHookWrapper";
 
 const EditorPage = dynamic(() => import("@/ui/Editor/EditorPage"), {
   loading: () => <EditorPageSkeleton />,
@@ -13,9 +14,11 @@ const EditorPage = dynamic(() => import("@/ui/Editor/EditorPage"), {
 export default function EditorWrapper({ value }: { value: string }) {
   return (
     <ProjectContext.Provider value={{ data: value }}>
-      <MemoryOverlay>
-        <EditorPage />
-      </MemoryOverlay>
+      <EditorHookWrapper>
+        <MemoryOverlay>
+          <EditorPage />
+        </MemoryOverlay>
+      </EditorHookWrapper>
     </ProjectContext.Provider>
   );
 }

@@ -34,7 +34,7 @@ import LayoutEditorSkeleton from "@/ui/Editor/Layout/LayoutEditorSkeleton";
 
 const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
   loading: () => <LayoutEditorSkeleton />,
-  ssr: false,
+  ssr: true,
 });
 
 function EditorPage() {
@@ -52,23 +52,8 @@ function EditorPage() {
     ) as ProjectContextProps;
   }, [data, publicKey]);
 
-  const initializeComponents = useComponentsStore(
-    (state) => state.initializeComponents,
-  );
-
-  useEffect(() => {
-    initializeComponents(currentPage.data || {});
-  }, [currentPage.data, initializeComponents]);
-
-  const setPageConfig = usePageStore((state) => state.setPageConfig);
-
-  useEffect(() => {
-    setPageConfig(currentPage.config);
-  }, [currentPage.config]);
-
   const { pageId, projectId } = dataId;
 
-  const isEdited = usePageStore((state) => state.edited);
   const setEdited = usePageStore((state) => state.setEdited);
 
   const setShowMessage = useMessageStore((state) => state.setMessage);
@@ -78,20 +63,6 @@ function EditorPage() {
   const lgComponents = useComponentsStore((state) => state.lgComponents);
   const smComponents = useComponentsStore((state) => state.smComponents);
   const xsComponents = useComponentsStore((state) => state.xsComponents);
-
-  useEffect(() => {
-    if (!isEdited) return;
-
-    function beforeUnload(e: BeforeUnloadEvent) {
-      e.preventDefault();
-    }
-
-    window.addEventListener("beforeunload", beforeUnload);
-
-    return () => {
-      window.removeEventListener("beforeunload", beforeUnload);
-    };
-  }, [isEdited]);
 
   const activeView = useActiveViewStore((state) => state.activeView);
 

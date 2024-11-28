@@ -4,6 +4,7 @@ import React, {
   useEffect,
   useCallback,
   useMemo,
+  memo,
 } from "react";
 import { Layout } from "react-grid-layout";
 import { ComponentInitType, ComponentType } from "@/types/layout";
@@ -996,4 +997,4 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   );
 };
 
-export default LayoutEditor;
+export default memo(LayoutEditor);

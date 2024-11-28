@@ -8,7 +8,7 @@ const EditorPageSkeleton: React.FC = () => {
   return (
     <div className="flex flex-col h-screen overflow-hidden">
       {/* Header */}
-      <header className="relative flex justify-between items-center bg-gray-900 text-white px-4 py-2">
+      <header className="relative flex justify-between items-center bg-gray-900 text-white px-3 py-2">
         <div className="flex items-center space-x-2">
           <Link
             href="/projects"
@@ -28,7 +28,9 @@ const EditorPageSkeleton: React.FC = () => {
         </div>
         <div className="h-8 w-32 bg-gray-700 rounded-md animate-pulse"></div>
 
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-3">
+          <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
+          <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
           <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
           <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
           <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
@@ -42,6 +44,11 @@ const EditorPageSkeleton: React.FC = () => {
           <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
           <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
           <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
+          <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
+          <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
+        </div>
+        <div className="w-64 bg-white flex flex-col items-center py-4 space-y-3 overflow-visible">
+          <div className="h-7 w-54 bg-gray-700 animate-pulse"></div>
         </div>
 
         {/* Main Content */}
@@ -70,6 +77,11 @@ const EditorPageSkeleton: React.FC = () => {
           <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
 
           <div className="w-full h-px bg-gray-700 my-2"></div>
+          <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
+
+          <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
+          <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
+          <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
           <div className="h-7 w-7 bg-gray-700 rounded-md animate-pulse"></div>
         </div>
       </div>
