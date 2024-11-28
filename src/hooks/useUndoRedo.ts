@@ -1,4 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
+import { produce } from "immer";
+import debounce from "lodash/debounce";
 import { ComponentType } from "@/types/layout";
 import { usePageStore } from "@/stores/usePageStore";
 
@@ -8,66 +10,76 @@ export default function useUndoRedo(
   initialComponents: ComponentType[],
   setComponents: (components: ComponentType[]) => void,
 ) {
-  const [past, setPast] = useState<ComponentType[][]>([]);
-  const [present, setPresent] = useState<ComponentType[]>(initialComponents);
-  const [future, setFuture] = useState<ComponentType[][]>([]);
-
-  useEffect(() => {
-    setPresent(initialComponents);
-  }, [initialComponents]);
+  const [history, setHistory] = useState({
+    past: [] as ComponentType[][],
+    present: initialComponents,
+    future: [] as ComponentType[][],
+  });
 
   const setEdited = usePageStore((state) => state.setEdited);
 
+  useEffect(() => {
+    setHistory((current) =>
+      produce(current, (draft) => {
+        draft.present = initialComponents;
+      }),
+    );
+  }, [initialComponents]);
+
   const updateComponents = useCallback(
-    (newComponents: ComponentType[]) => {
-      setPast((currentPast) => {
-        const updatedPast = [...currentPast, present];
-        return updatedPast.length > MAX_HISTORY
-          ? updatedPast.slice(-MAX_HISTORY)
-          : updatedPast;
-      });
-      setPresent(newComponents);
-      setFuture([]);
+    debounce((newComponents: ComponentType[]) => {
+      setHistory((current) =>
+        produce(current, (draft) => {
+          draft.past.push(current.present);
+          if (draft.past.length > MAX_HISTORY) {
+            draft.past.shift();
+          }
+          draft.present = newComponents;
+          draft.future = [];
+        }),
+      );
       setComponents(newComponents);
       setEdited(true);
-    },
-    [present, setComponents, setEdited],
+    }, 50), // Debounce delay in milliseconds
+    [setComponents, setEdited],
   );
 
   const handleUndo = useCallback(() => {
-    if (past.length === 0) return;
-
-    const previous = past[past.length - 1];
-    const newPast = past.slice(0, -1);
-
-    setPast(newPast);
-    setFuture((currentFuture) => [present, ...currentFuture]);
-    setPresent(previous);
-    setComponents(previous);
+    setHistory((current) =>
+      produce(current, (draft) => {
+        if (draft.past.length === 0) return;
+        const previous = draft.past.pop();
+        if (previous) {
+          draft.future.unshift(draft.present);
+          draft.present = previous;
+        }
+      }),
+    );
+    setComponents(history.present);
     setEdited(true);
-  }, [past, present, setComponents, setEdited]);
+  }, [history.present, setComponents, setEdited]);
 
   const handleRedo = useCallback(() => {
-    if (future.length === 0) return;
-
-    const next = future[0];
-    const newFuture = future.slice(1);
-
-    setPast((currentPast) => {
-      const updatedPast = [...currentPast, present];
-      return updatedPast.length > MAX_HISTORY
-        ? updatedPast.slice(-MAX_HISTORY)
-        : updatedPast;
-    });
-    setPresent(next);
-    setFuture(newFuture);
-    setComponents(next);
+    setHistory((current) =>
+      produce(current, (draft) => {
+        if (draft.future.length === 0) return;
+        const next = draft.future.shift();
+        if (next) {
+          draft.past.push(draft.present);
+          if (draft.past.length > MAX_HISTORY) {
+            draft.past.shift();
+          }
+          draft.present = next;
+        }
+      }),
+    );
+    setComponents(history.present);
     setEdited(true);
-  }, [future, present, setComponents, setEdited]);
+  }, [history.present, setComponents, setEdited]);
 
   return {
-    actionHistory: past,
-    redoHistory: future,
+    actionHistory: history.past,
+    redoHistory: history.future,
     updateComponents,
     handleUndo,
     handleRedo,
