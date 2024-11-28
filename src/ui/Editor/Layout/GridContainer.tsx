@@ -14,7 +14,7 @@ import { useZoomStore } from "@/stores/useZoomStore";
 const GridLayout = WidthProvider(RGL);
 
 // Đặt biến khoảng cách bên ngoài
-const DISTANCE_THRESHOLD = 50;
+const DISTANCE_THRESHOLD = 100;
 
 interface GridContainerProps {
   isPreview: boolean;
