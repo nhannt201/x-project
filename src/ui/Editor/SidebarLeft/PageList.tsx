@@ -121,7 +121,7 @@ function PageList() {
   };
 
   const handleConfirmDeleteContinue = () => {
-    setEdited(false); // Đặt lại isEdited
+    setEdited(false);
     setOpenNavConfirm(false);
     setOpenDialog(true);
     sendGTMEvent({
@@ -255,12 +255,17 @@ function PageList() {
           event: "btnDuplicatePage",
           value: `clicked_confirm_duplicate_page_success`,
         });
-        const newPage = await duplicatePageAction({
+        const newPageEncoded = await duplicatePageAction({
           title: newPageName,
           projectId,
           pageId: pageToDuplicate.documentId,
         });
-        setPages([newPage.data, ...pages]);
+
+        const newPage = JSON.parse(
+          decryptHook(newPageEncoded, "duplicate_page"),
+        ) as Page;
+        setPages([newPage, ...pages]);
+
         setPageToDuplicate(null);
         setMessage({
           shownBackdrop: false,
@@ -283,11 +288,15 @@ function PageList() {
         backDropMessage: "Đang tạo trang mới...",
       });
       try {
-        const newPage = await createPageAction({
+        const newPageEncoded = await createPageAction({
           projectId,
           title: newPageName,
         });
-        setPages([newPage.data, ...pages]);
+        const newPage = JSON.parse(
+          decryptHook(newPageEncoded, "new_page_created"),
+        ) as Page;
+        setPages([newPage, ...pages]);
+
         setMessage({
           shownBackdrop: false,
           severity: "success",

@@ -20,6 +20,7 @@ import { Project } from "@/types/project";
 import { verifyMyProject } from "@/actions/projectActions";
 import { getUserStorage } from "@/actions/usersActions";
 import { decryptData } from "@/utils/rsaServerUtils";
+import { encryptHook } from "@/utils/clientEncryption";
 
 export async function duplicatePageAction({
   projectId,
@@ -68,11 +69,7 @@ export async function duplicatePageAction({
     },
   });
 
-  return {
-    status: true,
-    message: "Đã tạo trang mới thành công!",
-    data: page.data,
-  };
+  return encryptHook(JSON.stringify(page.data), "duplicate_page");
 }
 
 export async function createPageAction({
@@ -129,11 +126,7 @@ export async function createPageAction({
     },
   });
 
-  return {
-    status: true,
-    message: "Đã tạo trang mới thành công!",
-    data: page.data,
-  };
+  return encryptHook(JSON.stringify(page.data), "new_page_created");
 }
 
 async function savePageConfigAction(
@@ -218,7 +211,7 @@ export async function deletePageAction({
     page_layouts: listPageId.filter((p: string) => p !== pageId),
   });
 
-  return { status: true, message: "Đã xóa trang hoàn tất!" };
+  return { status: true };
 }
 
 export async function saveComponentsAction(
