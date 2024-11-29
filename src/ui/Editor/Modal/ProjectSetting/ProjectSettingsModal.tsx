@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FC, useMemo, useEffect, useCallback } from "react";
+import React, { FC, useMemo, useEffect, useCallback, useState } from "react";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import GeneralTab from "./GeneralTab";
@@ -13,7 +13,9 @@ import { useMessageStore } from "@/stores/useMessageStore";
 import debounce from "lodash/debounce";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";
-import { sendGTMEvent } from "@next/third-parties/google"; // Import debounce từ lodash
+import { sendGTMEvent } from "@next/third-parties/google";
+import ConfirmLeavePage from "@/ui/Editor/Modal/ConfirmLeavePage";
+import { usePageStore } from "@/stores/usePageStore"; // Import debounce từ lodash
 
 interface ProjectSettingsModalProps {
   onClose: () => void;
@@ -63,6 +65,11 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     checkDomain,
     reset,
   } = useProjectSettingsStore();
+
+  const [openNavConfirm, setOpenNavConfirm] = useState<boolean>(false);
+
+  const isEdited = usePageStore((state) => state.edited);
+  const setEdited = usePageStore((state) => state.setEdited);
 
   const setMessage = useMessageStore((state) => state.setMessage);
 
@@ -400,10 +407,32 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
               value: `clicked_close_edit_project`,
             });
           }}
-          onSave={handleSave}
+          onSave={() => {
+            if (isEdited) {
+              setOpenNavConfirm(true);
+              return;
+            } else {
+              handleSave();
+            }
+          }}
           isDisabled={isSaveDisabled}
         />
       </div>
+
+      {openNavConfirm && (
+        <ConfirmLeavePage
+          onConfirmLeavePage={() => {
+            setEdited(false);
+            handleSave();
+          }}
+          onCancel={() => {
+            setOpenNavConfirm(false);
+          }}
+          message={
+            "Bạn có các thay đổi chưa lưu trên trang hiện tại, dữ liệu có thể bị mất sau khi lưu thông web. Bạn có chắc muốn tiếp tục?"
+          }
+        />
+      )}
     </div>
   );
 };
