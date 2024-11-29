@@ -3,7 +3,6 @@ import React, {
   useEffect,
   useRef,
   ChangeEvent,
-  useTransition,
   useMemo,
 } from "react";
 import { FiFile, FiMoreVertical } from "react-icons/fi";
@@ -50,7 +49,6 @@ function PageList() {
   const setEdited = usePageStore((state) => state.setEdited);
   const isEdited = usePageStore((state) => state.edited);
 
-  const [isPending, startTransition] = useTransition();
   const [pages, setPages] = useState<Page[]>(pageList);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [openDialog, setOpenDialog] = useState<boolean>(false);
@@ -74,13 +72,12 @@ function PageList() {
 
   const actionMenuRef = useRef<HTMLDivElement | null>(null);
 
-  // Update pages only when pageList changes and is different from current pages
   useEffect(() => {
     // Simple reference equality check; adjust if deep comparison is needed
     if (pageList && pageList !== pages) {
       setPages(pageList);
     }
-  }, [pageList, pages]);
+  }, [pageList]);
 
   const { projectId, pageId } = dataId;
 
@@ -114,13 +111,30 @@ function PageList() {
     setSearchTerm(e.target.value);
   };
 
-  const handleDeleteClick = (page: Page) => {
-    setPageToDelete(page);
+  const handleConfirmDeleteContinue = () => {
+    setEdited(false); // Đặt lại isEdited
+    setOpenNavConfirm(false);
     setOpenDialog(true);
     sendGTMEvent({
       event: "btnDeletePage",
       value: `clicked_open_delete_page`,
     });
+  };
+
+  const handleDeleteClick = (page: Page) => {
+    setPageToDelete(page);
+
+    if (isEdited) {
+      setTargetPageId(page.documentId);
+      setOpenNavConfirm(true);
+      return;
+    } else {
+      setOpenDialog(true);
+      sendGTMEvent({
+        event: "btnDeletePage",
+        value: `clicked_open_delete_page`,
+      });
+    }
   };
 
   const handleConfirmDelete = async () => {
@@ -136,16 +150,16 @@ function PageList() {
           event: "btnDeletePage",
           value: `clicked_delete_page_success`,
         });
+
         await deletePageAction({ projectId, pageId: pageToDelete.documentId });
+        setPages(
+          pages.filter((page) => page.documentId !== pageToDelete.documentId),
+        );
         const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId);
         // Sử dụng router.replace thay vì router.push để tránh thêm vào history
         router.replace(`/projects/${projectId}/${nextId}/edit`);
         setPageToDelete(null);
         setOpenDialog(false);
-        startTransition(() => {
-          router.refresh();
-        });
-
         setMessage({
           shownBackdrop: false,
           severity: "success",
@@ -236,7 +250,7 @@ function PageList() {
           projectId,
           pageId: pageToDuplicate.documentId,
         });
-        setPages((prevPages) => [newPage.data, ...prevPages]);
+        setPages([newPage.data, ...pages]);
         setPageToDuplicate(null);
         setMessage({
           shownBackdrop: false,
@@ -263,7 +277,7 @@ function PageList() {
           projectId,
           title: newPageName,
         });
-        setPages((prevPages) => [newPage.data, ...prevPages]);
+        setPages([newPage.data, ...pages]);
         setMessage({
           shownBackdrop: false,
           severity: "success",
@@ -282,9 +296,6 @@ function PageList() {
     }
     setNewPageName("");
     setOpenNewPageDialog(false);
-    startTransition(() => {
-      router.refresh();
-    });
   };
 
   // Filter pages based on search term
@@ -408,7 +419,6 @@ function PageList() {
           }
           addPage();
         }}
-        disabled={isPending}
         className={`mt-4 p-2 text-white rounded bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 disabled:cursor-not-allowed`}
       >
         + Tạo trang mới
@@ -543,7 +553,11 @@ function PageList() {
       {/* Hộp thoại xác nhận chuyển trang */}
       {openNavConfirm && targetPageId && (
         <ConfirmLeavePage
-          onConfirmLeavePage={handleConfirmNavigation}
+          onConfirmLeavePage={
+            pageToDuplicate !== null
+              ? handleConfirmNavigation
+              : handleConfirmDeleteContinue
+          }
           onCancel={() => {
             setOpenNavConfirm(false);
           }}

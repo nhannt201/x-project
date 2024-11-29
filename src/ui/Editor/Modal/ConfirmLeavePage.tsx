@@ -3,18 +3,17 @@ import React from "react";
 export default function ConfirmLeavePage({
   onConfirmLeavePage,
   onCancel,
+  message = "Bạn có các thay đổi chưa lưu, dữ liệu có thể thể bị mất. Bạn có chắc chắn muốn tiếp tục thực hiện hành động này không?",
 }: {
   onConfirmLeavePage: () => void;
   onCancel: () => void;
+  message?: string;
 }) {
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
       <div className="bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6">
-        <h2 className="text-xl font-semibold mb-4">Xác nhận chuyển trang</h2>
-        <p className="mb-6">
-          Bạn có các thay đổi chưa lưu. Bạn có chắc chắn muốn chuyển trang
-          không?
-        </p>
+        <h2 className="text-xl font-semibold mb-4">Xác nhận hành động</h2>
+        <p className="mb-6">{message}</p>
         <div className="flex justify-end space-x-4">
           <button
             onClick={onCancel}
