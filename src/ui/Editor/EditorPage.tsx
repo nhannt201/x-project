@@ -52,6 +52,7 @@ function EditorPage() {
   const { pageId, projectId } = dataId;
 
   const setEdited = usePageStore((state) => state.setEdited);
+  const edited = usePageStore((state) => state.edited);
 
   const setShowMessage = useMessageStore((state) => state.setMessage);
   const setSEOData = useSEOStore((state) => state.setDataSEO);
@@ -122,6 +123,16 @@ function EditorPage() {
   const handleSave = async () => {
     if (isSaving) {
       // Nếu đang lưu, không làm gì cả
+      return;
+    }
+
+    if (!edited) {
+      setShowMessage({
+        message: "Chưa có chỉnh sửa nào mới để lưu!",
+        shown: true,
+        severity: "warning",
+      });
+
       return;
     }
 

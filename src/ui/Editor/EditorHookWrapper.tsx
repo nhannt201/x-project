@@ -20,7 +20,7 @@ export default function EditorHookWrapper({
 
   const { data } = useProjectContext();
 
-  const { currentPage, projectData } = useMemo(() => {
+  const { currentPage, projectData, mediaData } = useMemo(() => {
     return JSON.parse(
       decryptHook(data as string, publicKey),
     ) as ProjectContextProps;
@@ -57,12 +57,10 @@ export default function EditorHookWrapper({
   }, [isEdited]);
 
   const {
-    setIsSaveDraft: setSaveDraftStore,
     setPagePublished: setPagePublishedStore,
     setWebPublished: setWebPublishedStore,
   } = usePageStore(
     useShallow((state) => ({
-      setIsSaveDraft: state.setIsSaveDraft,
       setPagePublished: state.setPagePublished,
       setWebPublished: state.setWebPublished,
     })),
@@ -73,12 +71,13 @@ export default function EditorHookWrapper({
   }, [currentPage?.is_published]);
 
   useEffect(() => {
-    setSaveDraftStore(Boolean(currentPage?.is_draft));
-  }, [currentPage?.is_draft]);
-
-  useEffect(() => {
     setWebPublishedStore(Boolean(projectData?.is_published));
   }, [projectData?.is_published]);
+
+  const setPageMedia = usePageStore((state) => state.setPageMedia);
+  useEffect(() => {
+    setPageMedia(mediaData);
+  }, [mediaData]);
 
   return children;
 }

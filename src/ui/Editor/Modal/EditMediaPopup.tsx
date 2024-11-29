@@ -2,11 +2,11 @@ import React, { useState, ChangeEvent } from "react";
 import Image from "next/image";
 import { MediaType } from "@/types/media";
 import { useMessageStore } from "@/stores/useMessageStore";
-import { useRouter } from "next/navigation";
-import { updateFilePublicStatus } from "@/actions/mediaActions";
+import { getMyMedia, updateFilePublicStatus } from "@/actions/mediaActions";
 import { deleteMedia, updateMediaInfo } from "@/actions/uploadActions";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";
+import { usePageStore } from "@/stores/usePageStore";
 
 interface EditMediaPopupProps {
   media: MediaType;
@@ -29,7 +29,7 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
   const { publicKey } = useUserContext();
 
   const setMessage = useMessageStore((state) => state.setMessage);
-  const router = useRouter();
+  const setPageMediaStore = usePageStore((state) => state.setPageMedia);
 
   const handleEditChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -68,6 +68,9 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
 
       await updateFilePublicStatus(media, editData.isPublic);
 
+      const newMyMedia = await getMyMedia();
+      setPageMediaStore(newMyMedia);
+
       setMessage({
         message: `Cập nhật đa phương tiện thành công!`,
         severity: "success",
@@ -75,7 +78,6 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
         shownBackdrop: false,
       });
 
-      router.refresh();
       onClose();
     } catch (error: unknown) {
       setMessage({
@@ -97,6 +99,9 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
 
       await deleteMedia(media.id);
 
+      const newMyMedia = await getMyMedia();
+      setPageMediaStore(newMyMedia);
+
       setMessage({
         message: `Xóa đa phương tiện thành công!`,
         severity: "success",
@@ -104,7 +109,6 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
         shownBackdrop: false,
       });
 
-      router.refresh();
       onClose();
     } catch (error: unknown) {
       setMessage({

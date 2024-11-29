@@ -10,6 +10,8 @@ import {
   MAX_FILE_SIZE_UPLOAD,
 } from "@/utils/constant";
 import { uploadFiles } from "@/actions/uploadActions";
+import { usePageStore } from "@/stores/usePageStore";
+import { getMyMedia } from "@/actions/mediaActions";
 
 interface UploadModalProps {
   isOpen: boolean;
@@ -27,6 +29,7 @@ const UploadModal: React.FC<UploadModalProps> = ({
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const setMessage = useMessageStore((state) => state.setMessage);
+  const setPageMediaStore = usePageStore((state) => state.setPageMedia);
   const router = useRouter();
   const remainingStorage = totalStorage - usedStorage;
   const maxUploadSize =
@@ -216,7 +219,8 @@ const UploadModal: React.FC<UploadModalProps> = ({
 
       await uploadFiles(selectedFiles);
 
-      router.refresh();
+      const newMyMedia = await getMyMedia();
+      setPageMediaStore(newMyMedia);
 
       setMessage({
         message: `${selectedFiles.length} tệp mới đã tải lên thành công!`,

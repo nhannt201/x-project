@@ -1,12 +1,15 @@
 import { create } from "zustand";
 import { PageSettings } from "@/types/settings";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
+import { MyMediaType } from "@/types/media";
 
 type PageStoreType = {
   edited: boolean;
   setEdited: (newEdited: boolean) => void;
   config: PageSettings;
   setPageConfig: (config: Partial<PageSettings>) => void;
+  pageMedia: MyMediaType;
+  setPageMedia: (media: MyMediaType) => void;
   showMargins: boolean;
   setShowMargins: (showMargins: boolean) => void;
   isSaveDraft: boolean;
@@ -42,5 +45,9 @@ export const usePageStore = create<PageStoreType>((set) => ({
   isWebPublished: false,
   setWebPublished: (val: boolean) => {
     set({ isWebPublished: val });
+  },
+  pageMedia: { media: [], total_media_sizes: 0 },
+  setPageMedia: (media: MyMediaType) => {
+    set({ pageMedia: media });
   },
 }));

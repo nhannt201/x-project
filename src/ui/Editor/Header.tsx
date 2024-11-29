@@ -431,7 +431,11 @@ const Header: FC<HeaderProps> = ({
                     value: `clicked_btn_save`,
                   });
                 }}
-                className="w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center transition-colors duration-200"
+                className={`w-7 h-7 rounded flex items-center justify-center ${
+                  isEdited
+                    ? "bg-gray-700 text-white hover:bg-gray-600"
+                    : "bg-gray-500 text-gray-300 cursor-not-allowed"
+                } transition-colors duration-200`}
                 aria-label="Lưu"
                 disabled={isProcessing}
               >
