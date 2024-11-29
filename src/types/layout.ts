@@ -30,7 +30,8 @@ export type ComponentData =
   | KeywordDisplayType
   | SearchType
   | EmptySpaceType
-  | LinkType;
+  | LinkType
+  | ShapeEffectType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -53,6 +54,19 @@ export type ComponentType = {
   name?: string;
   layout: Layout;
   data: ComponentData;
+};
+
+// Shape Effect
+
+export type ShapeNameType = "circle" | "rectangle" | "triangle";
+
+export type ShapeEffectType = {
+  shapeType?: ShapeNameType;
+  borderColor?: string;
+  borderWidth?: number;
+  backgroundColor?: string;
+  isTransparent?: boolean;
+  padding?: number;
 };
 
 // Link

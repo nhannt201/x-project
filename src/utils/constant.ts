@@ -20,7 +20,7 @@ import { MdLineWeight, MdWebAsset } from "react-icons/md";
 import { FaYoutube } from "react-icons/fa";
 import { TbListDetails } from "react-icons/tb";
 import { TbSlideshow } from "react-icons/tb";
-import { IoMenu } from "react-icons/io5";
+import { IoMenu, IoShapesSharp } from "react-icons/io5";
 import { FaBars } from "react-icons/fa6";
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
@@ -365,6 +365,14 @@ export const advancedComponents: ComponentInitType[] = [
     name: "Thanh tìm kiếm",
     data: {},
     icon: FiSearch,
+    width: 4,
+    height: 2,
+  },
+  {
+    type: "shapeEffect",
+    name: "Hiệu ứng viền",
+    data: {},
+    icon: IoShapesSharp,
     width: 4,
     height: 2,
   },
