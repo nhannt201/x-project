@@ -148,8 +148,8 @@ export const convertLayouts = (
       y: comp.layout.y,
       w: Math.round(comp.layout.w * DEFAULT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
       h: Math.round(comp.layout.h * DEFAULT_STEP_SCALE), // Multiply by 10 to simulate 0.1 step
-      minW: 3,
-      minH: 2,
+      minW: 1,
+      minH: 1,
       isResizable: isPreview ? false : !isGroup,
     };
   });

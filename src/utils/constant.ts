@@ -10,7 +10,7 @@ import {
   FiVideo,
 } from "react-icons/fi";
 import { SiGooglemaps } from "react-icons/si";
-import { FaRegClock } from "react-icons/fa";
+import { FaLink, FaRegClock } from "react-icons/fa";
 import { CiCalendarDate } from "react-icons/ci";
 import { FaTags } from "react-icons/fa";
 import { TfiLayoutSidebarNone } from "react-icons/tfi";
@@ -284,6 +284,14 @@ export const basicComponents: ComponentInitType[] = [
     icon: FaRegClock,
     width: 4,
     height: 3,
+  },
+  {
+    type: "linkType",
+    name: "Đường liên kết",
+    data: {},
+    icon: FaLink,
+    width: 3,
+    height: 2,
   },
 ];
 

@@ -29,7 +29,8 @@ export type ComponentData =
   | DateDisplayType
   | KeywordDisplayType
   | SearchType
-  | EmptySpaceType;
+  | EmptySpaceType
+  | LinkType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -52,6 +53,21 @@ export type ComponentType = {
   name?: string;
   layout: Layout;
   data: ComponentData;
+};
+
+// Link
+
+export type LinkType = {
+  label: string;
+  type: "page" | "custom";
+  pageId?: string;
+  link?: string;
+  target?: "_self" | "_blank";
+  fontSize?: number;
+  fontWeight?: "normal" | "bold" | "bolder" | "lighter";
+  color?: string;
+  hoverColor?: string;
+  underline?: boolean;
 };
 
 // Menu Toggle

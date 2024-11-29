@@ -23,6 +23,7 @@ import SearchEditor from "@/ui/Editor/Components/Editors/SearchEditor";
 import EmptySpaceEditor from "@/ui/Editor/Components/Editors/EmptySpaceEditor";
 import MenuEditor from "@/ui/Editor/Components/Editors/MenuEditor";
 import MenuToggleEditor from "@/ui/Editor/Components/Editors/MenuToggleEditor";
+import LinkEditor from "@/ui/Editor/Components/Editors/LinkEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -125,6 +126,14 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
         return <SearchEditor data={data} updateData={updateData} />;
       case "emptySpace":
         return <EmptySpaceEditor data={data} updateData={updateData} />;
+      case "linkType":
+        return (
+          <LinkEditor
+            data={data}
+            updateData={updateData}
+            pageOptions={pageOptions}
+          />
+        );
       default:
         return <div>Bạn không thể chỉnh sửa thành phần này!</div>;
     }

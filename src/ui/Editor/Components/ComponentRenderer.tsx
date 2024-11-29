@@ -33,6 +33,7 @@ import SearchRenderer from "@/ui/Editor/Components/Renders/SearchRenderer";
 import EmptySpaceRenderer from "@/ui/Editor/Components/Renders/EmptySpaceRenderer";
 import MenuRenderer from "@/ui/Editor/Components/Renders/MenuRenderer";
 import MenuToggleRenderer from "@/ui/Editor/Components/Renders/MenuToggleRenderer";
+import LinkRender from "@/ui/Editor/Components/Renders/LinkRender";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -171,6 +172,14 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       case "searchBar":
         return (
           <SearchRenderer
+            data={data}
+            pageOptions={pageOptions}
+            isPreview={isPreview}
+          />
+        );
+      case "linkType":
+        return (
+          <LinkRender
             data={data}
             pageOptions={pageOptions}
             isPreview={isPreview}
