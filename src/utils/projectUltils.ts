@@ -1,5 +1,6 @@
 import { Page, PageOption } from "@/types/page";
 import { NOT_ALLOWED_DOMAINS } from "@/utils/constant";
+import { Project } from "@/types/project";
 
 export const MAIN_DOMAIN = "uyu.vn";
 export const MAX_SUBDOMAIN_LENGTH = 63;
@@ -66,4 +67,18 @@ export function convertPageOptions(pages: Page[]): PageOption[] {
     updatedAt: page.updatedAt,
     createdAt: page.createdAt,
   }));
+}
+
+export function convertProjectSettings(data: Project) {
+  return {
+    projectName: data.name ?? "",
+    customSubdomain: data.subdomain,
+    customDomain: data.domain || "",
+    restrictAccess: data.config.restrict_to_custom_domain,
+    isPublicWeb: data.config.is_show_search_engine,
+    isShowSiteNameInTitle: data.config.is_show_site_name_in_title,
+    iconUrl: data.favicon?.url,
+    webType: data.type,
+    gtmId: data.gtmId,
+  };
 }

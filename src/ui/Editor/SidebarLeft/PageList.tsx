@@ -27,6 +27,7 @@ import { useMessageStore } from "@/stores/useMessageStore";
 import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
+import { convertPageOptions } from "@/utils/projectUltils";
 
 function PageList() {
   const router = useRouter();
@@ -37,7 +38,6 @@ function PageList() {
 
   const { data } = useProjectContext();
 
-  // Memoize the decrypted data to prevent unnecessary recalculations
   const decryptedData = useMemo(() => {
     return JSON.parse(
       decryptHook(data as string, publicKey),
@@ -49,7 +49,16 @@ function PageList() {
   const setEdited = usePageStore((state) => state.setEdited);
   const isEdited = usePageStore((state) => state.edited);
 
+  const setPageListOptions = usePageStore((state) => state.setPageListOptions);
+
   const [pages, setPages] = useState<Page[]>(pageList);
+
+  useEffect(() => {
+    if (pageList !== pages) {
+      setPageListOptions(convertPageOptions(pages));
+    }
+  }, [pages]);
+
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [openDialog, setOpenDialog] = useState<boolean>(false);
   const [pageToDelete, setPageToDelete] = useState<Page | null>(null);
@@ -155,6 +164,7 @@ function PageList() {
         setPages(
           pages.filter((page) => page.documentId !== pageToDelete.documentId),
         );
+
         const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId);
         // Sử dụng router.replace thay vì router.push để tránh thêm vào history
         router.replace(`/projects/${projectId}/${nextId}/edit`);

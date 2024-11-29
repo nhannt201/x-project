@@ -92,9 +92,7 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
         <input
           type="text"
           id="gtmId"
-          className={`w-full p-2 px-4 border ${
-            domainError ? "border-red-500" : "border-gray-300"
-          } rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
+          className={`w-full p-2 px-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
           placeholder="Nhập mã theo dõi web, ví dụ GTM-XXX, G-XXX)"
           value={gtmId}
           onChange={(e) => handleGTMIDChange(e.target.value)}

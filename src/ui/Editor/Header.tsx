@@ -21,7 +21,6 @@ import {
   ProjectContextProps,
   useProjectContext,
 } from "@/contexts/ProjectContext";
-import useProjectSettingsStore from "@/stores/useProjectSettingsStore";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useCommonState } from "@/stores/useCommonState";
 import ConfirmLeavePage from "@/ui/Editor/Modal/ConfirmLeavePage";
@@ -50,13 +49,12 @@ const Header: FC<HeaderProps> = ({
 
   const { publicKey } = useUserContext();
   const { data } = useProjectContext();
-  const { projectData, dataId, currentPage, pageList } = useMemo(() => {
+  const { dataId, currentPage } = useMemo(() => {
     return JSON.parse(
       decryptHook(data as string, publicKey),
     ) as ProjectContextProps;
   }, [data, publicKey]);
 
-  const initialize = useProjectSettingsStore((state) => state.initialize);
   const setMessage = useMessageStore((state) => state.setMessage);
   const setShowPopup = useCommonState((state) => state.setShowPopup);
   const isShowPopup = useCommonState((state) => state.isShowPopup);
@@ -82,33 +80,6 @@ const Header: FC<HeaderProps> = ({
   const setEdited = usePageStore((state) => state.setEdited);
   const isEdited = usePageStore((state) => state.edited);
   const [isShowConfirm, setShowConfirm] = useState(false); // Sử dụng đúng state
-
-  const pageListOptions = pageList.map((page) => ({
-    value: page.documentId,
-    name: page.config.title,
-  }));
-  const defaultPage = {
-    name: projectData.default_page?.config.title ?? "",
-    value: projectData.default_page?.documentId ?? "",
-  };
-
-  const initialSettings = {
-    projectName: projectData.name ?? "",
-    customSubdomain: projectData.subdomain,
-    customDomain: projectData.domain || "",
-    defaultPage,
-    pageListOptions,
-    restrictAccess: projectData.config.restrict_to_custom_domain,
-    isPublicWeb: projectData.config.is_show_search_engine,
-    isShowSiteNameInTitle: projectData.config.is_show_site_name_in_title,
-    iconUrl: projectData.favicon?.url,
-    webType: projectData.type,
-    gtmId: projectData.gtmId,
-  };
-
-  useEffect(() => {
-    initialize(initialSettings);
-  }, [initialSettings, initialize]);
 
   const toggleSettings = () => {
     setIsSettingsOpen(!isSettingsOpen);
@@ -484,13 +455,7 @@ const Header: FC<HeaderProps> = ({
       </header>
 
       {/* Popup cài đặt dự án */}
-      {isSettingsOpen && (
-        <ProjectSettingsModal
-          onClose={toggleSettings}
-          initialSettings={initialSettings}
-          projectIndex={projectData.id}
-        />
-      )}
+      {isSettingsOpen && <ProjectSettingsModal onClose={toggleSettings} />}
 
       {/* Hộp thoại xác nhận rời trang */}
       {isShowConfirm && (

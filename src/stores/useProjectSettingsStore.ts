@@ -1,10 +1,8 @@
 import { create } from "zustand";
-import { debounce } from "lodash";
 import {
   checkSubdomainAction,
   checkDomainAction,
 } from "@/actions/projectActions";
-import { isValidSubdomain, isValidDomain } from "@/utils/projectUltils";
 
 interface DefaultPage {
   name: string;
@@ -16,6 +14,22 @@ interface Errors {
   subdomain: string;
   domain: string;
   dns?: string;
+}
+
+interface ProjectSettingsStoreProps {
+  projectName: string;
+  customSubdomain: string;
+  customDomain: string;
+  restrictAccess: boolean;
+  isPublicWeb: boolean;
+  iconUrl?: string;
+  webType: string;
+  isShowSiteNameInTitle: boolean;
+  gtmId?: string;
+}
+
+interface ProjectSettingsProps extends ProjectSettingsStoreProps {
+  defaultPage: DefaultPage;
 }
 
 interface ProjectSettingsState {
@@ -35,30 +49,12 @@ interface ProjectSettingsState {
   gtmId?: string;
   isShowSiteNameInTitle: boolean;
   setField: (field: keyof ProjectSettingsState, value: unknown) => void;
-  initialize: (
-    initialSettings: ProjectSettingsModalProps["initialSettings"],
-  ) => void;
-  checkSubdomain: (initialSubdomain: string) => (value: string) => void;
-  checkDomain: (initialDomain: string) => (value: string) => void;
+  initialize: (initialSettings: ProjectSettingsProps) => void;
+  saveStore: (initialSettings: ProjectSettingsStoreProps) => void;
+  checkSubdomain: (initialSubdomain: string) => void;
+  checkDomain: (initialDomain: string) => void;
   reset: () => void;
-}
-
-interface ProjectSettingsModalProps {
-  onClose: () => void;
-  initialSettings: {
-    projectName: string;
-    customSubdomain: string;
-    customDomain: string;
-    defaultPage: { name: string; value: string };
-    pageListOptions: { name: string; value: string }[];
-    restrictAccess: boolean;
-    isPublicWeb: boolean;
-    iconUrl?: string;
-    webType: string;
-    isShowSiteNameInTitle: boolean;
-    gtmId?: string;
-  };
-  projectIndex: number;
+  defaultInitialize: ProjectSettingsStoreProps & { defaultPage: DefaultPage };
 }
 
 const useProjectSettingsStore = create<ProjectSettingsState>((set, get) => ({
@@ -86,8 +82,25 @@ const useProjectSettingsStore = create<ProjectSettingsState>((set, get) => ({
       keyof ProjectSettingsState
     >),
 
+  // deufalt data
+
+  defaultInitialize: {
+    projectName: "",
+    customSubdomain: "",
+    customDomain: "",
+    restrictAccess: false,
+    isPublicWeb: false,
+    iconUrl: "",
+    webType: "",
+    isShowSiteNameInTitle: false,
+    defaultPage: {
+      name: "Không có",
+      value: "",
+    },
+  },
+
   // Hàm khởi tạo từ initialSettings
-  initialize: (initialSettings) =>
+  initialize: (initialSettings) => {
     set({
       projectName: initialSettings.projectName || "",
       customSubdomain: initialSettings.customSubdomain || "",
@@ -107,96 +120,75 @@ const useProjectSettingsStore = create<ProjectSettingsState>((set, get) => ({
       webType: initialSettings.webType,
       isShowSiteNameInTitle: initialSettings.isShowSiteNameInTitle,
       gtmId: initialSettings.gtmId,
-    }),
+    });
+
+    set({ defaultInitialize: initialSettings });
+  },
+
+  saveStore: (initialSettings: ProjectSettingsStoreProps) => {
+    set(initialSettings);
+    set({
+      defaultInitialize: {
+        ...initialSettings,
+        defaultPage: useProjectSettingsStore.getState().defaultPage,
+      },
+    });
+  },
 
   // Hàm kiểm tra subdomain với debounce
-  checkSubdomain: (initialSubdomain) =>
-    debounce(async (value: string) => {
-      if (value && isValidSubdomain(value) && value !== initialSubdomain) {
-        set({ isCheckingSubdomain: true });
-        try {
-          const { exists } = await checkSubdomainAction(value);
-          set({
-            subdomainExists: exists,
-            errors: {
-              ...get().errors,
-              subdomain: exists ? "Tên miền phụ đã tồn tại." : "",
-            },
-          });
-        } catch {
-          set({
-            errors: {
-              ...get().errors,
-              subdomain: "Lỗi khi kiểm tra tên miền phụ.",
-            },
-          });
-        } finally {
-          set({ isCheckingSubdomain: false });
-        }
-      } else {
-        set({
-          subdomainExists: false,
-          errors: {
-            ...get().errors,
-            subdomain: "",
-          },
-        });
-      }
-    }, 500),
+  checkSubdomain: async (initialSubdomain: string) => {
+    if (!initialSubdomain) return;
+
+    set({ isCheckingSubdomain: true });
+    try {
+      const { exists } = await checkSubdomainAction(initialSubdomain);
+      set({
+        subdomainExists: exists,
+        errors: {
+          ...get().errors,
+          subdomain: exists ? "Tên miền phụ đã tồn tại." : "",
+        },
+      });
+    } catch {
+      set({
+        errors: {
+          ...get().errors,
+          subdomain: "Lỗi khi kiểm tra tên miền phụ.",
+        },
+      });
+    } finally {
+      set({ isCheckingSubdomain: false });
+    }
+  },
 
   // Hàm kiểm tra domain với debounce
-  checkDomain: (initialDomain) =>
-    debounce(async (value: string) => {
-      if (value && isValidDomain(value) && value !== initialDomain) {
-        set({ isCheckingDomain: true });
-        try {
-          const { exists } = await checkDomainAction(value);
-          set({
-            domainExists: exists,
-            errors: {
-              ...get().errors,
-              domain: exists ? "Tên miền đã tồn tại." : "",
-            },
-          });
-        } catch {
-          set({
-            errors: {
-              ...get().errors,
-              domain: "Lỗi khi kiểm tra tên miền.",
-            },
-          });
-        } finally {
-          set({ isCheckingDomain: false });
-        }
-      } else {
-        set({
-          domainExists: false,
-          errors: {
-            ...get().errors,
-            domain: "",
-          },
-        });
-      }
-    }, 500),
+  checkDomain: async (initialDomain) => {
+    if (!initialDomain) return;
+
+    set({ isCheckingDomain: true });
+    try {
+      const { exists } = await checkDomainAction(initialDomain);
+      set({
+        domainExists: exists,
+        errors: {
+          ...get().errors,
+          domain: exists ? "Tên miền đã tồn tại." : "",
+        },
+      });
+    } catch {
+      set({
+        errors: {
+          ...get().errors,
+          domain: "Lỗi khi kiểm tra tên miền.",
+        },
+      });
+    } finally {
+      set({ isCheckingDomain: false });
+    }
+  },
 
   // Hàm reset trạng thái về mặc định
-  reset: () =>
-    set({
-      projectName: "",
-      customSubdomain: "",
-      customDomain: "",
-      defaultPage: { name: "", value: "" },
-      errors: { subdomain: "", domain: "", dns: "" },
-      isCheckingSubdomain: false,
-      subdomainExists: false,
-      isCheckingDomain: false,
-      domainExists: false,
-      restrictAccess: false,
-      isPublicWeb: false,
-      iconUrl: "",
-      webType: "",
-      isShowSiteNameInTitle: false,
-    }),
+  reset: () => set(useProjectSettingsStore.getState().defaultInitialize),
 }));
 
 export default useProjectSettingsStore;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, ChangeEvent, useMemo } from "react";
+import React, { useState, useEffect, ChangeEvent } from "react";
 import Image from "next/image";
 import { FiUpload, FiCheckCircle, FiLock, FiMusic } from "react-icons/fi"; // Thêm FiMusic vào import
 import { MediaType } from "@/types/media";

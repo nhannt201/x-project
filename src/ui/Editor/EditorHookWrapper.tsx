@@ -10,6 +10,11 @@ import { decryptHook } from "@/utils/clientEncryption";
 import useComponentsStore from "@/stores/useComponentsStore";
 import { usePageStore } from "@/stores/usePageStore";
 import { useShallow } from "zustand/react/shallow";
+import {
+  convertPageOptions,
+  convertProjectSettings,
+} from "@/utils/projectUltils";
+import useProjectSettingsStore from "@/stores/useProjectSettingsStore";
 
 export default function EditorHookWrapper({
   children,
@@ -20,7 +25,7 @@ export default function EditorHookWrapper({
 
   const { data } = useProjectContext();
 
-  const { currentPage, projectData, mediaData } = useMemo(() => {
+  const { currentPage, projectData, mediaData, pageList } = useMemo(() => {
     return JSON.parse(
       decryptHook(data as string, publicKey),
     ) as ProjectContextProps;
@@ -59,10 +64,12 @@ export default function EditorHookWrapper({
   const {
     setPagePublished: setPagePublishedStore,
     setWebPublished: setWebPublishedStore,
+    setPageListOptions: setPageListOptionsStore,
   } = usePageStore(
     useShallow((state) => ({
       setPagePublished: state.setPagePublished,
       setWebPublished: state.setWebPublished,
+      setPageListOptions: state.setPageListOptions,
     })),
   );
 
@@ -78,6 +85,21 @@ export default function EditorHookWrapper({
   useEffect(() => {
     setPageMedia(mediaData);
   }, [mediaData]);
+
+  const defaultPage = {
+    name: projectData.default_page?.config.title ?? "",
+    value: projectData.default_page?.documentId ?? "",
+  };
+
+  const initialize = useProjectSettingsStore((state) => state.initialize);
+
+  useEffect(() => {
+    initialize({
+      ...convertProjectSettings(projectData),
+      defaultPage,
+    });
+    setPageListOptionsStore(convertPageOptions(pageList));
+  }, [projectData]);
 
   return children;
 }

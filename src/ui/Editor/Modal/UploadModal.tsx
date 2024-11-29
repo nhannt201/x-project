@@ -3,7 +3,6 @@ import { FiX } from "react-icons/fi";
 import Image from "next/image";
 import Tooltip from "@mui/material/Tooltip";
 import { useMessageStore } from "@/stores/useMessageStore";
-import { useRouter } from "next/navigation";
 import {
   allowedExtensions,
   allowedFileTypes,
@@ -30,7 +29,6 @@ const UploadModal: React.FC<UploadModalProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const setMessage = useMessageStore((state) => state.setMessage);
   const setPageMediaStore = usePageStore((state) => state.setPageMedia);
-  const router = useRouter();
   const remainingStorage = totalStorage - usedStorage;
   const maxUploadSize =
     remainingStorage < MAX_FILE_SIZE_UPLOAD

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { PageSettings } from "@/types/settings";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
 import { MyMediaType } from "@/types/media";
+import { PageOption } from "@/types/page";
 
 type PageStoreType = {
   edited: boolean;
@@ -18,6 +19,8 @@ type PageStoreType = {
   setPagePublished: (val: boolean) => void;
   isWebPublished: boolean;
   setWebPublished: (val: boolean) => void;
+  pageListOptions: PageOption[];
+  setPageListOptions: (PageOption: PageOption[]) => void;
 };
 
 export const usePageStore = create<PageStoreType>((set) => ({
@@ -49,5 +52,9 @@ export const usePageStore = create<PageStoreType>((set) => ({
   pageMedia: { media: [], total_media_sizes: 0 },
   setPageMedia: (media: MyMediaType) => {
     set({ pageMedia: media });
+  },
+  pageListOptions: [],
+  setPageListOptions: (pageListOptions: PageOption[]) => {
+    set({ pageListOptions });
   },
 }));

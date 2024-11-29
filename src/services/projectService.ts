@@ -1,5 +1,5 @@
 "use server";
-import { ProjectParams } from "@/types/project";
+import { Project, ProjectParams } from "@/types/project";
 import strapiApi from "../lib/strapiApi";
 import { notFound } from "next/navigation";
 import { AxiosError } from "axios";
@@ -98,7 +98,7 @@ export const updateProject = async (
     type?: string;
     gtmId?: string;
   },
-) => {
+): Promise<Project | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
 

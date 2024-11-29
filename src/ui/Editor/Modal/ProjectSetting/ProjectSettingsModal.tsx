@@ -1,8 +1,7 @@
 "use client";
 
-import React, { FC, useMemo, useEffect, useCallback, useState } from "react";
+import React, { FC, useMemo, useCallback } from "react";
 import { useParams } from "next/navigation";
-import { useRouter } from "next/navigation";
 import GeneralTab from "./GeneralTab";
 import AdvancedTab from "./AdvancedTab";
 import ActionButtons from "./ActionButtons";
@@ -14,42 +13,45 @@ import debounce from "lodash/debounce";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";
 import { sendGTMEvent } from "@next/third-parties/google";
-import ConfirmLeavePage from "@/ui/Editor/Modal/ConfirmLeavePage";
-import { usePageStore } from "@/stores/usePageStore"; // Import debounce từ lodash
+import { decryptHook } from "@/utils/clientEncryption";
+import {
+  ProjectContextProps,
+  useProjectContext,
+} from "@/contexts/ProjectContext";
+import { usePageStore } from "@/stores/usePageStore";
 
 interface ProjectSettingsModalProps {
   onClose: () => void;
-  initialSettings: {
-    projectName: string;
-    customSubdomain: string;
-    customDomain: string;
-    defaultPage: { name: string; value: string };
-    pageListOptions: { name: string; value: string }[];
-    restrictAccess: boolean;
-    isPublicWeb: boolean;
-    iconUrl?: string;
-    webType: string;
-    isShowSiteNameInTitle: boolean;
-    gtmId?: string;
-  };
-  projectIndex: number;
 }
 
-const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
-  onClose,
-  initialSettings,
-  projectIndex,
-}) => {
+const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose }) => {
   const { projectId } = useParams<{ projectId: string }>();
-  const router = useRouter();
   const { publicKey } = useUserContext();
+  const { data } = useProjectContext();
+  const { projectData } = useMemo(() => {
+    return JSON.parse(
+      decryptHook(data as string, publicKey),
+    ) as ProjectContextProps;
+  }, [data, publicKey]);
+
+  const pageListOptions = usePageStore((state) => state.pageListOptions);
+
+  const pageOptions = useMemo(
+    () =>
+      pageListOptions.map((page) => ({
+        value: page.id,
+        name: page.title,
+      })),
+    [pageListOptions],
+  );
+
   // Sử dụng store
   const {
     projectName,
     customSubdomain,
     customDomain,
-    defaultPage,
     errors,
+    defaultPage,
     isCheckingSubdomain,
     subdomainExists,
     isCheckingDomain,
@@ -64,39 +66,10 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     checkSubdomain,
     checkDomain,
     reset,
+    saveStore,
   } = useProjectSettingsStore();
 
-  const [openNavConfirm, setOpenNavConfirm] = useState<boolean>(false);
-
-  const isEdited = usePageStore((state) => state.edited);
-  const setEdited = usePageStore((state) => state.setEdited);
-
   const setMessage = useMessageStore((state) => state.setMessage);
-
-  // Tạo các hàm debounced cho kiểm tra subdomain và domain
-  const debouncedCheckSubdomain = useMemo(
-    () =>
-      debounce((value: string) => {
-        checkSubdomain(initialSettings.customSubdomain)(value);
-      }, 300),
-    [checkSubdomain, initialSettings.customSubdomain],
-  );
-
-  const debouncedCheckDomain = useMemo(
-    () =>
-      debounce((value: string) => {
-        checkDomain(initialSettings.customDomain)(value);
-      }, 300),
-    [checkDomain, initialSettings.customDomain],
-  );
-
-  // Hủy debounce khi component unmount
-  useEffect(() => {
-    return () => {
-      debouncedCheckSubdomain.cancel();
-      debouncedCheckDomain.cancel();
-    };
-  }, [debouncedCheckSubdomain, debouncedCheckDomain]);
 
   // Handlers cho các thay đổi
   const handleProjectNameChange = (value: string) => {
@@ -116,7 +89,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setField("customSubdomain", value);
     setField("subdomainExists", false);
 
-    if (value === initialSettings.customSubdomain) {
+    if (value === customSubdomain) {
       setField("errors", { ...errors, subdomain: "" });
       return;
     }
@@ -138,7 +111,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
       setField("errors", { ...errors, subdomain: errorMsg });
     } else {
       setField("errors", { ...errors, subdomain: "" });
-      debouncedCheckSubdomain(value);
+      checkSubdomain(value);
     }
   };
 
@@ -146,7 +119,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setField("customDomain", value);
     setField("domainExists", false);
 
-    if (value === initialSettings.customDomain) {
+    if (value === customDomain) {
       setField("errors", { ...errors, domain: "" });
       return;
     }
@@ -163,7 +136,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
       setField("errors", { ...errors, domain: errorMsg });
     } else {
       setField("errors", { ...errors, domain: "" });
-      debouncedCheckDomain(value);
+      checkDomain(value);
     }
   };
 
@@ -218,10 +191,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
           }
         }
         // Chỉ kiểm tra sự tồn tại nếu subdomain đã thay đổi so với ban đầu
-        if (
-          customSubdomain !== initialSettings.customSubdomain &&
-          subdomainExists
-        ) {
+        if (customSubdomain !== customSubdomain && subdomainExists) {
           valid = false;
           newErrors.subdomain = "Tên miền phụ đã tồn tại.";
         }
@@ -241,7 +211,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
         }
       }
       // Chỉ kiểm tra sự tồn tại nếu domain đã thay đổi so với ban đầu
-      if (customDomain !== initialSettings.customDomain && domainExists) {
+      if (customDomain !== customDomain && domainExists) {
         valid = false;
         newErrors.domain = "Tên miền đã tồn tại.";
       }
@@ -250,53 +220,62 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
     setField("errors", newErrors);
 
     if (valid) {
-      // try {
       setMessage({ shownBackdrop: true, backDropMessage: "Đang lưu..." });
-      const payload = {
-        name: projectName,
-        subdomain: customSubdomain,
-        domain: customDomain,
-        default_page: defaultPage.value,
-        type: webType,
-        gtmId,
-        config: {
-          restrict_to_custom_domain: restrictAccess,
-          is_show_search_engine: isPublicWeb,
-          is_show_site_name_in_title: isShowSiteNameInTitle,
-        },
-      };
-      const dataEncoded = encryptData(publicKey, payload);
-      await saveProjectAction({
-        projectId,
-        dataEncoded,
-        projectIndex,
-        fileIcon: faviconTemp.file,
-      });
+      try {
+        sendGTMEvent({
+          event: "editProject",
+          value: `clicked_save_project_success`,
+        });
 
-      sendGTMEvent({
-        event: "editProject",
-        value: `clicked_save_project_success`,
-      });
+        const payload = {
+          name: projectName,
+          subdomain: customSubdomain,
+          domain: customDomain,
+          default_page: defaultPage?.value,
+          type: webType,
+          gtmId,
+          config: {
+            restrict_to_custom_domain: restrictAccess,
+            is_show_search_engine: isPublicWeb,
+            is_show_site_name_in_title: isShowSiteNameInTitle,
+          },
+        };
+        const dataEncoded = encryptData(publicKey, payload);
+        await saveProjectAction({
+          projectId,
+          dataEncoded,
+          projectIndex: projectData.id,
+          fileIcon: faviconTemp.file,
+        });
 
-      router.refresh();
-      onClose();
-      reset(); // Reset store sau khi lưu thành công
-      setMessage({
-        shown: true,
-        shownBackdrop: false,
-        message: "Đã lưu thông tin cài đặt web thành công!",
-        severity: "success",
-      });
-      // } catch  {
-      //   setMessage({
-      //     shown: true,
-      //     shownBackdrop: false,
-      //     message:
-      //       error +
-      //       "Đã có lỗi xảy ra khi lưu thông tin cài đặt web. Vui lòng thử lại sau!",
-      //     severity: "error",
-      //   });
-      // }
+        saveStore({
+          projectName,
+          customSubdomain,
+          customDomain,
+          restrictAccess,
+          isPublicWeb,
+          isShowSiteNameInTitle,
+          iconUrl,
+          webType,
+          gtmId,
+        });
+
+        onClose();
+        setMessage({
+          shown: true,
+          shownBackdrop: false,
+          message: "Đã lưu thông tin cài đặt web thành công!",
+          severity: "success",
+        });
+      } catch {
+        setMessage({
+          shown: true,
+          shownBackdrop: false,
+          message:
+            "Đã có lỗi xảy ra khi lưu thông tin cài đặt web. Vui lòng thử lại sau!",
+          severity: "error",
+        });
+      }
     }
   };
 
@@ -370,7 +349,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
               subdomainExists={subdomainExists}
               defaultPage={defaultPage}
               onDefaultPageChange={handleDefaultPageChange}
-              defaultPageOptions={initialSettings?.pageListOptions || []}
+              defaultPageOptions={pageOptions || []}
               setFaviconTemp={setFaviconTemp}
               projectIconUrl={iconUrl}
               webType={webType}
@@ -401,38 +380,16 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({
         <ActionButtons
           onCancel={() => {
             onClose();
-            reset(); // Reset store khi hủy
+            reset();
             sendGTMEvent({
               event: "editProject",
               value: `clicked_close_edit_project`,
             });
           }}
-          onSave={() => {
-            if (isEdited) {
-              setOpenNavConfirm(true);
-              return;
-            } else {
-              handleSave();
-            }
-          }}
+          onSave={handleSave}
           isDisabled={isSaveDisabled}
         />
       </div>
-
-      {openNavConfirm && (
-        <ConfirmLeavePage
-          onConfirmLeavePage={() => {
-            setEdited(false);
-            handleSave();
-          }}
-          onCancel={() => {
-            setOpenNavConfirm(false);
-          }}
-          message={
-            "Bạn có các thay đổi chưa lưu trên trang hiện tại, dữ liệu có thể bị mất sau khi lưu thông web. Bạn có chắc muốn tiếp tục?"
-          }
-        />
-      )}
     </div>
   );
 };
