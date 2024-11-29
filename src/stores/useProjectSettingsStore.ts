@@ -26,9 +26,6 @@ interface ProjectSettingsStoreProps {
   webType: string;
   isShowSiteNameInTitle: boolean;
   gtmId?: string;
-}
-
-interface ProjectSettingsProps extends ProjectSettingsStoreProps {
   defaultPage: DefaultPage;
 }
 
@@ -49,12 +46,12 @@ interface ProjectSettingsState {
   gtmId?: string;
   isShowSiteNameInTitle: boolean;
   setField: (field: keyof ProjectSettingsState, value: unknown) => void;
-  initialize: (initialSettings: ProjectSettingsProps) => void;
-  saveStore: (initialSettings: ProjectSettingsStoreProps) => void;
+  initialize: (initialSettings: Partial<ProjectSettingsStoreProps>) => void;
+  saveStore: (initialSettings: Partial<ProjectSettingsStoreProps>) => void;
   checkSubdomain: (initialSubdomain: string) => void;
   checkDomain: (initialDomain: string) => void;
   reset: () => void;
-  defaultInitialize: ProjectSettingsStoreProps & { defaultPage: DefaultPage };
+  defaultInitialize: Partial<ProjectSettingsStoreProps>;
 }
 
 const useProjectSettingsStore = create<ProjectSettingsState>((set, get) => ({
@@ -125,7 +122,7 @@ const useProjectSettingsStore = create<ProjectSettingsState>((set, get) => ({
     set({ defaultInitialize: initialSettings });
   },
 
-  saveStore: (initialSettings: ProjectSettingsStoreProps) => {
+  saveStore: (initialSettings: Partial<ProjectSettingsStoreProps>) => {
     set(initialSettings);
     set({
       defaultInitialize: {

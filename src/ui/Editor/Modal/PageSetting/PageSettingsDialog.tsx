@@ -23,6 +23,8 @@ import { encryptData } from "@/utils/rsaClientUtils";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { usePageStore } from "@/stores/usePageStore";
+import { getMediaClient } from "@/actions/mediaActions";
+import { MyMediaType } from "@/types/media";
 
 // Định nghĩa các tab có thể chọn
 type ActiveTab = "general" | "advanced";
@@ -116,6 +118,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   const setMessage = useMessageStore((state) => state.setMessage);
   const setPageConfig = usePageStore((state) => state.setPageConfig);
   const config = usePageStore((state) => state.config);
+  const setPageMediaStore = usePageStore((state) => state.setPageMedia);
   const [state, dispatch] = useReducer(reducer, initialState);
   const {
     settings,
@@ -310,8 +313,16 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         fileList: tempFile,
       });
 
+      if (tempFile) {
+        const mediaEncoded = await getMediaClient();
+        const newMyMedia = JSON.parse(
+          decryptHook(mediaEncoded, "my_media_client"),
+        ) as MyMediaType;
+        setPageMediaStore(newMyMedia);
+      }
+
       onClose();
-      dispatch({ type: "RESET_SETTINGS", payload: DEFAULT_PAGE_CONFIG });
+      dispatch({ type: "RESET_SETTINGS", payload: settings });
       setMessage({
         shown: true,
         shownBackdrop: false,

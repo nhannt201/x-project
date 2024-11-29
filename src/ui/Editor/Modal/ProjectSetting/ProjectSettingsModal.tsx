@@ -19,6 +19,8 @@ import {
   useProjectContext,
 } from "@/contexts/ProjectContext";
 import { usePageStore } from "@/stores/usePageStore";
+import { getMediaClient } from "@/actions/mediaActions";
+import { MyMediaType } from "@/types/media";
 
 interface ProjectSettingsModalProps {
   onClose: () => void;
@@ -44,6 +46,8 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose }) => {
       })),
     [pageListOptions],
   );
+
+  const setPageMediaStore = usePageStore((state) => state.setPageMedia);
 
   // Sử dụng store
   const {
@@ -241,12 +245,20 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose }) => {
           },
         };
         const dataEncoded = encryptData(publicKey, payload);
-        await saveProjectAction({
+        const data = await saveProjectAction({
           projectId,
           dataEncoded,
           projectIndex: projectData.id,
           fileIcon: faviconTemp.file,
         });
+
+        if (faviconTemp?.file) {
+          const mediaEncoded = await getMediaClient();
+          const newMyMedia = JSON.parse(
+            decryptHook(mediaEncoded, "my_media_client"),
+          ) as MyMediaType;
+          setPageMediaStore(newMyMedia);
+        }
 
         saveStore({
           projectName,
@@ -255,9 +267,9 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose }) => {
           restrictAccess,
           isPublicWeb,
           isShowSiteNameInTitle,
-          iconUrl,
           webType,
           gtmId,
+          iconUrl: data?.iconUrl ?? "",
         });
 
         onClose();

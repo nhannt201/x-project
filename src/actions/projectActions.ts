@@ -21,7 +21,10 @@ import _truncate from "lodash/truncate";
 import { ListProject, Project, ProjectConfig } from "@/types/project";
 import { ImageData } from "@/types/strapi";
 import _sum from "lodash/sum";
-import { getTempMediaUrl } from "@/actions/mediaActions";
+import {
+  getTempMediaUrl,
+  getTempMediaUrlFromKey,
+} from "@/actions/mediaActions";
 import { getUserStorage } from "@/actions/usersActions";
 import { PlanFeatures } from "@/types/user";
 import { getKey, setKey } from "@/lib/redis";
@@ -279,9 +282,11 @@ export async function saveProjectAction({
     };
   }
 
+  let iconUrl = null;
+
   if (fileIcon) {
     const ref = "api::project.project";
-    await uploadFileStrapi(
+    const iconUploaded = await uploadFileStrapi(
       fileIcon,
       {
         ref,
@@ -290,6 +295,11 @@ export async function saveProjectAction({
       },
       true,
     );
+    if (iconUploaded) {
+      iconUrl = await getTempMediaUrlFromKey(
+        iconUploaded?.hash + iconUploaded?.ext,
+      );
+    }
   }
   const publicKey = btoa(await getPublicKey());
   const data = encryptData(publicKey, payload);
@@ -297,6 +307,7 @@ export async function saveProjectAction({
 
   return {
     status: true,
+    iconUrl,
   };
 }
 
