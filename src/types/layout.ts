@@ -59,6 +59,16 @@ export type ComponentType = {
 
 // Shape Hover Effect
 
+export type FontWeightType =
+  | "light"
+  | "normal"
+  | "medium"
+  | "semibold"
+  | "bold"
+  | "extrabold"
+  | "black";
+export type TextCaseType = "none" | "uppercase" | "lowercase";
+
 export type ShapeHoverEffectType = {
   shape?: "square" | "rectangle" | "circle";
   backgroundColor?: string;
@@ -66,6 +76,15 @@ export type ShapeHoverEffectType = {
   effectDirection?: "horizontal" | "vertical";
   width?: number | "auto";
   height?: number | "auto";
+
+  // Các thuộc tính cho văn bản
+  content?: string;
+  fontSize?: number;
+  fontWeight?: FontWeightType;
+  letterSpacing?: number;
+  textColor?: string;
+  textAlignment?: "left" | "center" | "right";
+  textCase?: TextCaseType;
 };
 
 // Shape Border Effect
