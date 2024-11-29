@@ -30,6 +30,7 @@ import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
 import StorageIconBar from "@/ui/Shared/StorageIconBar";
+import { useShallow } from "zustand/react/shallow";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -59,6 +60,24 @@ const Header: FC<HeaderProps> = ({
   const setMessage = useMessageStore((state) => state.setMessage);
   const setShowPopup = useCommonState((state) => state.setShowPopup);
   const isShowPopup = useCommonState((state) => state.isShowPopup);
+
+  const {
+    setIsSaveDraft: setSaveDraftStore,
+    isSaveDraft: isDraftPage,
+    isPagePublished: isPublishedPage,
+    setPagePublished: setPagePublishedStore,
+    isWebPublished: isPublishedWeb,
+    setWebPublished: setWebPublishedStore,
+  } = usePageStore(
+    useShallow((state) => ({
+      setIsSaveDraft: state.setIsSaveDraft,
+      isSaveDraft: state.isSaveDraft,
+      isPagePublished: state.isPagePublished,
+      setPagePublished: state.setPagePublished,
+      isWebPublished: state.isWebPublished,
+      setWebPublished: state.setWebPublished,
+    })),
+  );
 
   const setEdited = usePageStore((state) => state.setEdited);
   const isEdited = usePageStore((state) => state.edited);
@@ -99,10 +118,6 @@ const Header: FC<HeaderProps> = ({
       value: `clicked_${isSettingsOpen ? "open" : "close"}_project_setting`,
     });
   };
-
-  const isPublishedPage = Boolean(currentPage?.is_published);
-  const isDraftPage = Boolean(currentPage?.is_draft); // Thêm dòng này
-  const isPublishedWeb = projectData.is_published;
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -160,6 +175,7 @@ const Header: FC<HeaderProps> = ({
           event: "header_editor",
           value: `clicked_${action}_web`,
         });
+        setWebPublishedStore(action === "publish");
       } else if (type === "page") {
         await publishPageAction(
           dataId.pageId,
@@ -179,9 +195,8 @@ const Header: FC<HeaderProps> = ({
           event: "header_editor",
           value: `clicked_${action}_page`,
         });
+        setPagePublishedStore(action === "publish");
       }
-
-      router.refresh();
     } catch (error) {
       console.error("Error performing action:", error);
       setMessage({
@@ -213,7 +228,8 @@ const Header: FC<HeaderProps> = ({
         message: "Đã xuất bản phiên bản mới nhất!",
         severity: "success",
       });
-      router.refresh();
+
+      setSaveDraftStore(false);
     } catch (error) {
       console.error("Error publishing latest version:", error);
       setMessage({

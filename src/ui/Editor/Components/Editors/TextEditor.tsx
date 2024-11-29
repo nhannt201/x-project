@@ -85,7 +85,7 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
 
   const handleLineHeightChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseFloat(e.target.value);
-    if (!isNaN(value)) {
+    if (!isNaN(value) && value > 0) {
       updateData({ lineHeight: value });
     } else {
       // Nếu người dùng nhập giá trị không hợp lệ, đặt lại lineHeight về mặc định
@@ -422,6 +422,7 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           onChange={handleLineHeightChange}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
           placeholder="Nhập khoảng cách dòng (px)"
+          min={0}
         />
       </div>
 

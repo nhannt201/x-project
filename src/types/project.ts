@@ -58,5 +58,6 @@ export type ListProject = {
     documentId: string;
   };
   cover: string;
+  coverId?: number;
   is_published?: boolean;
 };

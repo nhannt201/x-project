@@ -9,6 +9,7 @@ import {
 import { decryptHook } from "@/utils/clientEncryption";
 import useComponentsStore from "@/stores/useComponentsStore";
 import { usePageStore } from "@/stores/usePageStore";
+import { useShallow } from "zustand/react/shallow";
 
 export default function EditorHookWrapper({
   children,
@@ -19,7 +20,7 @@ export default function EditorHookWrapper({
 
   const { data } = useProjectContext();
 
-  const { currentPage } = useMemo(() => {
+  const { currentPage, projectData } = useMemo(() => {
     return JSON.parse(
       decryptHook(data as string, publicKey),
     ) as ProjectContextProps;
@@ -54,6 +55,30 @@ export default function EditorHookWrapper({
       window.removeEventListener("beforeunload", beforeUnload);
     };
   }, [isEdited]);
+
+  const {
+    setIsSaveDraft: setSaveDraftStore,
+    setPagePublished: setPagePublishedStore,
+    setWebPublished: setWebPublishedStore,
+  } = usePageStore(
+    useShallow((state) => ({
+      setIsSaveDraft: state.setIsSaveDraft,
+      setPagePublished: state.setPagePublished,
+      setWebPublished: state.setWebPublished,
+    })),
+  );
+
+  useEffect(() => {
+    setPagePublishedStore(Boolean(currentPage?.is_published));
+  }, [currentPage?.is_published]);
+
+  useEffect(() => {
+    setSaveDraftStore(Boolean(currentPage?.is_draft));
+  }, [currentPage?.is_draft]);
+
+  useEffect(() => {
+    setWebPublishedStore(Boolean(projectData?.is_published));
+  }, [projectData?.is_published]);
 
   return children;
 }

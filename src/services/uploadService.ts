@@ -49,7 +49,7 @@ export const updateProjectCover = async (
         },
       },
     );
-    if (typeof oldImageId === "number") deleteDelayFileStrapi(oldImageId, 20); // Xoa thumnail cu sau 20s
+    if (typeof oldImageId === "number") deleteDelayFileStrapi(oldImageId, 10); // Xoa thumnail cu sau 10s
     return _head(response.data) as ImageData;
   } catch (error) {
     console.error("Upload thất bại.", error);
@@ -311,6 +311,12 @@ export const deleteFileStrapi = async (fileId: number) => {
 
 export const deleteAnyFileStrapi = async (fileId: number) => {
   try {
+    const hasFile = await checkAnyFileExists(fileId);
+    if (!hasFile) {
+      console.info(`Có vẻ tệp tin ${fileId} không có sẵn để xóa!`);
+      return undefined;
+    }
+
     const res = await axios.delete(
       `${process.env.STRAPI_API_URL}/api/upload/files/${fileId}`,
       {
@@ -320,6 +326,8 @@ export const deleteAnyFileStrapi = async (fileId: number) => {
       },
     );
 
+    console.info(`Đã xóa thành công tệp tin ${fileId}!`);
+
     await deleteUserCache();
 
     return res;
@@ -328,9 +336,30 @@ export const deleteAnyFileStrapi = async (fileId: number) => {
   }
 };
 
+export const checkAnyFileExists = async (fileId: number): Promise<boolean> => {
+  try {
+    const res = await axios.get(
+      `${process.env.STRAPI_API_URL}/api/upload/files/${fileId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}`,
+        },
+      },
+    );
+
+    // File tồn tại, trả về true
+    return !!res.data;
+  } catch {
+    console.error(`Tệp tin ${fileId} không tồn tại!`);
+    return false;
+  }
+};
+
 const deleteDelayFileStrapi = (fileId: number, delaySecond: number = 0) => {
+  console.info(
+    `Đã lên lịch tự động xóa file ${fileId} sau ${delaySecond} giây nữa.`,
+  );
   setTimeout(async () => {
     await deleteAnyFileStrapi(fileId);
-    console.info(`Đã tự động xóa file ${fileId} sau ${delaySecond} giây.`);
   }, delaySecond * 1000);
 };

@@ -7,7 +7,6 @@ import Collapsed from "./Collapsed";
 import PageList from "./SidebarLeft/PageList";
 import ListComponent from "./SidebarLeft/ListComponent";
 import { ComponentType } from "@/types/layout";
-import { useRouter } from "next/navigation";
 import { saveComponentsAction } from "@/actions/pageActions";
 import html2canvas from "html2canvas-pro";
 import { updateCoverAction } from "@/actions/projectActions";
@@ -40,8 +39,6 @@ const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
 function EditorPage() {
   const gridRef = useRef<HTMLDivElement>(null);
 
-  const router = useRouter();
-
   const { publicKey } = useUserContext();
 
   const { data } = useProjectContext();
@@ -59,6 +56,7 @@ function EditorPage() {
   const setShowMessage = useMessageStore((state) => state.setMessage);
   const setSEOData = useSEOStore((state) => state.setDataSEO);
   const setShowPopup = useCommonState((state) => state.setShowPopup);
+  const setIsSaveDraft = usePageStore((state) => state.setIsSaveDraft);
 
   const lgComponents = useComponentsStore((state) => state.lgComponents);
   const smComponents = useComponentsStore((state) => state.smComponents);
@@ -94,7 +92,7 @@ function EditorPage() {
       const canvas = await html2canvas(gridRef.current, { useCORS: true });
       canvas.toBlob(async (blob) => {
         if (blob) {
-          await updateCoverAction(projectId, projectData?.cover?.id, blob);
+          await updateCoverAction(projectId, blob);
         }
       }, "image/png");
     }
@@ -140,8 +138,9 @@ function EditorPage() {
 
       await createThumbnail();
       await saveComponentsAction(pageId, projectId, data);
+      setIsSaveDraft(true);
       setEdited(false);
-      router.refresh();
+
       setShowMessage({
         shown: true,
         shownBackdrop: false,

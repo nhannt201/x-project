@@ -48,6 +48,7 @@ function convertProjectClient(projects: Project[]) {
         documentId: project.default_page.documentId,
       },
       cover: getCoverLink || "",
+      coverId: project.cover?.id,
       is_published: project.is_published,
     };
   });
@@ -79,11 +80,13 @@ export async function getProjectsByUser(): Promise<ListProject[]> {
   return Promise.all(convertProjectClient(projects));
 }
 
-export async function verifyMyProject(docId: string) {
+async function getCurrentProject(docId: string) {
   const projects = await getProjectsByUser();
-  const myProject = projects.find(
-    (p) => p.documentId === docId && p.documentId !== null,
-  );
+  return projects.find((p) => p.documentId === docId && p.documentId !== null);
+}
+
+export async function verifyMyProject(docId: string) {
+  const myProject = await getCurrentProject(docId);
   return Boolean(myProject);
 }
 
@@ -150,11 +153,7 @@ export async function createProjectAction(dataEncoded: string) {
   };
 }
 
-export async function updateCoverAction(
-  projectId: string,
-  oldImageId: number | undefined,
-  blob: Blob,
-) {
+export async function updateCoverAction(projectId: string, blob: Blob) {
   const isMyProject = await verifyMyProject(projectId);
   if (!isMyProject) {
     throw new Error("Bạn không có quyền thực hiện hành động này!");
@@ -168,11 +167,16 @@ export async function updateCoverAction(
   const blobSizeInMB = blob.size / (1024 * 1024);
 
   // Kiểm tra nếu lớn hơn 5MB thì trả về false
-  if (blobSizeInMB > 5) {
+  if (blobSizeInMB > 10) {
+    console.error("Ảnh thu nhỏ quá lớn để lưu trữ!");
     return;
   }
 
-  const imageData = (await updateProjectCover(blob, oldImageId)) as ImageData;
+  const currentProject = await getCurrentProject(projectId);
+  const imageData = (await updateProjectCover(
+    blob,
+    currentProject?.coverId,
+  )) as ImageData;
   await updateProject(projectId, { cover: imageData.id });
 }
 
