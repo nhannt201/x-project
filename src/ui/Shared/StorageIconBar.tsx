@@ -83,7 +83,7 @@ export default function StorageIconBar() {
   };
 
   return (
-    <div className={"w-full h-full"}>
+    <div>
       <Tooltip
         title={`Lưu trữ: ${storageUsagePercent.toFixed(2)}% / 100%`}
         placement="left"

@@ -29,6 +29,7 @@ import { usePageStore } from "@/stores/usePageStore";
 import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
+import StorageIconBar from "@/ui/Shared/StorageIconBar";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -297,6 +298,8 @@ const Header: FC<HeaderProps> = ({
               showPreview && "invisible"
             }`}
           >
+            <StorageIconBar />
+
             {/* Cài đặt dự án */}
             <Tooltip title="Cài đặt web" placement="bottom">
               <button

@@ -29,7 +29,6 @@ import {
 import { useSEOStore } from "@/stores/useSEOStore";
 import { useCommonState } from "@/stores/useCommonState";
 import PageSettingsDialog from "@/ui/Editor/Modal/PageSetting/PageSettingsDialog";
-import StorageIconBar from "@/ui/Shared/StorageIconBar";
 import FeedbackIconBar from "@/ui/Shared/FeedbackIconBar";
 import useComponentsStore from "@/stores/useComponentsStore";
 import SupportIconBar from "@/ui/Shared/SupportIconBar";
@@ -465,8 +464,6 @@ export default function LayoutToolbar({
             <TbSeo size={16} />
           </button>
         </Tooltip>
-
-        <StorageIconBar />
 
         <div className="w-full h-px bg-gray-700 my-2"></div>
 
