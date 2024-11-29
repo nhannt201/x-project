@@ -84,8 +84,8 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   };
 
   const handleLineHeightChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value);
-    if (!isNaN(value) && value > 0) {
+    const value = parseFloat(e.target.value);
+    if (!isNaN(value)) {
       updateData({ lineHeight: value });
     } else {
       // Nếu người dùng nhập giá trị không hợp lệ, đặt lại lineHeight về mặc định
@@ -96,8 +96,8 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   const handleLetterSpacingChange = (
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
-    const value = parseInt(e.target.value);
-    if (!isNaN(value) && value >= 0) {
+    const value = parseFloat(e.target.value);
+    if (!isNaN(value)) {
       updateData({ letterSpacing: value });
     } else {
       // Nếu người dùng nhập giá trị không hợp lệ, đặt lại letterSpacing về mặc định
@@ -421,7 +421,6 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           value={lineHeight || 0}
           onChange={handleLineHeightChange}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-          min={0}
           placeholder="Nhập khoảng cách dòng (px)"
         />
       </div>
@@ -437,7 +436,6 @@ const TextEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           value={letterSpacing || 0}
           onChange={handleLetterSpacingChange}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-          min={0}
           placeholder="Nhập khoảng cách chữ cái (px)"
         />
       </div>
