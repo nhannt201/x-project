@@ -31,7 +31,8 @@ export type ComponentData =
   | SearchType
   | EmptySpaceType
   | LinkType
-  | ShapeEffectType;
+  | ShapeBorderEffectType
+  | ShapeHoverEffectType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -56,11 +57,22 @@ export type ComponentType = {
   data: ComponentData;
 };
 
-// Shape Effect
+// Shape Hover Effect
+
+export type ShapeHoverEffectType = {
+  shape?: "square" | "rectangle" | "circle";
+  backgroundColor?: string;
+  hoverBackgroundColor?: string;
+  effectDirection?: "horizontal" | "vertical";
+  width?: number | "auto";
+  height?: number | "auto";
+};
+
+// Shape Border Effect
 
 export type ShapeNameType = "circle" | "rectangle" | "triangle";
 
-export type ShapeEffectType = {
+export type ShapeBorderEffectType = {
   shapeType?: ShapeNameType;
   borderColor?: string;
   borderWidth?: number;

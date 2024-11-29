@@ -16,12 +16,13 @@ import { FaTags } from "react-icons/fa";
 import { TfiLayoutSidebarNone } from "react-icons/tfi";
 import { FiSearch } from "react-icons/fi";
 import { LuShapes } from "react-icons/lu";
-import { MdLineWeight, MdWebAsset } from "react-icons/md";
+import { MdLineWeight, MdTouchApp, MdWebAsset } from "react-icons/md";
 import { FaYoutube } from "react-icons/fa";
 import { TbListDetails } from "react-icons/tb";
 import { TbSlideshow } from "react-icons/tb";
-import { IoMenu, IoShapesSharp } from "react-icons/io5";
+import { IoMenu } from "react-icons/io5";
 import { FaBars } from "react-icons/fa6";
+import { CgBorderRight } from "react-icons/cg";
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
@@ -369,10 +370,18 @@ export const advancedComponents: ComponentInitType[] = [
     height: 2,
   },
   {
-    type: "shapeEffect",
-    name: "Hiệu ứng viền",
+    type: "shapeBorderEffect",
+    name: "Shape - Hiệu ứng viền",
     data: {},
-    icon: IoShapesSharp,
+    icon: CgBorderRight,
+    width: 4,
+    height: 2,
+  },
+  {
+    type: "shapeHoverEffect",
+    name: "Shape - Hiệu ứng chạm",
+    data: {},
+    icon: MdTouchApp,
     width: 4,
     height: 2,
   },

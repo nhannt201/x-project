@@ -1,9 +1,9 @@
-// components/ShapeEffectRenderer.tsx
+// components/ShapeBorderEffectRenderer.tsx
 import React, { useEffect, useRef, useState } from "react";
-import { ShapeEffectType } from "@/types/layout";
+import { ShapeBorderEffectType } from "@/types/layout";
 import { RenderComponentProps } from "@/types/editor";
 
-const ShapeEffectRenderer: React.FC<RenderComponentProps> = ({
+const ShapeBorderEffectRenderer: React.FC<RenderComponentProps> = ({
   data,
   isEditMode,
 }) => {
@@ -14,7 +14,7 @@ const ShapeEffectRenderer: React.FC<RenderComponentProps> = ({
     backgroundColor = "#ffffff",
     isTransparent = false,
     padding = 10,
-  } = data as ShapeEffectType;
+  } = data as ShapeBorderEffectType;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [hasAppeared, setHasAppeared] = useState(isEditMode);
@@ -126,4 +126,4 @@ const ShapeEffectRenderer: React.FC<RenderComponentProps> = ({
   );
 };
 
-export default ShapeEffectRenderer;
+export default ShapeBorderEffectRenderer;

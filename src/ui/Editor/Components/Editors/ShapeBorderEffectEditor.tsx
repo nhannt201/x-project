@@ -1,9 +1,9 @@
 import React, { useEffect, useCallback } from "react";
-import { ShapeEffectType, ShapeNameType } from "@/types/layout";
+import { ShapeBorderEffectType, ShapeNameType } from "@/types/layout";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
 
-const ShapeEffectEditor: React.FC<EditorComponentProps> = ({
+const ShapeBorderEffectEditor: React.FC<EditorComponentProps> = ({
   data,
   updateData,
 }) => {
@@ -14,10 +14,10 @@ const ShapeEffectEditor: React.FC<EditorComponentProps> = ({
     backgroundColor = "#ffffff",
     isTransparent = false,
     padding = 10,
-  } = data as ShapeEffectType;
+  } = data as ShapeBorderEffectType;
 
   const debounceUpdate = useCallback(
-    debounce((property: keyof ShapeEffectType, value: unknown) => {
+    debounce((property: keyof ShapeBorderEffectType, value: unknown) => {
       updateData({ [property]: value });
     }, 200),
     [updateData],
@@ -129,4 +129,4 @@ const ShapeEffectEditor: React.FC<EditorComponentProps> = ({
   );
 };
 
-export default ShapeEffectEditor;
+export default ShapeBorderEffectEditor;

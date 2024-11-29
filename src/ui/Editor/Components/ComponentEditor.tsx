@@ -24,7 +24,8 @@ import EmptySpaceEditor from "@/ui/Editor/Components/Editors/EmptySpaceEditor";
 import MenuEditor from "@/ui/Editor/Components/Editors/MenuEditor";
 import MenuToggleEditor from "@/ui/Editor/Components/Editors/MenuToggleEditor";
 import LinkEditor from "@/ui/Editor/Components/Editors/LinkEditor";
-import ShapeEffectEditor from "@/ui/Editor/Components/Editors/ShapeEffectEditor";
+import ShapeBorderEffectEditor from "@/ui/Editor/Components/Editors/ShapeBorderEffectEditor";
+import ShapeHoverEffectEditor from "@/ui/Editor/Components/Editors/ShapeHoverEffectEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -135,8 +136,10 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
             pageOptions={pageOptions}
           />
         );
-      case "shapeEffect":
-        return <ShapeEffectEditor data={data} updateData={updateData} />;
+      case "shapeBorderEffect":
+        return <ShapeBorderEffectEditor data={data} updateData={updateData} />;
+      case "shapeHoverEffect":
+        return <ShapeHoverEffectEditor data={data} updateData={updateData} />;
       default:
         return <div>Bạn không thể chỉnh sửa thành phần này!</div>;
     }

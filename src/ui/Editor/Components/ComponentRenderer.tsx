@@ -34,7 +34,8 @@ import EmptySpaceRenderer from "@/ui/Editor/Components/Renders/EmptySpaceRendere
 import MenuRenderer from "@/ui/Editor/Components/Renders/MenuRenderer";
 import MenuToggleRenderer from "@/ui/Editor/Components/Renders/MenuToggleRenderer";
 import LinkRender from "@/ui/Editor/Components/Renders/LinkRender";
-import ShapeEffectRenderer from "@/ui/Editor/Components/Renders/ShapeEffectRenderer";
+import ShapeBorderEffectRenderer from "@/ui/Editor/Components/Renders/ShapeBorderEffectRenderer";
+import ShapeHoverEffectRender from "@/ui/Editor/Components/Renders/ShapeHoverEffectRender";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -186,8 +187,12 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             isPreview={isPreview}
           />
         );
-      case "shapeEffect":
-        return <ShapeEffectRenderer data={data} isEditMode={isEditMode} />;
+      case "shapeBorderEffect":
+        return (
+          <ShapeBorderEffectRenderer data={data} isEditMode={isEditMode} />
+        );
+      case "shapeHoverEffect":
+        return <ShapeHoverEffectRender data={data} isEditMode={isEditMode} />;
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }
