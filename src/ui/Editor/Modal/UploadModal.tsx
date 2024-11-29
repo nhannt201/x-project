@@ -10,7 +10,9 @@ import {
 } from "@/utils/constant";
 import { uploadFiles } from "@/actions/uploadActions";
 import { usePageStore } from "@/stores/usePageStore";
-import { getMyMedia } from "@/actions/mediaActions";
+import { getMediaClient } from "@/actions/mediaActions";
+import { decryptHook } from "@/utils/clientEncryption";
+import { MyMediaType } from "@/types/media";
 
 interface UploadModalProps {
   isOpen: boolean;
@@ -217,7 +219,10 @@ const UploadModal: React.FC<UploadModalProps> = ({
 
       await uploadFiles(selectedFiles);
 
-      const newMyMedia = await getMyMedia();
+      const mediaEncoded = await getMediaClient();
+      const newMyMedia = JSON.parse(
+        decryptHook(mediaEncoded, "my_media_client"),
+      ) as MyMediaType;
       setPageMediaStore(newMyMedia);
 
       setMessage({

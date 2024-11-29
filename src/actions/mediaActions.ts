@@ -14,6 +14,7 @@ import { Page } from "@/types/page";
 
 import { extractHashNames } from "@/utils/publishUltils";
 import { sortLatestData } from "@/utils/commonUltils";
+import { encryptHook } from "@/utils/clientEncryption";
 
 export async function getMyMedia(): Promise<MyMediaType> {
   const user = await getUserBasics();
@@ -53,6 +54,11 @@ export async function getMyMedia(): Promise<MyMediaType> {
     media,
     total_media_sizes,
   };
+}
+
+export async function getMediaClient() {
+  const data = await getMyMedia();
+  return encryptHook(JSON.stringify(data), "my_media_client");
 }
 
 export async function getTempMediaUrl(

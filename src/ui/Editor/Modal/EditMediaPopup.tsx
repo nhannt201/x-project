@@ -1,12 +1,13 @@
 import React, { useState, ChangeEvent } from "react";
 import Image from "next/image";
-import { MediaType } from "@/types/media";
+import { MediaType, MyMediaType } from "@/types/media";
 import { useMessageStore } from "@/stores/useMessageStore";
-import { getMyMedia, updateFilePublicStatus } from "@/actions/mediaActions";
+import { getMediaClient, updateFilePublicStatus } from "@/actions/mediaActions";
 import { deleteMedia, updateMediaInfo } from "@/actions/uploadActions";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";
 import { usePageStore } from "@/stores/usePageStore";
+import { decryptHook } from "@/utils/clientEncryption";
 
 interface EditMediaPopupProps {
   media: MediaType;
@@ -68,7 +69,10 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
 
       await updateFilePublicStatus(media, editData.isPublic);
 
-      const newMyMedia = await getMyMedia();
+      const mediaEncoded = await getMediaClient();
+      const newMyMedia = JSON.parse(
+        decryptHook(mediaEncoded, "my_media_client"),
+      ) as MyMediaType;
       setPageMediaStore(newMyMedia);
 
       setMessage({
@@ -99,7 +103,10 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
 
       await deleteMedia(media.id);
 
-      const newMyMedia = await getMyMedia();
+      const mediaEncoded = await getMediaClient();
+      const newMyMedia = JSON.parse(
+        decryptHook(mediaEncoded, "my_media_client"),
+      ) as MyMediaType;
       setPageMediaStore(newMyMedia);
 
       setMessage({
