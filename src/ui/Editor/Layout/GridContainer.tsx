@@ -403,7 +403,7 @@ function GridContainer({
     setDistanceLines([]);
   }, []);
 
-  useKeyboardScroll({ gridRef, scrollAmount: 50 });
+  useKeyboardScroll({ gridRef, scrollAmount: 300 });
 
   return (
     <div
