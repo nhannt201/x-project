@@ -117,7 +117,7 @@ const PaymentHistoryPage = ({
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
+    <div className="min-h-screen bg-gray-100 p-8 pr-20">
       {/* Header and Export Buttons */}
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-gray-800">Lịch Sử Giao dịch</h1>
