@@ -9,7 +9,7 @@ import ListComponent from "./SidebarLeft/ListComponent";
 import { ComponentType } from "@/types/layout";
 import { saveComponentsAction } from "@/actions/pageActions";
 import html2canvas from "html2canvas-pro";
-import { updateCoverAction } from "@/actions/projectActions";
+import { getProjectStorage, updateCoverAction } from "@/actions/projectActions";
 import { ActiveEditorTab, ViewType } from "@/types/editor";
 import PexelsComponent from "@/ui/Editor/SidebarLeft/PexelsComponent";
 import {
@@ -30,6 +30,7 @@ import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
 import dynamic from "next/dynamic";
 import LayoutEditorSkeleton from "@/ui/Editor/Layout/LayoutEditorSkeleton";
+import { useStorageStore } from "@/stores/useStorageStore";
 
 const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
   loading: () => <LayoutEditorSkeleton />,
@@ -64,6 +65,8 @@ function EditorPage() {
   const xsComponents = useComponentsStore((state) => state.xsComponents);
 
   const activeView = useActiveViewStore((state) => state.activeView);
+
+  const setProjectStorage = useStorageStore((state) => state.setProjectStorage);
 
   const [showPreview, setShowPreview] = useState(false);
   const [selectedComponent, setSelectedComponent] = useState<string | null>(
@@ -149,6 +152,9 @@ function EditorPage() {
 
       await createThumbnail();
       await saveComponentsAction(pageId, projectId, data);
+      const projectStorage = await getProjectStorage();
+      setProjectStorage(projectStorage);
+
       setIsSaveDraft(true);
       setEdited(false);
 

@@ -358,7 +358,7 @@ export async function checkDomainAction(domain: string) {
   return { exists, domain };
 }
 
-export async function getProjectStorage() {
+export async function getProjectStorage(): Promise<number> {
   const user = await getUserBasics();
   if (!user) return 0;
 
