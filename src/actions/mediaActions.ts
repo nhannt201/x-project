@@ -163,8 +163,7 @@ export async function getThumbnailPage(
   const currentPage = await getPage(pageDocId, params);
   const { thumbnail, avatar } = currentPage.data;
   return {
-    thumbnailUrl:
-      thumbnail === null ? "" : await getTempMediaUrl(thumbnail.url),
-    avatarUrl: avatar === null ? "" : await getTempMediaUrl(avatar.url),
+    thumbnailUrl: thumbnail === null ? "" : thumbnail.url,
+    avatarUrl: avatar === null ? "" : avatar.url,
   };
 }
