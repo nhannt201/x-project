@@ -10,7 +10,9 @@ export default function RootLayout({
 }) {
   return (
     <>
-      <GoogleTagManager gtmId="G-3D43ZZT3SP" />
+      <GoogleTagManager
+        gtmId={process.env.GOOGLE_TAG_MANAGER_ID ?? "GTM-T7T2DCQW"}
+      />
       <body suppressHydrationWarning>
         <StyledComponentsRegistry>{children}</StyledComponentsRegistry>
       </body>
