@@ -573,9 +573,9 @@ function PageList() {
       {openNavConfirm && targetPageId && (
         <ConfirmLeavePage
           onConfirmLeavePage={
-            pageToDuplicate !== null
-              ? handleConfirmNavigation
-              : handleConfirmDeleteContinue
+            pageToDelete !== null
+              ? handleConfirmDeleteContinue
+              : handleConfirmNavigation
           }
           onCancel={() => {
             setOpenNavConfirm(false);
