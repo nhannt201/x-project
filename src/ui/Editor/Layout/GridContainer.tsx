@@ -2,7 +2,7 @@
 
 import RGL, { WidthProvider, Layout } from "react-grid-layout";
 import { DEFAULT_COLS, DEFAULT_ROWS_HEIGHT } from "@/utils/constant";
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import _forEach from "lodash/forEach";
 import _round from "lodash/round";
 import "@/styles/editor/gridLayout.css";
@@ -11,6 +11,10 @@ import { usePageStore } from "@/stores/usePageStore";
 import { useActiveViewStore } from "@/stores/useActiveViewStore";
 import { useZoomStore } from "@/stores/useZoomStore";
 import throttle from "lodash/throttle";
+import useKeyboardScroll from "@/hooks/useKeyboardScroll";
+import HighlightLines from "@/ui/Editor/Layout/HighlightLines";
+import DistanceLines from "@/ui/Editor/Layout/DistanceLines";
+import Margins from "@/ui/Editor/Layout/Margins";
 
 const GridLayout = WidthProvider(RGL);
 
@@ -97,6 +101,49 @@ function GridContainer({
   const showMargins = usePageStore((state) => state.showMargins);
   const activeView = useActiveViewStore((state) => state.activeView);
   const currentMargins = margins[activeView];
+
+  // State để quản lý transformOrigin
+  const [currentTransformOrigin, setCurrentTransformOrigin] =
+    useState("top center");
+
+  // useRef để lưu trữ zoom trước đó
+  const prevZoomRef = useRef(zoom);
+
+  useEffect(() => {
+    if (gridRef.current) {
+      const containerWidth = gridRef.current.clientWidth;
+      const scaledContentWidth = layoutWidthComputed * transformScale;
+      if (scaledContentWidth > containerWidth) {
+        setCurrentTransformOrigin("top left");
+      } else {
+        setCurrentTransformOrigin("top center");
+      }
+    }
+  }, [layoutWidthComputed, transformScale, gridRef]);
+
+  // Effect để điều chỉnh scroll khi zoom thay đổi
+  useEffect(() => {
+    if (
+      gridRef.current &&
+      currentTransformOrigin === "top center" &&
+      prevZoomRef.current !== zoom
+    ) {
+      const container = gridRef.current;
+      const containerHeight = container.clientHeight;
+      const scrollTop = container.scrollTop;
+
+      const scaledContentHeight = layoutHeight * transformScale;
+      const maxScrollTop = scaledContentHeight - containerHeight;
+
+      // Nếu scrollTop vượt quá nội dung sau khi zoom, điều chỉnh scrollTop
+      if (scrollTop > maxScrollTop) {
+        container.scrollTop = Math.max(maxScrollTop, 0);
+      }
+
+      // Cập nhật prevZoomRef
+      prevZoomRef.current = zoom;
+    }
+  }, [zoom, currentTransformOrigin, layoutHeight, transformScale, gridRef]);
 
   // Sử dụng useCallback và throttle để tối ưu hóa hàm xử lý kéo/thay đổi kích thước
   const handleDragOrResize = useCallback(
@@ -356,200 +403,7 @@ function GridContainer({
     setDistanceLines([]);
   }, []);
 
-  // Hàm để render các đường highlight
-  const renderHighlightLines = useMemo(() => {
-    const lines = [];
-
-    if (highlightLine.x !== -1) {
-      lines.push(
-        <div
-          key="highlight-x"
-          style={{
-            position: "absolute",
-            left: `${(highlightLine.x * layoutWidthComputed) / DEFAULT_COLS}px`,
-            top: 0,
-            width: "2px",
-            height: "100%",
-            backgroundColor: "rgb(59 130 246)",
-            pointerEvents: "none",
-            zIndex: 10, // Đảm bảo z-index cao
-          }}
-        />,
-      );
-    }
-    if (highlightLine.right !== -1) {
-      lines.push(
-        <div
-          key="highlight-right"
-          style={{
-            position: "absolute",
-            left: `${
-              (highlightLine.right * layoutWidthComputed) / DEFAULT_COLS
-            }px`,
-            top: 0,
-            width: "2px",
-            height: "100%",
-            backgroundColor: "rgb(59 130 246)",
-            pointerEvents: "none",
-            zIndex: 10,
-          }}
-        />,
-      );
-    }
-    if (highlightLine.y !== -1) {
-      lines.push(
-        <div
-          key="highlight-y"
-          style={{
-            position: "absolute",
-            top: `${highlightLine.y * DEFAULT_ROWS_HEIGHT}px`,
-            left: 0,
-            width: "100%",
-            height: "2px",
-            backgroundColor: "rgb(59 130 246)",
-            pointerEvents: "none",
-            zIndex: 10,
-          }}
-        />,
-      );
-    }
-    if (highlightLine.bottom !== -1) {
-      lines.push(
-        <div
-          key="highlight-bottom"
-          style={{
-            position: "absolute",
-            top: `${highlightLine.bottom * DEFAULT_ROWS_HEIGHT}px`,
-            left: 0,
-            width: "100%",
-            height: "2px",
-            backgroundColor: "rgb(59 130 246)",
-            pointerEvents: "none",
-            zIndex: 10,
-          }}
-        />,
-      );
-    }
-    if (highlightLine.midX !== -1) {
-      lines.push(
-        <div
-          key="highlight-midX"
-          style={{
-            position: "absolute",
-            left: `${
-              (highlightLine.midX * layoutWidthComputed) / DEFAULT_COLS
-            }px`,
-            top: 0,
-            width: "2px",
-            height: "100%",
-            backgroundColor: "rgb(37 99 235)",
-            pointerEvents: "none",
-            zIndex: 10,
-          }}
-        />,
-      );
-    }
-    if (highlightLine.midY !== -1) {
-      lines.push(
-        <div
-          key="highlight-midY"
-          style={{
-            position: "absolute",
-            top: `${highlightLine.midY * DEFAULT_ROWS_HEIGHT}px`,
-            left: 0,
-            width: "100%",
-            height: "2px",
-            backgroundColor: "rgb(37 99 235)",
-            pointerEvents: "none",
-            zIndex: 10,
-          }}
-        />,
-      );
-    }
-
-    return lines;
-  }, [highlightLine, layoutWidthComputed]);
-
-  // Hàm để render các đường và nhãn khoảng cách
-  const renderDistanceLines = useMemo(() => {
-    return distanceLines.map((line, index) => {
-      if (line.type === "horizontal") {
-        return (
-          <div key={`distance-${index}`}>
-            {/* Đường kẻ */}
-            <div
-              style={{
-                position: "absolute",
-                top: `${line.y}px`,
-                left: `${line.startX}px`,
-                width: `${line.endX - line.startX}px`,
-                height: "1px",
-                backgroundColor: "rgb(59 130 246)", // Màu xanh dương
-                pointerEvents: "none",
-                zIndex: 10,
-              }}
-            />
-            {/* Nhãn khoảng cách */}
-            <div
-              style={{
-                position: "absolute",
-                top: `${line.y - 20}px`,
-                left: `${(line.startX + line.endX) / 2}px`,
-                transform: "translateX(-50%)",
-                backgroundColor: "white",
-                padding: "2px 4px",
-                fontSize: "10px",
-                pointerEvents: "none",
-                zIndex: 10,
-                border: "1px solid rgb(59 130 246)",
-                borderRadius: "4px",
-              }}
-            >
-              {Math.round(line.distance)}px
-            </div>
-          </div>
-        );
-      } else if (line.type === "vertical") {
-        return (
-          <div key={`distance-${index}`}>
-            {/* Đường kẻ */}
-            <div
-              style={{
-                position: "absolute",
-                left: `${line.x}px`,
-                top: `${line.startY}px`,
-                width: "1px",
-                height: `${line.endY - line.startY}px`,
-                backgroundColor: "rgb(59 130 246)", // Màu xanh dương
-                pointerEvents: "none",
-                zIndex: 10,
-              }}
-            />
-            {/* Nhãn khoảng cách */}
-            <div
-              style={{
-                position: "absolute",
-                left: `${line.x + 5}px`,
-                top: `${(line.startY + line.endY) / 2}px`,
-                transform: "translateY(-50%)",
-                backgroundColor: "white",
-                padding: "2px 4px",
-                fontSize: "10px",
-                pointerEvents: "none",
-                zIndex: 10,
-                border: "1px solid rgb(59 130 246)",
-                borderRadius: "4px",
-              }}
-            >
-              {Math.round(line.distance)}px
-            </div>
-          </div>
-        );
-      } else {
-        return null;
-      }
-    });
-  }, [distanceLines]);
+  useKeyboardScroll({ gridRef, scrollAmount: 50 });
 
   return (
     <div
@@ -560,8 +414,6 @@ function GridContainer({
       onContextMenu={handleBgContext}
       ref={gridRef}
     >
-      {/* Không còn các nút điều khiển margins */}
-
       <div
         id="detect-export-media"
         className={`mx-auto relative ${isPreview ? "" : "m-8"}`}
@@ -570,71 +422,14 @@ function GridContainer({
           height: `${layoutHeight}px`,
           backgroundColor: layoutColor,
           transform: `scale(${transformScale})`,
-          transformOrigin: "top center",
+          transformOrigin: currentTransformOrigin,
           transition: "transform 0.2s ease",
         }}
         ref={layoutRef}
       >
         {/* Hiển Thị Margins chỉ khi margins được bật và không ở chế độ xem trước */}
         {showMargins && !isPreview && (
-          <>
-            {/* Top Margin */}
-            <div
-              className="absolute"
-              style={{
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: `${currentMargins.top}px`,
-                borderTop: "2px dashed #3B82F6",
-                backgroundColor: "rgba(59, 130, 246, 0.1)",
-                pointerEvents: "none",
-                zIndex: 5, // Đảm bảo margins có z-index thấp hơn highlight
-              }}
-            />
-            {/* Right Margin */}
-            <div
-              className="absolute"
-              style={{
-                top: 0,
-                right: 0,
-                width: `${currentMargins.right}px`,
-                height: "100%",
-                borderRight: "2px dashed #3B82F6",
-                backgroundColor: "rgba(59, 130, 246, 0.1)",
-                pointerEvents: "none",
-                zIndex: 5,
-              }}
-            />
-            {/* Bottom Margin */}
-            <div
-              className="absolute"
-              style={{
-                bottom: 0,
-                left: 0,
-                width: "100%",
-                height: `${currentMargins.bottom}px`,
-                borderBottom: "2px dashed #3B82F6",
-                backgroundColor: "rgba(59, 130, 246, 0.1)",
-                pointerEvents: "none",
-                zIndex: 5,
-              }}
-            />
-            {/* Left Margin */}
-            <div
-              className="absolute"
-              style={{
-                top: 0,
-                left: 0,
-                width: `${currentMargins.left}px`,
-                height: "100%",
-                borderLeft: "2px dashed #3B82F6",
-                backgroundColor: "rgba(59, 130, 246, 0.1)",
-                pointerEvents: "none",
-                zIndex: 5,
-              }}
-            />
-          </>
+          <Margins currentMargins={currentMargins} />
         )}
 
         {/* Render GridLayout trước các đường highlight */}
@@ -672,11 +467,15 @@ function GridContainer({
           {children}
         </GridLayout>
 
-        {/* Render các đường highlight sau GridLayout để đảm bảo chúng nằm trên cùng */}
-        {renderHighlightLines}
+        <HighlightLines
+          highlightLine={highlightLine}
+          layoutWidthComputed={layoutWidthComputed}
+          DEFAULT_COLS={DEFAULT_COLS}
+          DEFAULT_ROWS_HEIGHT={DEFAULT_ROWS_HEIGHT}
+        />
 
         {/* Render các đường và nhãn khoảng cách */}
-        {renderDistanceLines}
+        <DistanceLines distanceLines={distanceLines} />
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ type ZoomStoreType = {
   setZoom: (zoom: number) => void;
 };
 
-const MAX_ZOOM_SCALE = 1;
+const MAX_ZOOM_SCALE = 3;
 const DEFAULT_ZOOM_SCALE = 1;
 const MIN_ZOOM_SCALE = 0.1;
 
