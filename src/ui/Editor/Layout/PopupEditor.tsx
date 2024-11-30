@@ -102,6 +102,22 @@ const Popup: React.FC<PopupProps> = ({
     bg-white rounded-lg shadow-lg z-50 overflow-hidden
   `;
 
+  const quickColors: { name: string; color: string }[] = [
+    { name: "Màu Bạc", color: "#d4d4d8" },
+    { name: "Đen", color: "#000000" },
+    { name: "Xanh", color: "#1d4ed8" },
+    { name: "Đỏ", color: "#ef4444" },
+    { name: "Xanh Lá Cây", color: "#10b981" },
+    { name: "Vàng", color: "#f59e0b" },
+    { name: "Tím", color: "#8b5cf6" },
+    { name: "Hồng", color: "#ec4899" },
+    { name: "Xám", color: "#6b7280" },
+    { name: "Cam", color: "#f97316" },
+    { name: "Nâu", color: "#a16207" },
+    { name: "Xanh Biển", color: "#0369a1" },
+    { name: "Trắng", color: "#ffffff" },
+  ];
+
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50">
       {/* Overlay */}
@@ -173,13 +189,29 @@ const Popup: React.FC<PopupProps> = ({
               <div className="flex items-center p-4 bg-gray-100 space-x-4">
                 {/* Chọn màu nền */}
                 <div className="flex items-center">
-                  <label className="mr-2">Chọn màu nền:</label>
                   <input
                     type="color"
                     value={backgroundColor}
                     onChange={(e) => setBackgroundColor(e.target.value)}
-                    className="border rounded"
+                    className="border rounded w-7"
                   />
+                </div>
+
+                {/* Các nút chọn màu nhanh */}
+                <div className="flex items-center space-x-2">
+                  {quickColors.map((qc) => (
+                    <button
+                      key={qc.name}
+                      onClick={() => setBackgroundColor(qc.color)}
+                      className={`w-6 h-6 rounded-full border-2 ${
+                        backgroundColor.toLowerCase() === qc.color.toLowerCase()
+                          ? "border-black"
+                          : "border-transparent"
+                      }`}
+                      style={{ backgroundColor: qc.color }}
+                      title={qc.name}
+                    ></button>
+                  ))}
                 </div>
               </div>
 
