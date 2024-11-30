@@ -25,7 +25,10 @@ import {
 } from "@/utils/paymentUltils";
 import { createPlanInvoice } from "@/actions/paymentActions";
 import { createFeedback } from "@/services/feedbackServices";
-import { getProjectStorage } from "@/actions/projectActions";
+import {
+  deleteUserProjectCache,
+  getProjectStorage,
+} from "@/actions/projectActions";
 import { DEFAULT_FREE_PLAN } from "@/utils/constant";
 import { decryptData } from "@/utils/rsaServerUtils";
 import { sendEmail } from "@/services/mailServices";
@@ -159,6 +162,8 @@ export async function upgradePlanAction(dataEncoded: string) {
   const startDay = now.toISOString();
   const endDay = newExpirationDate.toISOString();
 
+  await deleteUserProjectCache();
+
   await sendEmail({
     to: userInfo.email,
     subject: `${textUpgrade} thành công gói ${selectedPlan.name} ${selectedMonths} tháng - UYU`,
@@ -215,6 +220,8 @@ export async function cancelPlanAction() {
     expiration_date: new Date().toISOString(),
     start_plan_date: new Date().toISOString(),
   });
+
+  await deleteUserProjectCache();
 
   await sendEmail({
     to: userInfo.email,

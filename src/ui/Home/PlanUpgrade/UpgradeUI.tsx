@@ -187,6 +187,11 @@ function UpgradeUI({
   const handleCancelPackage = async (isAutoCancel: boolean = false) => {
     if (currentPackage.code === "free") return;
 
+    setMessage({
+      shownBackdrop: true,
+      backDropMessage: "Đang hủy gói...",
+    });
+
     const refund = calculateRefund(startDate!, expirationDate!, currentPackage);
 
     await cancelPlanAction();
@@ -204,12 +209,18 @@ function UpgradeUI({
         message: `Hủy gói thành công! Bạn đã được hoàn lại ${formatVNPrice(refund)}.`,
         severity: "success",
         duration: 4000,
+        shownBackdrop: false,
       });
     }
   };
 
   const handlePayment = async () => {
     if (!selectedPackage) return;
+
+    setMessage({
+      shownBackdrop: true,
+      backDropMessage: "Đang thực hiện thanh toán...",
+    });
 
     const total = calculateTotalWithRefund(selectedPackage, selectedMonths);
     if (total > balance) {
@@ -220,6 +231,7 @@ function UpgradeUI({
         )} để thanh toán.`,
         severity: "error",
         duration: 4000,
+        shownBackdrop: false,
       });
       return;
     }
@@ -246,6 +258,7 @@ function UpgradeUI({
         message: `Bạn đã đăng ký thành công gói ${selectedPackage.name} ${selectedMonths} tháng!`,
         severity: "success",
         duration: 4000,
+        shownBackdrop: false,
       });
     } else {
       // Gia hạn
@@ -254,6 +267,7 @@ function UpgradeUI({
         message: `Bạn đã gia hạn thành công gói ${selectedPackage.name} ${selectedMonths} tháng!`,
         severity: "success",
         duration: 4000,
+        shownBackdrop: false,
       });
     }
 

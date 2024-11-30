@@ -27,7 +27,7 @@ import {
 } from "@/actions/mediaActions";
 import { getUserStorage } from "@/actions/usersActions";
 import { PlanFeatures } from "@/types/user";
-import { getKey, setKey } from "@/lib/redis";
+import { delAll, getKey, setKey } from "@/lib/redis";
 import { decryptData } from "@/utils/rsaServerUtils";
 import { getPublicKey } from "@/actions/rsaActions";
 import { encryptData } from "@/utils/rsaClientUtils";
@@ -431,4 +431,15 @@ export async function getProjectPlan(
   await setKey(key, features);
 
   return features;
+}
+
+export async function deleteUserProjectCache() {
+  const projects = await getProjectsByUser();
+  const listProjectIds = projects.map((project) => project.documentId);
+
+  const deletePromises = listProjectIds.map((key) =>
+    delAll(`projects:${key}*`),
+  );
+
+  await Promise.all(deletePromises);
 }
