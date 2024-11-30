@@ -9,10 +9,10 @@ import {
   MAX_FILE_SIZE_UPLOAD,
 } from "@/utils/constant";
 import { uploadFiles } from "@/actions/uploadActions";
-import { usePageStore } from "@/stores/usePageStore";
 import { getMediaClient } from "@/actions/mediaActions";
 import { decryptHook } from "@/utils/clientEncryption";
 import { MyMediaType } from "@/types/media";
+import { useStorageStore } from "@/stores/useStorageStore";
 
 interface UploadModalProps {
   isOpen: boolean;
@@ -30,7 +30,9 @@ const UploadModal: React.FC<UploadModalProps> = ({
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const setMessage = useMessageStore((state) => state.setMessage);
-  const setPageMediaStore = usePageStore((state) => state.setPageMedia);
+  const setProjectMediaStore = useStorageStore(
+    (state) => state.setProjectMedia,
+  );
   const remainingStorage = totalStorage - usedStorage;
   const maxUploadSize =
     remainingStorage < MAX_FILE_SIZE_UPLOAD
@@ -223,7 +225,7 @@ const UploadModal: React.FC<UploadModalProps> = ({
       const newMyMedia = JSON.parse(
         decryptHook(mediaEncoded, "my_media_client"),
       ) as MyMediaType;
-      setPageMediaStore(newMyMedia);
+      setProjectMediaStore(newMyMedia);
 
       setMessage({
         message: `${selectedFiles.length} tệp mới đã tải lên thành công!`,

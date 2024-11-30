@@ -15,6 +15,7 @@ import {
   convertProjectSettings,
 } from "@/utils/projectUltils";
 import useProjectSettingsStore from "@/stores/useProjectSettingsStore";
+import { useStorageStore } from "@/stores/useStorageStore";
 
 export default function EditorHookWrapper({
   children,
@@ -82,9 +83,9 @@ export default function EditorHookWrapper({
     setWebPublishedStore(Boolean(projectData?.is_published));
   }, [projectData?.is_published]);
 
-  const setPageMedia = usePageStore((state) => state.setPageMedia);
+  const setProjectMedia = useStorageStore((state) => state.setProjectMedia);
   useEffect(() => {
-    setPageMedia(mediaData);
+    setProjectMedia(mediaData);
   }, [mediaData]);
 
   const defaultPage = {

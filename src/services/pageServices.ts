@@ -1,10 +1,9 @@
 "use server";
 import strapiApi from "../lib/strapiApi";
 import { LayoutResponsive } from "@/types/layout";
-import { delAll, delKey, getKey, setKey } from "@/lib/redis";
+import { delAll, getKey, setKey } from "@/lib/redis";
 import { PageSettings } from "@/types/settings";
 import { StrapiParams } from "@/types/strapi";
-import { checkUrl } from "@/utils/commonUltils";
 
 export const getPage = async (pageId: string, params?: StrapiParams) => {
   const cacheKey = `page:${pageId}:params:${JSON.stringify(params)}`;
@@ -49,7 +48,7 @@ export const updatePage = async (
   status: "published" | "draft" = "draft",
 ) => {
   const keyProject = `projects:${projectId}*`;
-  const keyPage = `page:${id}:params:*}`;
+  const keyPage = `page:${id}:params:*`;
 
   const pageData = await getPage(id);
 

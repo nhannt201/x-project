@@ -25,6 +25,7 @@ import { sendGTMEvent } from "@next/third-parties/google";
 import { usePageStore } from "@/stores/usePageStore";
 import { getMediaClient, getThumbnailPage } from "@/actions/mediaActions";
 import { MyMediaType } from "@/types/media";
+import { useStorageStore } from "@/stores/useStorageStore";
 
 // Định nghĩa các tab có thể chọn
 type ActiveTab = "general" | "advanced";
@@ -118,7 +119,9 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   const setMessage = useMessageStore((state) => state.setMessage);
   const setPageConfig = usePageStore((state) => state.setPageConfig);
   const config = usePageStore((state) => state.config);
-  const setPageMediaStore = usePageStore((state) => state.setPageMedia);
+  const setProjectMediaStore = useStorageStore(
+    (state) => state.setProjectMedia,
+  );
   const setPageThumbnailUrl = usePageStore(
     (state) => state.setPageThumbnailUrl,
   );
@@ -319,7 +322,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         const newMyMedia = JSON.parse(
           decryptHook(mediaEncoded, "my_media_client"),
         ) as MyMediaType;
-        setPageMediaStore(newMyMedia);
+        setProjectMediaStore(newMyMedia);
 
         const newUpdatedThumbnail = await getThumbnailPage(projectId, pageId);
         setPageThumbnailUrl(newUpdatedThumbnail);

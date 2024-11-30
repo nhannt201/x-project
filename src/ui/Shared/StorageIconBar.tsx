@@ -3,12 +3,19 @@ import Tooltip from "@mui/material/Tooltip";
 import React, { useEffect, useRef, useState } from "react";
 import { useUserContext } from "@/contexts/UserContext";
 import { sendGTMEvent } from "@next/third-parties/google";
+import { useStorageStore } from "@/stores/useStorageStore";
+import { useShallow } from "zustand/react/shallow";
+import { kbToMB } from "@/utils/commonUltils";
 
 export default function StorageIconBar() {
-  const { plan, projectStorage, total_media_sizes } = useUserContext();
+  const { plan } = useUserContext();
 
-  // Hàm chuyển đổi từ KB sang MB
-  const kbToMB = (kb: number): number => kb / 1000;
+  const { projectStorage, total_media_sizes } = useStorageStore(
+    useShallow((state) => ({
+      projectStorage: state.projectStorage,
+      total_media_sizes: state.total_media_sizes,
+    })),
+  );
 
   // Tổng dung lượng lưu trữ (MB hoặc GB)
   const totalStorageMB = plan.features.storage; // Giả sử đây là MB hoặc GB

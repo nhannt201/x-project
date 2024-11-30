@@ -6,8 +6,8 @@ import { getMediaClient, updateFilePublicStatus } from "@/actions/mediaActions";
 import { deleteMedia, updateMediaInfo } from "@/actions/uploadActions";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";
-import { usePageStore } from "@/stores/usePageStore";
 import { decryptHook } from "@/utils/clientEncryption";
+import { useStorageStore } from "@/stores/useStorageStore";
 
 interface EditMediaPopupProps {
   media: MediaType;
@@ -30,7 +30,9 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
   const { publicKey } = useUserContext();
 
   const setMessage = useMessageStore((state) => state.setMessage);
-  const setPageMediaStore = usePageStore((state) => state.setPageMedia);
+  const setProjectMediaStore = useStorageStore(
+    (state) => state.setProjectMedia,
+  );
 
   const handleEditChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -73,7 +75,7 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
       const newMyMedia = JSON.parse(
         decryptHook(mediaEncoded, "my_media_client"),
       ) as MyMediaType;
-      setPageMediaStore(newMyMedia);
+      setProjectMediaStore(newMyMedia);
 
       setMessage({
         message: `Cập nhật đa phương tiện thành công!`,
@@ -107,7 +109,7 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
       const newMyMedia = JSON.parse(
         decryptHook(mediaEncoded, "my_media_client"),
       ) as MyMediaType;
-      setPageMediaStore(newMyMedia);
+      setProjectMediaStore(newMyMedia);
 
       setMessage({
         message: `Xóa đa phương tiện thành công!`,

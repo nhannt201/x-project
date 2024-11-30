@@ -62,3 +62,5 @@ export function sortLatestData<T extends { updatedAt: string }>(
     (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
   );
 }
+
+export const kbToMB = (kb: number): number => kb / 1000;

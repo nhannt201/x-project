@@ -21,6 +21,7 @@ import {
 import { usePageStore } from "@/stores/usePageStore";
 import { getMediaClient } from "@/actions/mediaActions";
 import { MyMediaType } from "@/types/media";
+import { useStorageStore } from "@/stores/useStorageStore";
 
 interface ProjectSettingsModalProps {
   onClose: () => void;
@@ -47,7 +48,9 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose }) => {
     [pageListOptions],
   );
 
-  const setPageMediaStore = usePageStore((state) => state.setPageMedia);
+  const setProjectMediaStore = useStorageStore(
+    (state) => state.setProjectMedia,
+  );
 
   // Sử dụng store
   const {
@@ -257,7 +260,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose }) => {
           const newMyMedia = JSON.parse(
             decryptHook(mediaEncoded, "my_media_client"),
           ) as MyMediaType;
-          setPageMediaStore(newMyMedia);
+          setProjectMediaStore(newMyMedia);
         }
 
         saveStore({

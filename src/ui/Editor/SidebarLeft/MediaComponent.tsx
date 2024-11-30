@@ -12,10 +12,10 @@ import Tooltip from "@mui/material/Tooltip";
 import UploadModal from "@/ui/Editor/Modal/UploadModal";
 import EditMediaPopup from "@/ui/Editor/Modal/EditMediaPopup";
 import { sendGTMEvent } from "@next/third-parties/google";
-import { usePageStore } from "@/stores/usePageStore";
+import { useStorageStore } from "@/stores/useStorageStore";
 
 const MediaComponent: React.FC = () => {
-  const { plan, projectStorage } = useUserContext();
+  const { plan } = useUserContext();
   const [mediaList, setMediaList] = useState<MediaType[]>([]);
   const [displayedMedia, setDisplayedMedia] = useState<MediaType[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -24,14 +24,15 @@ const MediaComponent: React.FC = () => {
   const totalStorage = plan.features.storage;
   const itemsPerLoad = 8;
 
-  const pageMediaStore = usePageStore((state) => state.pageMedia);
+  const projectMediaStore = useStorageStore((state) => state.projectMedia);
+  const projectStorage = useStorageStore((state) => state.projectStorage);
 
   useEffect(() => {
-    const { total_media_sizes, media } = pageMediaStore;
+    const { total_media_sizes, media } = projectMediaStore;
     setMediaList(media);
     setDisplayedMedia(media.slice(0, itemsPerLoad));
     setUsedStorage((total_media_sizes + projectStorage) / 1000); // MB
-  }, [pageMediaStore, projectStorage]);
+  }, [projectMediaStore, projectStorage]);
 
   const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);

@@ -9,6 +9,8 @@ import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 import ErrorUI from "@/ui/ErrorUI";
 import { useCommonState } from "@/stores/useCommonState";
 import { useEffect } from "react";
+import { useStorageStore } from "@/stores/useStorageStore";
+import { kbToMB } from "@/utils/commonUltils";
 
 export default function HomeLayoutWrapper({
   userProfile,
@@ -20,8 +22,8 @@ export default function HomeLayoutWrapper({
   children: React.ReactNode;
 }) {
   const setPopup = useCommonState((state) => state.setShowPopup);
-
-  const kbToMB = (kb: number): number => kb / 1000;
+  const setTotalMediaSize = useStorageStore((state) => state.setTotalMediaSize);
+  const setProjectStorage = useStorageStore((state) => state.setProjectStorage);
 
   const {
     total_media_sizes = 0,
@@ -34,6 +36,14 @@ export default function HomeLayoutWrapper({
     plan_upgrade,
     id: userId = -1,
   } = userProfile;
+
+  useEffect(() => {
+    setTotalMediaSize(total_media_sizes);
+  }, [total_media_sizes]);
+
+  useEffect(() => {
+    setProjectStorage(projectStorage);
+  }, [projectStorage]);
 
   const mediaStorageMB = kbToMB(total_media_sizes); // Lưu trữ Media (MB)
   const projectStorageMB = kbToMB(projectStorage); // Lưu trữ Dự án (MB)
@@ -48,8 +58,6 @@ export default function HomeLayoutWrapper({
     name,
     email,
     start_plan_date: start_plan_date || new Date().toISOString(),
-    total_media_sizes,
-    projectStorage,
     isMaxStorage,
     publicKey,
   };
