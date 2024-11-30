@@ -47,6 +47,7 @@ const Popup: React.FC<PopupProps> = ({
 
   const [isVerticalLayout, setIsVerticalLayout] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const [backgroundColor, setBackgroundColor] = useState<string>("#ffffff");
 
   const setShowPopup = useCommonState((state) => state.setShowPopup);
 
@@ -169,8 +170,23 @@ const Popup: React.FC<PopupProps> = ({
                 !isVerticalLayout ? "min-h-[70vh]" : ""
               }`}
             >
+              <div className="flex items-center p-4 bg-gray-100 space-x-4">
+                {/* Chọn màu nền */}
+                <div className="flex items-center">
+                  <label className="mr-2">Chọn màu nền:</label>
+                  <input
+                    type="color"
+                    value={backgroundColor}
+                    onChange={(e) => setBackgroundColor(e.target.value)}
+                    className="border rounded"
+                  />
+                </div>
+              </div>
+
+              {/* Nội dung chính */}
               <div
-                className={`p-4 h-full overflow-y-auto  font-${font || " sans"} flex justify-center`}
+                className={`p-4 h-full overflow-y-auto font-${font || "sans"} flex justify-center`}
+                style={{ backgroundColor }}
               >
                 <ComponentRenderer
                   component={selectedCompTemp}
