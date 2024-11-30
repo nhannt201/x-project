@@ -11,6 +11,7 @@ export const createProjectValues = (
   },
   mediaData: MyMediaType,
   reuseComponents: ReuseComponent[],
+  thumbnail: { thumbnailUrl: string; avatarUrl: string },
 ) => {
   const {
     domain,
@@ -39,5 +40,6 @@ export const createProjectValues = (
     pageList,
     mediaData,
     reuseComponents,
+    thumbnail,
   };
 };

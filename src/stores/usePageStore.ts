@@ -21,6 +21,11 @@ type PageStoreType = {
   setWebPublished: (val: boolean) => void;
   pageListOptions: PageOption[];
   setPageListOptions: (PageOption: PageOption[]) => void;
+  pageThumbnailUrl: { thumbnailUrl: string; avatarUrl: string };
+  setPageThumbnailUrl: (props: {
+    thumbnailUrl: string;
+    avatarUrl: string;
+  }) => void;
 };
 
 export const usePageStore = create<PageStoreType>((set) => ({
@@ -56,5 +61,9 @@ export const usePageStore = create<PageStoreType>((set) => ({
   pageListOptions: [],
   setPageListOptions: (pageListOptions: PageOption[]) => {
     set({ pageListOptions });
+  },
+  pageThumbnailUrl: { thumbnailUrl: "", avatarUrl: "" },
+  setPageThumbnailUrl: (props: { thumbnailUrl: string; avatarUrl: string }) => {
+    set({ pageThumbnailUrl: props });
   },
 }));

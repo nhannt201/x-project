@@ -4,7 +4,7 @@ import EditorPageSkeleton from "@/ui/Editor/EditorPageSkeleton";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import EditorWrapper from "@/ui/Editor/EditorWrapper";
-import { getMyMedia } from "@/actions/mediaActions";
+import { getMyMedia, getThumbnailPage } from "@/actions/mediaActions";
 import { getGroupComponent } from "@/actions/componentActions";
 import { encryptHook } from "@/utils/clientEncryption";
 import { getPublicKey } from "@/actions/rsaActions";
@@ -40,17 +40,19 @@ async function Editor({
 
   const reuseComponents = await getGroupComponent();
 
+  const thumbnail = await getThumbnailPage(projectId, pageId);
+
   const value = createProjectValues(
     project.data,
     { projectId, pageId },
     userMedia,
     reuseComponents,
+    thumbnail,
   );
 
   const publicKey = await getPublicKey();
 
   const dataEncoded = encryptHook(JSON.stringify(value), btoa(publicKey));
-
   return (
     <Suspense fallback={<EditorPageSkeleton />}>
       <EditorWrapper value={dataEncoded} />

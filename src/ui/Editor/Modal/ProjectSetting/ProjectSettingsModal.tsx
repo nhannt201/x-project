@@ -269,7 +269,7 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose }) => {
           isShowSiteNameInTitle,
           webType,
           gtmId,
-          iconUrl: data?.iconUrl ?? "",
+          iconUrl: data?.iconUrl ?? iconUrl,
         });
 
         onClose();

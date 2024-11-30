@@ -179,7 +179,7 @@ async function getListPages(projectDocId: string) {
   return page_layouts;
 }
 
-async function verifyMyPage(projectDocId: string, pageDocId: string) {
+export async function verifyMyPage(projectDocId: string, pageDocId: string) {
   const listPages = await getListPages(projectDocId);
   const myPage = listPages.find((p) => p.documentId === pageDocId);
   return Boolean(myPage);

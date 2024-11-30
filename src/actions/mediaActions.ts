@@ -15,6 +15,9 @@ import { Page } from "@/types/page";
 import { extractHashNames } from "@/utils/publishUltils";
 import { sortLatestData } from "@/utils/commonUltils";
 import { encryptHook } from "@/utils/clientEncryption";
+import { verifyMyProject } from "@/actions/projectActions";
+import { verifyMyPage } from "@/actions/pageActions";
+import { getPage } from "@/services/pageServices";
 
 export async function getMyMedia(): Promise<MyMediaType> {
   const user = await getUserBasics();
@@ -130,4 +133,38 @@ export async function publishMediaOnPage(pageData: Page) {
   );
 
   await Promise.all([...publishPromises]);
+}
+
+export async function getThumbnailPage(
+  projectDocId: string,
+  pageDocId: string,
+) {
+  const isMyProject = await verifyMyProject(projectDocId);
+  if (!isMyProject) {
+    throw new Error(
+      `Bạn không có quyền thực hiện hành động này!. Tham chiếu website: ${projectDocId}`,
+    );
+  }
+
+  const isMyPage = await verifyMyPage(projectDocId, pageDocId);
+  if (!isMyPage) {
+    throw new Error(
+      `Bạn không có quyền nhân bản trang này!. Tham chiếu page: ${pageDocId}`,
+    );
+  }
+
+  const params = {
+    populate: {
+      thumbnail: true,
+      avatar: true,
+    },
+    fields: ["publishedAt"],
+  };
+  const currentPage = await getPage(pageDocId, params);
+  const { thumbnail, avatar } = currentPage.data;
+  return {
+    thumbnailUrl:
+      thumbnail === null ? "" : await getTempMediaUrl(thumbnail.url),
+    avatarUrl: avatar === null ? "" : await getTempMediaUrl(avatar.url),
+  };
 }

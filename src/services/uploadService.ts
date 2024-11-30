@@ -331,8 +331,10 @@ export const deleteAnyFileStrapi = async (fileId: number) => {
     await deleteUserCache();
 
     return res;
-  } catch (error) {
-    console.error(`Lỗi khi xóa tệp ${fileId}:`, error);
+  } catch {
+    console.error(
+      `Lỗi khi xóa tệp ${fileId}. Máy chủ STRAPI, S3 đang bận hoặc đang bảo trì`,
+    );
   }
 };
 

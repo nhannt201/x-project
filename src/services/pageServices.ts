@@ -1,15 +1,26 @@
 "use server";
 import strapiApi from "../lib/strapiApi";
 import { LayoutResponsive } from "@/types/layout";
-import { delAll } from "@/lib/redis";
+import { delAll, delKey, getKey, setKey } from "@/lib/redis";
 import { PageSettings } from "@/types/settings";
 import { StrapiParams } from "@/types/strapi";
+import { checkUrl } from "@/utils/commonUltils";
 
 export const getPage = async (pageId: string, params?: StrapiParams) => {
+  const cacheKey = `page:${pageId}:params:${JSON.stringify(params)}`;
+  const cachedData = await getKey(cacheKey);
+
+  if (cachedData) {
+    return JSON.parse(cachedData);
+  }
+
   const response = await strapiApi.get(`/page-layouts/${pageId}?status=draft`, {
     params,
   });
-  return response.data;
+
+  const data = response.data;
+  await setKey(cacheKey, data);
+  return data;
 };
 
 export const createPage = async (post: {
@@ -38,6 +49,7 @@ export const updatePage = async (
   status: "published" | "draft" = "draft",
 ) => {
   const keyProject = `projects:${projectId}*`;
+  const keyPage = `page:${id}:params:*}`;
 
   const pageData = await getPage(id);
 
@@ -53,5 +65,6 @@ export const updatePage = async (
     },
   });
   await delAll(keyProject);
+  await delAll(keyPage);
   return response.data;
 };

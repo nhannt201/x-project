@@ -1,6 +1,7 @@
 import React, { ChangeEvent, useState } from "react";
 import NextImage from "next/image";
 import { PageSettings } from "@/types/settings";
+import { usePageStore } from "@/stores/usePageStore";
 
 interface GeneralSettingsProps {
   settings: PageSettings;
@@ -18,8 +19,6 @@ interface GeneralSettingsProps {
       }[]
     >
   >;
-  thumbnailUrl: string | null;
-  avatarUrl: string | null;
 }
 
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png"];
@@ -33,9 +32,11 @@ function GeneralSettings({
   titleValid,
   titleError,
   setTempFile,
-  thumbnailUrl,
-  avatarUrl,
 }: GeneralSettingsProps) {
+  const { thumbnailUrl, avatarUrl } = usePageStore(
+    (state) => state.pageThumbnailUrl,
+  );
+
   const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(
     thumbnailUrl || null,
   );

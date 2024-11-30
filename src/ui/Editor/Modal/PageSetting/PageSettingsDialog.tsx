@@ -23,7 +23,7 @@ import { encryptData } from "@/utils/rsaClientUtils";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { usePageStore } from "@/stores/usePageStore";
-import { getMediaClient } from "@/actions/mediaActions";
+import { getMediaClient, getThumbnailPage } from "@/actions/mediaActions";
 import { MyMediaType } from "@/types/media";
 
 // Định nghĩa các tab có thể chọn
@@ -105,7 +105,7 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   const { data } = useProjectContext();
 
   const {
-    currentPage: { id: pageIndex, thumbnail, avatar },
+    currentPage: { id: pageIndex },
     dataId,
     pageOptions,
   } = useMemo(() => {
@@ -119,6 +119,10 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   const setPageConfig = usePageStore((state) => state.setPageConfig);
   const config = usePageStore((state) => state.config);
   const setPageMediaStore = usePageStore((state) => state.setPageMedia);
+  const setPageThumbnailUrl = usePageStore(
+    (state) => state.setPageThumbnailUrl,
+  );
+
   const [state, dispatch] = useReducer(reducer, initialState);
   const {
     settings,
@@ -301,9 +305,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         value: `clicked_save_page_success`,
       });
 
-      // save in client.
-      setPageConfig(settings);
-
       const data = encryptData(publicKey, settings);
       await saveThumbnailAndConfigAction({
         indexId: pageIndex,
@@ -319,7 +320,13 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
           decryptHook(mediaEncoded, "my_media_client"),
         ) as MyMediaType;
         setPageMediaStore(newMyMedia);
+
+        const newUpdatedThumbnail = await getThumbnailPage(projectId, pageId);
+        setPageThumbnailUrl(newUpdatedThumbnail);
       }
+
+      // save in client.
+      setPageConfig(settings);
 
       onClose();
       dispatch({ type: "RESET_SETTINGS", payload: settings });
@@ -409,8 +416,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
                   titleValid={titleValid}
                   titleError={titleError}
                   setTempFile={setTempFile}
-                  thumbnailUrl={thumbnail?.url ?? ""}
-                  avatarUrl={avatar?.url ?? ""}
                 />
               )}
 

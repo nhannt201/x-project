@@ -25,11 +25,12 @@ export default function EditorHookWrapper({
 
   const { data } = useProjectContext();
 
-  const { currentPage, projectData, mediaData, pageList } = useMemo(() => {
-    return JSON.parse(
-      decryptHook(data as string, publicKey),
-    ) as ProjectContextProps;
-  }, [data, publicKey]);
+  const { currentPage, projectData, mediaData, pageList, thumbnail } =
+    useMemo(() => {
+      return JSON.parse(
+        decryptHook(data as string, publicKey),
+      ) as ProjectContextProps;
+    }, [data, publicKey]);
 
   const initializeComponents = useComponentsStore(
     (state) => state.initializeComponents,
@@ -100,6 +101,17 @@ export default function EditorHookWrapper({
     });
     setPageListOptionsStore(convertPageOptions(pageList));
   }, [projectData]);
+
+  const setPageThumbnailUrl = usePageStore(
+    (state) => state.setPageThumbnailUrl,
+  );
+  useEffect(() => {
+    setPageThumbnailUrl({
+      thumbnailUrl: thumbnail.thumbnailUrl,
+      avatarUrl: thumbnail.avatarUrl,
+    });
+    console.log(thumbnail, "thumbnailzz");
+  }, [thumbnail]);
 
   return children;
 }

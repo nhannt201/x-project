@@ -17,6 +17,7 @@ export type ProjectContextProps = {
   currentDomain: DomainPath;
   mediaData: MyMediaType;
   reuseComponents: ReuseComponent[];
+  thumbnail: { thumbnailUrl: string; avatarUrl: string };
 };
 
 type DomainPath = {
