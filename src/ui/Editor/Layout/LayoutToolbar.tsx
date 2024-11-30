@@ -41,6 +41,7 @@ import { sendGTMEvent } from "@next/third-parties/google";
 import { useZoomStore } from "@/stores/useZoomStore";
 import { useShallow } from "zustand/react/shallow";
 import { usePageStore } from "@/stores/usePageStore";
+import HintKeysIconBar from "@/ui/Shared/HintKeysIconBar";
 
 interface LayoutToolbarProps {
   onFit: () => void;
@@ -501,6 +502,8 @@ export default function LayoutToolbar({
         <FeedbackIconBar />
 
         <SupportIconBar />
+
+        {!isPreview && <HintKeysIconBar />}
       </div>
 
       <div className="w-full h-px bg-gray-700 my-2"></div>

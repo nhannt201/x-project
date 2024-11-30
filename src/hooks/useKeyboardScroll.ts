@@ -12,16 +12,23 @@ const useKeyboardScroll = ({
 }: UseKeyboardScrollProps) => {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.shiftKey && gridRef.current) {
+      if (event.shiftKey && !event.ctrlKey && gridRef.current) {
+        // Kiểm tra nếu chỉ nhấn Shift mà không nhấn Ctrl
         const gridElement = gridRef.current;
 
         let newScrollTop = gridElement.scrollTop;
         let newScrollLeft = gridElement.scrollLeft;
 
+        // Tăng tốc độ cuộn nếu giữ Shift
+        const adjustedScrollAmount = scrollAmount * 2;
+
         switch (event.key) {
           case "ArrowUp":
             if (gridElement.scrollTop > 0) {
-              newScrollTop = Math.max(gridElement.scrollTop - scrollAmount, 0);
+              newScrollTop = Math.max(
+                gridElement.scrollTop - adjustedScrollAmount,
+                0,
+              );
               gridElement.scrollTo({
                 top: newScrollTop,
                 behavior: "smooth",
@@ -35,7 +42,7 @@ const useKeyboardScroll = ({
               gridElement.scrollHeight - gridElement.clientHeight
             ) {
               newScrollTop = Math.min(
-                gridElement.scrollTop + scrollAmount,
+                gridElement.scrollTop + adjustedScrollAmount,
                 gridElement.scrollHeight - gridElement.clientHeight,
               );
               gridElement.scrollTo({
@@ -48,7 +55,7 @@ const useKeyboardScroll = ({
           case "ArrowLeft":
             if (gridElement.scrollLeft > 0) {
               newScrollLeft = Math.max(
-                gridElement.scrollLeft - scrollAmount,
+                gridElement.scrollLeft - adjustedScrollAmount,
                 0,
               );
               gridElement.scrollTo({
@@ -64,7 +71,7 @@ const useKeyboardScroll = ({
               gridElement.scrollWidth - gridElement.clientWidth
             ) {
               newScrollLeft = Math.min(
-                gridElement.scrollLeft + scrollAmount,
+                gridElement.scrollLeft + adjustedScrollAmount,
                 gridElement.scrollWidth - gridElement.clientWidth,
               );
               gridElement.scrollTo({

@@ -10,7 +10,7 @@ type ZoomStoreType = {
 
 const MAX_ZOOM_SCALE = 3;
 const DEFAULT_ZOOM_SCALE = 1;
-const MIN_ZOOM_SCALE = 0.2;
+const MIN_ZOOM_SCALE = 0.1;
 
 export const useZoomStore = create<ZoomStoreType>((set) => ({
   zoom: DEFAULT_ZOOM_SCALE,
