@@ -111,7 +111,6 @@ export default function EditorHookWrapper({
       thumbnailUrl: thumbnail.thumbnailUrl,
       avatarUrl: thumbnail.avatarUrl,
     });
-    console.log(thumbnail, "thumbnailzz");
   }, [thumbnail]);
 
   return children;

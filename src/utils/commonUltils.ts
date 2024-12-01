@@ -64,3 +64,12 @@ export function sortLatestData<T extends { updatedAt: string }>(
 }
 
 export const kbToMB = (kb: number): number => kb / 1000;
+
+export async function checkUrlExist(url: string): Promise<boolean> {
+  try {
+    const response = await fetch(url, { method: "HEAD" });
+    return response.status === 200;
+  } catch {
+    return false;
+  }
+}

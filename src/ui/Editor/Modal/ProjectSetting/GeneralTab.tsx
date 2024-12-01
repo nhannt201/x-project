@@ -232,6 +232,8 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
               width={32}
               height={32}
               className="w-8 h-8 border border-gray-300 rounded"
+              unoptimized
+              onError={() => setFaviconPreview(null)}
             />
           )}
           <input

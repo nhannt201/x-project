@@ -52,6 +52,7 @@ interface ProjectSettingsState {
   checkDomain: (initialDomain: string) => void;
   reset: () => void;
   defaultInitialize: Partial<ProjectSettingsStoreProps>;
+  setIconUrl: (iconUrl: string) => void;
 }
 
 const useProjectSettingsStore = create<ProjectSettingsState>((set, get) => ({
@@ -186,6 +187,9 @@ const useProjectSettingsStore = create<ProjectSettingsState>((set, get) => ({
 
   // Hàm reset trạng thái về mặc định
   reset: () => set(useProjectSettingsStore.getState().defaultInitialize),
+  setIconUrl: (iconUrl: string) => {
+    set({ iconUrl });
+  },
 }));
 
 export default useProjectSettingsStore;

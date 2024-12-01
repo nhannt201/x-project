@@ -8,6 +8,8 @@ import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";
 import { decryptHook } from "@/utils/clientEncryption";
 import { useStorageStore } from "@/stores/useStorageStore";
+import { usePageStore } from "@/stores/usePageStore";
+import useProjectSettingsStore from "@/stores/useProjectSettingsStore";
 
 interface EditMediaPopupProps {
   media: MediaType;
@@ -33,6 +35,13 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
   const setProjectMediaStore = useStorageStore(
     (state) => state.setProjectMedia,
   );
+
+  const setPageThumbnailUrl = usePageStore(
+    (state) => state.setPageThumbnailUrl,
+  );
+  const pageThumbnailUrl = usePageStore((state) => state.pageThumbnailUrl);
+  const iconUrl = useProjectSettingsStore((state) => state.iconUrl);
+  const setIconUrl = useProjectSettingsStore((state) => state.setIconUrl);
 
   const handleEditChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -104,6 +113,26 @@ const EditMediaPopup: React.FC<EditMediaPopupProps> = ({ media, onClose }) => {
       });
 
       await deleteMedia(media.id);
+
+      const { thumbnailUrl, avatarUrl } = pageThumbnailUrl;
+
+      // Remove project icon store.
+      if (iconUrl && iconUrl.includes(media.hashName)) {
+        setIconUrl("");
+      }
+
+      // Remove page thumbnail store.
+      if (
+        thumbnailUrl.includes(media.hashName) ||
+        avatarUrl.includes(media.hashName)
+      ) {
+        setPageThumbnailUrl({
+          thumbnailUrl: thumbnailUrl.includes(media.hashName)
+            ? ""
+            : thumbnailUrl,
+          avatarUrl: thumbnailUrl.includes(media.hashName) ? "" : avatarUrl,
+        });
+      }
 
       const mediaEncoded = await getMediaClient();
       const newMyMedia = JSON.parse(

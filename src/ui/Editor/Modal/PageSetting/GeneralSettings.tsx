@@ -250,6 +250,8 @@ function GeneralSettings({
                     alt="Ảnh Thu Nhỏ 1200x630"
                     width={250}
                     height={150}
+                    unoptimized
+                    onError={() => setThumbnailPreview(null)}
                   />
                 ) : (
                   <NextImage
@@ -292,6 +294,8 @@ function GeneralSettings({
                     alt="Ảnh Vuông 1200x1200"
                     width={150}
                     height={150}
+                    unoptimized
+                    onError={() => setAvatarPreview(null)}
                   />
                 ) : (
                   <NextImage

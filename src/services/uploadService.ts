@@ -18,6 +18,8 @@ import {
   MAX_BODY_UPLOAD,
 } from "@/utils/constant";
 import { updateFileAcl } from "@/services/s3Services";
+import { cookies } from "next/headers";
+import { delAll } from "@/lib/redis";
 
 export const updateProjectCover = async (
   blob: Blob,
@@ -328,14 +330,22 @@ export const deleteAnyFileStrapi = async (fileId: number) => {
 
     console.info(`Đã xóa thành công tệp tin ${fileId}!`);
 
-    await deleteUserCache();
-
+    await deleteAllMediaSignUrlCache();
     return res;
   } catch {
     console.error(
       `Lỗi khi xóa tệp ${fileId}. Máy chủ STRAPI, S3 đang bận hoặc đang bảo trì`,
     );
   }
+};
+
+const deleteAllMediaSignUrlCache = async () => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+  if (!token) return;
+
+  const cacheKey = `user:${token}:media:signedUrl:*}`;
+  await delAll(cacheKey);
 };
 
 export const checkAnyFileExists = async (fileId: number): Promise<boolean> => {
