@@ -19,10 +19,14 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-export async function saveReport(data: { reason: string; url: string }) {
+export async function saveReport(data: {
+  reason: string;
+  url: string;
+  projectId: number;
+}) {
   try {
     // Kiểm tra nếu data không tồn tại hoặc không đúng định dạng
-    if (!data || !data.reason || !data.url) {
+    if (!data || !data.reason || !data.url || !data.projectId) {
       throw new Error("Invalid data format");
     }
 
@@ -30,8 +34,9 @@ export async function saveReport(data: { reason: string; url: string }) {
     const reason = _truncate(data.reason, { length: 3000 });
 
     // Chỉ lưu message, thời gian và url vào Firestore, collection "violationReports"
-    const { url } = data;
+    const { url, projectId } = data;
     await addDoc(collection(db, "violationReports"), {
+      projectId,
       reason,
       time,
       url,

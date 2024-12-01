@@ -130,7 +130,7 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
   }
 
   const {
-    project: { page_layouts, default_page },
+    project: { page_layouts, default_page, id },
     isNoAds,
   } = await fetchProject(subdomain, isSubdomain, path);
 
@@ -158,6 +158,7 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
     pageOptions,
     baseCDNUrl,
     isNoAds,
+    projectId: id,
   };
 
   const dataEncoded = encryptHook(JSON.stringify(value), "public_domain");

@@ -28,14 +28,14 @@ type InputPreviewProps = {
   pageOptions: PageOption[];
   baseCDNUrl: string;
   isNoAds: boolean;
+  projectId: number;
 };
 
 const LayoutPublishWrapper = ({ value }: { value: string }) => {
   const setCompState = useCompStateStore((state) => state.setCompState);
 
-  const { components, config, pageOptions, baseCDNUrl, isNoAds } = JSON.parse(
-    decryptHook(value, "public_domain"),
-  ) as InputPreviewProps;
+  const { components, config, pageOptions, baseCDNUrl, isNoAds, projectId } =
+    JSON.parse(decryptHook(value, "public_domain")) as InputPreviewProps;
 
   const setLayoutWidth = useGroupItemStore((state) => state.setLayoutWidth);
 
@@ -111,6 +111,7 @@ const LayoutPublishWrapper = ({ value }: { value: string }) => {
     isMobile,
     isTablet,
     isNoAds,
+    projectId,
   };
 
   const currentComponentEncode = encryptHook(

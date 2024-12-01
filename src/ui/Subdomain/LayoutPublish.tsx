@@ -35,6 +35,7 @@ type PreviewProps = {
   isMobile: boolean;
   isTablet: boolean;
   isNoAds: boolean;
+  projectId: number;
 };
 
 const LayoutPublish = ({ data }: { data: string }) => {
@@ -50,6 +51,7 @@ const LayoutPublish = ({ data }: { data: string }) => {
     isMobile,
     isTablet,
     isNoAds,
+    projectId,
   } = JSON.parse(decryptHook(data, "encode_page")) as PreviewProps;
 
   const { backgroundColor: layoutColor, font: layoutFont } = config;
@@ -112,7 +114,9 @@ const LayoutPublish = ({ data }: { data: string }) => {
         )}
       </div>
 
-      {!isNoAds && <LayoutPublishFooter pageBgColor={layoutColor} />}
+      {!isNoAds && (
+        <LayoutPublishFooter pageBgColor={layoutColor} reportId={projectId} />
+      )}
     </>
   );
 };

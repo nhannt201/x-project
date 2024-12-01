@@ -6,6 +6,7 @@ import tinycolor from "tinycolor2";
 
 interface FooterProps {
   pageBgColor: string;
+  reportId: number;
 }
 
 const anchorTexts = [
@@ -60,7 +61,7 @@ function getFooterColors(bgColor: string): {
   return { bgFooter: bgFooter.toHexString(), textColor };
 }
 
-const Footer: React.FC<FooterProps> = ({ pageBgColor }) => {
+const Footer: React.FC<FooterProps> = ({ pageBgColor, reportId }) => {
   const [isReportModalOpen, setReportModalOpen] = useState(false);
   const [footerText, setFooterText] = useState<string>("");
   const [colors, setColors] = useState<{ bgFooter: string; textColor: string }>(
@@ -82,7 +83,7 @@ const Footer: React.FC<FooterProps> = ({ pageBgColor }) => {
       <div className="obs flex flex-wrap items-center justify-center space-x-2 text-xs">
         {footerText && (
           <>
-            <Link href="https://uyu.vn" rel="nofollow" passHref>
+            <Link href="https://uyu.vn" rel="nofollow" target="_blank">
               <span className="obs cursor-pointer">{footerText}</span>
             </Link>
             <span>|</span>
@@ -98,7 +99,10 @@ const Footer: React.FC<FooterProps> = ({ pageBgColor }) => {
 
       {/* Popup Báo cáo */}
       {isReportModalOpen && (
-        <ReportModal onClose={() => setReportModalOpen(false)} />
+        <ReportModal
+          onClose={() => setReportModalOpen(false)}
+          reportId={reportId}
+        />
       )}
     </footer>
   );
