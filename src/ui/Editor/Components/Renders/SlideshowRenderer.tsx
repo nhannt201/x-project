@@ -234,7 +234,7 @@ const Slide: React.FC<SlideProps> = ({
       )}
 
       {!isLoading && imagePath ? (
-        <Link href={getLink()} passHref>
+        <Link href={getLink()}>
           <div
             onClick={(e) =>
               handleLinkClick(

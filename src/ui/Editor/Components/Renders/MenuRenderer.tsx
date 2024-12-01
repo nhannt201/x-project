@@ -131,40 +131,10 @@ const MenuRenderer: React.FC<RenderComponentProps> = ({
 
     if (isInternal) {
       return (
-        <Link key={key} href={link} passHref legacyBehavior>
-          <a
-            target={item.target}
-            className="block w-full h-full"
-            onMouseEnter={() => setHoveredItemId(key)}
-            onMouseLeave={() => setHoveredItemId(null)}
-            style={{
-              backgroundColor:
-                hoveredItemId === key
-                  ? item.menuItemHoverBackgroundColor || "transparent"
-                  : "transparent",
-              padding:
-                orientation === "horizontal"
-                  ? `0px ${menuPadding}px`
-                  : `${menuPadding}px 0px`,
-              borderRadius: "4px",
-              boxSizing: "border-box",
-              width: orientation === "vertical" ? "100%" : "auto",
-              height: orientation === "horizontal" ? "100%" : "auto",
-              transition: "background-color 0.3s",
-              textDecoration: "none",
-            }}
-          >
-            <MenuContent />
-          </a>
-        </Link>
-      );
-    } else {
-      return (
-        <a
+        <Link
           key={key}
           href={link}
           target={item.target}
-          rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
           className="block w-full h-full"
           onMouseEnter={() => setHoveredItemId(key)}
           onMouseLeave={() => setHoveredItemId(null)}
@@ -186,7 +156,41 @@ const MenuRenderer: React.FC<RenderComponentProps> = ({
           }}
         >
           <MenuContent />
-        </a>
+        </Link>
+      );
+    } else {
+      return (
+        <Link
+          key={key}
+          href={link}
+          target={item.target}
+          rel={
+            item.target === "_blank"
+              ? "noopener noreferrer nofollow"
+              : undefined
+          }
+          className="block w-full h-full"
+          onMouseEnter={() => setHoveredItemId(key)}
+          onMouseLeave={() => setHoveredItemId(null)}
+          style={{
+            backgroundColor:
+              hoveredItemId === key
+                ? item.menuItemHoverBackgroundColor || "transparent"
+                : "transparent",
+            padding:
+              orientation === "horizontal"
+                ? `0px ${menuPadding}px`
+                : `${menuPadding}px 0px`,
+            borderRadius: "4px",
+            boxSizing: "border-box",
+            width: orientation === "vertical" ? "100%" : "auto",
+            height: orientation === "horizontal" ? "100%" : "auto",
+            transition: "background-color 0.3s",
+            textDecoration: "none",
+          }}
+        >
+          <MenuContent />
+        </Link>
       );
     }
   };

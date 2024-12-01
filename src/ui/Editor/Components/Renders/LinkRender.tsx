@@ -41,7 +41,7 @@ const LinkRender: React.FC<RenderComponentProps> = ({
       target={target}
       rel={
         target === "_blank" || !path.startsWith("/")
-          ? "noopener noreferrer"
+          ? "noopener noreferrer nofollow"
           : undefined
       }
       className={`transition-colors duration-300 ${

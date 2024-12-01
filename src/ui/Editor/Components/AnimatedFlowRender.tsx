@@ -246,11 +246,11 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
           alert(alertMessage);
         } else {
           if (action.openInNewTab) {
-            window.open(path, "_blank", "noopener,noreferrer");
+            window.open(path, "_blank", "noopener,noreferrer,nofollow");
           } else if (isInternalPath) {
             router.push(path);
           } else {
-            window.open(path, "_self", "noopener,noreferrer");
+            window.open(path, "_self", "noopener,noreferrer,nofollow");
           }
         }
         break;
