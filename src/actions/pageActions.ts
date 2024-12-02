@@ -21,6 +21,7 @@ import { verifyMyProject } from "@/actions/projectActions";
 import { getUserStorage } from "@/actions/usersActions";
 import { decryptData } from "@/utils/rsaServerUtils";
 import { encryptHook } from "@/utils/clientEncryption";
+import { delKey, getKey, setKey } from "@/lib/redis";
 
 export async function duplicatePageAction({
   projectId,
@@ -219,6 +220,18 @@ export async function saveComponentsAction(
   projectId: string,
   dataEncode: string,
 ) {
+  const cachedKey = `page:${pageId}:components:data`;
+  const cachedData = await getKey(cachedKey);
+  if (cachedData && dataEncode === JSON.parse(cachedData)) {
+    return;
+  }
+
+  if (cachedData) {
+    await delKey(cachedKey);
+  } else {
+    await setKey(cachedKey, dataEncode, 120);
+  }
+
   const isMyPage = await verifyMyPage(projectId, pageId);
   if (!isMyPage) {
     throw new Error(
