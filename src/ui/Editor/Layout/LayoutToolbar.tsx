@@ -42,6 +42,7 @@ import { useZoomStore } from "@/stores/useZoomStore";
 import { useShallow } from "zustand/react/shallow";
 import { usePageStore } from "@/stores/usePageStore";
 import HintKeysIconBar from "@/ui/Shared/HintKeysIconBar";
+import { MdGridOn, MdGridOff } from "react-icons/md";
 
 interface LayoutToolbarProps {
   onFit: () => void;
@@ -78,6 +79,9 @@ export default function LayoutToolbar({
 
   const showMargins = usePageStore((state) => state.showMargins);
   const setShowMargins = usePageStore((state) => state.setShowMargins);
+
+  const showGrids = usePageStore((state) => state.showGrids);
+  const setShowGrids = usePageStore((state) => state.setShowGrids);
 
   const {
     plan: { features },
@@ -410,6 +414,21 @@ export default function LayoutToolbar({
               }
             >
               {!showMargins ? <FaEye size={16} /> : <FaEyeSlash size={16} />}
+            </TooltipButton>
+
+            <TooltipButton
+              title={!showGrids ? "Hiển thị lưới" : "Ẩn lưới"}
+              onClick={() => {
+                setShowGrids(!showGrids);
+                sendGTMEvent({
+                  event: "toolbar",
+                  value: `clicked_set_${showGrids ? "show" : "hide"}_grids`,
+                });
+              }}
+              className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
+              aria-label={!showGrids ? "Hiển thị lưới" : "Ẩn lưới"}
+            >
+              {!showGrids ? <MdGridOff size={16} /> : <MdGridOn size={16} />}
             </TooltipButton>
 
             <TooltipButton

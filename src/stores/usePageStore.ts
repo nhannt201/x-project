@@ -10,6 +10,8 @@ type PageStoreType = {
   setPageConfig: (config: Partial<PageSettings>) => void;
   showMargins: boolean;
   setShowMargins: (showMargins: boolean) => void;
+  showGrids: boolean;
+  setShowGrids: (showGrids: boolean) => void;
   isSaveDraft: boolean;
   setIsSaveDraft: (val: boolean) => void;
   isPagePublished: boolean;
@@ -38,6 +40,10 @@ export const usePageStore = create<PageStoreType>((set) => ({
   showMargins: true,
   setShowMargins: (showMargins: boolean) => {
     set({ showMargins });
+  },
+  showGrids: false,
+  setShowGrids: (showGrids: boolean) => {
+    set({ showGrids });
   },
   isSaveDraft: false,
   setIsSaveDraft: (val: boolean) => {

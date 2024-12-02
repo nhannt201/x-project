@@ -53,6 +53,20 @@ export const DEFAULT_PAGE_CONFIG: PageSettings = {
       left: 50,
     },
   },
+  grids: {
+    mobile: {
+      rows: 10,
+      cols: 10,
+    },
+    tablet: {
+      rows: 10,
+      cols: 10,
+    },
+    desktop: {
+      rows: 10,
+      cols: 10,
+    },
+  },
 };
 
 export const DEFAULT_PROJECT_CONFIG: ProjectConfig = {

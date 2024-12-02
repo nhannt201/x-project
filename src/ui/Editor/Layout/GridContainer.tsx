@@ -15,6 +15,7 @@ import useKeyboardScroll from "@/hooks/useKeyboardScroll";
 import HighlightLines from "@/ui/Editor/Layout/HighlightLines";
 import DistanceLines from "@/ui/Editor/Layout/DistanceLines";
 import Margins from "@/ui/Editor/Layout/Margins";
+import GridLines from "@/ui/Editor/Layout/GridLines";
 
 const GridLayout = WidthProvider(RGL);
 
@@ -95,12 +96,15 @@ function GridContainer({
   const zoom = useZoomStore((state) => state.zoom);
   const {
     margins,
+    grids,
     backgroundColor: layoutColor,
     font,
   } = usePageStore((state) => state.config);
   const showMargins = usePageStore((state) => state.showMargins);
+  const showGrids = usePageStore((state) => state.showGrids);
   const activeView = useActiveViewStore((state) => state.activeView);
   const currentMargins = margins[activeView];
+  const currentGrids = grids[activeView];
 
   // State để quản lý transformOrigin
   const [currentTransformOrigin, setCurrentTransformOrigin] =
@@ -430,6 +434,18 @@ function GridContainer({
         {/* Hiển Thị Margins chỉ khi margins được bật và không ở chế độ xem trước */}
         {showMargins && !isPreview && (
           <Margins currentMargins={currentMargins} />
+        )}
+
+        {/* Thêm GridLines ở đây */}
+        {!isPreview && showGrids && (
+          <GridLines
+            cols={currentGrids.cols}
+            rows={currentGrids.rows}
+            width={layoutWidthComputed}
+            height={layoutHeight}
+            strokeColor="#999" // Bạn có thể thay đổi màu sắc theo ý muốn
+            strokeWidth={1} // Thay đổi độ dày của đường nếu cần
+          />
         )}
 
         {/* Render GridLayout trước các đường highlight */}

@@ -1,5 +1,11 @@
 import React from "react";
-import { MarginsPage, PageSettings } from "@/types/settings";
+import {
+  MarginsPage,
+  MarginsConfig,
+  GridsConfig,
+  GridPage,
+  PageSettings,
+} from "@/types/settings";
 import {
   LIST_FONTS,
   MAX_LAYOUT_HEIGHT,
@@ -80,14 +86,34 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
     side: "top" | "right" | "bottom" | "left",
   ) => {
     const value = parseInt(e.target.value, 10) || 0;
-    const deviceType = device.toLowerCase() as "desktop" | "tablet" | "mobile";
+    const deviceType = device.toLowerCase() as keyof MarginsConfig;
     const oldDeviceMargins = settings.margins[deviceType] as MarginsPage;
     setSettings({
       margins: {
         ...settings.margins,
-        [device.toLowerCase()]: {
+        [deviceType]: {
           ...oldDeviceMargins,
           [side]: value,
+        },
+      },
+    });
+  };
+
+  // Hàm xử lý thay đổi số cột và số hàng
+  const handleGridChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    device: "Desktop" | "Tablet" | "Mobile",
+    type: "cols" | "rows",
+  ) => {
+    const value = parseInt(e.target.value, 10) || 1;
+    const deviceType = device.toLowerCase() as keyof GridsConfig;
+    const oldDeviceGrids = settings.grids[deviceType] as GridPage;
+    setSettings({
+      grids: {
+        ...settings.grids,
+        [deviceType]: {
+          ...oldDeviceGrids,
+          [type]: value,
         },
       },
     });
@@ -96,6 +122,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
   return (
     <div className="p-6">
       <div className="grid grid-cols-1 gap-6">
+        {/* Ẩn SEO */}
         <div className="space-y-2">
           <label className="inline-flex items-center">
             <input
@@ -217,14 +244,136 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
           </div>
         </div>
 
-        {/* Thêm phần cài đặt Margins */}
+        {/* Cài Đặt Số Cột và Số Hàng Theo Thiết Bị */}
+        <div className="space-y-4">
+          <span className="block text-gray-700 font-medium">
+            Cài Đặt Số Cột và Số Hàng Theo Thiết Bị:
+          </span>
+
+          <span className=" text-gray-500 text-sm">
+            Tính năng này chỉ để đo lường khi bạn chỉnh sửa trang.
+          </span>
+
+          {/* Desktop Grid */}
+          <div className="space-y-2">
+            <h4 className="text-gray-600 font-semibold">Máy tính để bàn:</h4>
+            <div className="grid grid-cols-2 gap-4">
+              {/* Số Cột */}
+              <div>
+                <label htmlFor="desktopColumns" className="block text-gray-500">
+                  Số Cột:
+                </label>
+                <input
+                  type="number"
+                  id="desktopColumns"
+                  value={settings.grids.desktop.cols}
+                  onChange={(e) => handleGridChange(e, "Desktop", "cols")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={1}
+                  placeholder="1"
+                />
+              </div>
+              {/* Số Hàng */}
+              <div>
+                <label htmlFor="desktopRows" className="block text-gray-500">
+                  Số Hàng:
+                </label>
+                <input
+                  type="number"
+                  id="desktopRows"
+                  value={settings.grids.desktop.rows}
+                  onChange={(e) => handleGridChange(e, "Desktop", "rows")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={1}
+                  placeholder="1"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Tablet Grid */}
+          <div className="space-y-2">
+            <h4 className="text-gray-600 font-semibold">Máy tính bảng:</h4>
+            <div className="grid grid-cols-2 gap-4">
+              {/* Số Cột */}
+              <div>
+                <label htmlFor="tabletColumns" className="block text-gray-500">
+                  Số Cột:
+                </label>
+                <input
+                  type="number"
+                  id="tabletColumns"
+                  value={settings.grids.tablet.cols}
+                  onChange={(e) => handleGridChange(e, "Tablet", "cols")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={1}
+                  placeholder="1"
+                />
+              </div>
+              {/* Số Hàng */}
+              <div>
+                <label htmlFor="tabletRows" className="block text-gray-500">
+                  Số Hàng:
+                </label>
+                <input
+                  type="number"
+                  id="tabletRows"
+                  value={settings.grids.tablet.rows}
+                  onChange={(e) => handleGridChange(e, "Tablet", "rows")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={1}
+                  placeholder="1"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile Grid */}
+          <div className="space-y-2">
+            <h4 className="text-gray-600 font-semibold">Điện thoại di động:</h4>
+            <div className="grid grid-cols-2 gap-4">
+              {/* Số Cột */}
+              <div>
+                <label htmlFor="mobileColumns" className="block text-gray-500">
+                  Số Cột:
+                </label>
+                <input
+                  type="number"
+                  id="mobileColumns"
+                  value={settings.grids.mobile.cols}
+                  onChange={(e) => handleGridChange(e, "Mobile", "cols")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={1}
+                  placeholder="1"
+                />
+              </div>
+              {/* Số Hàng */}
+              <div>
+                <label htmlFor="mobileRows" className="block text-gray-500">
+                  Số Hàng:
+                </label>
+                <input
+                  type="number"
+                  id="mobileRows"
+                  value={settings.grids.mobile.rows}
+                  onChange={(e) => handleGridChange(e, "Mobile", "rows")}
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  min={1}
+                  placeholder="1"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Cài Đặt Căn Lề Trang Theo Thiết Bị */}
         <div className="space-y-4">
           <span className="block text-gray-700 font-medium">
             Cài Đặt Căn Lề Trang Theo Thiết Bị (px):
           </span>
 
           <span className=" text-gray-500 text-sm">
-            Tính năng này chỉ để đo lường khi bản chỉnh sửa trang.
+            Tính năng này chỉ để đo lường khi bạn chỉnh sửa trang.
           </span>
 
           {/* Desktop Margins */}
@@ -267,6 +416,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   placeholder="0"
                 />
               </div>
+              {/* Dưới */}
               <div>
                 <label
                   htmlFor="desktopMarginBottom"
@@ -284,6 +434,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   placeholder="0"
                 />
               </div>
+              {/* Trái */}
               <div>
                 <label
                   htmlFor="desktopMarginLeft"
@@ -308,6 +459,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
           <div className="space-y-2">
             <h4 className="text-gray-600 font-semibold">Máy tính bảng:</h4>
             <div className="grid grid-cols-2 gap-4">
+              {/* Trên */}
               <div>
                 <label
                   htmlFor="tabletMarginTop"
@@ -325,6 +477,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   placeholder="0"
                 />
               </div>
+              {/* Phải */}
               <div>
                 <label
                   htmlFor="tabletMarginRight"
@@ -342,6 +495,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   placeholder="0"
                 />
               </div>
+              {/* Dưới */}
               <div>
                 <label
                   htmlFor="tabletMarginBottom"
@@ -359,6 +513,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   placeholder="0"
                 />
               </div>
+              {/* Trái */}
               <div>
                 <label
                   htmlFor="tabletMarginLeft"
@@ -383,6 +538,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
           <div className="space-y-2">
             <h4 className="text-gray-600 font-semibold">Điện thoại di động:</h4>
             <div className="grid grid-cols-2 gap-4">
+              {/* Trên */}
               <div>
                 <label
                   htmlFor="mobileMarginTop"
@@ -400,6 +556,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   placeholder="0"
                 />
               </div>
+              {/* Phải */}
               <div>
                 <label
                   htmlFor="mobileMarginRight"
@@ -417,6 +574,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   placeholder="0"
                 />
               </div>
+              {/* Dưới */}
               <div>
                 <label
                   htmlFor="mobileMarginBottom"
@@ -434,6 +592,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
                   placeholder="0"
                 />
               </div>
+              {/* Trái */}
               <div>
                 <label
                   htmlFor="mobileMarginLeft"

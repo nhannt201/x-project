@@ -11,6 +11,17 @@ export type MarginsConfig = {
   desktop: MarginsPage;
 };
 
+export type GridPage = {
+  rows: number;
+  cols: number;
+};
+
+export type GridsConfig = {
+  mobile: GridPage;
+  tablet: GridPage;
+  desktop: GridPage;
+};
+
 export interface PageSettings {
   width?: number;
   backgroundColor: string;
@@ -24,4 +35,5 @@ export interface PageSettings {
   heightMobile: number;
   hideSEO: boolean;
   margins: MarginsConfig;
+  grids: GridsConfig;
 }
