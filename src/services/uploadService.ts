@@ -19,7 +19,7 @@ import {
 } from "@/utils/constant";
 import { updateFileAcl } from "@/services/s3Services";
 import { cookies } from "next/headers";
-import { delAll } from "@/lib/redis";
+import { delAll, delKey } from "@/lib/redis";
 
 export const updateProjectCover = async (
   blob: Blob,
@@ -294,6 +294,7 @@ export const deleteFileStrapi = async (fileId: number) => {
     const thumbnailFormatSize = data.thumbnail?.size || 0;
     const totalNewSizes = data.size + thumbnailFormatSize;
 
+    await deleteSignUrlCacheByKey(data.hash + data.ext);
     const newTotalSizes = currentUserMedia.total_media_sizes - totalNewSizes;
 
     const newUserMedia = await getUserMediaAction();
@@ -339,12 +340,21 @@ export const deleteAnyFileStrapi = async (fileId: number) => {
   }
 };
 
+const deleteSignUrlCacheByKey = async (key: string) => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+  if (!token) return;
+
+  const cacheKey = `user:${token}:media:signedUrl:${key}`;
+  await delKey(cacheKey);
+};
+
 const deleteAllMediaSignUrlCache = async () => {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
   if (!token) return;
 
-  const cacheKey = `user:${token}:media:signedUrl:*}`;
+  const cacheKey = `user:${token}:media:signedUrl:*`;
   await delAll(cacheKey);
 };
 
