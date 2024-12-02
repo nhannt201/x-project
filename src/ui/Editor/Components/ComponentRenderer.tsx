@@ -36,6 +36,7 @@ import MenuToggleRenderer from "@/ui/Editor/Components/Renders/MenuToggleRendere
 import LinkRender from "@/ui/Editor/Components/Renders/LinkRender";
 import ShapeBorderEffectRenderer from "@/ui/Editor/Components/Renders/ShapeBorderEffectRenderer";
 import ShapeHoverEffectRender from "@/ui/Editor/Components/Renders/ShapeHoverEffectRender";
+import EditorJSRenderer from "@/ui/Editor/Components/Renders/EditorJSRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Editor/Components/ComponentGroupRender"),
@@ -193,6 +194,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         );
       case "shapeHoverEffect":
         return <ShapeHoverEffectRender data={data} isEditMode={isEditMode} />;
+      case "editorJS":
+        return <EditorJSRenderer data={data} />;
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }

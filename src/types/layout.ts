@@ -1,6 +1,7 @@
 import { Layout } from "react-grid-layout";
 import { IconType } from "react-icons";
 import { Property } from "csstype";
+import { OutputData } from "@editorjs/editorjs";
 
 export interface LayoutResponsive {
   lg: ComponentType[];
@@ -32,7 +33,8 @@ export type ComponentData =
   | EmptySpaceType
   | LinkType
   | ShapeBorderEffectType
-  | ShapeHoverEffectType;
+  | ShapeHoverEffectType
+  | OutputData;
 
 export type GroupItemData = {
   data: ComponentType[];

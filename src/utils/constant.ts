@@ -23,6 +23,7 @@ import { TbSlideshow } from "react-icons/tb";
 import { IoMenu } from "react-icons/io5";
 import { FaBars } from "react-icons/fa6";
 import { CgBorderRight } from "react-icons/cg";
+import { OutputData } from "@editorjs/editorjs";
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
@@ -203,6 +204,33 @@ export const DEFAULT_EXPIRES_IN = 3600; // 1h
 export const MIN_LAYOUT_HEIGHT = 0;
 export const MAX_LAYOUT_HEIGHT = 10000;
 
+export const defaultDataEditorJS: OutputData = {
+  blocks: [
+    {
+      type: "header",
+      data: {
+        text: "Tiêu đề Mặc định",
+        level: 2,
+      },
+    },
+    {
+      type: "paragraph",
+      data: {
+        text: "Đây là một đoạn văn bản mẫu để hiển thị khi không có dữ liệu nào được cung cấp.",
+      },
+    },
+    {
+      type: "checklist",
+      data: {
+        items: [
+          { text: "Công việc mẫu 1", checked: false },
+          { text: "Công việc mẫu 2", checked: true },
+        ],
+      },
+    },
+  ],
+};
+
 // Tách các nhóm component ra thành mảng riêng
 export const basicComponents: ComponentInitType[] = [
   {
@@ -211,6 +239,14 @@ export const basicComponents: ComponentInitType[] = [
     data: {
       content: "Văn bản mới",
     },
+    icon: FiFileText,
+    width: 3,
+    height: 2,
+  },
+  {
+    type: "editorJS",
+    name: "Trình soạn văn bản",
+    data: defaultDataEditorJS,
     icon: FiFileText,
     width: 3,
     height: 2,
