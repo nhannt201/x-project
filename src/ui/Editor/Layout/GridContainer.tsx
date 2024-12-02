@@ -36,7 +36,7 @@ interface GridContainerProps {
   onLayoutChange: (layout: Layout[]) => void;
   onDrop: (layout: Layout[], layoutItem: Layout, _event: DragEvent) => void;
   onDragStart: () => void;
-  onDragStop: (layout: Layout[]) => void;
+  onDragStop: (layout: Layout[], oldItem: Layout, newItem: Layout) => void;
   children: React.ReactNode;
 }
 
@@ -462,8 +462,8 @@ function GridContainer({
           transformScale={zoom}
           onDragStart={onDragStart}
           onDrag={handleDragOrResize}
-          onDragStop={(layout) => {
-            onDragStop(layout);
+          onDragStop={(layout, oldItem, newItem) => {
+            onDragStop(layout, oldItem, newItem);
             handleDragStopOrResizeStop();
           }}
           onResize={handleDragOrResize}

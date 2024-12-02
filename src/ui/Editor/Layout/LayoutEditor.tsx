@@ -27,6 +27,7 @@ import {
   DEFAULT_COLS,
   DEFAULT_LG_WIDTH,
   DEFAULT_PAGE_CONFIG,
+  DEFAULT_ROWS_HEIGHT,
   DEFAULT_SM_WIDTH,
   DEFAULT_STEP_SCALE,
   DEFAULT_XS_WIDTH,
@@ -261,7 +262,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     [components, isPreview],
   );
 
-  const maxRows = layoutHeight / 3;
+  const maxRows = layoutHeight / DEFAULT_ROWS_HEIGHT;
 
   const onLayoutChange = (newLayout: Layout[]) => {
     if (isLayoutEqual(newLayout, components)) {
@@ -562,48 +563,48 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!clickComp || isPreview || isShowPopup) return;
 
-      const component = components.find((comp) => comp.id === clickComp);
-      if (!component) return;
+      const layoutItem = layout.find((item) => item.i === clickComp);
+      if (!layoutItem) return;
 
-      let newX = component.layout.x;
-      let newY = component.layout.y;
+      let newX = layoutItem.x;
+      let newY = layoutItem.y;
 
-      // Xác định khoảng cách di chuyển dựa trên các phím điều khiển
-      let moveAmount = 1 / DEFAULT_STEP_SCALE; // Di chuyển mặc định 1 đơn vị grid
+      // Đặt moveAmount là số nguyên
+      let moveAmount = 1; // Di chuyển mặc định 1 đơn vị grid
 
       if (e.shiftKey) {
-        moveAmount = 5 * moveAmount; // Nếu giữ Shift, di chuyển 5 đơn vị
+        moveAmount = 5; // Nếu giữ Shift, di chuyển 5 đơn vị
       }
 
       if (e.ctrlKey || e.metaKey) {
-        moveAmount = 10 * moveAmount; // Nếu giữ Ctrl (Windows) hoặc Command (Mac), di chuyển 10 đơn vị
+        moveAmount = 10; // Nếu giữ Ctrl (Windows) hoặc Command (Mac), di chuyển 10 đơn vị
       }
 
       // Nếu cả Shift và Ctrl/Command được giữ, ưu tiên di chuyển lớn hơn
       if (e.shiftKey && (e.ctrlKey || e.metaKey)) {
-        moveAmount = 10 * moveAmount;
+        moveAmount = 10; // Hoặc một giá trị lớn hơn tùy ý bạn
       }
 
       let shouldUpdate = false;
 
       switch (e.key) {
         case "ArrowUp":
-          newY = Math.max(component.layout.y - moveAmount, 0);
+          newY = Math.max(layoutItem.y - moveAmount, 0);
           shouldUpdate = true;
           e.preventDefault();
           break;
         case "ArrowDown":
-          newY = component.layout.y + moveAmount;
+          newY = layoutItem.y + moveAmount;
           shouldUpdate = true;
           e.preventDefault();
           break;
         case "ArrowLeft":
-          newX = Math.max(component.layout.x - moveAmount, 0);
+          newX = Math.max(layoutItem.x - moveAmount, 0);
           shouldUpdate = true;
           e.preventDefault();
           break;
         case "ArrowRight":
-          newX = component.layout.x + moveAmount;
+          newX = layoutItem.x + moveAmount;
           shouldUpdate = true;
           e.preventDefault();
           break;
@@ -611,24 +612,12 @@ const LayoutEditor: React.FC<LayoutProps> = ({
           return; // Không xử lý các phím khác
       }
 
-      if (
-        shouldUpdate &&
-        (newX !== component.layout.x || newY !== component.layout.y)
-      ) {
-        const updatedComponent = {
-          ...component,
-          layout: {
-            ...component.layout,
-            x: newX,
-            y: newY,
-          },
-        };
-
-        const updatedComponents = components.map((comp) =>
-          comp.id === clickComp ? updatedComponent : comp,
+      if (shouldUpdate && (newX !== layoutItem.x || newY !== layoutItem.y)) {
+        const newLayout = layout.map((item) =>
+          item.i === clickComp ? { ...item, x: newX, y: newY } : item,
         );
 
-        debouncedUpdateComponents(updatedComponents);
+        onLayoutChange(newLayout);
       }
     };
 
@@ -637,7 +626,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [clickComp, components, debouncedUpdateComponents, isPreview]);
+  }, [clickComp, layout, onLayoutChange, isPreview]);
 
   const handleBgContext = (e: React.MouseEvent) => {
     if (isPreview) return;
@@ -651,10 +640,23 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setIsDragging(true);
   }, [handleCloseContextMenu]);
 
-  const onDragStop = (layout: Layout[]) => {
+  const onDragStop = (newListLayout: Layout[]) => {
     if (isPreview) return;
     setIsDragging(false);
-    onLayoutChange(layout);
+
+    // const layoutConverted = newListLayout.map((l) => {
+    //   const currentLay = layout.find((item) => item.i === l.i);
+    //
+    //   if (!currentLay) return l;
+    //   return {
+    //     ...l,
+    //     x: isFractionOdd(currentLay.x) ? currentLay.x : l.x,
+    //     y: isFractionOdd(currentLay.y) ? currentLay.y : l.y,
+    //   };
+    // });
+    //
+    // console.log(layoutConverted, "layoutConvertedzz");
+    onLayoutChange(newListLayout);
   };
 
   const handleChangeViewType = (activeType: ViewType) => {
