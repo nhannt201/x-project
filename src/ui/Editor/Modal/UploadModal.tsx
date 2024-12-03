@@ -1,4 +1,4 @@
-import React, { useState, DragEvent } from "react";
+import React, { useState, useEffect, DragEvent } from "react";
 import { FiX } from "react-icons/fi";
 import Image from "next/image";
 import Tooltip from "@mui/material/Tooltip";
@@ -157,6 +157,45 @@ const UploadModal: React.FC<UploadModalProps> = ({
     const files = e.dataTransfer.files;
     handleFileChange(files);
   };
+
+  const handlePaste = (e: ClipboardEvent) => {
+    const clipboardData = e.clipboardData;
+    if (clipboardData) {
+      const items = clipboardData.items;
+      const files: File[] = [];
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.kind === "file") {
+          const file = item.getAsFile();
+          if (file) {
+            files.push(file);
+          }
+        }
+      }
+      if (files.length > 0) {
+        e.preventDefault();
+        handleFileChange(files);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const onPaste = (e: Event) => {
+      if (e instanceof ClipboardEvent) {
+        handlePaste(e);
+      }
+    };
+
+    if (isOpen) {
+      window.addEventListener("paste", onPaste);
+    } else {
+      window.removeEventListener("paste", onPaste);
+    }
+
+    return () => {
+      window.removeEventListener("paste", onPaste);
+    };
+  }, [isOpen, selectedFiles]);
 
   const getMediaPreview = (file: File) => {
     const mimeType = file.type;

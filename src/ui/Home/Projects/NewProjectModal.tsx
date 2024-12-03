@@ -54,7 +54,7 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
     websiteType: "website",
   });
 
-  const { publicKey, templates } = useUserContext();
+  const { publicKey, templates = [] } = useUserContext();
 
   const [isTemplateModalOpen, setIsTemplateModalOpen] =
     useState<boolean>(false);

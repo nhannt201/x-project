@@ -58,6 +58,7 @@ const Header: FC<HeaderProps> = ({
   const setMessage = useMessageStore((state) => state.setMessage);
   const setShowPopup = useCommonState((state) => state.setShowPopup);
   const isShowPopup = useCommonState((state) => state.isShowPopup);
+  const config = usePageStore((state) => state.config);
 
   const {
     setIsSaveDraft: setSaveDraftStore,
@@ -270,11 +271,8 @@ const Header: FC<HeaderProps> = ({
 
         {/* Tên trang hiện tại không thay đổi màu */}
         <div className="flex-1 text-center px-3 truncate max-w-[50%]">
-          <span
-            className="text-md font-medium"
-            title={currentPage.config.title}
-          >
-            {currentPage.config.title}
+          <span className="text-md font-medium" title={config.title}>
+            {config.title}
           </span>
         </div>
 

@@ -36,7 +36,7 @@ function PageList() {
   const {
     plan: { features },
     publicKey,
-    templates,
+    templates = [],
   } = useUserContext();
 
   const { data } = useProjectContext();
