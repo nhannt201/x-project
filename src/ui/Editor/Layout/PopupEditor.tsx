@@ -7,12 +7,12 @@ import {
   MdFullscreenExit,
 } from "react-icons/md";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
-import ComponentEditor from "../Components/ComponentEditor";
+import ComponentEditor from "@/ui/Components/ComponentEditor";
 import { ComponentData, ComponentOption, ComponentType } from "@/types/layout";
-import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
-import FlowEditor from "@/ui/Editor/Components/Editors/FlowEditor";
-import EffectEditor from "@/ui/Editor/Components/Editors/EffectEditor";
-import AdvancedEditor from "@/ui/Editor/Components/Editors/AdvancedEditor";
+import ComponentRenderer from "@/ui/Components/ComponentRenderer";
+import FlowEditor from "@/ui/Components/Editors/FlowEditor";
+import EffectEditor from "@/ui/Components/Editors/EffectEditor";
+import AdvancedEditor from "@/ui/Components/Editors/AdvancedEditor";
 import { PageOption } from "@/types/page";
 import { NONE_COMPS } from "@/utils/constant";
 import { usePageStore } from "@/stores/usePageStore";

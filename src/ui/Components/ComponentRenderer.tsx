@@ -14,32 +14,32 @@ import {
 } from "@/utils/constant";
 import AnimatedFlowRender from "./AnimatedFlowRender";
 import { PageOption } from "@/types/page";
-import ComponentGroupRender from "@/ui/Editor/Components/ComponentGroupRender";
-import IframeRenderer from "@/ui/Editor/Components/Renders/IframeRenderer";
-import YouTubeEmbedRenderer from "@/ui/Editor/Components/Renders/YouTubeEmbedRenderer";
+import ComponentGroupRender from "@/ui/Components/ComponentGroupRender";
+import IframeRenderer from "@/ui/Components/Renders/IframeRenderer";
+import YouTubeEmbedRenderer from "@/ui/Components/Renders/YouTubeEmbedRenderer";
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 import ErrorFallback from "@/ui/Shared/ErrorFallback";
 import { ErrorBoundary } from "next/dist/client/components/error-boundary";
-import HeaderRenderer from "@/ui/Editor/Components/Renders/HeaderRenderer";
-import PostListRenderer from "@/ui/Editor/Components/Renders/PostListRenderer";
-import SlideshowRenderer from "@/ui/Editor/Components/Renders/SlideshowRenderer";
-import MapEmbedRenderer from "@/ui/Editor/Components/Renders/MapEmbedRenderer";
-import ClockRenderer from "@/ui/Editor/Components/Renders/ClockRenderer";
-import PostDateDisplayRenderer from "@/ui/Editor/Components/Renders/PostDateDisplayRenderer";
-import PostKeywordDisplayRenderer from "@/ui/Editor/Components/Renders/PostKeywordDisplayRenderer";
-import RotateRender from "@/ui/Editor/Components/RotateRender";
-import SearchRenderer from "@/ui/Editor/Components/Renders/SearchRenderer";
-import EmptySpaceRenderer from "@/ui/Editor/Components/Renders/EmptySpaceRenderer";
-import MenuRenderer from "@/ui/Editor/Components/Renders/MenuRenderer";
-import MenuToggleRenderer from "@/ui/Editor/Components/Renders/MenuToggleRenderer";
-import LinkRender from "@/ui/Editor/Components/Renders/LinkRender";
-import ShapeBorderEffectRenderer from "@/ui/Editor/Components/Renders/ShapeBorderEffectRenderer";
-import ShapeHoverEffectRender from "@/ui/Editor/Components/Renders/ShapeHoverEffectRender";
-import EditorJSRenderer from "@/ui/Editor/Components/Renders/EditorJSRenderer";
+import HeaderRenderer from "@/ui/Components/Renders/HeaderRenderer";
+import PostListRenderer from "@/ui/Components/Renders/PostListRenderer";
+import SlideshowRenderer from "@/ui/Components/Renders/SlideshowRenderer";
+import MapEmbedRenderer from "@/ui/Components/Renders/MapEmbedRenderer";
+import ClockRenderer from "@/ui/Components/Renders/ClockRenderer";
+import PostDateDisplayRenderer from "@/ui/Components/Renders/PostDateDisplayRenderer";
+import PostKeywordDisplayRenderer from "@/ui/Components/Renders/PostKeywordDisplayRenderer";
+import RotateRender from "@/ui/Components/RotateRender";
+import SearchRenderer from "@/ui/Components/Renders/SearchRenderer";
+import EmptySpaceRenderer from "@/ui/Components/Renders/EmptySpaceRenderer";
+import MenuRenderer from "@/ui/Components/Renders/MenuRenderer";
+import MenuToggleRenderer from "@/ui/Components/Renders/MenuToggleRenderer";
+import LinkRender from "@/ui/Components/Renders/LinkRender";
+import ShapeBorderEffectRenderer from "@/ui/Components/Renders/ShapeBorderEffectRenderer";
+import ShapeHoverEffectRender from "@/ui/Components/Renders/ShapeHoverEffectRender";
+import EditorJSRenderer from "@/ui/Components/Renders/EditorJSRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
-  () => import("@/ui/Editor/Components/ComponentGroupRender"),
+  () => import("@/ui/Components/ComponentGroupRender"),
   {
     loading: () => <LoadingFullSize />,
     ssr: false,

@@ -7,13 +7,13 @@ import {
   DEFAULT_STEP_SCALE,
 } from "@/utils/constant";
 import { PageOption } from "@/types/page";
-import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
+import ComponentRenderer from "@/ui/Components/ComponentRenderer";
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 import { useGroupItemStore } from "@/stores/useGroupItemStore";
 
 const ComponentRendererLazy = dynamic(
-  () => import("@/ui/Editor/Components/ComponentRenderer"),
+  () => import("@/ui/Components/ComponentRenderer"),
   {
     loading: () => <LoadingFullSize />,
     ssr: false,

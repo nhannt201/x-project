@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { LayoutResponsive } from "@/types/layout";
 import { PageOption } from "@/types/page";
 
-import LayoutPublish from "@/ui/Subdomain/LayoutPublish";
+import LayoutPublish from "@/ui/Publish/LayoutPublish";
 import { useCompStateStore } from "@/stores/useCompStateStore";
 import { extractCompState } from "@/utils/layoutUtils";
 import {

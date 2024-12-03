@@ -142,7 +142,7 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
         </div>
       </div>
 
-      {/* Subdomain Tùy Chỉnh */}
+      {/* Publish Tùy Chỉnh */}
       <div className="mb-4">
         <label
           htmlFor="customSubdomain"

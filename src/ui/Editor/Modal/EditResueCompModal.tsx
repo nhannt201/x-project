@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
+import ComponentRenderer from "@/ui/Components/ComponentRenderer";
 import { ReuseComponent } from "@/types/layout";
 import { useMessageStore } from "@/stores/useMessageStore";
 import {

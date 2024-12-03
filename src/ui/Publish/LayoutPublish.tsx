@@ -11,14 +11,14 @@ import {
   DEFAULT_STEP_SCALE,
 } from "@/utils/constant";
 
-import ComponentRenderer from "@/ui/Editor/Components/ComponentRenderer";
+import ComponentRenderer from "@/ui/Components/ComponentRenderer";
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 import { PageSettings } from "@/types/settings";
 import { decryptHook } from "@/utils/clientEncryption";
 import { LayoutPublishWrapper } from "@/styles/publish/styled";
 
-const LayoutPublishFooter = dynamic(() => import("@/ui/Subdomain/Footer"), {
+const LayoutPublishFooter = dynamic(() => import("@/ui/Publish/Footer"), {
   loading: () => <LoadingFullSize />,
   ssr: false,
 });

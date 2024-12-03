@@ -61,7 +61,7 @@ import { usePageStore } from "@/stores/usePageStore";
 import { useGroupItemStore } from "@/stores/useGroupItemStore";
 
 const ComponentRenderer = dynamic(
-  () => import("@/ui/Editor/Components/ComponentRenderer"),
+  () => import("@/ui/Components/ComponentRenderer"),
   {
     loading: () => <LoadingFullSize />,
     ssr: false,
