@@ -4,6 +4,8 @@ import { HeaderHomeProps } from "@/types/header";
 import HomeLayoutWrapper from "@/ui/Home/HomeLayoutWrapper";
 import { getProjectStorage } from "@/actions/projectActions";
 import { getPublicKey } from "@/actions/rsaActions";
+import { getTemplates } from "@/services/templateServices";
+import { Template } from "@/types/template";
 
 export const metadata: Metadata = {
   title: {
@@ -39,10 +41,20 @@ export default async function Layout({
   const userProfile = (await fetchUserProfile()) as HeaderHomeProps;
 
   const projectStorage = await getProjectStorage();
+
+  const { data: templates } = await getTemplates();
+  const pickedTemplates: Template[] = templates.map((template) => ({
+    type: template.type,
+    imageUrl: template.imageUrl,
+    name: template.name,
+    path: template.path,
+    id: template.documentId,
+  }));
   return (
     <HomeLayoutWrapper
       userProfile={userProfile}
       projectStorage={projectStorage}
+      templates={pickedTemplates}
     >
       {children}
     </HomeLayoutWrapper>

@@ -31,6 +31,7 @@ import { delAll, getKey, setKey } from "@/lib/redis";
 import { decryptData } from "@/utils/rsaServerUtils";
 import { getPublicKey } from "@/actions/rsaActions";
 import { encryptData } from "@/utils/rsaClientUtils";
+import { getTemplateById } from "@/actions/templateActions";
 
 function convertProjectClient(projects: Project[]) {
   if (_isEmpty(projects)) {
@@ -103,8 +104,9 @@ export async function createProjectAction(dataEncoded: string) {
     name: string;
     subdomain: string;
     type: string;
+    templateId: string | null;
   };
-  const { name, subdomain, type } = data;
+  const { name, subdomain, type, templateId = null } = data;
   const storage = await getUserStorage();
   const totalProjects = await getMyTotalProject();
 
@@ -134,10 +136,14 @@ export async function createProjectAction(dataEncoded: string) {
   });
   const { documentId: projectId } = project.data;
 
+  const template = await getTemplateById(templateId);
+
   const page = await createPage({
     project: projectId,
-    config: DEFAULT_PAGE_CONFIG,
-    data: { lg: [], sm: [], xs: [] },
+    config: template
+      ? { ...DEFAULT_PAGE_CONFIG, ...template.config }
+      : DEFAULT_PAGE_CONFIG,
+    data: template ? template.data : { lg: [], sm: [], xs: [] },
   });
   const { documentId: pageId } = page.data;
 

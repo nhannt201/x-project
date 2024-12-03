@@ -54,11 +54,10 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
     websiteType: "website",
   });
 
-  const { publicKey } = useUserContext();
+  const { publicKey, templates } = useUserContext();
 
   const [isTemplateModalOpen, setIsTemplateModalOpen] =
     useState<boolean>(false);
-  const [templates, setTemplates] = useState<Template[]>([]);
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(
     null,
   );
@@ -230,7 +229,7 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
         name,
         subdomain: slug,
         type: websiteType,
-        // templateId: selectedTemplate ? selectedTemplate.id : null,
+        templateId: selectedTemplate ? selectedTemplate.id : null,
       });
       const { data: { projectId, pageId } = {}, status } =
         await createProjectAction(data);
@@ -260,24 +259,6 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
       setField("isLoading", false);
     }
   };
-
-  useEffect(() => {
-    // Giả lập gọi API để lấy danh sách templates
-    const fetchTemplates = async () => {
-      // Tạo các mẫu giả lập cho mục đích demo
-      const mockTemplates: Template[] = [
-        // Thêm nhiều mẫu để kiểm tra scroll
-        ...Array.from({ length: 20 }, (_, i) => ({
-          id: i + 1,
-          name: `Mẫu ${i + 1}`,
-          imageUrl: `https://picsum.photos/seed/template${i + 1}/200/150`,
-          previewUrl: `https://picsum.photos/seed/template${i + 1}/800/600`,
-        })),
-      ];
-      setTemplates(mockTemplates);
-    };
-    fetchTemplates();
-  }, []);
 
   if (!isOpen) return null;
 
@@ -341,7 +322,7 @@ const NewProjectModal: React.FC<NewProjectModalProps> = ({
                   value={selectedTemplate?.id || ""}
                   onChange={(e) => {
                     const template = templates.find(
-                      (t) => t.id === parseInt(e.target.value),
+                      (t) => t.id === e.target.value,
                     );
                     setSelectedTemplate(template || null);
                   }}

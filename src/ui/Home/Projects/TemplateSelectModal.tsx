@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { TemplateSelectionModalProps } from "@/types/template";
 import { strings } from "@/ui/Home/Projects/strings";
-
+import Image from "next/image";
 const TemplateSelectionModal: React.FC<TemplateSelectionModalProps> = ({
   isOpen,
   onClose,
@@ -54,16 +54,21 @@ const TemplateSelectionModal: React.FC<TemplateSelectionModalProps> = ({
                     : "border-gray-300"
                 }`}
               >
-                <img
+                <Image
                   src={template.imageUrl}
                   alt={template.name}
+                  style={{ objectFit: "cover" }}
+                  width={150}
+                  height={150}
                   className="w-full h-32 object-cover rounded-md"
                 />
                 <h3 className="text-lg font-semibold mt-2">{template.name}</h3>
                 <div className="flex justify-between mt-2">
                   <button
                     className="px-3 py-1 bg-blue-500 text-white rounded-md text-sm hover:bg-blue-600 transition-colors duration-200"
-                    onClick={() => window.open(template.previewUrl, "_blank")}
+                    onClick={() =>
+                      window.open(`/templates/${template.path}`, "_blank")
+                    }
                   >
                     {strings.preview}
                   </button>

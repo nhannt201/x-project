@@ -11,14 +11,17 @@ import { useCommonState } from "@/stores/useCommonState";
 import { useEffect } from "react";
 import { useStorageStore } from "@/stores/useStorageStore";
 import { kbToMB } from "@/utils/commonUltils";
+import { Template } from "@/types/template";
 
 export default function HomeLayoutWrapper({
   userProfile,
   projectStorage = 0,
+  templates,
   children,
 }: {
   userProfile: HeaderHomeProps;
   projectStorage: number;
+  templates: Template[];
   children: React.ReactNode;
 }) {
   const setPopup = useCommonState((state) => state.setShowPopup);
@@ -60,6 +63,7 @@ export default function HomeLayoutWrapper({
     start_plan_date: start_plan_date || new Date().toISOString(),
     isMaxStorage,
     publicKey,
+    templates,
   };
 
   useEffect(() => {

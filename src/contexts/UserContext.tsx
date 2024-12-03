@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import { PlanUpgradeResponse } from "@/types/user";
+import { Template } from "@/types/template";
 
 export type BaseUserType = {
   balance: number;
@@ -11,6 +12,7 @@ export type BaseUserType = {
   email: string;
   isMaxStorage: boolean;
   publicKey: string;
+  templates: Template[];
 };
 
 export const UserContext = createContext<BaseUserType | undefined>(undefined);
