@@ -246,7 +246,7 @@ export const basicComponents: ComponentInitType[] = [
   },
   {
     type: "editorJS",
-    name: "Trình soạn văn bản",
+    name: "Soạn văn bản",
     data: defaultDataEditorJS,
     icon: LiaEditSolid,
     width: 3,

@@ -4,7 +4,7 @@ import debounce from "lodash/debounce";
 import { ComponentType } from "@/types/layout";
 import { usePageStore } from "@/stores/usePageStore";
 
-const MAX_HISTORY = 20;
+const MAX_HISTORY = 50;
 
 export default function useUndoRedo(
   initialComponents: ComponentType[],
