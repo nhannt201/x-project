@@ -22,6 +22,7 @@ import { getUserStorage } from "@/actions/usersActions";
 import { decryptData } from "@/utils/rsaServerUtils";
 import { encryptHook } from "@/utils/clientEncryption";
 import { delKey, getKey, setKey } from "@/lib/redis";
+import { getTemplateById } from "@/actions/templateActions";
 
 export async function duplicatePageAction({
   projectId,
@@ -76,9 +77,11 @@ export async function duplicatePageAction({
 export async function createPageAction({
   projectId,
   title,
+  templateId = null,
 }: {
   projectId: string;
   title: string;
+  templateId: string | null;
 }) {
   const isMyProject = await verifyMyProject(projectId);
   if (!isMyProject) {
@@ -101,18 +104,24 @@ export async function createPageAction({
     );
   }
 
+  const template = await getTemplateById(templateId);
+
   const page = await createPage({
     project: projectId,
     config: {
-      ...DEFAULT_PAGE_CONFIG,
+      ...(template
+        ? { ...DEFAULT_PAGE_CONFIG, ...template.config }
+        : DEFAULT_PAGE_CONFIG),
       title,
       path: toSlug(title) + "-" + generateRandomString(),
     },
-    data: {
-      lg: [],
-      sm: [],
-      xs: [],
-    },
+    data: template
+      ? template.data
+      : {
+          lg: [],
+          sm: [],
+          xs: [],
+        },
   });
 
   const projectData = await getProject(projectId, { populate: "page_layouts" });

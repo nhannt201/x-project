@@ -16,7 +16,7 @@ import {
 } from "@/actions/projectActions";
 import { FiAlertCircle } from "react-icons/fi";
 import { AiOutlineDown } from "react-icons/ai";
-import TemplateSelectionModal from "@/ui/Home/Projects/TemplateSelectModal";
+import TemplateSelectionModal from "@/ui/Shared/Modal/TemplateSelectModal";
 import { strings } from "@/ui/Home/Projects/strings";
 import { Template } from "@/types/template";
 import { useUserContext } from "@/contexts/UserContext";

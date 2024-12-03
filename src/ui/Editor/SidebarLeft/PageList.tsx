@@ -28,12 +28,15 @@ import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { convertPageOptions } from "@/utils/projectUltils";
+import { strings } from "@/ui/Home/Projects/strings";
+import { Template } from "@/types/template";
 
 function PageList() {
   const router = useRouter();
   const {
     plan: { features },
     publicKey,
+    templates,
   } = useUserContext();
 
   const { data } = useProjectContext();
@@ -50,6 +53,10 @@ function PageList() {
   const isEdited = usePageStore((state) => state.edited);
 
   const setPageListOptions = usePageStore((state) => state.setPageListOptions);
+
+  const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(
+    null,
+  );
 
   const [pages, setPages] = useState<Page[]>(pageList);
 
@@ -291,6 +298,7 @@ function PageList() {
         const newPageEncoded = await createPageAction({
           projectId,
           title: newPageName,
+          templateId: selectedTemplate?.id || null,
         });
         const newPage = JSON.parse(
           decryptHook(newPageEncoded, "new_page_created"),
@@ -547,6 +555,39 @@ function PageList() {
                 className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
+            {!pageToDuplicate && (
+              <>
+                <div className="mb-4">
+                  <label
+                    htmlFor="template"
+                    className="block text-sm font-medium mb-1"
+                  >
+                    {strings.template}
+                  </label>
+                  <div className="flex items-center">
+                    <div className="relative w-full">
+                      <select
+                        className="h-10 w-full mt-1 p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 "
+                        value={selectedTemplate?.id || ""}
+                        onChange={(e) => {
+                          const template = templates.find(
+                            (t) => t.id === e.target.value,
+                          );
+                          setSelectedTemplate(template || null);
+                        }}
+                      >
+                        <option value="">{strings.none}</option>
+                        {templates.map((template) => (
+                          <option key={template.id} value={template.id}>
+                            {template.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
             <div className="flex justify-end space-x-4">
               <button
                 onClick={() => {
