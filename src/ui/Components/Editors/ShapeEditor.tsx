@@ -95,12 +95,14 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     [updateData],
   );
 
-  const debouncedEditBorderWidth = useCallback(
-    debounce((newWidth: number) => {
-      updateData({ borderWidth: newWidth });
-    }, 200),
-    [updateData],
-  );
+  // Loại bỏ debounce cho độ dày viền
+  // Định nghĩa hàm updatePartialData để cập nhật dữ liệu ngay lập tức
+  const updatePartialData = (partialData: Partial<ShapeType>) => {
+    updateData({
+      ...data,
+      ...partialData,
+    });
+  };
 
   const debouncedToggleHover = useCallback(
     debounce((enabled: boolean) => {
@@ -112,20 +114,24 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
   // Hàm xử lý thay đổi chiều rộng
   const handleWidthChange = (value: string | number) => {
     if (value === "auto") {
-      updateData({ customWidth: "auto" });
+      updatePartialData({ customWidth: "auto" });
     } else {
       const numericValue = typeof value === "string" ? parseInt(value) : value;
-      updateData({ customWidth: isNaN(numericValue) ? 100 : numericValue });
+      updatePartialData({
+        customWidth: isNaN(numericValue) ? 100 : numericValue,
+      });
     }
   };
 
   // Hàm xử lý thay đổi chiều cao
   const handleHeightChange = (value: string | number) => {
     if (value === "auto") {
-      updateData({ customHeight: "auto" });
+      updatePartialData({ customHeight: "auto" });
     } else {
       const numericValue = typeof value === "string" ? parseInt(value) : value;
-      updateData({ customHeight: isNaN(numericValue) ? 100 : numericValue });
+      updatePartialData({
+        customHeight: isNaN(numericValue) ? 100 : numericValue,
+      });
     }
   };
 
@@ -162,7 +168,7 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     }
 
     setBorderRadiusState(newBorderRadius);
-    updateData({ borderRadius: newBorderRadius } as ComponentData);
+    updatePartialData({ borderRadius: newBorderRadius });
   };
 
   // Hàm hỗ trợ phân tích một phần của border-radius
@@ -203,7 +209,7 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
       [corner]: { value: numericValue, unit },
     };
     setBorderRadiusState(newBorderRadius);
-    updateData({ borderRadius: newBorderRadius } as ComponentData);
+    updatePartialData({ borderRadius: newBorderRadius });
   };
 
   return (
@@ -224,25 +230,24 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         />
       </div>
 
-      {/* Độ trong suốt nền */}
+      {/* Độ Trong Suốt Nền */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
-          Độ Trong Suốt Nền:
+          Độ Trong Suốt Nền (%):
         </label>
         <input
-          type="range"
+          type="number"
           min="0"
           max="100"
-          value={(backgroundOpacity || 1) * 100}
+          value={(backgroundOpacity || 0) * 100}
           onChange={(e) => {
-            const newOpacity = parseInt(e.target.value) / 100;
-            debouncedEditBackgroundOpacity(newOpacity);
+            let newOpacity = parseInt(e.target.value);
+            if (isNaN(newOpacity)) newOpacity = 100;
+            newOpacity = Math.min(Math.max(newOpacity, 0), 100);
+            debouncedEditBackgroundOpacity(newOpacity / 100);
           }}
-          className="mt-1 block w-full"
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
         />
-        <span className="text-sm text-gray-600">
-          {(backgroundOpacity || 1) * 100}%
-        </span>
       </div>
 
       {/* Bật/Tắt Hover */}
@@ -282,25 +287,24 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
             />
           </div>
 
-          {/* Độ trong suốt hover */}
+          {/* Độ Trong Suốt Hover */}
           <div>
             <label className="block text-sm font-medium text-gray-700">
-              Độ Trong Suốt Hover:
+              Độ Trong Suốt Hover (%):
             </label>
             <input
-              type="range"
+              type="number"
               min="0"
               max="100"
-              value={(hoverOpacity || 1) * 100}
+              value={(hoverOpacity || 0) * 100}
               onChange={(e) => {
-                const newOpacity = parseInt(e.target.value) / 100;
-                debouncedEditHoverOpacity(newOpacity);
+                let newOpacity = parseInt(e.target.value);
+                if (isNaN(newOpacity)) newOpacity = 100;
+                newOpacity = Math.min(Math.max(newOpacity, 0), 100);
+                debouncedEditHoverOpacity(newOpacity / 100);
               }}
-              className="mt-1 block w-full"
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
             />
-            <span className="text-sm text-gray-600">
-              {(hoverOpacity || 1) * 100}%
-            </span>
           </div>
         </>
       )}
@@ -327,17 +331,17 @@ const ShapeEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
           Độ Dày Viền (px):
         </label>
         <input
-          type="range"
+          type="number"
           min="0"
           max="20"
-          value={borderWidth || 1}
+          value={borderWidth || 0}
           onChange={(e) => {
             const newWidth = parseInt(e.target.value);
-            debouncedEditBorderWidth(newWidth);
+            // Cập nhật ngay lập tức mà không sử dụng debounce
+            updatePartialData({ borderWidth: isNaN(newWidth) ? 0 : newWidth });
           }}
-          className="mt-1 block w-full"
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
         />
-        <span className="text-sm text-gray-600">{borderWidth}px</span>
       </div>
 
       {/* Border Radius */}
