@@ -58,6 +58,8 @@ function PageList() {
     null,
   );
 
+  const config = usePageStore((state) => state.config);
+
   const [pages, setPages] = useState<Page[]>(pageList);
 
   useEffect(() => {
@@ -395,7 +397,9 @@ function PageList() {
                   <FiFile className="w-6 h-6 flex-shrink-0 text-gray-600 group-hover:text-gray-700" />
 
                   <span className="text-sm font-medium group-hover:text-gray-700 truncate max-w-[125px]">
-                    {page.config.title}
+                    {page.documentId === pageId
+                      ? config.title
+                      : page.config.title}
                   </span>
                 </div>
                 {/* Action Menu Button */}
