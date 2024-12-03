@@ -216,7 +216,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
 
   // Xác định xem có cho phép overflow hay không
   const allowOverflow = useMemo(
-    () => ["header", "group", "searchBar", "menuItems"],
+    () => ["header", "group", "searchBar", "menuItems", "accordion"],
     [],
   );
   const { rotation = 0 } = data as EffectType;
