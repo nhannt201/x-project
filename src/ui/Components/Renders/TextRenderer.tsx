@@ -122,7 +122,7 @@ const TextRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   if (textType === "heading") {
     const baseClasses = headingClasses[headingLevel || "h1"] || "";
     const combinedClasses =
-      `${baseClasses} ${textStylesClasses} ${alignmentClass} ${spacingClass}`.trim();
+      `${baseClasses} ${textStylesClasses} ${alignmentClass} ${spacingClass} p-1`.trim();
 
     return (
       <HeadingTag style={style} className={combinedClasses}>

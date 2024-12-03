@@ -374,7 +374,7 @@ function PageList() {
             {filteredPages.map((page) => (
               <li
                 key={page.id}
-                className={`group flex items-center justify-between space-x-3 p-2 hover:bg-gray-300 rounded cursor-pointer relative ${
+                className={`mt-2 group flex items-center justify-between space-x-3 p-2 hover:bg-gray-300 rounded cursor-pointer relative ${
                   page.documentId === pageId ? "bg-gray-200" : ""
                 }`}
                 onClick={() => {

@@ -5,12 +5,12 @@ import { ButtonType } from "@/types/layout";
 const ButtonRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   const {
     content,
-    backgroundColor,
+    backgroundColor = "#000000",
     textColor,
     borderRadius,
     customWidth,
     customHeight,
-    borderColor,
+    borderColor = "#000000",
     borderThickness,
     hoverBackgroundColor,
     fontSize,

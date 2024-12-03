@@ -42,7 +42,7 @@ export default async function Layout({
 
   const projectStorage = await getProjectStorage();
 
-  const { data: templates } = await getTemplates();
+  const { data: templates = [] } = await getTemplates();
   const pickedTemplates: Template[] = templates.map((template) => ({
     type: template.type,
     imageUrl: template.imageUrl,
