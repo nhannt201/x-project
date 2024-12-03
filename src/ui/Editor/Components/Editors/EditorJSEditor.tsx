@@ -1,23 +1,25 @@
-// src/components/EditorJSEditor.tsx
-
 "use client";
 
 import React, { useRef, useEffect, useCallback } from "react";
 import EditorJS, { OutputData } from "@editorjs/editorjs";
-import Header from "@editorjs/header";
+import Header from "editorjs-header-with-alignment";
 import List from "@editorjs/list";
 import Quote from "@editorjs/quote";
 import Delimiter from "@editorjs/delimiter";
-import Checklist from "@editorjs/checklist";
 import Code from "@editorjs/code";
 import Table from "@editorjs/table";
+import Marker from "@editorjs/marker";
+import Underline from "@editorjs/underline";
+import InlineCode from "@editorjs/inline-code";
+import Warning from "@editorjs/warning";
+import Paragraph from "editorjs-paragraph-with-alignment";
+import ColorPicker from "editorjs-color-picker";
+
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
+import { IconHeading, IconText } from "@codexteam/icons";
 
-const EditorJSEditor: React.FC<EditorComponentProps> = ({
-  data,
-  updateData,
-}) => {
+function EditorJSEditor({ data, updateData }: EditorComponentProps) {
   const editorRef = useRef<EditorJS | null>(null);
 
   // Hàm lưu nội dung
@@ -43,14 +45,48 @@ const EditorJSEditor: React.FC<EditorComponentProps> = ({
       editorRef.current = new EditorJS({
         holder: "editorjs",
         autofocus: true,
+        inlineToolbar: [
+          "marker",
+          "bold",
+          "italic",
+          "underline",
+          "inlineCode",
+          "colorPicker",
+        ],
         tools: {
-          header: Header,
+          header: {
+            class: Header,
+            inlineToolbar: true,
+            toolbox: [
+              {
+                icon: IconHeading,
+                title: "Heading",
+              },
+            ],
+          },
+          paragraph: {
+            class: Paragraph,
+            inlineToolbar: true,
+            toolbox: [
+              {
+                icon: IconText,
+                title: "Paragraph",
+              },
+            ],
+          },
           list: List,
           quote: Quote,
           delimiter: Delimiter,
-          checklist: Checklist,
           code: Code,
           table: Table,
+          underline: Underline,
+          marker: Marker,
+          inlineCode: {
+            class: InlineCode,
+            shortcut: "CMD+SHIFT+M",
+          },
+          warning: Warning,
+          colorPicker: ColorPicker,
         },
         data: (data as OutputData) ?? undefined,
         onChange: () => {
@@ -105,6 +141,10 @@ const EditorJSEditor: React.FC<EditorComponentProps> = ({
               "Heading 4": "Tiêu đề 4",
               "Heading 5": "Tiêu đề 5",
               "Heading 6": "Tiêu đề 6",
+              Underline: "Gạch đích",
+              Warning: "Cảnh báo",
+              Color: "Màu sắc",
+              Paragraph: "Đoạn văn",
             },
             tools: {
               list: {
@@ -168,6 +208,6 @@ const EditorJSEditor: React.FC<EditorComponentProps> = ({
       <div id="editorjs" className="w-full h-full"></div>
     </div>
   );
-};
+}
 
 export default EditorJSEditor;

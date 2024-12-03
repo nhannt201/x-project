@@ -24,6 +24,7 @@ import { IoMenu } from "react-icons/io5";
 import { FaBars } from "react-icons/fa6";
 import { CgBorderRight } from "react-icons/cg";
 import { OutputData } from "@editorjs/editorjs";
+import { LiaEditSolid } from "react-icons/lia";
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
@@ -247,7 +248,7 @@ export const basicComponents: ComponentInitType[] = [
     type: "editorJS",
     name: "Trình soạn văn bản",
     data: defaultDataEditorJS,
-    icon: FiFileText,
+    icon: LiaEditSolid,
     width: 3,
     height: 2,
   },
