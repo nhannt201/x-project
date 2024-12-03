@@ -13,7 +13,10 @@ import { SiGooglemaps } from "react-icons/si";
 import { FaLink, FaRegClock } from "react-icons/fa";
 import { CiCalendarDate } from "react-icons/ci";
 import { FaTags } from "react-icons/fa";
-import { TfiLayoutSidebarNone } from "react-icons/tfi";
+import {
+  TfiLayoutAccordionMerged,
+  TfiLayoutSidebarNone,
+} from "react-icons/tfi";
 import { FiSearch } from "react-icons/fi";
 import { LuShapes } from "react-icons/lu";
 import { MdLineWeight, MdTouchApp, MdWebAsset } from "react-icons/md";
@@ -433,6 +436,14 @@ export const advancedComponents: ComponentInitType[] = [
     name: "Shape - Hiệu ứng chạm",
     data: {},
     icon: MdTouchApp,
+    width: 4,
+    height: 2,
+  },
+  {
+    type: "accordion",
+    name: "Accordion - Đàn xếp",
+    data: {},
+    icon: TfiLayoutAccordionMerged,
     width: 4,
     height: 2,
   },

@@ -27,6 +27,7 @@ import LinkEditor from "@/ui/Components/Editors/LinkEditor";
 import ShapeBorderEffectEditor from "@/ui/Components/Editors/ShapeBorderEffectEditor";
 import ShapeHoverEffectEditor from "@/ui/Components/Editors/ShapeHoverEffectEditor";
 import EditorJSEditor from "@/ui/Components/Editors/EditorJSEditor";
+import AccordionEditor from "@/ui/Components/Editors/AccordionEditor";
 
 type ComponentEditorProps = {
   component?: ComponentType;
@@ -143,6 +144,8 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
         return <ShapeHoverEffectEditor data={data} updateData={updateData} />;
       case "editorJS":
         return <EditorJSEditor data={data} updateData={updateData} />;
+      case "accordion":
+        return <AccordionEditor data={data} updateData={updateData} />;
       default:
         return <div>Bạn không thể chỉnh sửa thành phần này!</div>;
     }

@@ -34,7 +34,8 @@ export type ComponentData =
   | LinkType
   | ShapeBorderEffectType
   | ShapeHoverEffectType
-  | OutputData;
+  | OutputData
+  | AccordionType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -57,6 +58,25 @@ export type ComponentType = {
   name?: string;
   layout: Layout;
   data: ComponentData;
+};
+
+// Accordion Type
+
+export type AccordionItem = {
+  id: string;
+  title: string;
+  content: string;
+};
+
+export type AccordionType = {
+  items: AccordionItem[];
+  backgroundColor?: string;
+  textColor?: string;
+  borderRadius?: number;
+  borderColor?: string;
+  borderThickness?: number;
+  fontSize?: number;
+  fontWeight?: FontWeight;
 };
 
 // Shape Hover Effect

@@ -37,6 +37,7 @@ import LinkRender from "@/ui/Components/Renders/LinkRender";
 import ShapeBorderEffectRenderer from "@/ui/Components/Renders/ShapeBorderEffectRenderer";
 import ShapeHoverEffectRender from "@/ui/Components/Renders/ShapeHoverEffectRender";
 import EditorJSRenderer from "@/ui/Components/Renders/EditorJSRenderer";
+import AccordionRenderer from "@/ui/Components/Renders/AccordionRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Components/ComponentGroupRender"),
@@ -196,6 +197,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         return <ShapeHoverEffectRender data={data} isEditMode={isEditMode} />;
       case "editorJS":
         return <EditorJSRenderer data={data} />;
+      case "accordion":
+        return <AccordionRenderer data={data} />;
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }
