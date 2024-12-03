@@ -203,7 +203,7 @@ export const DEFAULT_FREE_PLAN: PlanUpgradeResponse = {
 export const DEFAULT_EXPIRES_IN = 3600; // 1h
 
 export const MIN_LAYOUT_HEIGHT = 0;
-export const MAX_LAYOUT_HEIGHT = 10000;
+export const MAX_LAYOUT_HEIGHT = 20000;
 
 export const defaultDataEditorJS: OutputData = {
   blocks: [
