@@ -65,7 +65,7 @@ const ComponentGroupRender: React.FC<GroupRenderProps> = ({
   const Render = isEditMode ? ComponentRendererLazy : ComponentRenderer;
   const Layout = isEditMode ? GridLayoutLazy : GridLayout;
 
-  return (
+  const GroupLayout = (
     <Layout
       className="layout"
       layout={layout}
@@ -93,6 +93,14 @@ const ComponentGroupRender: React.FC<GroupRenderProps> = ({
         </div>
       ))}
     </Layout>
+  );
+
+  return component.sectionId ? (
+    <div key={component.id} id={`${component.sectionId}`}>
+      {GroupLayout}
+    </div>
+  ) : (
+    GroupLayout
   );
 };
 

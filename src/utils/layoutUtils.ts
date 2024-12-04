@@ -90,15 +90,12 @@ export const isValidKeywordPath = (input: string): boolean => {
 };
 
 export const isValidCustomPath = (input: string): boolean => {
-  // Biểu thức chính quy cho phép chữ cái, số, gạch ngang, gạch dưới, gạch chéo và dấu chấm
   const regex = /^[A-Za-z0-9-_.\/]+$/;
 
-  // Kiểm tra xem input có khớp với biểu thức chính quy hay không
   if (!regex.test(input)) {
     return false;
   }
 
-  // Ngăn chặn các chuỗi đường dẫn có thể dẫn đến directory traversal
   // Ví dụ: "/about/../admin" sẽ bị từ chối
   const pathSegments = input.split("/");
   for (const segment of pathSegments) {
@@ -107,12 +104,7 @@ export const isValidCustomPath = (input: string): boolean => {
     }
   }
 
-  // Đảm bảo đường dẫn không bắt đầu hoặc kết thúc bằng dấu gạch chéo
-  if (input.startsWith("/") || input.endsWith("/")) {
-    return false;
-  }
-
-  return true;
+  return !(input.startsWith("/") || input.endsWith("/"));
 };
 
 export const getDropComponent = (
@@ -290,26 +282,44 @@ export function renewCompIds(data: ComponentData): ComponentData {
   if (isGroupItemData(data)) {
     const newData = _cloneDeep(data);
 
+    // Bản đồ lưu trữ mối quan hệ giữa UID cũ và UID mới
+    const uidMap: Record<string, string> = {};
     function updateComponentIds(comp: ComponentType): void {
-      // Tạo id mới
+      const oldId = comp.id;
       const newId = uuid();
       comp.id = newId;
       comp.layout.i = newId;
+
+      // Lưu mối quan hệ UID cũ và UID mới vào bản đồ
+      uidMap[oldId] = newId;
 
       if (comp.name) {
         comp.name = `Bản sao của ${comp.name}`;
       }
 
+      // Nếu component là group, đệ quy cập nhật các thành phần con
       if (comp.type === "group" && isGroupItemData(comp.data)) {
         comp.data.data.forEach((child) => updateComponentIds(child));
       }
     }
 
+    // Cập nhật ID cho tất cả các component ở cấp độ đầu tiên
     newData.data.forEach((component) => updateComponentIds(component));
 
-    newData.layout.i = uuid();
+    // Cập nhật ID cho layout và lưu vào bản đồ
+    const oldLayoutId = newData.layout.i;
+    const newLayoutId = uuid();
+    newData.layout.i = newLayoutId;
+    uidMap[oldLayoutId] = newLayoutId;
 
-    return newData;
+    let jsonString = JSON.stringify(newData);
+    // Thay thế tất cả các UID cũ bằng UID mới trong chuỗi JSON
+    for (const [oldUid, newUid] of Object.entries(uidMap)) {
+      const regex = new RegExp(`"${oldUid}"`, "g");
+      jsonString = jsonString.replace(regex, `"${newUid}"`);
+    }
+
+    return JSON.parse(jsonString);
   } else {
     return data;
   }

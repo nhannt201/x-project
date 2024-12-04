@@ -321,7 +321,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
       id,
       type,
       name: `${_upperFirst(name?.length ? name : type)} ${countTypeIndex + 1}`,
-      data,
+      data: type === "group" ? renewCompIds(data) : data,
       layout: {
         i: id,
         x: layoutItem.x,

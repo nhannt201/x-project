@@ -56,6 +56,7 @@ export type ComponentType = {
   id: string;
   type: string;
   name?: string;
+  sectionId?: string;
   layout: Layout;
   data: ComponentData;
 };
