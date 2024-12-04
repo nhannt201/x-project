@@ -92,12 +92,6 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
     }
   };
 
-  /**
-   * Hàm render các mục menu.
-   * Nếu là chế độ preview, hiển thị thông báo.
-   * Nếu loại mục là 'section', thêm trình xử lý sự kiện cuộn mượt mà.
-   * Ngược lại, sử dụng Link của Next.js như bình thường.
-   */
   const renderMenu = (type: string) =>
     menuItems.map((item) => {
       const link = isPreview ? "#" : getPath(item);

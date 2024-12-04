@@ -5,6 +5,8 @@ import { MenuType, MenuItem } from "@/types/layout";
 import Link from "next/link";
 import { RenderComponentProps } from "@/types/editor";
 import { FaBars, FaTimes } from "react-icons/fa";
+import { useCompSectionStore } from "@/stores/useCompSectionStore";
+import { scrollToSection } from "@/utils/commonUltils";
 
 const MenuRenderer: React.FC<RenderComponentProps> = ({
   data,
@@ -25,6 +27,8 @@ const MenuRenderer: React.FC<RenderComponentProps> = ({
     menuAlignment = "left", // Giá trị mặc định
     menuPadding = 10, // Giá trị mặc định (px)
   } = data as MenuType;
+
+  const sectionIds = useCompSectionStore((state) => state.sectionIds);
 
   const [hoveredItemId, setHoveredItemId] = useState<string | null>(null);
   const [isMobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
@@ -63,7 +67,7 @@ const MenuRenderer: React.FC<RenderComponentProps> = ({
   };
 
   const getPath = (item: MenuItem): string => {
-    const { type, link, pageId } = item;
+    const { type, link, pageId, sectionId } = item;
     if (type === "page") {
       const page = pageOptions.find((p) => p.id === pageId);
       if (page) {
@@ -73,8 +77,23 @@ const MenuRenderer: React.FC<RenderComponentProps> = ({
       }
     } else if (link) {
       return link;
+    } else if (type === "section") {
+      return `#${sectionId ? sectionIds[sectionId] : ""}`;
     } else {
       return "/";
+    }
+  };
+
+  const handleMenuClick = (
+    e: React.MouseEvent<HTMLAnchorElement | HTMLDivElement, MouseEvent>,
+    item: MenuItem,
+  ) => {
+    if (item.type === "section") {
+      e.preventDefault();
+      scrollToSection(item.sectionId ? sectionIds[item.sectionId] : "");
+      if (isMobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
     }
   };
 
@@ -127,7 +146,7 @@ const MenuRenderer: React.FC<RenderComponentProps> = ({
       );
     }
 
-    const isInternal = link.startsWith("/");
+    const isInternal = link.startsWith("/") || link.startsWith("#");
 
     if (isInternal) {
       return (
@@ -135,6 +154,9 @@ const MenuRenderer: React.FC<RenderComponentProps> = ({
           key={key}
           href={link}
           target={item.target}
+          onClick={(e) => {
+            handleMenuClick(e, item);
+          }}
           className="block w-full h-full"
           onMouseEnter={() => setHoveredItemId(key)}
           onMouseLeave={() => setHoveredItemId(null)}

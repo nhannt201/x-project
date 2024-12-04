@@ -5,6 +5,8 @@ import { EditorComponentProps } from "@/types/editor";
 import { MenuType, MenuItem } from "@/types/layout";
 import { v4 as uuidv4 } from "uuid";
 import debounce from "lodash/debounce";
+import { useCompSectionStore } from "@/stores/useCompSectionStore";
+import { convertSectionIdsToOptions } from "@/utils/layoutUtils";
 
 const MenuEditor: React.FC<EditorComponentProps> = ({
   data,
@@ -23,6 +25,9 @@ const MenuEditor: React.FC<EditorComponentProps> = ({
     menuAlignment = "left", // Giá trị mặc định
     menuPadding = 10, // Giá trị mặc định (px)
   } = data as MenuType;
+
+  const sectionIds = useCompSectionStore((state) => state.sectionIds);
+  const sectionOptions = convertSectionIdsToOptions(sectionIds);
 
   const [localMenuItems, setLocalMenuItems] = useState<MenuItem[]>(
     menuItems || [],
@@ -73,7 +78,8 @@ const MenuEditor: React.FC<EditorComponentProps> = ({
           item.link === localMenuItems[index].link &&
           item.target === localMenuItems[index].target &&
           item.menuItemHoverBackgroundColor ===
-            localMenuItems[index].menuItemHoverBackgroundColor,
+            localMenuItems[index].menuItemHoverBackgroundColor &&
+          item.sectionId === localMenuItems[index].sectionId, // So sánh sectionId
       );
 
     if (!isEqual) {
@@ -92,6 +98,7 @@ const MenuEditor: React.FC<EditorComponentProps> = ({
         pageId: "",
         target: "_self",
         menuItemHoverBackgroundColor: "#ffffff", // Giá trị mặc định
+        sectionId: "", // Giá trị mặc định
       },
     ]);
   };
@@ -112,6 +119,8 @@ const MenuEditor: React.FC<EditorComponentProps> = ({
 
   return (
     <div className="space-y-4">
+      {/* Các phần cấu hình toàn cục khác... */}
+
       {/* Hướng Menu */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
@@ -290,7 +299,7 @@ const MenuEditor: React.FC<EditorComponentProps> = ({
               />
             </div>
 
-            {/* Chọn loại liên kết: Trang hoặc Đường dẫn tùy chỉnh */}
+            {/* Chọn loại liên kết: Trang, Section hoặc Đường dẫn tùy chỉnh */}
             <div className="mb-2">
               <label className="block text-sm font-medium text-gray-700">
                 Liên kết đến:
@@ -298,52 +307,93 @@ const MenuEditor: React.FC<EditorComponentProps> = ({
               <select
                 value={item.type}
                 onChange={(e) => {
-                  const selectedType = e.target.value as "page" | "custom";
+                  const selectedType = e.target.value as
+                    | "page"
+                    | "custom"
+                    | "section";
                   if (selectedType === "page") {
                     updateMenuItem(item.id, {
                       type: "page",
                       pageId: "",
                       link: undefined,
+                      sectionId: "", // Reset sectionId khi chuyển đổi loại
+                    });
+                  } else if (selectedType === "section") {
+                    updateMenuItem(item.id, {
+                      type: "section",
+                      pageId: "",
+                      link: undefined,
+                      sectionId: "", // Reset sectionId khi chuyển đổi loại
                     });
                   } else {
                     updateMenuItem(item.id, {
                       type: "custom",
                       link: "",
                       pageId: undefined,
+                      sectionId: undefined, // Xóa sectionId khi chuyển đổi loại
                     });
                   }
                 }}
                 className="mt-1 block w-full border border-gray-300 rounded-md p-2"
               >
                 <option value="page">Chọn trang từ danh sách</option>
+                <option value="section">Chọn khu vực từ danh sách</option>
                 <option value="custom">Đường dẫn tùy chỉnh</option>
               </select>
             </div>
 
-            {/* Nếu chọn trang, hiển thị dropdown chọn trang */}
-            {item.type === "page" && (
-              <div className="mb-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  Chọn trang:
-                </label>
-                <select
-                  value={item.pageId}
-                  onChange={(e) =>
-                    updateMenuItem(item.id, {
-                      pageId: e.target.value,
-                      link: undefined,
-                    })
-                  }
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                >
-                  <option value="">-- Chọn trang --</option>
-                  {pageOptions.map((page) => (
-                    <option key={page.id} value={page.id}>
-                      {page.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Nếu chọn trang, hiển thị dropdown chọn trang và khu vực */}
+            {(item.type === "page" || item.type === "section") && (
+              <>
+                {/* Chọn trang nếu type là "page" */}
+                {item.type === "page" && (
+                  <div className="mb-2">
+                    <label className="block text-sm font-medium text-gray-700">
+                      Chọn trang:
+                    </label>
+                    <select
+                      value={item.pageId}
+                      onChange={(e) =>
+                        updateMenuItem(item.id, {
+                          pageId: e.target.value,
+                          link: undefined,
+                        })
+                      }
+                      className="mt-1 block w-full border border-gray-300 rounded-md p-2"
+                    >
+                      <option value="">-- Chọn trang --</option>
+                      {pageOptions.map((page) => (
+                        <option key={page.id} value={page.id}>
+                          {page.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* Chọn khu vực */}
+                <div className="mb-2">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Chọn khu vực:
+                  </label>
+                  <select
+                    value={item.sectionId || ""}
+                    onChange={(e) =>
+                      updateMenuItem(item.id, {
+                        sectionId: e.target.value,
+                      })
+                    }
+                    className="mt-1 block w-full border border-gray-300 rounded-md p-2"
+                  >
+                    <option value="">-- Chọn khu vực --</option>
+                    {sectionOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
             )}
 
             {/* Nếu chọn đường dẫn tùy chỉnh, hiển thị input để nhập link */}
@@ -359,6 +409,7 @@ const MenuEditor: React.FC<EditorComponentProps> = ({
                     updateMenuItem(item.id, {
                       link: e.target.value,
                       pageId: undefined,
+                      sectionId: undefined, // Xóa sectionId khi chọn custom
                     })
                   }
                   className="mt-1 block w-full border border-gray-300 rounded-md p-2"
