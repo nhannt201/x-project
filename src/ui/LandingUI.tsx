@@ -273,27 +273,54 @@ export default function LandingPageUI() {
   };
 
   // Testimonials data
-  const testimonials = [
+  // const testimonials = [
+  //   {
+  //     name: "Nguyễn Văn A",
+  //     title: "Chủ doanh nghiệp",
+  //     image: "https://randomuser.me/api/portraits/men/32.jpg",
+  //     quote:
+  //       "UYU đã giúp tôi tạo ra một website chuyên nghiệp trong thời gian ngắn. Giao diện kéo thả rất dễ sử dụng!",
+  //   },
+  //   {
+  //     name: "Trần Thị B",
+  //     title: "Blogger",
+  //     image: "https://randomuser.me/api/portraits/women/44.jpg",
+  //     quote:
+  //       "Tôi không có kiến thức lập trình nhưng với UYU, tôi có thể tự tạo blog cá nhân đẹp mắt và tùy chỉnh theo ý thích.",
+  //   },
+  //   {
+  //     name: "Lê Văn C",
+  //     title: "Nhà thiết kế",
+  //     image: "https://randomuser.me/api/portraits/men/65.jpg",
+  //     quote:
+  //       "Trình tạo website của UYU rất linh hoạt, cho phép tôi tạo ra các thiết kế độc đáo cho khách hàng của mình.",
+  //   },
+  // ];
+
+  const examples = [
     {
-      name: "Nguyễn Văn A",
-      title: "Chủ doanh nghiệp",
-      image: "https://randomuser.me/api/portraits/men/32.jpg",
-      quote:
-        "UYU đã giúp tôi tạo ra một website chuyên nghiệp trong thời gian ngắn. Giao diện kéo thả rất dễ sử dụng!",
+      name: "Của hàng cổ điển",
+      path: "classic-store",
+      imageUrl: "https://cdn.uyu.vn/template/classic-store/preview.png",
+      content: "Trang giới thiệu cửa hàng đơn giản",
     },
     {
-      name: "Trần Thị B",
-      title: "Blogger",
-      image: "https://randomuser.me/api/portraits/women/44.jpg",
-      quote:
-        "Tôi không có kiến thức lập trình nhưng với UYU, tôi có thể tự tạo blog cá nhân đẹp mắt và tùy chỉnh theo ý thích.",
+      name: "Công ty Fortress",
+      path: "fortress-company",
+      imageUrl: "https://cdn.uyu.vn/template/fortress/preview.png",
+      content: "Trang giới thiệu công ty",
     },
     {
-      name: "Lê Văn C",
-      title: "Nhà thiết kế",
-      image: "https://randomuser.me/api/portraits/men/65.jpg",
-      quote:
-        "Trình tạo website của UYU rất linh hoạt, cho phép tôi tạo ra các thiết kế độc đáo cho khách hàng của mình.",
+      name: "CrestFund",
+      path: "crest-fund",
+      imageUrl: "https://cdn.uyu.vn/template/crestfund/preview.png",
+      content: "Trang giới thiệu công ty, nhóm",
+    },
+    {
+      name: "Danh mục cá nhân Thị A",
+      path: "danh-muc-ca-nhan-thi-a",
+      imageUrl: "https://cdn.uyu.vn/template/portfolio/preview.png",
+      content: "Trang giới thiệu cá nhân",
     },
   ];
 
@@ -342,12 +369,12 @@ export default function LandingPageUI() {
             >
               Trang Mẫu
             </Link>
-            <Link
-              href="#testimonials"
-              className="text-white hover:text-blue-400 transition"
-            >
-              Khách Hàng
-            </Link>
+            {/*<Link*/}
+            {/*  href="#testimonials"*/}
+            {/*  className="text-white hover:text-blue-400 transition"*/}
+            {/*>*/}
+            {/*  Khách Hàng*/}
+            {/*</Link>*/}
             <Link
               href="#faq"
               className="text-white hover:text-blue-400 transition"
@@ -432,12 +459,12 @@ export default function LandingPageUI() {
             >
               Trang Mẫu
             </Link>
-            <Link
-              href="#testimonials"
-              className="block px-4 py-2 text-white hover:bg-gray-700"
-            >
-              Khách Hàng
-            </Link>
+            {/*<Link*/}
+            {/*  href="#testimonials"*/}
+            {/*  className="block px-4 py-2 text-white hover:bg-gray-700"*/}
+            {/*>*/}
+            {/*  Khách Hàng*/}
+            {/*</Link>*/}
             <Link
               href="#faq"
               className="block px-4 py-2 text-white hover:bg-gray-700"
@@ -882,64 +909,63 @@ export default function LandingPageUI() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Mock examples */}
-            {[...Array(6)].map((_, index) => (
-              <div
+            {examples.map((ex, index) => (
+              <Link
                 key={index}
+                href={`/templates/${ex.path}`}
+                target="_blank"
                 className="bg-gray-100 rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition transform hover:-translate-y-1"
               >
                 <Image
-                  src={`https://picsum.photos/600/400?random=${index}`}
-                  alt={`Trang mẫu ${index + 1} - UYU`}
+                  src={`${ex.imageUrl}`}
+                  alt={`Trang mẫu ${ex.name} - UYU`}
                   width={600}
                   height={400}
                   className="w-full h-48 object-cover"
                 />
                 <div className="p-4">
                   <h3 className="text-xl font-semibold text-gray-800 mb-2">
-                    Trang Mẫu {index + 1}
+                    {ex.name}
                   </h3>
-                  <p className="text-gray-600">
-                    Mẫu website được tạo bởi UYU, thể hiện khả năng tùy chỉnh và
-                    sáng tạo không giới hạn.
-                  </p>
+                  <p className="text-gray-600">{ex.content}</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
       {/* Testimonials Section */}
-      <section id="testimonials" className="py-16 bg-gray-100 scroll-mt-20">
-        <div className="container mx-auto px-6">
-          <h2 className="text-4xl font-bold mb-12 text-center text-black">
-            Ý Kiến Khách Hàng
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
-              <div
-                key={index}
-                className="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-xl transition transform hover:-translate-y-1"
-              >
-                <Image
-                  src={testimonial.image}
-                  alt={testimonial.name}
-                  width={80}
-                  height={80}
-                  className="mx-auto rounded-full mb-4"
-                />
-                <p className="text-gray-700 italic mb-4">
-                  &quot;{testimonial.quote}&quot;
-                </p>
-                <h3 className="text-lg font-semibold text-gray-800">
-                  {testimonial.name}
-                </h3>
-                <p className="text-gray-600">{testimonial.title}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/*<section id="testimonials" className="py-16 bg-gray-100 scroll-mt-20">*/}
+      {/*  <div className="container mx-auto px-6">*/}
+      {/*    <h2 className="text-4xl font-bold mb-12 text-center text-black">*/}
+      {/*      Ý Kiến Khách Hàng*/}
+      {/*    </h2>*/}
+      {/*    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">*/}
+      {/*      {testimonials.map((testimonial, index) => (*/}
+      {/*        <div*/}
+      {/*          key={index}*/}
+      {/*          className="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-xl transition transform hover:-translate-y-1"*/}
+      {/*        >*/}
+      {/*          <Image*/}
+      {/*            src={testimonial.image}*/}
+      {/*            alt={testimonial.name}*/}
+      {/*            width={80}*/}
+      {/*            height={80}*/}
+      {/*            className="mx-auto rounded-full mb-4"*/}
+      {/*          />*/}
+      {/*          <p className="text-gray-700 italic mb-4">*/}
+      {/*            &quot;{testimonial.quote}&quot;*/}
+      {/*          </p>*/}
+      {/*          <h3 className="text-lg font-semibold text-gray-800">*/}
+      {/*            {testimonial.name}*/}
+      {/*          </h3>*/}
+      {/*          <p className="text-gray-600">{testimonial.title}</p>*/}
+      {/*        </div>*/}
+      {/*      ))}*/}
+      {/*    </div>*/}
+      {/*  </div>*/}
+      {/*</section>*/}
 
       {/* FAQ Section */}
       <section id="faq" className="py-16 bg-gray-100 scroll-mt-20">
