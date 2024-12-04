@@ -12,6 +12,7 @@ import { PageOption } from "@/types/page";
 import { useCompStateStore } from "@/stores/useCompStateStore";
 import { AnimatedDiv } from "@/styles/editor/effect.styled";
 import { useCompSectionStore } from "@/stores/useCompSectionStore";
+import { scrollToSection } from "@/utils/commonUltils";
 
 interface AnimatedComponentProps {
   data: ComponentData;
@@ -229,16 +230,6 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
     return "";
   };
 
-  const scrollTo = (sectionName: string) => {
-    const targetElement = document.getElementById(sectionName);
-    if (targetElement) {
-      targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
-      setTimeout(() => {
-        history.pushState(null, "", `#${sectionName}`);
-      }, 500);
-    }
-  };
-
   const executeAction = (action: FlowAction) => {
     switch (action.actionType) {
       case "openPage": {
@@ -295,9 +286,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
         }
         break;
       case "goSection":
-        // router.push(`#${action.sectionId ? sectionIds[action.sectionId] : ""}`);
-
-        scrollTo(action.sectionId ? sectionIds[action.sectionId] : "");
+        scrollToSection(action.sectionId ? sectionIds[action.sectionId] : "");
         break;
       default:
         break;

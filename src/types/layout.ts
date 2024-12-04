@@ -300,8 +300,9 @@ export type MenuItem = {
   label: string;
   link?: string;
   pageId?: string;
-  type: "page" | "custom";
+  type: "page" | "custom" | "section";
   target: "_self" | "_blank";
+  sectionId?: string;
   menuItemHoverBackgroundColor?: string; // Thêm thuộc tính này
 };
 

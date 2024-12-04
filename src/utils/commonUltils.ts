@@ -73,3 +73,13 @@ export async function checkUrlExist(url: string): Promise<boolean> {
     return false;
   }
 }
+
+export const scrollToSection = (sectionName: string) => {
+  const targetElement = document.getElementById(sectionName);
+  if (targetElement) {
+    targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => {
+      history.pushState(null, "", `#${sectionName}`);
+    }, 500);
+  }
+};

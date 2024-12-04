@@ -3,6 +3,8 @@ import { HeaderType, MenuItem } from "@/types/layout";
 import Link from "next/link";
 import { RenderComponentProps } from "@/types/editor";
 import { FaBars, FaTimes } from "react-icons/fa";
+import { useCompSectionStore } from "@/stores/useCompSectionStore";
+import { scrollToSection } from "@/utils/commonUltils";
 
 const HeaderRenderer: React.FC<RenderComponentProps> = ({
   data,
@@ -21,6 +23,8 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
     menuFontSize = 16,
     menuFontWeight = "normal",
   } = data as HeaderType;
+
+  const sectionIds = useCompSectionStore((state) => state.sectionIds);
 
   const [isMobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
@@ -58,7 +62,7 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
   };
 
   const getPath = (item: MenuItem): string => {
-    const { type, link, pageId } = item;
+    const { type, link, pageId, sectionId } = item;
     if (type === "page") {
       const page = pageOptions.find((p) => p.id === pageId);
       if (page) {
@@ -68,11 +72,32 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
       }
     } else if (link) {
       return link;
+    } else if (type === "section") {
+      return `#${sectionId ? sectionIds[sectionId] : ""}`;
     } else {
       return "/";
     }
   };
 
+  const handleMenuClick = (
+    e: React.MouseEvent<HTMLAnchorElement | HTMLDivElement, MouseEvent>,
+    item: MenuItem,
+  ) => {
+    if (item.type === "section") {
+      e.preventDefault();
+      scrollToSection(item.sectionId ? sectionIds[item.sectionId] : "");
+      if (isMobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    }
+  };
+
+  /**
+   * Hàm render các mục menu.
+   * Nếu là chế độ preview, hiển thị thông báo.
+   * Nếu loại mục là 'section', thêm trình xử lý sự kiện cuộn mượt mà.
+   * Ngược lại, sử dụng Link của Next.js như bình thường.
+   */
   const renderMenu = (type: string) =>
     menuItems.map((item) => {
       const link = isPreview ? "#" : getPath(item);
@@ -91,6 +116,7 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
             style={{
               color: hoverKey === key ? menuHoverColor : menuTextColor,
               fontSize: menuFontSize,
+              cursor: "pointer", // Thêm con trỏ để người dùng biết đây là mục có thể nhấp
             }}
             onMouseEnter={() => setHoverKey(key)}
             onMouseLeave={() => setHoverKey("")}
@@ -99,6 +125,28 @@ const HeaderRenderer: React.FC<RenderComponentProps> = ({
           </div>
         );
       }
+
+      if (item.type === "section") {
+        return (
+          <Link
+            key={key}
+            href={link}
+            onClick={(e) => handleMenuClick(e, item)}
+            className={menuFontWeight ? fontWeightMapping[menuFontWeight] : ""}
+            style={{
+              color: hoverKey === key ? menuHoverColor : menuTextColor,
+              fontSize: menuFontSize,
+              transition: "color 0.3s ease",
+              cursor: "pointer", // Thêm con trỏ để người dùng biết đây là mục có thể nhấp
+            }}
+            onMouseEnter={() => setHoverKey(key)}
+            onMouseLeave={() => setHoverKey("")}
+          >
+            {item.label}
+          </Link>
+        );
+      }
+
       return (
         <Link
           key={key}
