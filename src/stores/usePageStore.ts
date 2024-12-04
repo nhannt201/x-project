@@ -37,7 +37,7 @@ export const usePageStore = create<PageStoreType>((set) => ({
   setEdited: (newEdited: boolean) => {
     set({ edited: newEdited });
   },
-  showMargins: true,
+  showMargins: false,
   setShowMargins: (showMargins: boolean) => {
     set({ showMargins });
   },

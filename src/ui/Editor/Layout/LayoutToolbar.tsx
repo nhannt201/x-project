@@ -428,7 +428,7 @@ export default function LayoutToolbar({
               className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
               aria-label={!showGrids ? "Hiển thị lưới" : "Ẩn lưới"}
             >
-              {!showGrids ? <MdGridOff size={16} /> : <MdGridOn size={16} />}
+              {!showGrids ? <MdGridOn size={16} /> : <MdGridOff size={16} />}
             </TooltipButton>
 
             <TooltipButton
