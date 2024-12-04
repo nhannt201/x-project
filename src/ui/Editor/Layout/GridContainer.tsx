@@ -19,8 +19,7 @@ import GridLines from "@/ui/Editor/Layout/GridLines";
 
 const GridLayout = WidthProvider(RGL);
 
-// Đặt biến khoảng cách bên ngoài
-const DISTANCE_THRESHOLD = 150; // Giảm giá trị từ 800px xuống 150px
+const DISTANCE_THRESHOLD = 50;
 
 interface GridContainerProps {
   isPreview: boolean;

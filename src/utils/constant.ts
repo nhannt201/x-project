@@ -130,16 +130,10 @@ export const NOT_ALLOWED_DOMAINS: string[] = [
   ".eu.org",
   ".uk.to",
   ".rocks",
-  ".site",
-  ".xyz",
   ".top",
-  ".club",
-  ".online",
-  ".space",
   ".store",
   ".fun",
   ".vip",
-  ".work",
   ".win",
   ".icu",
 ];
@@ -348,9 +342,6 @@ export const basicComponents: ComponentInitType[] = [
     width: 3,
     height: 2,
   },
-];
-
-export const advancedComponents: ComponentInitType[] = [
   {
     type: "iframe",
     name: "Nhúng",
@@ -423,6 +414,9 @@ export const advancedComponents: ComponentInitType[] = [
     width: 4,
     height: 2,
   },
+];
+
+export const advancedComponents: ComponentInitType[] = [
   {
     type: "shapeBorderEffect",
     name: "Shape - Hiệu ứng viền",

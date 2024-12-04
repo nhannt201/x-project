@@ -370,29 +370,6 @@ const MenuEditor: React.FC<EditorComponentProps> = ({
                     </select>
                   </div>
                 )}
-
-                {/* Chọn khu vực */}
-                <div className="mb-2">
-                  <label className="block text-sm font-medium text-gray-700">
-                    Chọn khu vực:
-                  </label>
-                  <select
-                    value={item.sectionId || ""}
-                    onChange={(e) =>
-                      updateMenuItem(item.id, {
-                        sectionId: e.target.value,
-                      })
-                    }
-                    className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                  >
-                    <option value="">-- Chọn khu vực --</option>
-                    {sectionOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
               </>
             )}
 
@@ -415,6 +392,30 @@ const MenuEditor: React.FC<EditorComponentProps> = ({
                   className="mt-1 block w-full border border-gray-300 rounded-md p-2"
                   placeholder="https://example.com"
                 />
+              </div>
+            )}
+
+            {item.type === "section" && (
+              <div className="mb-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Chọn khu vực:
+                </label>
+                <select
+                  value={item.sectionId || ""}
+                  onChange={(e) =>
+                    updateMenuItem(item.id, {
+                      sectionId: e.target.value,
+                    })
+                  }
+                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
+                >
+                  <option value="">-- Chọn khu vực --</option>
+                  {sectionOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
 

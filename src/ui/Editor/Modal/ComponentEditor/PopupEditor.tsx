@@ -97,9 +97,9 @@ const Popup: React.FC<PopupProps> = ({
     ${
       isFullScreen
         ? "fixed inset-0 w-full h-full mx-0 my-0 max-w-none max-h-none flex flex-col"
-        : "w-full max-w-5xl mx-4 sm:mx-0 max-h-[90vh] flex flex-col"
+        : "w-full  rounded-lg  max-w-5xl mx-4 sm:mx-0 max-h-[90vh] flex flex-col"
     }
-    bg-white rounded-lg shadow-lg z-50 overflow-hidden
+    bg-white shadow-lg z-50 overflow-hidden
   `;
 
   const quickColors: { name: string; color: string }[] = [

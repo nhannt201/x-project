@@ -3,7 +3,11 @@ import { encryptHook } from "@/utils/clientEncryption";
 import { getTemplateByPath } from "@/actions/templateActions";
 import NotFound from "@/ui/NotFoundUI";
 
-const TemplatePreview = async ({ params }: { params: { path: string } }) => {
+const TemplatePreview = async ({
+  params,
+}: {
+  params: Promise<{ path: string }>;
+}) => {
   const { path } = await params;
 
   if (!path) {
