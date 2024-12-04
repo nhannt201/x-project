@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import GridLayout from "react-grid-layout";
 import { ComponentType } from "@/types/layout";
 import { PageOption } from "@/types/page";
@@ -17,6 +17,7 @@ import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 import { PageSettings } from "@/types/settings";
 import { decryptHook } from "@/utils/clientEncryption";
 import { LayoutPublishWrapper } from "@/styles/publish/styled";
+import { usePathname } from "next/navigation";
 
 const LayoutPublishFooter = dynamic(() => import("@/ui/Publish/Footer"), {
   loading: () => <LoadingFullSize />,
@@ -54,6 +55,22 @@ const LayoutPublish = ({ data }: { data: string }) => {
     projectId,
   } = JSON.parse(decryptHook(data, "encode_page")) as PreviewProps;
 
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const hash = window.location.hash.replace("#", "");
+    if (hash.length > 0) {
+      const timeout = setTimeout(() => {
+        const element = document.getElementById(hash);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 1000);
+
+      return () => clearTimeout(timeout); // Dọn dẹp timeout nếu hash thay đổi
+    }
+  }, [pathname]);
+
   const { backgroundColor: layoutColor, font: layoutFont } = config;
 
   const layout = currentComponent.map((comp) => ({
@@ -76,9 +93,10 @@ const LayoutPublish = ({ data }: { data: string }) => {
             style={{
               backgroundColor: layoutColor,
               width: `${width}px`,
-              height: `${Math.round(height * scale)}px`,
-              transform: `scale(${scale})`,
-              transformOrigin: "top center",
+              height: `${Math.round(height)}px`,
+              zoom: scale,
+              // transform: `scale(${scale})`,
+              // transformOrigin: "top center",
             }}
           >
             <LayoutPublishWrapper>

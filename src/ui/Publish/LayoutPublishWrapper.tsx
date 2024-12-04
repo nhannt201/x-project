@@ -6,7 +6,7 @@ import { PageOption } from "@/types/page";
 
 import LayoutPublish from "@/ui/Publish/LayoutPublish";
 import { useCompStateStore } from "@/stores/useCompStateStore";
-import { extractCompState } from "@/utils/layoutUtils";
+import { extractCompState, extractSectionIds } from "@/utils/layoutUtils";
 import {
   DEFAULT_LG_WIDTH,
   DEFAULT_PAGE_CONFIG,
@@ -18,6 +18,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { PageSettings } from "@/types/settings";
 import { decryptHook, encryptHook } from "@/utils/clientEncryption";
 import { useGroupItemStore } from "@/stores/useGroupItemStore";
+import { useCompSectionStore } from "@/stores/useCompSectionStore";
 
 const DEFAULT_SM_WIDTH_DETECT = 1024;
 const DEFAULT_XS_WIDTH_DETECT = 600;
@@ -33,6 +34,7 @@ type InputPreviewProps = {
 
 const LayoutPublishWrapper = ({ value }: { value: string }) => {
   const setCompState = useCompStateStore((state) => state.setCompState);
+  const setSectionIds = useCompSectionStore((state) => state.setSectionIds);
 
   const { components, config, pageOptions, baseCDNUrl, isNoAds, projectId } =
     JSON.parse(decryptHook(value, "public_domain")) as InputPreviewProps;
@@ -84,6 +86,7 @@ const LayoutPublishWrapper = ({ value }: { value: string }) => {
 
   useEffect(() => {
     setCompState(extractCompState(currentComponent));
+    setSectionIds(extractSectionIds(currentComponent));
   }, [currentComponent]);
 
   const layoutWidthByDevice = isMobile

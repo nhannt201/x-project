@@ -480,7 +480,8 @@ export type FlowActionType =
   | "sendEmail"
   | "makeCall"
   | "hide"
-  | "show";
+  | "show"
+  | "goSection";
 
 export type FlowTriggerType =
   | "onClick"
@@ -497,7 +498,8 @@ export type FlowAction = {
   url?: string;
   pageId?: string;
   targetComponentIds?: string[];
-  urlOption?: "selectPage" | "customUrl"; // Thêm urlOption để quản lý lựa chọn URL cho từng hành động
+  sectionId?: string;
+  urlOption?: "selectPage" | "customUrl";
 };
 
 export type FlowType = {

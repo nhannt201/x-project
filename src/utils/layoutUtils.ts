@@ -15,6 +15,7 @@ import _isArray from "lodash/isArray";
 import _isObject from "lodash/isObject";
 import _get from "lodash/get";
 import _cloneDeep from "lodash/cloneDeep";
+import _isString from "lodash/isString";
 import { DEFAULT_STEP_SCALE } from "@/utils/constant";
 
 export const isLayoutEqual = (
@@ -364,5 +365,36 @@ export function convertReuseList(
     icon: RxComponent1,
     width: r.config.layout.w,
     height: r.config.layout.h,
+  }));
+}
+
+export function extractSectionIds(
+  components: ComponentType[],
+): Record<string, string> {
+  const result: Record<string, string> = {};
+
+  function traverse(comps: ComponentType[]) {
+    _forEach(comps, (component) => {
+      if (_isString(component.sectionId) && component.sectionId.trim() !== "") {
+        result[component.id] = component.sectionId;
+      }
+
+      if (
+        _has(component, "data.data") &&
+        _isArray((component.data as GroupItemData).data)
+      ) {
+        traverse((component.data as GroupItemData).data);
+      }
+    });
+  }
+
+  traverse(components);
+  return result;
+}
+
+export function convertSectionIdsToOptions(sectionIds: Record<string, string>) {
+  return Object.entries(sectionIds).map(([id, sectionId]) => ({
+    label: sectionId,
+    value: id,
   }));
 }

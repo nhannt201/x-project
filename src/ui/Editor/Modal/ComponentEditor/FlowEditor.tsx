@@ -9,6 +9,8 @@ import {
   FlowAction,
 } from "@/types/layout";
 import { PageOption } from "@/types/page";
+import { useCompSectionStore } from "@/stores/useCompSectionStore";
+import { convertSectionIdsToOptions } from "@/utils/layoutUtils";
 
 interface ComponentOption {
   value: string;
@@ -27,9 +29,15 @@ interface FlowEditorProps {
 
 // Hàm type guard để kiểm tra FlowActionType
 function isFlowActionType(value: string): value is FlowActionType {
-  return ["none", "openPage", "sendEmail", "makeCall", "hide", "show"].includes(
-    value,
-  );
+  return [
+    "none",
+    "openPage",
+    "sendEmail",
+    "makeCall",
+    "hide",
+    "show",
+    "goSection", // Đảm bảo rằng 'goSection' được kiểm tra
+  ].includes(value);
 }
 
 const FlowEditor: React.FC<EditorComponentProps & FlowEditorProps> = ({
@@ -45,6 +53,9 @@ const FlowEditor: React.FC<EditorComponentProps & FlowEditorProps> = ({
     actionType: "none",
     urlOption: "selectPage",
   };
+
+  const sectionIds = useCompSectionStore((state) => state.sectionIds);
+  const sectionOptions = convertSectionIdsToOptions(sectionIds);
 
   // Khởi tạo trạng thái từ props.data
   const [triggerType, setTriggerType] = useState<FlowTriggerType>(
@@ -72,6 +83,7 @@ const FlowEditor: React.FC<EditorComponentProps & FlowEditorProps> = ({
     { value: "makeCall", label: "Gọi điện" },
     { value: "hide", label: "Ẩn thành phần" },
     { value: "show", label: "Hiện thành phần" },
+    { value: "goSection", label: "Di chuyển đến khu vực" }, // Đảm bảo rằng 'goSection' có trong danh sách
   ];
 
   // Trình xử lý khi triggerType thay đổi
@@ -213,6 +225,9 @@ const FlowEditor: React.FC<EditorComponentProps & FlowEditorProps> = ({
                       }
                       if (selectedType === "openPage") {
                         updatedAction.urlOption = "selectPage";
+                      }
+                      if (selectedType !== "goSection") {
+                        updatedAction.sectionId = undefined;
                       }
 
                       handleActionChange(index, updatedAction);
@@ -434,6 +449,34 @@ const FlowEditor: React.FC<EditorComponentProps & FlowEditorProps> = ({
                     styles={{
                       menuPortal: (base) => ({ ...base, zIndex: 9999 }),
                     }}
+                  />
+                </div>
+              )}
+
+              {/* **Bổ sung UI cho hành động "goSection"** */}
+              {action.actionType === "goSection" && (
+                <div className="mt-4">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Chọn khu vực
+                  </label>
+                  <Select
+                    options={sectionOptions}
+                    value={
+                      action.sectionId
+                        ? sectionOptions.find(
+                            (section) => section.value === action.sectionId,
+                          )
+                        : null
+                    }
+                    onChange={(selectedOption) => {
+                      if (selectedOption) {
+                        handleActionChange(index, {
+                          ...action,
+                          sectionId: selectedOption.value,
+                        });
+                      }
+                    }}
+                    placeholder="Chọn một khu vực..."
                   />
                 </div>
               )}

@@ -14,6 +14,7 @@ import {
   createSelectionGroup,
   createUngroupItems,
   extractCompState,
+  extractSectionIds,
   getDropComponent,
   isGroupItems,
   isLayoutEqual,
@@ -32,7 +33,7 @@ import {
   DEFAULT_STEP_SCALE,
   DEFAULT_XS_WIDTH,
 } from "@/utils/constant";
-import PopupEditor from "@/ui/Editor/Layout/PopupEditor";
+import PopupEditor from "@/ui/Editor/Modal/ComponentEditor/PopupEditor";
 import { ViewType } from "@/types/editor";
 import _isEmpty from "lodash/isEmpty";
 import MenuItems from "@/ui/Editor/Layout/MenuItems";
@@ -59,6 +60,7 @@ import { useStateActionsStore } from "@/stores/useStateActionsStore";
 import CustomGridItem from "@/ui/Editor/Layout/CustomGridItem";
 import { usePageStore } from "@/stores/usePageStore";
 import { useGroupItemStore } from "@/stores/useGroupItemStore";
+import { useCompSectionStore } from "@/stores/useCompSectionStore";
 
 const ComponentRenderer = dynamic(
   () => import("@/ui/Components/ComponentRenderer"),
@@ -110,7 +112,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     handleCloseContextMenu,
   } = useContextMenu();
 
-  const setCompState = useCompStateStore((state) => state.setCompState);
   const {
     plan: { features },
   } = useUserContext();
@@ -136,8 +137,11 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const compState = useMemo(() => extractCompState(components), [components]);
 
+  const setCompState = useCompStateStore((state) => state.setCompState);
+  const setSectionIds = useCompSectionStore((state) => state.setSectionIds);
   useEffect(() => {
     setCompState(compState);
+    setSectionIds(extractSectionIds(components));
   }, [components, isPreview]);
 
   useEffect(() => {

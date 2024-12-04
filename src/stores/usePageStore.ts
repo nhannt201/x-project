@@ -45,7 +45,7 @@ export const usePageStore = create<PageStoreType>((set) => ({
   setShowGrids: (showGrids: boolean) => {
     set({ showGrids });
   },
-  isSaveDraft: false,
+  isSaveDraft: true,
   setIsSaveDraft: (val: boolean) => {
     set({ isSaveDraft: val });
   },

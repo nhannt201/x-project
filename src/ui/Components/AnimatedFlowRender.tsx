@@ -1,4 +1,3 @@
-// AnimatedFlowRender.tsx
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -12,6 +11,7 @@ import {
 import { PageOption } from "@/types/page";
 import { useCompStateStore } from "@/stores/useCompStateStore";
 import { AnimatedDiv } from "@/styles/editor/effect.styled";
+import { useCompSectionStore } from "@/stores/useCompSectionStore";
 
 interface AnimatedComponentProps {
   data: ComponentData;
@@ -31,7 +31,7 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
   isPreview = false,
 }) => {
   const router = useRouter();
-
+  const sectionIds = useCompSectionStore((state) => state.sectionIds);
   const setCompState = useCompStateStore((state) => state.setCompState);
   const compState = useCompStateStore((state) => state.compState);
   const isShowInitial = compState[id] !== undefined ? compState[id] : true;
@@ -229,6 +229,16 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
     return "";
   };
 
+  const scrollTo = (sectionName: string) => {
+    const targetElement = document.getElementById(sectionName);
+    if (targetElement) {
+      targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => {
+        history.pushState(null, "", `#${sectionName}`);
+      }, 500);
+    }
+  };
+
   const executeAction = (action: FlowAction) => {
     switch (action.actionType) {
       case "openPage": {
@@ -283,6 +293,11 @@ const AnimatedFlowRender: React.FC<AnimatedComponentProps> = ({
 
           setCompState(newState);
         }
+        break;
+      case "goSection":
+        // router.push(`#${action.sectionId ? sectionIds[action.sectionId] : ""}`);
+
+        scrollTo(action.sectionId ? sectionIds[action.sectionId] : "");
         break;
       default:
         break;
