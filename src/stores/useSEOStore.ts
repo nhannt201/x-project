@@ -41,9 +41,20 @@ function extractContent(data: any): string[] {
     if ("content" in data && typeof data["content"] === "string") {
       strings.push(data["content"]);
     }
+    if ("text" in data && typeof data["text"] === "string") {
+      strings.push(data["text"]);
+    }
+    if ("message" in data && typeof data["message"] === "string") {
+      strings.push(data["message"]);
+    }
 
     _forOwn(data, (value) => {
-      if (value !== data["title"] && value !== data["content"]) {
+      if (
+        value !== data["title"] &&
+        value !== data["content"] &&
+        value !== data["text"] &&
+        value !== data["message"]
+      ) {
         strings = strings.concat(extractContent(value));
       }
     });
