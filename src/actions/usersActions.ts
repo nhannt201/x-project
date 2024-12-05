@@ -188,6 +188,25 @@ export async function upgradePlanAction(dataEncoded: string) {
   });
 }
 
+export async function createDefaultPlanAction() {
+  const userInfo = await getUserInfo();
+  if (!userInfo) {
+    throw new Error("Người dùng không tồn tại!");
+  }
+
+  const plan = await getPlans();
+  const selectedPlan = plan.data.find((p) => p.code === "free");
+  if (!selectedPlan || !selectedPlan.id) {
+    throw new Error("Gói đăng ký không tồn tại!");
+  }
+
+  await updateUserPlan(userInfo.id, {
+    plan_upgrade: selectedPlan.id,
+    expiration_date: new Date().toISOString(),
+    start_plan_date: new Date().toISOString(),
+  });
+}
+
 export async function cancelPlanAction() {
   const userInfo = await getUserInfo();
   if (!userInfo) {

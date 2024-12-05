@@ -24,8 +24,7 @@ import {
 } from "@/utils/paymentUltils";
 import { useUserContext } from "@/contexts/UserContext";
 
-import _uniqWith from "lodash/uniqWith";
-import _isEqual from "lodash/isEqual";
+import _uniqBy from "lodash/uniqBy";
 import { encryptData } from "@/utils/rsaClientUtils";
 import { sendGTMEvent } from "@next/third-parties/google";
 
@@ -66,7 +65,7 @@ function UpgradeUI({
 
   const router = useRouter();
 
-  const allPlans = _uniqWith([...servicePackages, plan], _isEqual);
+  const allPlans = _uniqBy([...servicePackages, plan], "code");
 
   const [selectedPackage, setSelectedPackage] =
     useState<PlanUpgradeResponse | null>(null);

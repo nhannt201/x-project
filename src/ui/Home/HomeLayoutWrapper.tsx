@@ -38,7 +38,7 @@ export default function HomeLayoutWrapper({
     expiration_date,
     email = "guest@uyu.vn",
     balance = 0,
-    plan_upgrade,
+    plan_upgrade = DEFAULT_FREE_PLAN,
     id: userId = -1,
   } = userProfile;
 
@@ -54,7 +54,8 @@ export default function HomeLayoutWrapper({
   const projectStorageMB = kbToMB(projectStorage); // Lưu trữ Dự án (MB)
   const usedStorageMB = mediaStorageMB + projectStorageMB; // Tổng đã sử dụng (MB)
 
-  const isMaxStorage = usedStorageMB > plan_upgrade.features.storage;
+  const { features } = plan_upgrade || DEFAULT_FREE_PLAN;
+  const isMaxStorage = usedStorageMB > features.storage;
   const defaultUser: BaseUserType = {
     balance,
     plan: plan_upgrade || DEFAULT_FREE_PLAN,

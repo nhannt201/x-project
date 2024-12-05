@@ -4,13 +4,14 @@ server {
     listen [::]:443 ssl http2;
     server_name uyu.vn www.uyu.vn;
 
-    ssl_certificate /etc/letsencrypt/live/uyu.vn/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/uyu.vn/privkey.pem;
-    include /etc/letsencrypt/options-ssl-nginx.conf;
-    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+    ssl_certificate /etc/ssl/certs/uyu.vn.crt;
+    ssl_certificate_key /etc/ssl/private/uyu.vn.key;
+    include /etc/letsencrypt/options-ssl-nginx.conf;  # Sử dụng cấu hình chuẩn từ Let's Encrypt
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;   # Cấu hình Diffie-Hellman
 
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers HIGH:!aNULL:!MD5;
+    # Loại bỏ các chỉ thị lặp
+    # ssl_protocols TLSv1.2 TLSv1.3;
+    # ssl_ciphers HIGH:!aNULL:!MD5;
 
     location / {
         proxy_pass http://localhost:3000;

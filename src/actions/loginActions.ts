@@ -1,6 +1,8 @@
 "use server";
 import axios, { AxiosError } from "axios";
 import { cookies } from "next/headers";
+import { UserResponseData } from "@/types/user";
+import { createDefaultPlanAction } from "@/actions/usersActions";
 
 interface LoginForm {
   email: string;
@@ -9,13 +11,7 @@ interface LoginForm {
 
 interface LoginSuccessResponse {
   jwt: string;
-  user: {
-    id: number;
-    username: string;
-    email: string;
-    confirmed: boolean;
-    // ... thêm các trường khác nếu có
-  };
+  user: UserResponseData;
 }
 
 interface LoginErrorResponse {
@@ -73,6 +69,9 @@ export const loginUser = async (form: LoginForm) => {
       sameSite: "strict",
     });
 
+    if (user.start_plan_date === null && user.expiration_date === null) {
+      await createDefaultPlanAction();
+    }
     return { user };
   } catch (error) {
     if (axios.isAxiosError(error)) {
