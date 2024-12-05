@@ -378,6 +378,8 @@ function PageList() {
                   page.documentId === pageId ? "bg-gray-200" : ""
                 }`}
                 onClick={() => {
+                  if (page.documentId === pageId) return;
+
                   if (isEdited) {
                     setTargetPageId(page.documentId);
                     setOpenNavConfirm(true);
