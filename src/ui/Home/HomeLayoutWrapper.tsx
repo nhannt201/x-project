@@ -76,23 +76,23 @@ export default function HomeLayoutWrapper({
   }, [isMaxStorage]);
 
   return (
-    <TourProvider
-      steps={homeSteps}
-      padding={{
-        mask: 10,
-        popover: [10, 10, 10, 10],
-      }}
-      disableInteraction={true}
-      showBadge={false}
-      showCloseButton={false}
-      showPrevNextButtons={true}
-      showDots={false}
-    >
-      <UserContext.Provider value={defaultUser}>
-        <ErrorBoundary errorComponent={ErrorUI}>
+    <UserContext.Provider value={defaultUser}>
+      <ErrorBoundary errorComponent={ErrorUI}>
+        <TourProvider
+          steps={homeSteps}
+          padding={{
+            mask: 10,
+            popover: [10, 10, 10, 10],
+          }}
+          disableInteraction={true}
+          showBadge={false}
+          showCloseButton={false}
+          showPrevNextButtons={true}
+          showDots={false}
+        >
           <MessageWrapper>{children}</MessageWrapper>
-        </ErrorBoundary>
-      </UserContext.Provider>
-    </TourProvider>
+        </TourProvider>
+      </ErrorBoundary>
+    </UserContext.Provider>
   );
 }

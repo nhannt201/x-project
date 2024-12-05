@@ -5,8 +5,8 @@ const LayoutEditorSkeleton: React.FC = () => {
     <div className="flex flex-col h-screen overflow-hidden">
       <div className="flex flex-1">
         {/* Main Content */}
-        <main className="flex-1 h-screen overflow-y-auto bg-gray-100 p-8">
-          <div className="h-screen w-[1280px] bg-gray-300 rounded-md mx-auto animate-pulse"></div>
+        <main className="flex-1 h-screen overflow-y-auto bg-gray-100 p-8 pr-10">
+          <div className="h-screen w-[1280px] bg-gray-300 rounded-md mx-auto"></div>
         </main>
 
         {/* Right Sidebar */}
