@@ -114,6 +114,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             baseCDNUrl={baseCDNUrl}
             isEditMode={isEditMode}
             isPreview={isPreview}
+            isMobile={isMobile}
+            isTablet={isTablet}
           />
         );
       case "iframe":

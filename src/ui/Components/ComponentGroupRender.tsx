@@ -33,6 +33,8 @@ type GroupRenderProps = {
   isEditMode?: boolean;
   componentOptions?: ComponentOption[];
   isPreview?: boolean;
+  isMobile: boolean;
+  isTablet: boolean;
 };
 
 // Component chính
@@ -42,6 +44,8 @@ const ComponentGroupRender: React.FC<GroupRenderProps> = ({
   baseCDNUrl,
   isEditMode = false,
   isPreview = false,
+  isMobile = false,
+  isTablet = false,
 }) => {
   const layoutWidth = useGroupItemStore((state) => state.layoutWidth);
 
@@ -89,6 +93,8 @@ const ComponentGroupRender: React.FC<GroupRenderProps> = ({
             baseCDNUrl={baseCDNUrl}
             isEditMode={isEditMode}
             isPreview={isPreview}
+            isMobile={isMobile}
+            isTablet={isTablet}
           />
         </div>
       ))}
