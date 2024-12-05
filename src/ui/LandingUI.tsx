@@ -924,6 +924,7 @@ export default function LandingPageUI() {
                   width={600}
                   height={400}
                   className="w-full h-48 object-cover"
+                  priority={true}
                 />
                 <div className="p-4">
                   <h3 className="text-xl font-semibold text-gray-800 mb-2">
@@ -1228,24 +1229,25 @@ export default function LandingPageUI() {
                 width={121}
                 height={24}
                 loading="lazy"
+                priority={true}
               />
             </Link>
             {/* Logo BCT */}
-            <Link
-              href="#"
-              title="Đã thông báo với bộ công thương"
-              className="dmca-badge"
-              target="_blank"
-            >
-              <Image
-                src="/images/bct.png"
-                alt="Đã thông báo với bộ công thương"
-                width={150}
-                height={40}
-                className="mt-2" /* Có thể điều chỉnh hoặc loại bỏ tùy ý */
-                loading="lazy"
-              />
-            </Link>
+            {/*<Link*/}
+            {/*  href="#"*/}
+            {/*  title="Đã thông báo với bộ công thương"*/}
+            {/*  className="dmca-badge"*/}
+            {/*  target="_blank"*/}
+            {/*>*/}
+            {/*  <Image*/}
+            {/*    src="/images/bct.png"*/}
+            {/*    alt="Đã thông báo với bộ công thương"*/}
+            {/*    width={150}*/}
+            {/*    height={40}*/}
+            {/*    className="mt-2" */}
+            {/*    loading="lazy"*/}
+            {/*  />*/}
+            {/*</Link>*/}
           </div>
         </div>
       </footer>

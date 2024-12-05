@@ -9,7 +9,7 @@ const buildDir = path.join(__dirname, "/.next"); // hoặc thư mục build củ
 const excludeDirs = ["cache"]; // Thay thế bằng tên các thư mục bạn muốn bỏ qua
 
 // Danh sách các tiền tố của file cần bỏ qua
-const excludeFilePrefixes = ["8004-"]; // Thay thế bằng các tiền tố bạn muốn bỏ qua
+const excludeFilePrefixes = ["8004-", "0e762574."]; // Thay thế bằng các tiền tố bạn muốn bỏ qua
 
 // Hàm kiểm tra xem file có cần bỏ qua hay không
 const shouldExcludeFile = (fileName) => {
@@ -42,33 +42,6 @@ const obfuscateFiles = (dir) => {
           .obfuscate(code, {
             compact: true,
             controlFlowFlattening: true,
-            controlFlowFlatteningThreshold: 1,
-            deadCodeInjection: true,
-            deadCodeInjectionThreshold: 1,
-            debugProtection: true,
-            debugProtectionInterval: 4000,
-            disableConsoleOutput: true,
-            identifierNamesGenerator: "hexadecimal",
-            log: false,
-            numbersToExpressions: true,
-            renameGlobals: false,
-            selfDefending: true,
-            simplify: true,
-            splitStrings: true,
-            splitStringsChunkLength: 5,
-            stringArray: true,
-            stringArrayCallsTransform: true,
-            stringArrayEncoding: ["rc4"],
-            stringArrayIndexShift: true,
-            stringArrayRotate: true,
-            stringArrayShuffle: true,
-            stringArrayWrappersCount: 5,
-            stringArrayWrappersChainedCalls: true,
-            stringArrayWrappersParametersMaxCount: 5,
-            stringArrayWrappersType: "function",
-            stringArrayThreshold: 1,
-            transformObjectKeys: true,
-            unicodeEscapeSequence: false,
           })
           .getObfuscatedCode();
 
