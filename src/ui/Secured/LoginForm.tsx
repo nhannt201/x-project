@@ -37,7 +37,7 @@ export default function LoginForm() {
         type: "success",
       });
       route.push("/projects");
-    } catch (error: unknown) {
+    } catch {
       setMessage({
         text: "Tài khoản hoặc mật khẩu không đúng hoăc đã xảy ra lỗi. Vui lòng thử lại sau.",
         type: "error",

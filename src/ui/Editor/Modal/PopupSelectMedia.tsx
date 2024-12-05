@@ -26,7 +26,7 @@ const PopupSelectMedia: React.FC<PopupSelectMediaProps> = ({
   onSelect,
 }) => {
   // Cấu hình cho phép hiển thị tab "URL"
-  const ALLOW_URL_TAB = true; // Đặt là true để hiển thị tab "URL", false để ẩn
+  const ALLOW_URL_TAB = false; // Đặt là true để hiển thị tab "URL", false để ẩn
 
   const { publicKey } = useUserContext();
   const { data } = useProjectContext();

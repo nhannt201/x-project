@@ -63,7 +63,7 @@ export default function ResetPasswordForm() {
       setTimeout(() => {
         router.push("/sign-in");
       }, 2000);
-    } catch (error: unknown) {
+    } catch {
       setMessage({ text: "Đặt lại mật khẩu thất bại.", type: "error" });
     } finally {
       setLoading(false);

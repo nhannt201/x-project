@@ -37,7 +37,7 @@ export default function ConfirmEmailComponent() {
         setTimeout(() => {
           router.push("/projects");
         }, 2000);
-      } catch (error: unknown) {
+      } catch {
         setMessage({ text: "Xác nhận email thất bại.", type: "error" });
       } finally {
         setLoading(false);

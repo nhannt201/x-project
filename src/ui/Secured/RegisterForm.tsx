@@ -69,7 +69,7 @@ export default function RegisterForm() {
         confirmPassword: "",
       });
       setAgreed(false);
-    } catch (error: unknown) {
+    } catch {
       setMessage({ text: "Đăng ký thất bại.", type: "error" });
     } finally {
       setLoading(false);
