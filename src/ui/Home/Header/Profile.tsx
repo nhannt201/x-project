@@ -10,9 +10,13 @@ import Image from "next/image";
 import { DEFAULT_FREE_PLAN } from "@/utils/constant";
 import { useUserContext } from "@/contexts/UserContext";
 import { sendGTMEvent } from "@next/third-parties/google";
+import { HiQuestionMarkCircle } from "react-icons/hi";
+import { useTour } from "@reactour/tour";
+import { homeSteps } from "@/utils/guideSteps";
 
 const Profile: React.FC = () => {
   const { plan, name, email } = useUserContext();
+  const { setIsOpen, setCurrentStep, setSteps } = useTour();
 
   const notifications = [] as { id: string | number; message: string }[] | [];
 
@@ -79,6 +83,29 @@ const Profile: React.FC = () => {
 
   return (
     <div className="flex items-center space-x-3">
+      <div className="relative">
+        <Tooltip title="Hướng dẫn sử dụng" disableInteractive={true}>
+          <button
+            onClick={() => {
+              if (setSteps) {
+                setSteps(homeSteps);
+              }
+              setIsOpen(true);
+              setCurrentStep(0);
+              sendGTMEvent({
+                event: "btnGuide",
+                value: `clicked_open_guide_on_header`,
+              });
+            }}
+            className="relative focus:outline-none"
+          >
+            <div className="flex items-center justify-center w-7 h-7 rounded bg-gray-700 hover:bg-gray-600">
+              <HiQuestionMarkCircle size={16} />
+            </div>
+          </button>
+        </Tooltip>
+      </div>
+
       {/* Nút cài đặt */}
       <Link
         href="/account"

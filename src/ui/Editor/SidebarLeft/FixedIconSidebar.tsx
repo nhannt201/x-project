@@ -33,7 +33,7 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
               value: `clicked_page_list`,
             });
           }}
-          className={`p-1.5 rounded ${
+          className={`step-page-list p-1.5 rounded ${
             activeTab === "pageList"
               ? "bg-blue-500 text-white"
               : "bg-gray-700 text-white hover:bg-gray-600"
@@ -54,7 +54,7 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
               value: `clicked_components`,
             });
           }}
-          className={`p-1.5 rounded ${
+          className={`step-components p-1.5 rounded ${
             activeTab === "components"
               ? "bg-blue-500 text-white"
               : "bg-gray-700 text-white hover:bg-gray-600"
@@ -74,7 +74,7 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
               value: `clicked_pexels`,
             });
           }}
-          className={`p-1.5 rounded ${
+          className={`step-pexels p-1.5 rounded ${
             activeTab === "pexels"
               ? "bg-blue-500 text-white"
               : "bg-gray-700 text-white hover:bg-gray-600"
@@ -94,7 +94,7 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
               value: `clicked_media`,
             });
           }}
-          className={`p-1.5 rounded ${
+          className={`step-media p-1.5 rounded ${
             activeTab === "media"
               ? "bg-blue-500 text-white"
               : "bg-gray-700 text-white hover:bg-gray-600"

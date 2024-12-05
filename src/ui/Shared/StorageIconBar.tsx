@@ -98,7 +98,7 @@ export default function StorageIconBar() {
       >
         <button
           onClick={togglePopup}
-          className={`p-1.5 rounded flex items-center justify-center ${getUsageClass(
+          className={`step-storage p-1.5 rounded flex items-center justify-center ${getUsageClass(
             storageUsagePercent,
           )} text-white focus:outline-none`}
         >

@@ -19,30 +19,35 @@ const SidebarLeft: React.FC = () => {
       icon: <FaProjectDiagram />,
       href: "/projects",
       comingSoon: false,
+      step: "step-project",
     },
     {
       name: "Nâng cấp dịch vụ",
       icon: <FaBoxOpen />,
       href: "/upgrades",
       comingSoon: false,
+      step: "step-upgrades",
     },
     {
       name: "Lịch sử giao dịch",
       icon: <FaHistory />,
       href: "/history",
       comingSoon: false,
+      step: "step-history",
     },
     {
       name: "Nạp tiền",
       icon: <MdPayments />,
       href: "/payment",
       comingSoon: false,
+      step: "step-payment",
     },
     {
       name: "Thiết lập tài khoản",
       icon: <FaCog />,
       href: "/account",
       comingSoon: false,
+      step: "step-account",
     },
   ];
 
@@ -54,7 +59,7 @@ const SidebarLeft: React.FC = () => {
           title={item.comingSoon ? `${item.name} (Coming Soon)` : item.name}
           placement="right"
         >
-          <div className="relative">
+          <div className={`relative ${item.step}`}>
             <Link
               href={item.comingSoon ? "#" : item.href}
               className={`p-1.5 rounded flex items-center justify-center ${

@@ -30,6 +30,9 @@ import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
 import StorageIconBar from "@/ui/Shared/StorageIconBar";
 import { useShallow } from "zustand/react/shallow";
+import { HiQuestionMarkCircle } from "react-icons/hi";
+import { useTour } from "@reactour/tour";
+import { editorSteps } from "@/utils/guideSteps";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -46,6 +49,7 @@ const Header: FC<HeaderProps> = ({
 }) => {
   const router = useRouter();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const { setIsOpen, setSteps, setCurrentStep } = useTour();
 
   const { publicKey } = useUserContext();
   const { data } = useProjectContext();
@@ -285,11 +289,28 @@ const Header: FC<HeaderProps> = ({
           >
             <StorageIconBar />
 
+            {/* Hướng dẫn */}
+            <Tooltip title="Hướng dẫn sử dụng" placement="bottom">
+              <button
+                onClick={() => {
+                  if (setSteps) {
+                    setSteps(editorSteps);
+                  }
+                  setCurrentStep(0);
+                  setIsOpen(true);
+                }}
+                className={`w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center`}
+                aria-label="Cài đặt web"
+              >
+                <HiQuestionMarkCircle size={16} />
+              </button>
+            </Tooltip>
+
             {/* Cài đặt dự án */}
             <Tooltip title="Cài đặt web" placement="bottom">
               <button
                 onClick={toggleSettings}
-                className={`w-7 h-7 rounded ${
+                className={`step-project-settings w-7 h-7 rounded ${
                   isSettingsOpen
                     ? "bg-blue-500 text-white"
                     : "bg-gray-700 text-white hover:bg-gray-600"
@@ -309,7 +330,7 @@ const Header: FC<HeaderProps> = ({
                 onClick={() =>
                   handleAction(isPublishedWeb ? "unpublish" : "publish", "web")
                 }
-                className={`w-7 h-7 rounded flex items-center justify-center ${
+                className={`step-publish-web w-7 h-7 rounded flex items-center justify-center ${
                   isPublishedWeb
                     ? "bg-blue-500 text-white hover:bg-blue-600"
                     : "bg-gray-700 text-white hover:bg-gray-600"
@@ -400,7 +421,7 @@ const Header: FC<HeaderProps> = ({
                     value: `clicked_btn_save`,
                   });
                 }}
-                className={`w-7 h-7 rounded flex items-center justify-center ${
+                className={`step-save-page w-7 h-7 rounded flex items-center justify-center ${
                   isEdited
                     ? "bg-gray-700 text-white hover:bg-gray-600"
                     : "bg-gray-500 text-gray-300 cursor-not-allowed"
@@ -441,7 +462,7 @@ const Header: FC<HeaderProps> = ({
                       value: `clicked_preview_page_mode`,
                     });
                   }}
-                  className="w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center transition-colors duration-200"
+                  className="step-preview-page w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center transition-colors duration-200"
                   aria-label="Xem trước"
                 >
                   <FiEye size={16} />

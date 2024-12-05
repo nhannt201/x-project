@@ -308,7 +308,7 @@ export default function LayoutToolbar({
             <TooltipButton
               title="Thu nhỏ (Ctrl/Cmd + - hoặc cuộn xuống)"
               onClick={zoomOut}
-              className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
+              className="step-zoomOut p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
               aria-label="Thu nhỏ"
             >
               <FaSearchMinus size={16} />
@@ -318,7 +318,7 @@ export default function LayoutToolbar({
             <TooltipButton
               title="Phóng to (Ctrl/Cmd + + hoặc cuộn lên)"
               onClick={zoomIn}
-              className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
+              className="step-zoomIn p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
               aria-label="Phóng to"
             >
               <FaSearchPlus size={16} />
@@ -329,7 +329,7 @@ export default function LayoutToolbar({
               title="Vừa trang (Ctrl/Cmd + F)"
               onClick={onFit}
               disabled={activeView !== "desktop"}
-              className={`p-1.5 text-white rounded transition-colors duration-200 flex items-center ${
+              className={`step-zoomFit p-1.5 text-white rounded transition-colors duration-200 flex items-center ${
                 activeView === "desktop"
                   ? "bg-gray-600 hover:bg-gray-500"
                   : "bg-gray-400 cursor-not-allowed"
@@ -343,7 +343,7 @@ export default function LayoutToolbar({
             <TooltipButton
               title="Đặt lại (Ctrl/Cmd + 0)"
               onClick={resetZoom}
-              className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
+              className="step-zoomReset p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
               aria-label="Đặt lại"
             >
               <TbZoomReset size={16} />
@@ -358,7 +358,7 @@ export default function LayoutToolbar({
         <Tooltip title="Chế độ Desktop" placement="left" disableInteractive>
           <button
             onClick={() => onChangeViewType("desktop")}
-            className={getDeviceClass("desktop")}
+            className={`step-desktop ${getDeviceClass("desktop")}`}
             aria-label="Desktop View"
           >
             <FaDesktop size={16} />
@@ -368,7 +368,7 @@ export default function LayoutToolbar({
         <Tooltip title="Chế độ Tablet" placement="left" disableInteractive>
           <button
             onClick={() => onChangeViewType("tablet")}
-            className={getDeviceClass("tablet")}
+            className={`step-tablet ${getDeviceClass("tablet")}`}
             aria-label="Tablet View"
           >
             <FaTabletAlt size={16} />
@@ -378,7 +378,7 @@ export default function LayoutToolbar({
         <Tooltip title="Chế độ Mobile" placement="left" disableInteractive>
           <button
             onClick={() => onChangeViewType("mobile")}
-            className={getDeviceClass("mobile")}
+            className={`step-mobile ${getDeviceClass("mobile")}`}
             aria-label="Mobile View"
           >
             <FaMobileAlt size={16} />
@@ -391,7 +391,7 @@ export default function LayoutToolbar({
             <TooltipButton
               title="Đồng bộ dữ liệu từ desktop qua tablet, mobile"
               onClick={handleSyncClick}
-              className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+              className="step-sync-screen p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
               aria-label="Sync Data"
             >
               <FaSync size={16} className="animate-spin-slow" />
@@ -408,7 +408,7 @@ export default function LayoutToolbar({
                   value: `clicked_set_${showMargins ? "show" : "hide"}_margins`,
                 });
               }}
-              className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
+              className="step-margins p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
               aria-label={
                 !showMargins ? "Hiển thị căn lề trang" : "Ẩn căn lề trang"
               }
@@ -425,7 +425,7 @@ export default function LayoutToolbar({
                   value: `clicked_set_${showGrids ? "show" : "hide"}_grids`,
                 });
               }}
-              className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
+              className="step-grids p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
               aria-label={!showGrids ? "Hiển thị lưới" : "Ẩn lưới"}
             >
               {!showGrids ? <MdGridOn size={16} /> : <MdGridOff size={16} />}
@@ -556,7 +556,7 @@ export default function LayoutToolbar({
           <Tooltip title="Cài đặt trang" placement="left" disableInteractive>
             <button
               onClick={handleOpenSetting}
-              className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+              className="step-page-settings p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
               aria-label="Settings"
             >
               <FaCog size={16} />
@@ -564,7 +564,7 @@ export default function LayoutToolbar({
           </Tooltip>
           <TooltipButton
             title={`Đã dùng ${totalComps}/${features.componentLimit} thành phần`}
-            className="p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center justify-center bg-gray-600 w-7 h-7"
+            className="step-total-components p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center justify-center bg-gray-600 w-7 h-7"
             aria-label={`Đã dùng ${totalComps} thành phần`}
           >
             <span className="text-white text-center text-xs">

@@ -12,6 +12,8 @@ import { useEffect } from "react";
 import { useStorageStore } from "@/stores/useStorageStore";
 import { kbToMB } from "@/utils/commonUltils";
 import { Template } from "@/types/template";
+import { TourProvider } from "@reactour/tour";
+import { homeSteps } from "@/utils/guideSteps";
 
 export default function HomeLayoutWrapper({
   userProfile,
@@ -73,10 +75,23 @@ export default function HomeLayoutWrapper({
   }, [isMaxStorage]);
 
   return (
-    <UserContext.Provider value={defaultUser}>
-      <ErrorBoundary errorComponent={ErrorUI}>
-        <MessageWrapper>{children}</MessageWrapper>
-      </ErrorBoundary>
-    </UserContext.Provider>
+    <TourProvider
+      steps={homeSteps}
+      padding={{
+        mask: 10,
+        popover: [10, 10, 10, 10],
+      }}
+      disableInteraction={true}
+      showBadge={false}
+      showCloseButton={false}
+      showPrevNextButtons={true}
+      showDots={false}
+    >
+      <UserContext.Provider value={defaultUser}>
+        <ErrorBoundary errorComponent={ErrorUI}>
+          <MessageWrapper>{children}</MessageWrapper>
+        </ErrorBoundary>
+      </UserContext.Provider>
+    </TourProvider>
   );
 }
