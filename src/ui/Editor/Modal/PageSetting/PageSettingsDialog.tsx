@@ -26,6 +26,7 @@ import { usePageStore } from "@/stores/usePageStore";
 import { getMediaClient, getThumbnailPage } from "@/actions/mediaActions";
 import { MyMediaType } from "@/types/media";
 import { useStorageStore } from "@/stores/useStorageStore";
+import { PageOption } from "@/types/page";
 
 // Định nghĩa các tab có thể chọn
 type ActiveTab = "general" | "advanced";
@@ -108,7 +109,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   const {
     currentPage: { id: pageIndex },
     dataId,
-    pageOptions,
   } = useMemo(() => {
     return JSON.parse(
       decryptHook(data as string, publicKey),
@@ -119,6 +119,8 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
   const setMessage = useMessageStore((state) => state.setMessage);
   const setPageConfig = usePageStore((state) => state.setPageConfig);
   const config = usePageStore((state) => state.config);
+  const pageOptions = usePageStore((state) => state.pageListOptions);
+  const setPageListOptions = usePageStore((state) => state.setPageListOptions);
   const setProjectMediaStore = useStorageStore(
     (state) => state.setProjectMedia,
   );
@@ -330,6 +332,20 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
 
       // save in client.
       setPageConfig(settings);
+
+      const oldPageOptions = pageOptions.filter((p) => p.id !== pageId);
+      const currentPageOption = pageOptions.find((p) => p.id === pageId);
+      if (currentPageOption) {
+        const newPageOption = {
+          ...currentPageOption,
+          title: settings.title,
+          keywords: settings.keywords,
+          path: settings.path,
+          description: settings.description,
+        } as PageOption;
+        oldPageOptions.push(newPageOption);
+        setPageListOptions(oldPageOptions);
+      }
 
       onClose();
       dispatch({ type: "RESET_SETTINGS", payload: settings });
