@@ -1,6 +1,11 @@
 import { create } from "zustand";
 import { Project } from "@/types/project";
-import { ComponentType, DataSEO } from "@/types/layout";
+import {
+  ComponentData,
+  ComponentType,
+  DataSEO,
+  GroupItemData,
+} from "@/types/layout";
 import { Page } from "@/types/page";
 import _forOwn from "lodash/forOwn";
 
@@ -26,34 +31,37 @@ const defaultDataSEO = {
   isIndexable: true,
 };
 
-function extractContent(data: any): string[] {
+function extractContent(data: unknown): string[] {
   let strings: string[] = [];
 
   if (typeof data === "string") {
+    strings.push(data);
   } else if (Array.isArray(data)) {
     data.forEach((item) => {
       strings = strings.concat(extractContent(item));
     });
   } else if (typeof data === "object" && data !== null) {
-    if ("title" in data && typeof data["title"] === "string") {
-      strings.push(data["title"]);
+    const dataObj = data as Record<string, unknown>;
+
+    if ("title" in dataObj && typeof dataObj["title"] === "string") {
+      strings.push(dataObj["title"]);
     }
-    if ("content" in data && typeof data["content"] === "string") {
-      strings.push(data["content"]);
+    if ("content" in dataObj && typeof dataObj["content"] === "string") {
+      strings.push(dataObj["content"]);
     }
-    if ("text" in data && typeof data["text"] === "string") {
-      strings.push(data["text"]);
+    if ("text" in dataObj && typeof dataObj["text"] === "string") {
+      strings.push(dataObj["text"]);
     }
-    if ("message" in data && typeof data["message"] === "string") {
-      strings.push(data["message"]);
+    if ("message" in dataObj && typeof dataObj["message"] === "string") {
+      strings.push(dataObj["message"]);
     }
 
-    _forOwn(data, (value) => {
+    _forOwn(dataObj, (value) => {
       if (
-        value !== data["title"] &&
-        value !== data["content"] &&
-        value !== data["text"] &&
-        value !== data["message"]
+        value !== dataObj["title"] &&
+        value !== dataObj["content"] &&
+        value !== dataObj["text"] &&
+        value !== dataObj["message"]
       ) {
         strings = strings.concat(extractContent(value));
       }
@@ -70,21 +78,6 @@ export const useSEOStore = create<SEOStoreType>((set) => ({
     currentPage: Page,
     currentComponents: ComponentType[],
   ) => {
-    // const textComps = currentComponents
-    //   .filter((comp) => comp.type === "text")
-    //   .map((comp) => (comp.data as TextType).content);
-    // const textCompsInGroups = currentComponents.filter(
-    //   (comp) =>
-    //     comp.type === "group" &&
-    //     (comp.data as GroupItemData).data.filter((d) => d.type === "text"),
-    // );
-    // const textInGroups = textCompsInGroups.map((g) => {
-    //   const textFilters = (g.data as GroupItemData).data.filter(
-    //     (d) => d.type === "text",
-    //   );
-    //   return textFilters.map((t) => (t.data as TextType).content).join(" ");
-    // });
-    // const content = [...textComps, ...textInGroups].join(" ");
     const extractedStrings = extractContent(currentComponents);
     const content = extractedStrings.join(" ");
     const dataSEO = {

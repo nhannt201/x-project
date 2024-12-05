@@ -1,3 +1,5 @@
+// src/components/AccordionEditor.tsx
+
 import React, { useCallback, useEffect, useState } from "react";
 import { AccordionType, AccordionItem } from "@/types/layout";
 import debounce from "lodash/debounce";
@@ -17,13 +19,14 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
     borderThickness,
     fontSize,
     fontWeight,
+    isBorderRadiusAuto, // Lấy thuộc tính này từ data
   } = data as AccordionType;
 
   const [accordionItems, setAccordionItems] = useState<AccordionItem[]>(
     items || [],
   );
-  const [isBorderRadiusAuto, setIsBorderRadiusAuto] = useState<boolean>(
-    borderRadius === undefined || borderRadius === null,
+  const [autoBorderRadius, setAutoBorderRadius] = useState<boolean>(
+    isBorderRadiusAuto ?? false, // Sử dụng giá trị mặc định nếu undefined
   );
 
   // Hàm debounce để cập nhật dữ liệu
@@ -41,7 +44,15 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
     };
   }, [debounceUpdate]);
 
-  // Đảm bảo các thuộc tính mặc định
+  // Cập nhật giá trị tự động cho borderRadius
+  useEffect(() => {
+    if (autoBorderRadius) {
+      // Nếu tự động, có thể đặt giá trị borderRadius mặc định hoặc tính toán
+      debounceUpdate("borderRadius", 8); // Ví dụ: đặt borderRadius mặc định là 8px
+    }
+  }, [autoBorderRadius, debounceUpdate]);
+
+  // Cập nhật các thuộc tính mặc định
   useEffect(() => {
     const defaultValues: Partial<AccordionType> = {};
 
@@ -138,29 +149,49 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
         />
       </div>
 
-      {/* Chỉnh sửa Bo Tròn */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700">
-          Bo Góc (px):
-        </label>
+      {/* Toggle Bo Góc Tự Động */}
+      <div className="flex items-center">
         <input
-          type="number"
-          name="borderRadius"
-          value={borderRadius || 0}
+          type="checkbox"
+          id="autoBorderRadius"
+          checked={autoBorderRadius}
           onChange={(e) => {
-            const value = parseInt(e.target.value);
-            if (!isNaN(value)) {
-              debounceUpdate("borderRadius", value);
-              setIsBorderRadiusAuto(false);
-            } else {
-              debounceUpdate("borderRadius", 0);
-              setIsBorderRadiusAuto(true);
-            }
+            setAutoBorderRadius(e.target.checked);
+            debounceUpdate("isBorderRadiusAuto", e.target.checked);
           }}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-          min={0}
+          className="h-4 w-4 text-indigo-600 border-gray-300 rounded"
         />
+        <label
+          htmlFor="autoBorderRadius"
+          className="ml-2 block text-sm text-gray-700"
+        >
+          Bo Góc Tự Động
+        </label>
       </div>
+
+      {/* Chỉnh sửa Bo Tròn */}
+      {!autoBorderRadius && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700">
+            Bo Góc (px):
+          </label>
+          <input
+            type="number"
+            name="borderRadius"
+            value={borderRadius || 0}
+            onChange={(e) => {
+              const value = parseInt(e.target.value);
+              if (!isNaN(value)) {
+                debounceUpdate("borderRadius", value);
+              } else {
+                debounceUpdate("borderRadius", 0);
+              }
+            }}
+            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            min={0}
+          />
+        </div>
+      )}
 
       {/* Chỉnh sửa Độ dày đường viền */}
       <div>

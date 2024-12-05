@@ -1,3 +1,5 @@
+// src/components/AccordionRenderer.tsx
+
 import React, { useState } from "react";
 import { RenderComponentProps } from "@/types/editor";
 import { AccordionType } from "@/types/layout";
@@ -12,7 +14,23 @@ const AccordionRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     borderThickness,
     fontSize,
     fontWeight,
+    isBorderRadiusAuto, // Nếu bạn đã thêm thuộc tính này
   } = data as AccordionType;
+
+  // Tính toán borderRadius dựa trên isBorderRadiusAuto
+  const computedBorderRadius = isBorderRadiusAuto
+    ? "8px" // Giá trị mặc định khi tự động (có thể thay đổi theo yêu cầu)
+    : borderRadius
+      ? `${borderRadius}px`
+      : "0px";
+
+  // Tính toán border dựa trên borderThickness và borderColor
+  let borderStyle = "none";
+  if (borderThickness && borderThickness > 0) {
+    borderStyle = borderColor
+      ? `${borderThickness}px solid ${borderColor}`
+      : "1px solid #e5e7eb"; // Màu viền mặc định nếu borderColor không được định nghĩa
+  }
 
   return (
     <div
@@ -20,10 +38,8 @@ const AccordionRenderer: React.FC<RenderComponentProps> = ({ data }) => {
       style={{
         backgroundColor: backgroundColor || "#ffffff",
         color: textColor || "#000000",
-        borderRadius: borderRadius ? `${borderRadius}px` : "0px",
-        border: borderColor
-          ? `${borderThickness || 1}px solid ${borderColor}`
-          : "1px solid #e5e7eb",
+        borderRadius: computedBorderRadius,
+        border: borderStyle,
         fontSize: fontSize ? `${fontSize}px` : "16px",
         fontWeight: fontWeight || "normal",
       }}

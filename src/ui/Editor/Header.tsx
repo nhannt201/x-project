@@ -49,7 +49,7 @@ const Header: FC<HeaderProps> = ({
 
   const { publicKey } = useUserContext();
   const { data } = useProjectContext();
-  const { dataId, currentPage } = useMemo(() => {
+  const { dataId } = useMemo(() => {
     return JSON.parse(
       decryptHook(data as string, publicKey),
     ) as ProjectContextProps;

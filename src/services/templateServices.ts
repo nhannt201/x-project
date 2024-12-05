@@ -2,7 +2,6 @@
 import strapiApi from "../lib/strapiApi";
 import { getKey, setKey } from "@/lib/redis";
 import { StrapiResponse } from "@/types/strapi";
-import { ReuseComponent } from "@/types/layout";
 import { TemplateResponseData } from "@/types/template";
 
 export const getTemplates = async (): Promise<

@@ -1,11 +1,9 @@
-// ShapeEditor.tsx
 import React, { useState, useCallback, useEffect } from "react";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
 import {
   BorderRadiusCorner,
   BorderRadiusValue,
-  ComponentData,
   ShapeType,
 } from "@/types/layout";
 

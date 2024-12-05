@@ -78,6 +78,7 @@ export type AccordionType = {
   borderThickness?: number;
   fontSize?: number;
   fontWeight?: FontWeight;
+  isBorderRadiusAuto?: boolean; // Thêm thuộc tính này
 };
 
 // Shape Hover Effect
