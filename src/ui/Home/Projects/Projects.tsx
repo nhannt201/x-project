@@ -414,7 +414,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                       className="w-full h-32 object-cover rounded-md "
                       width={400}
                       height={400}
-                      loading={"lazy"}
+                      priority={true}
                       placeholder="blur"
                       blurDataURL={defaultThumb}
                       onError={(e) => {
