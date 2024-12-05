@@ -1,0 +1,53 @@
+# Cấu hình cho HTTPS cho domain chính (uyu.vn và www.uyu.vn)
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name uyu.vn www.uyu.vn;
+
+    ssl_certificate /etc/letsencrypt/live/uyu.vn/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/uyu.vn/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+
+
+
+# Chuyển hướng HTTP sang HTTPS cho tất cả các domain khác (kiểm tra X-Forwarded-Proto từ Cloudflare)
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;  # Cho tất cả các domain khác
+	
+    location / {
+	    # Chỉ chuyển hướng sang HTTPS nếu không phải HTTPS từ Cloudflare
+    if ($http_x_forwarded_proto != "https") {
+        return 301 https://$host$request_uri;
+    }
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_cache_bypass $http_upgrade;
+    }
+}

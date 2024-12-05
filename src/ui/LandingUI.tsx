@@ -260,11 +260,12 @@ export default function LandingPageUI() {
       case "image":
         return (
           <Image
-            src={"https://picsum.photos/200/150"}
+            src={"/images/about.png"}
             width={200}
             height={150}
             alt="Hình ảnh mẫu"
             className="pointer-events-none rounded-lg shadow-lg"
+            priority={true}
           />
         );
       default:
@@ -913,6 +914,7 @@ export default function LandingPageUI() {
               <Link
                 key={index}
                 href={`/templates/${ex.path}`}
+                prefetch
                 target="_blank"
                 className="bg-gray-100 rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition transform hover:-translate-y-1"
               >

@@ -70,7 +70,10 @@ export default function RegisterForm() {
       });
       setAgreed(false);
     } catch {
-      setMessage({ text: "Đăng ký thất bại.", type: "error" });
+      setMessage({
+        text: "Mật khẩu phải có ít nhất 8 ký tự, bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt (ví dụ: @, #, $, %, &, *). Email phải hợp lệ và chưa được đăng ký.\n",
+        type: "error",
+      });
     } finally {
       setLoading(false);
     }
