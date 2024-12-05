@@ -1,11 +1,6 @@
 import { create } from "zustand";
 import { Project } from "@/types/project";
-import {
-  ComponentData,
-  ComponentType,
-  DataSEO,
-  GroupItemData,
-} from "@/types/layout";
+import { ComponentType, DataSEO } from "@/types/layout";
 import { Page } from "@/types/page";
 import _forOwn from "lodash/forOwn";
 
