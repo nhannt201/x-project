@@ -1,5 +1,3 @@
-// src/app/reset-password/ResetPasswordForm.tsx
-
 "use client";
 
 import { useState, ChangeEvent, FormEvent } from "react";
@@ -66,14 +64,7 @@ export default function ResetPasswordForm() {
         router.push("/sign-in");
       }, 2000);
     } catch (error: unknown) {
-      if (error instanceof Error) {
-        setMessage({
-          text: error.message || "Đặt lại mật khẩu thất bại.",
-          type: "error",
-        });
-      } else {
-        setMessage({ text: "Đặt lại mật khẩu thất bại.", type: "error" });
-      }
+      setMessage({ text: "Đặt lại mật khẩu thất bại.", type: "error" });
     } finally {
       setLoading(false);
     }

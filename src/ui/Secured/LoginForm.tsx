@@ -38,17 +38,10 @@ export default function LoginForm() {
       });
       route.push("/projects");
     } catch (error: unknown) {
-      if (error instanceof Error) {
-        setMessage({
-          text: error.message || "Đăng nhập thất bại.",
-          type: "error",
-        });
-      } else {
-        setMessage({
-          text: "Đã xảy ra lỗi. Vui lòng thử lại sau.",
-          type: "error",
-        });
-      }
+      setMessage({
+        text: "Tài khoản hoặc mật khẩu không đúng hoăc đã xảy ra lỗi. Vui lòng thử lại sau.",
+        type: "error",
+      });
     } finally {
       setLoading(false);
     }

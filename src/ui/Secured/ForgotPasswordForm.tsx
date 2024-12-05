@@ -34,18 +34,11 @@ export default function ForgotPasswordForm() {
         text: "Một liên kết đặt lại mật khẩu đã được gửi.",
         type: "success",
       });
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        setMessage({
-          text: error.message || "Đã xảy ra lỗi. Vui lòng thử lại sau.",
-          type: "error",
-        });
-      } else {
-        setMessage({
-          text: "Đã xảy ra lỗi. Vui lòng thử lại sau.",
-          type: "error",
-        });
-      }
+    } catch {
+      setMessage({
+        text: "Đã xảy ra lỗi. Vui lòng thử lại sau.",
+        type: "error",
+      });
     } finally {
       setLoading(false);
     }

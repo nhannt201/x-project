@@ -38,14 +38,7 @@ export default function ConfirmEmailComponent() {
           router.push("/projects");
         }, 2000);
       } catch (error: unknown) {
-        if (error instanceof Error) {
-          setMessage({
-            text: error.message || "Xác nhận email thất bại.",
-            type: "error",
-          });
-        } else {
-          setMessage({ text: "Xác nhận email thất bại.", type: "error" });
-        }
+        setMessage({ text: "Xác nhận email thất bại.", type: "error" });
       } finally {
         setLoading(false);
       }

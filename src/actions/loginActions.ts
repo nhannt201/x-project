@@ -78,7 +78,7 @@ export const loginUser = async (form: LoginForm) => {
     if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<APIErrorResponse>;
 
-      console.error(axiosError.response?.data?.error || axiosError.message);
+      // console.error(axiosError.response?.data?.error || axiosError.message);
 
       // Kiểm tra lỗi cụ thể: status 400 và thông điệp lỗi phù hợp
       if (
@@ -105,7 +105,7 @@ export const loginUser = async (form: LoginForm) => {
       );
     } else {
       // Xử lý các lỗi không phải của Axios
-      console.error("Đã xảy ra lỗi không mong muốn", error);
+      // console.error("Đã xảy ra lỗi không mong muốn", error);
       throw new Error("Đăng nhập không thành công.");
     }
   }
