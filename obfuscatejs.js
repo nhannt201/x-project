@@ -9,7 +9,14 @@ const buildDir = path.join(__dirname, "/.next"); // hoặc thư mục build củ
 const excludeDirs = ["cache", "server"]; // Thay thế bằng tên các thư mục bạn muốn bỏ qua
 
 // Danh sách các tiền tố của file cần bỏ qua
-const excludeFilePrefixes = ["8004-", "0e762574.", "3308-", "7295-"]; // Thay thế bằng các tiền tố bạn muốn bỏ qua
+const excludeFilePrefixes = [
+  "8004-",
+  "0e762574.",
+  "3308-",
+  "7295-",
+  "c15bf2b0-",
+  "f5e865f6-",
+]; // Thay thế bằng các tiền tố bạn muốn bỏ qua
 
 // Hàm kiểm tra xem file có cần bỏ qua hay không
 const shouldExcludeFile = (fileName) => {
