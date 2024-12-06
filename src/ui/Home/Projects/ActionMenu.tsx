@@ -37,11 +37,30 @@ const ActionMenu: React.FC<ActionMenuProps> = ({ onDelete, onEdit }) => {
             value: `clicked_open_project_action_menu`,
           });
         }}
+        aria-haspopup="true"
+        aria-expanded={isMenuOpen}
       >
         <FaChevronDown />
       </button>
       {isMenuOpen && (
-        <div className="absolute right-0 mt-2 w-40 bg-white border border-gray-300 rounded-md shadow-lg z-20">
+        <div
+          className="
+            absolute
+            right-0
+            mt-2
+            w-40
+            sm:w-48
+            md:w-56
+            bg-white
+            border
+            border-gray-300
+            rounded-md
+            shadow-lg
+            z-20
+            overflow-hidden
+            focus:outline-none
+          "
+        >
           <button
             className="flex items-center px-4 py-2 hover:bg-gray-100 w-full text-left"
             onClick={() => {
@@ -53,12 +72,10 @@ const ActionMenu: React.FC<ActionMenuProps> = ({ onDelete, onEdit }) => {
               });
             }}
           >
-            <FaEdit className="mr-2 text-gray-950" />{" "}
-            {/* Thay đổi màu icon cho nút "Chỉnh sửa" */}
-            Chỉnh sửa
+            <FaEdit className="mr-2 text-gray-950" /> Chỉnh sửa
           </button>
           <button
-            className="flex items-center px-4 py-2 hover:bg-gray-100 w-full text-left text-red-600" // Thay đổi màu chữ cho nút "Xóa"
+            className="flex items-center px-4 py-2 hover:bg-gray-100 w-full text-left text-red-600"
             onClick={() => {
               onDelete();
               setIsMenuOpen(false);
@@ -68,9 +85,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({ onDelete, onEdit }) => {
               });
             }}
           >
-            <FaTrash className="mr-2 text-red-600" />{" "}
-            {/* Thay đổi màu icon cho nút "Xóa" */}
-            Xóa
+            <FaTrash className="mr-2 text-red-600" /> Xóa
           </button>
         </div>
       )}

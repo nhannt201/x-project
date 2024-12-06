@@ -65,6 +65,9 @@ function PageList() {
   useEffect(() => {
     if (pageList !== pages) {
       setPageListOptions(convertPageOptions(pages));
+      pages.forEach((p) => {
+        router.prefetch(`/projects/${projectId}/${p.documentId}/edit`);
+      });
     }
   }, [pages]);
 
@@ -175,11 +178,11 @@ function PageList() {
         );
 
         const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId);
-        router.refresh();
         // Sử dụng router.replace thay vì router.push để tránh thêm vào history
         router.replace(`/projects/${projectId}/${nextId}/edit`);
         setPageToDelete(null);
         setOpenDialog(false);
+
         setMessage({
           shownBackdrop: false,
           severity: "success",
@@ -346,13 +349,13 @@ function PageList() {
 
   // Hàm xử lý khi người dùng xác nhận chuyển trang
   const handleConfirmNavigation = () => {
+    setMessage({
+      shownBackdrop: true,
+      backDropMessage: "Đang mở trang, vui lòng chờ trong giây lát...",
+    });
     if (targetPageId) {
       setEdited(false); // Đặt lại isEdited
       setOpenNavConfirm(false);
-      setMessage({
-        shownBackdrop: true,
-        backDropMessage: "Đang mở trang, vui lòng chờ trong giây lát...",
-      });
       router.push(`/projects/${projectId}/${targetPageId}/edit`);
       setTargetPageId(null);
     }
@@ -385,7 +388,6 @@ function PageList() {
                     setTargetPageId(page.documentId);
                     setOpenNavConfirm(true);
                   } else {
-                    router.refresh();
                     setMessage({
                       shownBackdrop: true,
                       backDropMessage:

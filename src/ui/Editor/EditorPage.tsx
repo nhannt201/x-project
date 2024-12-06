@@ -71,6 +71,15 @@ function EditorPage() {
 
   const setProjectStorage = useStorageStore((state) => state.setProjectStorage);
 
+  const message = useMessageStore((state) => state.message);
+  const setMessage = useMessageStore((state) => state.setMessage);
+
+  useEffect(() => {
+    if (message.shownBackdrop) {
+      setMessage({ shownBackdrop: false });
+    }
+  }, []);
+
   const [showPreview, setShowPreview] = useState(false);
   const [selectedComponent, setSelectedComponent] = useState<string | null>(
     null,
@@ -154,7 +163,6 @@ function EditorPage() {
       });
 
       await saveComponentsAction(pageId, projectId, data);
-      router.refresh();
 
       setShowMessage({
         shown: true,
@@ -166,6 +174,7 @@ function EditorPage() {
       // bat dong bo sync khong can doi.
 
       await createThumbnail();
+      router.refresh();
 
       const projectStorage = await getProjectStorage();
       setProjectStorage(projectStorage);

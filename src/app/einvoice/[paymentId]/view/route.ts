@@ -49,7 +49,6 @@ export async function GET(
       headers,
     });
   } catch (error) {
-    console.error("Error while downloading PDF:", error);
     return NextResponse.json(
       { message: "Hóa đơn bạn đang tìm không tồn tại" },
       { status: 404 },

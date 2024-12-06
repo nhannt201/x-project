@@ -91,7 +91,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const activeView = useActiveViewStore((state) => state.activeView);
 
   const setMessage = useMessageStore((state) => state.setMessage);
-  const message = useMessageStore((state) => state.message);
 
   const isShowPopup = useCommonState((state) => state.isShowPopup);
 
@@ -143,12 +142,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setCompState(compState);
     setSectionIds(extractSectionIds(components));
   }, [components, isPreview]);
-
-  useEffect(() => {
-    if (message.shownBackdrop) {
-      setMessage({ shownBackdrop: false });
-    }
-  }, []);
 
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);

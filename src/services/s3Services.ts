@@ -12,7 +12,7 @@ import { DEFAULT_EXPIRES_IN } from "@/utils/constant";
 import { cookies } from "next/headers";
 import { checkIsValidMyFile } from "@/actions/mediaActions";
 
-import { checkUrl } from "@/utils/commonUltils";
+import { checkUrlExist } from "@/utils/commonUltils";
 
 // Khởi tạo S3Client một lần để tái sử dụng
 const s3Client = new S3Client({
@@ -83,7 +83,7 @@ export const getSignedUrlForPrivateFile = async (
 
   if (cachedData) {
     const { signedUrl } = JSON.parse(cachedData);
-    const isValidUrl = await checkUrl(signedUrl);
+    const isValidUrl = await checkUrlExist(signedUrl);
     if (isValidUrl) {
       return signedUrl;
     }

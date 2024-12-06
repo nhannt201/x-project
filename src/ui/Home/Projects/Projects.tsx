@@ -406,7 +406,15 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                   key={project.documentId}
                   className="cursor-pointer bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-300 relative flex flex-col p-4"
                 >
-                  {/* Bỏ Link bọc toàn bộ thẻ */}
+                  {/* ActionMenu sẽ được đặt ở đây */}
+                  <div className="absolute bottom-2 right-2">
+                    <ActionMenu
+                      onDelete={() => handleDelete(project.documentId)}
+                      onEdit={() => handleEdit(project)}
+                    />
+                  </div>
+
+                  {/* Phần còn lại của item */}
                   <Link
                     href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
                     className="block flex-1"
@@ -428,10 +436,9 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                         _isEmpty(project.cover) ? defaultThumb : project.cover
                       }
                       alt={`${project.name} Cover`}
-                      className="w-full h-32 object-cover rounded-md "
+                      className="w-full h-32 object-cover rounded-md"
                       width={400}
                       height={400}
-                      priority={true}
                       placeholder="blur"
                       blurDataURL={defaultThumb}
                       onError={(e) => {
@@ -441,45 +448,15 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                         }
                       }}
                     />
+                    <div className="mt-2">
+                      <h3 className="text-xl font-semibold text-gray-800 w-60 truncate">
+                        {project.name}
+                      </h3>
+                      <p className="text-sm text-gray-500 mt-1">
+                        {project.is_published ? "Đã xuất bản" : "Chưa xuất bản"}
+                      </p>
+                    </div>
                   </Link>
-                  <div className="mt-2 flex justify-between items-center">
-                    {/* Phần chứa tên và trạng thái vẫn là link */}
-                    <div>
-                      <Link
-                        href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
-                        prefetch
-                        onClick={() => {
-                          setMessage({
-                            shownBackdrop: true,
-                            backDropMessage:
-                              "Đang mở website, vui lòng đợi trong giây lát...",
-                          });
-                          sendGTMEvent({
-                            event: "linkOpenWebProject",
-                            value: `clicked_open_project_${project.documentId}`,
-                          });
-                        }}
-                        className="cursor-pointer"
-                      >
-                        <h3 className="text-xl font-semibold text-gray-800 w-60 truncate">
-                          {project.name}
-                        </h3>
-
-                        <p className="text-sm text-gray-500 mt-1">
-                          {project.is_published
-                            ? "Đã xuất bản"
-                            : "Chưa xuất bản"}
-                        </p>
-                      </Link>
-                    </div>
-                    {/* Đặt Action Menu bên ngoài Link */}
-                    <div>
-                      <ActionMenu
-                        onDelete={() => handleDelete(project.documentId)}
-                        onEdit={() => handleEdit(project)} // Pass onEdit
-                      />
-                    </div>
-                  </div>
                 </div>
               ))}
             </div>
