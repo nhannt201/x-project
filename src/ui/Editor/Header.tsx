@@ -258,7 +258,7 @@ const Header: FC<HeaderProps> = ({
           <Link
             href="/projects"
             prefetch
-            className="flex items-center space-x-2"
+            className="cursor-pointer flex items-center space-x-2"
             onClick={handleBackClick} // Thêm trình xử lý sự kiện
           >
             <Tooltip title="Quay về danh sách web">

@@ -39,6 +39,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { sendGTMEvent } from "@next/third-parties/google";
+import { useRouter } from "next/navigation";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
@@ -54,6 +55,7 @@ interface DroppedItem {
 }
 
 export default function LandingPageUI() {
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   // Toggle mobile menu
@@ -222,6 +224,19 @@ export default function LandingPageUI() {
       ease: "power2.out",
     });
   };
+
+  useEffect(() => {
+    router.prefetch("/sign-in");
+    router.prefetch("/sign-up");
+    router.prefetch("/forgot-password");
+    router.prefetch("/terms");
+    router.prefetch("/privacy");
+
+    router.prefetch("/templates/classic-store");
+    router.prefetch("/templates/fortress-company");
+    router.prefetch("/templates/crest-fund");
+    router.prefetch("/templates/danh-muc-ca-nhan-thi-a");
+  }, []);
 
   // State for FAQ accordion
   const [activeFAQ, setActiveFAQ] = useState<number | null>(null);
@@ -1228,7 +1243,6 @@ export default function LandingPageUI() {
                 alt="DMCA.com Protection Status"
                 width={121}
                 height={24}
-                loading="lazy"
                 priority={true}
               />
             </Link>

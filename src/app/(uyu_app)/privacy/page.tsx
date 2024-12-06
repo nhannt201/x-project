@@ -9,7 +9,7 @@ const PrivacyPolicy: React.FC = () => {
     <div className="min-h-screen bg-gray-900 text-white py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <Link
-          href="/public"
+          href="/"
           className="text-5xl font-extrabold mb-8 block text-center"
         >
           UYU

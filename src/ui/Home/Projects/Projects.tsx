@@ -69,6 +69,18 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
   const defaultThumb = "/images/thumbnail-default.png";
   const router = useRouter();
 
+  useEffect(() => {
+    filteredProjects.forEach((project) => {
+      router.prefetch(
+        `/projects/${project.documentId}/${project.default_page?.documentId}/edit`,
+      );
+    });
+    router.prefetch("/upgrades");
+    router.prefetch("/history");
+    router.prefetch("/payment");
+    router.prefetch("/account");
+  }, []);
+
   const handleClickOutside = (event: MouseEvent) => {
     if (
       filterMenuRef.current &&
@@ -392,7 +404,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
               {filteredProjects.map((project) => (
                 <div
                   key={project.documentId}
-                  className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-300 relative flex flex-col p-4"
+                  className="cursor-pointer bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-300 relative flex flex-col p-4"
                 >
                   {/* Bỏ Link bọc toàn bộ thẻ */}
                   <Link
@@ -437,11 +449,17 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                         href={`/projects/${project.documentId}/${project.default_page?.documentId}/edit`}
                         prefetch
                         onClick={() => {
+                          setMessage({
+                            shownBackdrop: true,
+                            backDropMessage:
+                              "Đang mở website, vui lòng đợi trong giây lát...",
+                          });
                           sendGTMEvent({
                             event: "linkOpenWebProject",
                             value: `clicked_open_project_${project.documentId}`,
                           });
                         }}
+                        className="cursor-pointer"
                       >
                         <h3 className="text-xl font-semibold text-gray-800 w-60 truncate">
                           {project.name}
@@ -480,7 +498,7 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
               {filteredProjects.map((project) => (
                 <div
                   key={project.documentId}
-                  className="grid grid-cols-6 gap-4 items-center bg-white rounded-lg shadow hover:bg-gray-100 transition-colors duration-300 p-4"
+                  className="cursor-pointer grid grid-cols-6 gap-4 items-center bg-white rounded-lg shadow hover:bg-gray-100 transition-colors duration-300 p-4"
                 >
                   {/* Đặt Link chỉ vào phần tên của project */}
                   <Link
@@ -488,6 +506,11 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                     className="col-span-2 flex items-center space-x-4"
                     prefetch
                     onClick={() => {
+                      setMessage({
+                        shownBackdrop: true,
+                        backDropMessage:
+                          "Đang mở website, vui lòng đợi trong giây lát...",
+                      });
                       sendGTMEvent({
                         event: "linkOpenWebProject",
                         value: `clicked_open_project_${project.documentId}`,

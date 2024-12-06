@@ -39,7 +39,6 @@ const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
 
 function EditorPage() {
   const gridRef = useRef<HTMLDivElement>(null);
-
   const { publicKey } = useUserContext();
 
   const { data } = useProjectContext();
@@ -152,6 +151,7 @@ function EditorPage() {
 
       await createThumbnail();
       await saveComponentsAction(pageId, projectId, data);
+
       const projectStorage = await getProjectStorage();
       setProjectStorage(projectStorage);
 
