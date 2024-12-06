@@ -39,7 +39,7 @@ function convertProjectClient(projects: Project[]) {
   }
 
   return projects.map(async (project) => {
-    const getCoverLink = await getTempMediaUrl(project.cover?.url);
+    const getCoverLink = await getTempMediaUrl(project.cover?.url, 30);
     return {
       documentId: project.documentId,
       domain: project.domain,

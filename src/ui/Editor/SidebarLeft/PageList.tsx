@@ -175,6 +175,7 @@ function PageList() {
         );
 
         const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId);
+        router.refresh();
         // Sử dụng router.replace thay vì router.push để tránh thêm vào history
         router.replace(`/projects/${projectId}/${nextId}/edit`);
         setPageToDelete(null);
@@ -384,6 +385,7 @@ function PageList() {
                     setTargetPageId(page.documentId);
                     setOpenNavConfirm(true);
                   } else {
+                    router.refresh();
                     setMessage({
                       shownBackdrop: true,
                       backDropMessage:

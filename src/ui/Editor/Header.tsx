@@ -246,6 +246,7 @@ const Header: FC<HeaderProps> = ({
   const handleConfirmLeavePage = () => {
     setEdited(false); // Đặt lại trạng thái chỉnh sửa
     setShowConfirm(false); // Đóng hộp thoại xác nhận
+    router.refresh();
     router.push("/projects"); // Chuyển hướng đến danh sách web
   };
 

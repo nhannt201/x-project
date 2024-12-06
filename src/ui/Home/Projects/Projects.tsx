@@ -400,6 +400,11 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                     className="block flex-1"
                     prefetch
                     onClick={() => {
+                      setMessage({
+                        shownBackdrop: true,
+                        backDropMessage:
+                          "Đang mở website, vui lòng đợi trong giây lát...",
+                      });
                       sendGTMEvent({
                         event: "linkOpenWebProject",
                         value: `clicked_open_project_${project.documentId}`,
