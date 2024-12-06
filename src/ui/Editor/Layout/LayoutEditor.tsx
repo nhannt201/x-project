@@ -66,7 +66,7 @@ const ComponentRenderer = dynamic(
   () => import("@/ui/Components/ComponentRenderer"),
   {
     loading: () => <LoadingFullSize />,
-    ssr: true,
+    ssr: false,
   },
 );
 
