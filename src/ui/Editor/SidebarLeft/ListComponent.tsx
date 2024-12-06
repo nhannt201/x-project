@@ -120,9 +120,9 @@ function ListComponent() {
       );
 
     return {
+      "Tái sử dụng": filterComponents(reusableComponents),
       "Cơ bản": filterComponents(basicComponents),
       "Nâng Cao": filterComponents(advancedComponents),
-      "Tái sử dụng": filterComponents(reusableComponents),
     };
   }, [searchQuery, reusableComponents]);
 

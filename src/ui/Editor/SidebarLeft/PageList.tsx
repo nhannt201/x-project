@@ -4,6 +4,7 @@ import React, {
   useRef,
   ChangeEvent,
   useMemo,
+  useCallback,
 } from "react";
 import { FiFile, FiMoreVertical } from "react-icons/fi";
 import { Page } from "@/types/page";
@@ -13,6 +14,7 @@ import {
   createPageAction,
   deletePageAction,
   duplicatePageAction,
+  getPageListByProjectId,
 } from "@/actions/pageActions";
 import { deleteAndGetNextItem } from "@/utils/commonUltils";
 import {
@@ -21,16 +23,14 @@ import {
 } from "@/contexts/ProjectContext";
 import SearchInput from "@/ui/Shared/SearchInput";
 import { usePageStore } from "@/stores/usePageStore";
-import ConfirmLeavePage from "@/ui/Editor/Modal/ConfirmLeavePage";
 import { FaCopy, FaTrash } from "react-icons/fa";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
-import { sendGTMEvent } from "@next/third-parties/google";
 import { strings } from "@/ui/Home/Projects/strings";
 import { Template } from "@/types/template";
 import Link from "next/link";
-import { useStateActionsStore } from "@/stores/useStateActionsStore";
+import { convertPageOptions } from "@/utils/projectUltils";
 
 function PageList() {
   const router = useRouter();
@@ -50,14 +50,9 @@ function PageList() {
 
   const { defaultPage, dataId, pageList: defaultPageList } = decryptedData;
 
-  const pageList = usePageStore((state) => state.pageList);
-
   const setEdited = usePageStore((state) => state.setEdited);
   const isEdited = usePageStore((state) => state.edited);
-
-  const setRenewPageList = useStateActionsStore(
-    (state) => state.setRenewPageListAPI,
-  );
+  const setPageListOptions = usePageStore((state) => state.setPageListOptions);
 
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(
     null,
@@ -65,16 +60,9 @@ function PageList() {
 
   const config = usePageStore((state) => state.config);
 
-  const [pages, setPages] = useState<Page[]>(
-    pageList.length === 0 ? defaultPageList : pageList,
-  );
+  const { projectId, pageId } = dataId;
 
-  useEffect(() => {
-    if (pageList !== pages && pageList.length > 0) {
-      setPages(pageList);
-    }
-  }, [pageList]);
-
+  const [pages, setPages] = useState<Page[]>(defaultPageList || []);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [openDialog, setOpenDialog] = useState<boolean>(false);
   const [pageToDelete, setPageToDelete] = useState<Page | null>(null);
@@ -89,15 +77,19 @@ function PageList() {
   const [newPageName, setNewPageName] = useState<string>("");
   const [pageToDuplicate, setPageToDuplicate] = useState<Page | null>(null);
 
-  // Thêm state mới cho hộp thoại xác nhận chuyển trang
-  const [openNavConfirm, setOpenNavConfirm] = useState<boolean>(false);
-  const [targetPageId, setTargetPageId] = useState<string | null>(null);
+  // State để xử lý các hành động chờ xác nhận
+  const [pendingAction, setPendingAction] = useState<{
+    type: "navigate" | "delete" | "duplicate" | "create";
+    payload?: any;
+  } | null>(null);
+  const [openConfirmDialog, setOpenConfirmDialog] = useState<boolean>(false);
 
   const setMessage = useMessageStore((state) => state.setMessage);
 
   const actionMenuRef = useRef<HTMLDivElement | null>(null);
 
-  const { projectId, pageId } = dataId;
+  // State để kiểm soát khi nào cần gọi fetchPages
+  const [shouldFetchPages, setShouldFetchPages] = useState<boolean>(true);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -116,13 +108,42 @@ function PageList() {
 
   const isLimitReached = pages.length >= features.pages;
 
+  // Hàm để lấy danh sách trang từ API và giải mã dữ liệu
+  const fetchPages = useCallback(async () => {
+    try {
+      const fetchedPages = await getPageListByProjectId(projectId);
+      const decodeData = JSON.parse(
+        decryptHook(fetchedPages, "pageList_action"),
+      ) as Page[];
+      setPages(decodeData);
+      setPageListOptions(convertPageOptions(decodeData));
+    } catch (error) {
+      console.error("Lỗi khi lấy danh sách trang:", error);
+      setMessage({
+        shown: true,
+        severity: "error",
+        shownBackdrop: false,
+        message: "Không thể lấy danh sách trang. Vui lòng thử lại sau!",
+      });
+    }
+  }, [projectId, setPageListOptions, setMessage]);
+
+  // Lấy danh sách trang khi component mount hoặc khi shouldFetchPages thay đổi
+  useEffect(() => {
+    if (shouldFetchPages) {
+      fetchPages();
+      setShouldFetchPages(false);
+    }
+  }, [fetchPages, shouldFetchPages]);
+
   const addPage = () => {
-    setNewPageName("Trang mới");
-    setOpenNewPageDialog(true);
-    sendGTMEvent({
-      event: "btnCreateNewPage",
-      value: `clicked_open_create_new_page`,
-    });
+    if (isEdited) {
+      setPendingAction({ type: "create" });
+      setOpenConfirmDialog(true);
+    } else {
+      setNewPageName("Trang mới");
+      setOpenNewPageDialog(true);
+    }
   };
 
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -130,83 +151,133 @@ function PageList() {
   };
 
   const handleConfirmDeleteContinue = () => {
-    setEdited(false);
-    setOpenNavConfirm(false);
-    setOpenDialog(true);
-    sendGTMEvent({
-      event: "btnDeletePage",
-      value: `clicked_open_delete_page`,
-    });
-  };
-
-  const handleDeleteClick = (page: Page) => {
-    setPageToDelete(page);
-
-    if (isEdited) {
-      setTargetPageId(page.documentId);
-      setOpenNavConfirm(true);
-      return;
-    } else {
-      setOpenDialog(true);
-      sendGTMEvent({
-        event: "btnDeletePage",
-        value: `clicked_open_delete_page`,
-      });
+    if (pendingAction?.type === "delete" && pendingAction.payload) {
+      performDelete(pendingAction.payload);
+      setPendingAction(null);
+      setOpenConfirmDialog(false);
     }
   };
 
-  const handleConfirmDelete = async () => {
-    if (pageToDelete === null) return;
+  const handleConfirmNavigation = () => {
+    if (pendingAction?.type === "navigate" && pendingAction.payload) {
+      const targetPageId = pendingAction.payload;
+      setMessage({
+        shownBackdrop: true,
+        backDropMessage: "Đang mở trang, vui lòng chờ trong giây lát...",
+      });
+      setEdited(false); // Reset isEdited
+      setOpenConfirmDialog(false);
+      router.push(`/projects/${projectId}/${targetPageId}/edit`);
+      setPendingAction(null);
+    }
+  };
 
+  const handleConfirmDuplicate = () => {
+    if (pendingAction?.type === "duplicate" && pendingAction.payload) {
+      performDuplicate(pendingAction.payload);
+      setPendingAction(null);
+      setOpenConfirmDialog(false);
+    }
+  };
+
+  const handleConfirmCreate = () => {
+    if (pendingAction?.type === "create") {
+      setEdited(false); // Reset isEdited
+      setOpenConfirmDialog(false);
+      setNewPageName("Trang mới");
+      setOpenNewPageDialog(true);
+      setPendingAction(null);
+    }
+  };
+
+  const handleConfirmAction = () => {
+    switch (pendingAction?.type) {
+      case "delete":
+        handleConfirmDeleteContinue();
+        break;
+      case "navigate":
+        handleConfirmNavigation();
+        break;
+      case "duplicate":
+        handleConfirmDuplicate();
+        break;
+      case "create":
+        handleConfirmCreate();
+        break;
+      default:
+        setOpenConfirmDialog(false);
+        setPendingAction(null);
+    }
+  };
+
+  const handleCancelAction = () => {
+    setOpenConfirmDialog(false);
+    setPendingAction(null);
+  };
+
+  const handleDeleteClick = (page: Page) => {
+    if (isEdited) {
+      setPendingAction({ type: "delete", payload: page });
+      setOpenConfirmDialog(true);
+    } else {
+      setPageToDelete(page);
+      setOpenDialog(true);
+    }
+  };
+
+  const performDelete = async (page: Page) => {
     setMessage({
       shownBackdrop: true,
       backDropMessage: "Đang xóa trang...",
     });
-    if (pageToDelete) {
-      try {
-        sendGTMEvent({
-          event: "btnDeletePage",
-          value: `clicked_delete_page_success`,
-        });
+    try {
+      await deletePageAction({ projectId, pageId: page.documentId });
 
-        await deletePageAction({ projectId, pageId: pageToDelete.documentId });
+      await fetchPages(); // Cập nhật danh sách trang sau khi xóa
 
-        setRenewPageList(true);
+      const { nextId } = deleteAndGetNextItem(pages, page.documentId);
+      // Sử dụng router.replace để tránh thêm vào history
+      router.replace(`/projects/${projectId}/${nextId}/edit`);
+      setPageToDelete(null);
 
-        const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId);
-        // Sử dụng router.replace thay vì router.push để tránh thêm vào history
-        router.replace(`/projects/${projectId}/${nextId}/edit`);
-        setPageToDelete(null);
-        setOpenDialog(false);
-
-        setMessage({
-          shownBackdrop: false,
-          severity: "success",
-          shown: true,
-          message: "Đã xóa trang thành công!",
-        });
-      } catch {
-        setMessage({
-          shownBackdrop: false,
-          severity: "error",
-          shown: true,
-          message:
-            "Có lỗi xảy ra, không thể xóa trang ngay bây giờ. Vui lòng thử lại sau!",
-        });
-      }
+      setMessage({
+        shownBackdrop: false,
+        severity: "success",
+        shown: true,
+        message: "Đã xóa trang thành công!",
+      });
+    } catch {
+      setMessage({
+        shownBackdrop: false,
+        severity: "error",
+        shown: true,
+        message:
+          "Có lỗi xảy ra, không thể xóa trang ngay bây giờ. Vui lòng thử lại sau!",
+      });
     }
   };
 
-  const handleCancelDelete = () => {
-    setPageToDelete(null);
-    setOpenDialog(false);
-    sendGTMEvent({
-      event: "btnDeletePage",
-      value: `clicked_close_delete_page`,
-    });
+  const handleDuplicatePage = (page: Page) => {
+    if (isEdited) {
+      setPendingAction({ type: "duplicate", payload: page });
+      setOpenConfirmDialog(true);
+    } else {
+      if (isLimitReached) {
+        setMessage({
+          shown: true,
+          message:
+            "Bạn đã đạt đến giới hạn số lượng trang. Vui lòng nâng cấp lên gói cao hơn để tiếp tục.",
+          severity: "warning",
+        });
+        return;
+      }
+      setPageToDuplicate(page);
+      setNewPageName("Bản sao của " + page.config.title);
+      setOpenNewPageDialog(true);
+    }
   };
 
-  const handleDuplicatePage = (page: Page) => {
+  const performDuplicate = async (page: Page) => {
     if (isLimitReached) {
       setMessage({
         shown: true,
@@ -214,19 +285,63 @@ function PageList() {
           "Bạn đã đạt đến giới hạn số lượng trang. Vui lòng nâng cấp lên gói cao hơn để tiếp tục.",
         severity: "warning",
       });
-      sendGTMEvent({
-        event: "btnDuplicatePage",
-        value: `clicked_open_duplicate_page_when_reach_maximum`,
-      });
       return;
     }
-    sendGTMEvent({
-      event: "btnDuplicatePage",
-      value: `clicked_open_duplicate_page`,
+
+    setMessage({
+      shownBackdrop: true,
+      backDropMessage: "Đang tạo bản sao...",
     });
-    setPageToDuplicate(page);
-    setNewPageName("Bản sao của " + page.config.title);
-    setOpenNewPageDialog(true);
+
+    try {
+      const response = await duplicatePageAction({
+        title: newPageName,
+        projectId,
+        pageId: page.documentId,
+      });
+
+      // Giải mã phản hồi để lấy documentId của trang mới
+      const decodePage = JSON.parse(
+        decryptHook(response, "duplicate_page"),
+      ) as Page;
+
+      await fetchPages(); // Cập nhật danh sách trang sau khi nhân bản
+
+      setPageToDuplicate(null);
+      setMessage({
+        shownBackdrop: false,
+        severity: "success",
+        shown: true,
+        message: "Đã nhân bản trang thành công!",
+      });
+
+      // Chuyển hướng đến trang mới
+      router.push(`/projects/${projectId}/${decodePage.documentId}/edit`);
+
+      // Đánh dấu rằng cần phải fetchPages lại (nếu cần thiết)
+      // setShouldFetchPages(true); // Không cần thiết vì fetchPages đã được gọi
+    } catch {
+      setMessage({
+        shownBackdrop: false,
+        severity: "error",
+        shown: true,
+        message:
+          "Đã xảy ra lỗi, không thể tạo bản sao ngay bây giờ. Vui lòng thử lại sau!",
+      });
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (pageToDelete === null) return;
+
+    await performDelete(pageToDelete);
+    setPageToDelete(null);
+    setOpenDialog(false); // Đóng hộp thoại xác nhận sau khi xóa thành công
+  };
+
+  const handleCancelDelete = () => {
+    setPageToDelete(null);
+    setOpenDialog(false);
   };
 
   const handleConfirmNewPage = async () => {
@@ -246,60 +361,29 @@ function PageList() {
           "Bạn đã đạt đến giới hạn số lượng trang. Vui lòng nâng cấp lên gói cao hơn để tiếp tục.",
         severity: "warning",
       });
-      sendGTMEvent({
-        event: "btnDuplicatePage",
-        value: `clicked_confirm_duplicate_page_when_reach_maximum`,
-      });
       return;
     }
 
     if (pageToDuplicate) {
-      setMessage({
-        shownBackdrop: true,
-        backDropMessage: "Đang tạo bản sao...",
-      });
-
-      try {
-        sendGTMEvent({
-          event: "btnDuplicatePage",
-          value: `clicked_confirm_duplicate_page_success`,
-        });
-        await duplicatePageAction({
-          title: newPageName,
-          projectId,
-          pageId: pageToDuplicate.documentId,
-        });
-
-        setRenewPageList(true);
-
-        setPageToDuplicate(null);
-        setMessage({
-          shownBackdrop: false,
-          severity: "success",
-          shown: true,
-          message: "Đã nhân bản trang thành công!",
-        });
-      } catch {
-        setMessage({
-          shownBackdrop: false,
-          severity: "error",
-          shown: true,
-          message:
-            "Đã xảy ra lỗi, không thể tạo bản sao ngay bây giờ. Vui lòng thử lại sau!",
-        });
-      }
+      await performDuplicate(pageToDuplicate);
     } else {
       setMessage({
         shownBackdrop: true,
         backDropMessage: "Đang tạo trang mới...",
       });
       try {
-        await createPageAction({
+        const response = await createPageAction({
           projectId,
           title: newPageName,
           templateId: selectedTemplate?.id || null,
         });
-        setRenewPageList(true);
+
+        // Giải mã phản hồi để lấy documentId của trang mới
+        const decodePage = JSON.parse(
+          decryptHook(response, "new_page_created"),
+        ) as Page;
+
+        await fetchPages(); // Cập nhật danh sách trang sau khi tạo mới
 
         setMessage({
           shownBackdrop: false,
@@ -307,6 +391,9 @@ function PageList() {
           shown: true,
           message: "Đã tạo trang mới thành công!",
         });
+
+        // Chuyển hướng đến trang mới
+        router.push(`/projects/${projectId}/${decodePage.documentId}/edit`);
       } catch {
         setMessage({
           shownBackdrop: false,
@@ -321,7 +408,7 @@ function PageList() {
     setOpenNewPageDialog(false);
   };
 
-  // Filter pages based on search term
+  // Lọc các trang dựa trên từ khóa tìm kiếm
   const filteredPages = useMemo(() => {
     const lowerSearchTerm = searchTerm.toLowerCase();
     return filter(
@@ -336,20 +423,6 @@ function PageList() {
     defaultPage !== null
       ? openActionMenuPageId === defaultPage.documentId
       : false;
-
-  // Hàm xử lý khi người dùng xác nhận chuyển trang
-  const handleConfirmNavigation = () => {
-    setMessage({
-      shownBackdrop: true,
-      backDropMessage: "Đang mở trang, vui lòng chờ trong giây lát...",
-    });
-    if (targetPageId) {
-      setEdited(false); // Đặt lại isEdited
-      setOpenNavConfirm(false);
-      router.push(`/projects/${projectId}/${targetPageId}/edit`);
-      setTargetPageId(null);
-    }
-  };
 
   return (
     <div className="flex flex-col h-full w-full transition-opacity duration-500 opacity-100">
@@ -378,8 +451,11 @@ function PageList() {
 
                   if (isEdited) {
                     e.preventDefault();
-                    setTargetPageId(page.documentId);
-                    setOpenNavConfirm(true);
+                    setPendingAction({
+                      type: "navigate",
+                      payload: page.documentId,
+                    });
+                    setOpenConfirmDialog(true);
                   } else {
                     setMessage({
                       shownBackdrop: true,
@@ -405,7 +481,7 @@ function PageList() {
                     </span>
                   </div>
 
-                  {/* Action Menu Button */}
+                  {/* Nút Menu Hành Động */}
                   <button
                     onClick={(e) => {
                       e.preventDefault();
@@ -416,7 +492,7 @@ function PageList() {
                       } else {
                         setOpenActionMenuPageId(page.documentId);
 
-                        // Get the position of the button
+                        // Lấy vị trí của nút
                         const buttonRect = (
                           e.currentTarget as HTMLElement
                         ).getBoundingClientRect();
@@ -444,24 +520,13 @@ function PageList() {
 
       {/* Nút "Tạo trang mới" */}
       <button
-        onClick={() => {
-          if (isLimitReached) {
-            setMessage({
-              shown: true,
-              message:
-                "Bạn đã đạt đến giới hạn số lượng trang. Vui lòng nâng cấp lên gói cao hơn để tiếp tục.",
-              severity: "warning",
-            });
-            return;
-          }
-          addPage();
-        }}
+        onClick={addPage}
         className={`mt-4 p-2 text-white rounded bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 disabled:cursor-not-allowed`}
       >
         + Tạo trang mới
       </button>
 
-      {/* Action Menu */}
+      {/* Menu Hành Động */}
       {openActionMenuPageId !== null && (
         <div
           ref={actionMenuRef}
@@ -516,7 +581,63 @@ function PageList() {
         </div>
       )}
 
-      {/* Confirmation Dialog for Deletion */}
+      {/* Hộp thoại xác nhận các hành động chờ */}
+      {openConfirmDialog && pendingAction && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+          <div className="bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6">
+            <h2 className="text-xl font-semibold mb-4">
+              {pendingAction.type === "delete"
+                ? "Xác nhận xóa"
+                : pendingAction.type === "navigate"
+                  ? "Xác nhận chuyển trang"
+                  : pendingAction.type === "duplicate"
+                    ? "Xác nhận nhân bản"
+                    : pendingAction.type === "create"
+                      ? "Xác nhận tạo trang mới"
+                      : "Xác nhận"}
+            </h2>
+            <p className="mb-6">
+              {pendingAction.type === "delete" && pageToDelete
+                ? `Bạn có chắc chắn muốn xóa "${pageToDelete.config.title}" không? Hành động này không thể hoàn tác.`
+                : pendingAction.type === "navigate"
+                  ? "Bạn đang có thay đổi chưa lưu. Bạn có chắc chắn muốn chuyển trang không?"
+                  : pendingAction.type === "duplicate"
+                    ? "Bạn đang có thay đổi chưa lưu. Bạn có chắc chắn muốn nhân bản trang không?"
+                    : pendingAction.type === "create"
+                      ? "Bạn đang có thay đổi chưa lưu. Bạn có chắc chắn muốn tạo trang mới không?"
+                      : ""}
+            </p>
+            <div className="flex justify-end space-x-4">
+              <button
+                onClick={handleCancelAction}
+                className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+              >
+                Hủy
+              </button>
+              <button
+                onClick={handleConfirmAction}
+                className={`px-4 py-2 ${
+                  pendingAction.type === "delete"
+                    ? "bg-red-500 hover:bg-red-600"
+                    : "bg-blue-500 hover:bg-blue-600"
+                } text-white rounded`}
+              >
+                {pendingAction.type === "delete"
+                  ? "Xóa"
+                  : pendingAction.type === "navigate"
+                    ? "Chuyển trang"
+                    : pendingAction.type === "duplicate"
+                      ? "Nhân bản"
+                      : pendingAction.type === "create"
+                        ? "Tạo"
+                        : "Đồng ý"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận xóa (nếu không ở chế độ chỉnh sửa) */}
       {openDialog && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6">
@@ -543,7 +664,7 @@ function PageList() {
         </div>
       )}
 
-      {/* Dialog for Creating or Duplicating a Page */}
+      {/* Hộp thoại tạo hoặc nhân bản trang */}
       {openNewPageDialog && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6">
@@ -618,20 +739,6 @@ function PageList() {
             </div>
           </div>
         </div>
-      )}
-
-      {/* Hộp thoại xác nhận chuyển trang */}
-      {openNavConfirm && targetPageId && (
-        <ConfirmLeavePage
-          onConfirmLeavePage={
-            pageToDelete !== null
-              ? handleConfirmDeleteContinue
-              : handleConfirmNavigation
-          }
-          onCancel={() => {
-            setOpenNavConfirm(false);
-          }}
-        />
       )}
     </div>
   );

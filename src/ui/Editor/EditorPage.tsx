@@ -31,7 +31,6 @@ import { decryptHook } from "@/utils/clientEncryption";
 import dynamic from "next/dynamic";
 import LayoutEditorSkeleton from "@/ui/Editor/Layout/LayoutEditorSkeleton";
 import { useStorageStore } from "@/stores/useStorageStore";
-import { useRouter } from "next/navigation";
 
 const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
   loading: () => <LayoutEditorSkeleton />,
@@ -40,8 +39,6 @@ const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
 
 function EditorPage() {
   const gridRef = useRef<HTMLDivElement>(null);
-
-  const router = useRouter();
 
   const { publicKey } = useUserContext();
 
@@ -164,7 +161,6 @@ function EditorPage() {
 
       await saveComponentsAction(pageId, projectId, data);
       await createThumbnail();
-      router.refresh();
 
       setShowMessage({
         shown: true,

@@ -25,8 +25,6 @@ type PageStoreType = {
     thumbnailUrl: string;
     avatarUrl: string;
   }) => void;
-  pageList: Page[];
-  setPageList: (pageList: Page[]) => void;
 };
 
 export const usePageStore = create<PageStoreType>((set) => ({
@@ -66,9 +64,5 @@ export const usePageStore = create<PageStoreType>((set) => ({
   pageThumbnailUrl: { thumbnailUrl: "", avatarUrl: "" },
   setPageThumbnailUrl: (props: { thumbnailUrl: string; avatarUrl: string }) => {
     set({ pageThumbnailUrl: props });
-  },
-  pageList: [],
-  setPageList: (pageList: Page[]) => {
-    set({ pageList: pageList });
   },
 }));

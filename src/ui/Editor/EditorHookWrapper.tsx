@@ -16,9 +16,6 @@ import {
 } from "@/utils/projectUltils";
 import useProjectSettingsStore from "@/stores/useProjectSettingsStore";
 import { useStorageStore } from "@/stores/useStorageStore";
-import { useStateActionsStore } from "@/stores/useStateActionsStore";
-import { getPageListByProjectId } from "@/actions/pageActions";
-import { Page } from "@/types/page";
 
 export default function EditorHookWrapper({
   children,
@@ -45,11 +42,6 @@ export default function EditorHookWrapper({
   }, [currentPage.documentId, currentPage.data]);
 
   const setPageConfig = usePageStore((state) => state.setPageConfig);
-
-  const setPageList = usePageStore((state) => state.setPageList);
-  useEffect(() => {
-    setPageList(pageList);
-  }, [pageList]);
 
   useEffect(() => {
     setPageConfig(currentPage.config);
@@ -120,31 +112,6 @@ export default function EditorHookWrapper({
       avatarUrl: thumbnail.avatarUrl,
     });
   }, [thumbnail]);
-
-  const isRenewPageListAPI = useStateActionsStore(
-    (state) => state.isRenewPageListAPI,
-  );
-  const setRenewPageList = useStateActionsStore(
-    (state) => state.setRenewPageListAPI,
-  );
-  useEffect(() => {
-    if (isRenewPageListAPI) {
-      const fetchData = async () => {
-        const response = await getPageListByProjectId(dataId.projectId);
-
-        const pages = JSON.parse(
-          decryptHook(response, "pageList_action"),
-        ) as Page[];
-
-        setRenewPageList(false);
-        setPageList(pages);
-        setPageListOptionsStore(convertPageOptions(pages));
-      };
-
-      // Gọi hàm async
-      fetchData();
-    }
-  }, [isRenewPageListAPI]);
 
   return children;
 }
