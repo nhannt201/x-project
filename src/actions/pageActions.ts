@@ -265,13 +265,13 @@ export async function saveComponentsAction(
   const data = decryptData(dataEncode) as { data: LayoutResponsive };
 
   const validateTotalLGComp =
-    Object.keys(extractCompState(data.data.lg)).length >=
+    Object.keys(extractCompState(data.data.lg)).length >
     storage.plan.componentLimit;
   const validateTotalSMComp =
-    Object.keys(extractCompState(data.data.sm)).length >=
+    Object.keys(extractCompState(data.data.sm)).length >
     storage.plan.componentLimit;
   const validateTotalXSComp =
-    Object.keys(extractCompState(data.data.xs)).length >=
+    Object.keys(extractCompState(data.data.xs)).length >
     storage.plan.componentLimit;
   if (validateTotalLGComp || validateTotalSMComp || validateTotalXSComp) {
     throw new Error(

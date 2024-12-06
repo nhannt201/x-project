@@ -37,6 +37,7 @@ interface GridContainerProps {
   onDragStart: () => void;
   onDragStop: (layout: Layout[], oldItem: Layout, newItem: Layout) => void;
   children: React.ReactNode;
+  isLeave: boolean;
 }
 
 // Định nghĩa kiểu dữ liệu cho distanceLines
@@ -72,6 +73,7 @@ function GridContainer({
   onDragStart,
   onDragStop,
   children,
+  isLeave,
 }: GridContainerProps) {
   const defaultHighlight = {
     x: -1,
@@ -404,7 +406,11 @@ function GridContainer({
   const handleDragStopOrResizeStop = useCallback(() => {
     setHighlightLine(defaultHighlight);
     setDistanceLines([]);
-  }, []);
+  }, [defaultHighlight]);
+
+  useEffect(() => {
+    if (isLeave) handleDragStopOrResizeStop();
+  }, [isLeave]);
 
   useKeyboardScroll({ gridRef, scrollAmount: 300 });
 

@@ -795,12 +795,16 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     [components],
   );
 
+  const [isLeave, setLeave] = React.useState(false);
+
   const gridItems = components.map((comp) => (
     <CustomGridItem
       title={comp.name}
       aria-label={comp.name}
       key={comp.id}
       id={`grid-item-${comp.id}`}
+      onMouseLeave={() => setLeave(true)}
+      onMouseEnter={() => setLeave(false)}
       className={
         isPreview
           ? ""
@@ -880,6 +884,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
         onDrop={onDrop}
         onDragStart={onDragStart}
         onDragStop={onDragStop}
+        isLeave={isLeave}
       >
         {gridItems}
       </GridContainer>
