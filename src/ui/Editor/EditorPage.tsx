@@ -31,6 +31,7 @@ import { decryptHook } from "@/utils/clientEncryption";
 import dynamic from "next/dynamic";
 import LayoutEditorSkeleton from "@/ui/Editor/Layout/LayoutEditorSkeleton";
 import { useStorageStore } from "@/stores/useStorageStore";
+import { useRouter } from "next/navigation";
 
 const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
   loading: () => <LayoutEditorSkeleton />,
@@ -39,6 +40,9 @@ const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
 
 function EditorPage() {
   const gridRef = useRef<HTMLDivElement>(null);
+
+  const router = useRouter();
+
   const { publicKey } = useUserContext();
 
   const { data } = useProjectContext();
@@ -149,14 +153,8 @@ function EditorPage() {
         data: { lg: lgComponents, sm: smComponents, xs: xsComponents },
       });
 
-      await createThumbnail();
       await saveComponentsAction(pageId, projectId, data);
-
-      const projectStorage = await getProjectStorage();
-      setProjectStorage(projectStorage);
-
-      setIsSaveDraft(true);
-      setEdited(false);
+      router.refresh();
 
       setShowMessage({
         shown: true,
@@ -164,6 +162,16 @@ function EditorPage() {
         message: "Đã lưu bản nháp mới!",
         severity: "success",
       });
+
+      // bat dong bo sync khong can doi.
+
+      await createThumbnail();
+
+      const projectStorage = await getProjectStorage();
+      setProjectStorage(projectStorage);
+
+      setIsSaveDraft(true);
+      setEdited(false);
     } catch {
       setShowMessage({
         shown: true,

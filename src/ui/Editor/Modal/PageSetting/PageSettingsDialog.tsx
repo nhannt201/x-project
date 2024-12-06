@@ -319,6 +319,17 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         fileList: tempFile,
       });
 
+      onClose();
+      dispatch({ type: "RESET_SETTINGS", payload: settings });
+      setMessage({
+        shown: true,
+        shownBackdrop: false,
+        message: "Đã lưu thông tin cài đặt trang thành công!",
+        severity: "success",
+      });
+
+      // bat dong bo sync khong can doi.
+
       if (tempFile) {
         const mediaEncoded = await getMediaClient();
         const newMyMedia = JSON.parse(
@@ -346,15 +357,6 @@ const PageSettingsDialog: React.FC<PageSettingsDialogProps> = ({
         oldPageOptions.push(newPageOption);
         setPageListOptions(oldPageOptions);
       }
-
-      onClose();
-      dispatch({ type: "RESET_SETTINGS", payload: settings });
-      setMessage({
-        shown: true,
-        shownBackdrop: false,
-        message: "Đã lưu thông tin cài đặt trang thành công!",
-        severity: "success",
-      });
     } catch (error) {
       console.error("Error saving page config:", error);
       setMessage({

@@ -255,6 +255,16 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose }) => {
           fileIcon: faviconTemp.file,
         });
 
+        onClose();
+        setMessage({
+          shown: true,
+          shownBackdrop: false,
+          message: "Đã lưu thông tin cài đặt web thành công!",
+          severity: "success",
+        });
+
+        // bat dong bo sync khong can doi.
+
         if (faviconTemp?.file) {
           const mediaEncoded = await getMediaClient();
           const newMyMedia = JSON.parse(
@@ -273,14 +283,6 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose }) => {
           webType,
           gtmId,
           iconUrl: data?.iconUrl ?? iconUrl,
-        });
-
-        onClose();
-        setMessage({
-          shown: true,
-          shownBackdrop: false,
-          message: "Đã lưu thông tin cài đặt web thành công!",
-          severity: "success",
         });
       } catch {
         setMessage({
