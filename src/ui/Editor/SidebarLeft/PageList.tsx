@@ -32,6 +32,12 @@ import { Template } from "@/types/template";
 import Link from "next/link";
 import { convertPageOptions } from "@/utils/projectUltils";
 
+type PendingAction =
+  | { type: "navigate"; payload: string }
+  | { type: "delete"; payload: Page }
+  | { type: "duplicate"; payload: Page }
+  | { type: "create" };
+
 function PageList() {
   const router = useRouter();
   const {
@@ -78,10 +84,9 @@ function PageList() {
   const [pageToDuplicate, setPageToDuplicate] = useState<Page | null>(null);
 
   // State để xử lý các hành động chờ xác nhận
-  const [pendingAction, setPendingAction] = useState<{
-    type: "navigate" | "delete" | "duplicate" | "create";
-    payload?: any;
-  } | null>(null);
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(
+    null,
+  );
   const [openConfirmDialog, setOpenConfirmDialog] = useState<boolean>(false);
 
   const setMessage = useMessageStore((state) => state.setMessage);
@@ -317,9 +322,6 @@ function PageList() {
 
       // Chuyển hướng đến trang mới
       router.push(`/projects/${projectId}/${decodePage.documentId}/edit`);
-
-      // Đánh dấu rằng cần phải fetchPages lại (nếu cần thiết)
-      // setShouldFetchPages(true); // Không cần thiết vì fetchPages đã được gọi
     } catch {
       setMessage({
         shownBackdrop: false,
@@ -522,6 +524,7 @@ function PageList() {
       <button
         onClick={addPage}
         className={`mt-4 p-2 text-white rounded bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 disabled:cursor-not-allowed`}
+        disabled={isLimitReached}
       >
         + Tạo trang mới
       </button>

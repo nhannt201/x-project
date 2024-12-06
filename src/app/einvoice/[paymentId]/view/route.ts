@@ -48,7 +48,7 @@ export async function GET(
       status: 200,
       headers,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: "Hóa đơn bạn đang tìm không tồn tại" },
       { status: 404 },

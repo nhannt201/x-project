@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { PageSettings } from "@/types/settings";
 import { DEFAULT_PAGE_CONFIG } from "@/utils/constant";
-import { Page, PageOption } from "@/types/page";
+import { PageOption } from "@/types/page";
 
 type PageStoreType = {
   edited: boolean;

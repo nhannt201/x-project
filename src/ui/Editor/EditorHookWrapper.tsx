@@ -26,7 +26,7 @@ export default function EditorHookWrapper({
 
   const { data } = useProjectContext();
 
-  const { currentPage, projectData, mediaData, pageList, thumbnail, dataId } =
+  const { currentPage, projectData, mediaData, pageList, thumbnail } =
     useMemo(() => {
       return JSON.parse(
         decryptHook(data as string, publicKey),
