@@ -34,7 +34,7 @@ import { useStorageStore } from "@/stores/useStorageStore";
 
 const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
   loading: () => <LayoutEditorSkeleton />,
-  ssr: false,
+  ssr: true,
 });
 
 function EditorPage() {

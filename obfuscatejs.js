@@ -6,7 +6,7 @@ const javascriptObfuscator = require("javascript-obfuscator");
 const buildDir = path.join(__dirname, "/.next"); // hoặc thư mục build của bạn
 
 // Danh sách các thư mục cần bỏ qua
-const excludeDirs = ["cache"]; // Thay thế bằng tên các thư mục bạn muốn bỏ qua
+const excludeDirs = ["cache", "server"]; // Thay thế bằng tên các thư mục bạn muốn bỏ qua
 
 // Danh sách các tiền tố của file cần bỏ qua
 const excludeFilePrefixes = ["8004-", "0e762574."]; // Thay thế bằng các tiền tố bạn muốn bỏ qua
@@ -41,7 +41,30 @@ const obfuscateFiles = (dir) => {
         const obfuscatedCode = javascriptObfuscator
           .obfuscate(code, {
             compact: true,
-            controlFlowFlattening: true,
+            controlFlowFlattening: false,
+            deadCodeInjection: false,
+            debugProtection: false,
+            debugProtectionInterval: 0,
+            disableConsoleOutput: true,
+            identifierNamesGenerator: "hexadecimal",
+            log: false,
+            numbersToExpressions: false,
+            renameGlobals: false,
+            selfDefending: true,
+            simplify: true,
+            splitStrings: false,
+            stringArray: true,
+            stringArrayCallsTransform: false,
+            stringArrayEncoding: [],
+            stringArrayIndexShift: true,
+            stringArrayRotate: true,
+            stringArrayShuffle: true,
+            stringArrayWrappersCount: 1,
+            stringArrayWrappersChainedCalls: true,
+            stringArrayWrappersParametersMaxCount: 2,
+            stringArrayWrappersType: "variable",
+            stringArrayThreshold: 0.75,
+            unicodeEscapeSequence: false,
           })
           .getObfuscatedCode();
 
