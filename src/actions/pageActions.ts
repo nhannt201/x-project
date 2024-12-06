@@ -423,3 +423,16 @@ export async function saveThumbnailAndConfigAction({
     config: settings,
   });
 }
+
+export async function getPageListByProjectId(projectId: string) {
+  const project = await getProject(projectId, {
+    populate: {
+      page_layouts: {
+        populate: ["avatar", "thumbnail"],
+      },
+    },
+  });
+
+  const { page_layouts } = project.data;
+  return encryptHook(JSON.stringify(page_layouts), "pageList_action");
+}

@@ -27,9 +27,10 @@ import { useMessageStore } from "@/stores/useMessageStore";
 import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
-import { convertPageOptions } from "@/utils/projectUltils";
 import { strings } from "@/ui/Home/Projects/strings";
 import { Template } from "@/types/template";
+import Link from "next/link";
+import { useStateActionsStore } from "@/stores/useStateActionsStore";
 
 function PageList() {
   const router = useRouter();
@@ -47,12 +48,16 @@ function PageList() {
     ) as ProjectContextProps;
   }, [data, publicKey]);
 
-  const { pageList = [], defaultPage, dataId } = decryptedData;
+  const { defaultPage, dataId, pageList: defaultPageList } = decryptedData;
+
+  const pageList = usePageStore((state) => state.pageList);
 
   const setEdited = usePageStore((state) => state.setEdited);
   const isEdited = usePageStore((state) => state.edited);
 
-  const setPageListOptions = usePageStore((state) => state.setPageListOptions);
+  const setRenewPageList = useStateActionsStore(
+    (state) => state.setRenewPageListAPI,
+  );
 
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(
     null,
@@ -60,16 +65,15 @@ function PageList() {
 
   const config = usePageStore((state) => state.config);
 
-  const [pages, setPages] = useState<Page[]>(pageList);
+  const [pages, setPages] = useState<Page[]>(
+    pageList.length === 0 ? defaultPageList : pageList,
+  );
 
   useEffect(() => {
-    if (pageList !== pages) {
-      setPageListOptions(convertPageOptions(pages));
-      pages.forEach((p) => {
-        router.prefetch(`/projects/${projectId}/${p.documentId}/edit`);
-      });
+    if (pageList !== pages && pageList.length > 0) {
+      setPages(pageList);
     }
-  }, [pages]);
+  }, [pageList]);
 
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [openDialog, setOpenDialog] = useState<boolean>(false);
@@ -92,13 +96,6 @@ function PageList() {
   const setMessage = useMessageStore((state) => state.setMessage);
 
   const actionMenuRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    // Simple reference equality check; adjust if deep comparison is needed
-    if (pageList && pageList !== pages) {
-      setPages(pageList);
-    }
-  }, [pageList]);
 
   const { projectId, pageId } = dataId;
 
@@ -173,9 +170,8 @@ function PageList() {
         });
 
         await deletePageAction({ projectId, pageId: pageToDelete.documentId });
-        setPages(
-          pages.filter((page) => page.documentId !== pageToDelete.documentId),
-        );
+
+        setRenewPageList(true);
 
         const { nextId } = deleteAndGetNextItem(pages, pageToDelete.documentId);
         // Sử dụng router.replace thay vì router.push để tránh thêm vào history
@@ -268,16 +264,13 @@ function PageList() {
           event: "btnDuplicatePage",
           value: `clicked_confirm_duplicate_page_success`,
         });
-        const newPageEncoded = await duplicatePageAction({
+        await duplicatePageAction({
           title: newPageName,
           projectId,
           pageId: pageToDuplicate.documentId,
         });
 
-        const newPage = JSON.parse(
-          decryptHook(newPageEncoded, "duplicate_page"),
-        ) as Page;
-        setPages([newPage, ...pages]);
+        setRenewPageList(true);
 
         setPageToDuplicate(null);
         setMessage({
@@ -301,15 +294,12 @@ function PageList() {
         backDropMessage: "Đang tạo trang mới...",
       });
       try {
-        const newPageEncoded = await createPageAction({
+        await createPageAction({
           projectId,
           title: newPageName,
           templateId: selectedTemplate?.id || null,
         });
-        const newPage = JSON.parse(
-          decryptHook(newPageEncoded, "new_page_created"),
-        ) as Page;
-        setPages([newPage, ...pages]);
+        setRenewPageList(true);
 
         setMessage({
           shownBackdrop: false,
@@ -376,15 +366,18 @@ function PageList() {
         <ul>
           <div className="flex-1 relative">
             {filteredPages.map((page) => (
-              <li
+              <Link
                 key={page.id}
-                className={`mt-2 group flex items-center justify-between space-x-3 p-2 hover:bg-gray-300 rounded cursor-pointer relative ${
-                  page.documentId === pageId ? "bg-gray-200" : ""
-                }`}
-                onClick={() => {
-                  if (page.documentId === pageId) return;
+                prefetch={true}
+                href={`/projects/${projectId}/${page.documentId}/edit`}
+                onClick={(e) => {
+                  if (page.documentId === pageId) {
+                    e.preventDefault();
+                    return;
+                  }
 
                   if (isEdited) {
+                    e.preventDefault();
                     setTargetPageId(page.documentId);
                     setOpenNavConfirm(true);
                   } else {
@@ -393,45 +386,52 @@ function PageList() {
                       backDropMessage:
                         "Đang mở trang, vui lòng chờ trong giây lát...",
                     });
-                    router.push(
-                      `/projects/${projectId}/${page.documentId}/edit`,
-                    );
                   }
                 }}
               >
-                <div className="flex items-center space-x-3">
-                  <FiFile className="w-6 h-6 flex-shrink-0 text-gray-600 group-hover:text-gray-700" />
-
-                  <span className="text-sm font-medium group-hover:text-gray-700 truncate max-w-[125px]">
-                    {page.documentId === pageId
-                      ? config.title
-                      : page.config.title}
-                  </span>
-                </div>
-                {/* Action Menu Button */}
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (openActionMenuPageId === page.documentId) {
-                      setOpenActionMenuPageId(null);
-                    } else {
-                      setOpenActionMenuPageId(page.documentId);
-
-                      // Get the position of the button
-                      const buttonRect = (
-                        e.currentTarget as HTMLElement
-                      ).getBoundingClientRect();
-                      setActionMenuPosition({
-                        top: buttonRect.bottom + window.scrollY,
-                        left: buttonRect.left + window.scrollX,
-                      });
-                    }
-                  }}
-                  className="text-gray-600 hover:text-gray-800 focus:outline-none"
+                <li
+                  key={page.id}
+                  className={`mt-2 group flex items-center justify-between space-x-3 p-2 hover:bg-gray-300 rounded cursor-pointer relative ${
+                    page.documentId === pageId ? "bg-gray-200" : ""
+                  }`}
                 >
-                  <FiMoreVertical className="w-5 h-5" />
-                </button>
-              </li>
+                  <div className="flex items-center space-x-3">
+                    <FiFile className="w-6 h-6 flex-shrink-0 text-gray-600 group-hover:text-gray-700" />
+
+                    <span className="text-sm font-medium group-hover:text-gray-700 truncate max-w-[125px]">
+                      {page.documentId === pageId
+                        ? config.title
+                        : page.config.title}
+                    </span>
+                  </div>
+
+                  {/* Action Menu Button */}
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+
+                      if (openActionMenuPageId === page.documentId) {
+                        setOpenActionMenuPageId(null);
+                      } else {
+                        setOpenActionMenuPageId(page.documentId);
+
+                        // Get the position of the button
+                        const buttonRect = (
+                          e.currentTarget as HTMLElement
+                        ).getBoundingClientRect();
+                        setActionMenuPosition({
+                          top: buttonRect.bottom + window.scrollY,
+                          left: buttonRect.left + window.scrollX,
+                        });
+                      }
+                    }}
+                    className="text-gray-600 hover:text-gray-800 focus:outline-none"
+                  >
+                    <FiMoreVertical className="w-5 h-5" />
+                  </button>
+                </li>
+              </Link>
             ))}
             {filteredPages.length === 0 && (
               <li className="text-center text-gray-500 mt-4">

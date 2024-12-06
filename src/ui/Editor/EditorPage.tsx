@@ -35,7 +35,7 @@ import { useRouter } from "next/navigation";
 
 const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
   loading: () => <LayoutEditorSkeleton />,
-  ssr: false,
+  ssr: true,
 });
 
 function EditorPage() {
@@ -163,6 +163,8 @@ function EditorPage() {
       });
 
       await saveComponentsAction(pageId, projectId, data);
+      await createThumbnail();
+      router.refresh();
 
       setShowMessage({
         shown: true,
@@ -172,9 +174,6 @@ function EditorPage() {
       });
 
       // bat dong bo sync khong can doi.
-
-      await createThumbnail();
-      router.refresh();
 
       const projectStorage = await getProjectStorage();
       setProjectStorage(projectStorage);

@@ -26,8 +26,14 @@ import MenuToggleEditor from "@/ui/Components/Editors/MenuToggleEditor";
 import LinkEditor from "@/ui/Components/Editors/LinkEditor";
 import ShapeBorderEffectEditor from "@/ui/Components/Editors/ShapeBorderEffectEditor";
 import ShapeHoverEffectEditor from "@/ui/Components/Editors/ShapeHoverEffectEditor";
-import EditorJSEditor from "@/ui/Components/Editors/EditorJSEditor";
 import AccordionEditor from "@/ui/Components/Editors/AccordionEditor";
+import dynamic from "next/dynamic";
+
+// Sử dụng dynamic import với ssr: false cho EditorJSEditor
+const EditorJSEditor = dynamic(
+  () => import("@/ui/Components/Editors/EditorJSEditor"),
+  { ssr: false, loading: () => <p>Loading Editor...</p> },
+);
 
 type ComponentEditorProps = {
   component?: ComponentType;
