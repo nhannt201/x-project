@@ -61,6 +61,7 @@ const s3Client = new S3Client({
 export const getSignedUrlForPrivateFile = async (
   fileKey: string,
   expiresIn: number = DEFAULT_EXPIRES_IN,
+  isNoCache: boolean = false,
 ) => {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
@@ -78,6 +79,15 @@ export const getSignedUrlForPrivateFile = async (
     Bucket: process.env.S3_BUCKET_NAME as string,
     Key: fileKey,
   };
+
+  // nocache.
+  if (isNoCache) {
+    const command = new GetObjectCommand(params);
+    return getSignedUrl(s3Client, command, {
+      expiresIn: expiresIn,
+    });
+  }
+
   const cacheKey = `user:${token}:media:signedUrl:${fileKey}`;
   const cachedData = await getKey(cacheKey);
 

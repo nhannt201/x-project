@@ -67,11 +67,12 @@ export async function getMediaClient() {
 export async function getTempMediaUrl(
   url: string | undefined,
   expiresIn: number = DEFAULT_EXPIRES_IN,
+  isNoCache: boolean = false,
 ): Promise<string> {
   const key = _last(_split(url, "/"));
   if (!url || !key) return "";
 
-  return getSignedUrlForPrivateFile(key, expiresIn);
+  return getSignedUrlForPrivateFile(key, expiresIn, isNoCache);
 }
 
 export async function getTempMediaUrlFromKey(
