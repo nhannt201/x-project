@@ -5,6 +5,7 @@ import { ImageType } from "@/types/layout";
 import _isEmpty from "lodash/isEmpty";
 import { FaExclamationTriangle, FaImage } from "react-icons/fa";
 import { getTempMediaUrlFromKey } from "@/actions/mediaActions";
+import LoadingFullSize from "@/ui/Shared/LoadingFullSize"; // Import LoadingFullSize
 
 const ImageRenderer: React.FC<RenderComponentProps> = ({
   data,
@@ -22,6 +23,7 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
     borderRadius,
     priority,
   } = data as ImageType;
+
   // Xác định kích thước width và height
   const width =
     customWidth === "auto" || customWidth === undefined
@@ -35,7 +37,7 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
   // Trạng thái cho imagePath, lỗi và loading
   const [imagePathState, setImagePathState] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(!baseCDNUrl);
+  const [isLoading, setIsLoading] = useState<boolean>(true); // Bắt đầu với isLoading = true
   const [retryCount, setRetryCount] = useState<number>(0);
   const maxRetries = 3; // Số lần thử lại tối đa
 
@@ -57,7 +59,7 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
 
   // Hàm fetchImagePath được định nghĩa với useCallback để có thể gọi lại từ handleError
   const fetchImagePath = useCallback(async () => {
-    setIsLoading(true);
+    setIsLoading(true); // Bắt đầu loading khi fetch
     setError(null);
     try {
       if (!(_isEmpty(hashName) || hashName === undefined)) {
@@ -69,22 +71,20 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
       } else {
         // Không có imagePath
         setImagePathState(null);
+        setError("Không có đường dẫn hình ảnh.");
       }
     } catch {
       // Xử lý lỗi khi không thể lấy imagePath
       setError("Không thể tải hình ảnh.");
       setImagePathState(null);
-    } finally {
-      setIsLoading(false);
     }
-  }, [hashName]);
+    // Không đặt setIsLoading(false) ở đây nữa vì sẽ đặt khi hình ảnh đã tải xong
+  }, [hashName, src]);
 
-  // Sử dụng useEffect chỉ khi không có baseCDNUrl
+  // Sử dụng useEffect để fetch imagePath khi component mount hoặc khi các phụ thuộc thay đổi
   useEffect(() => {
-    if (!baseCDNUrl) {
-      fetchImagePath();
-    }
-  }, [baseCDNUrl, fetchImagePath]);
+    fetchImagePath();
+  }, [fetchImagePath]);
 
   // Hàm xử lý lỗi khi hình ảnh không tải được
   const handleError = () => {
@@ -93,7 +93,13 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
       fetchImagePath();
     } else {
       setError("Không thể tải hình ảnh sau nhiều lần thử.");
+      setIsLoading(false);
     }
+  };
+
+  // Hàm xử lý khi hình ảnh đã tải xong
+  const handleLoadingComplete = () => {
+    setIsLoading(false);
   };
 
   return (
@@ -110,27 +116,29 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
       }}
       className="rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
     >
-      {/* Hiển thị skeleton loading hoặc spinner khi đang tải */}
-      {isLoading && (
-        <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
-          {/*<FaSpinner className="text-gray-500 text-2xl animate-spin" />*/}
-          {/*<span className="ml-2 text-gray-500">Đang tải...</span>*/}
-        </div>
-      )}
+      {/* Hiển thị Image nếu imagePath tồn tại */}
+      {imagePath ? (
+        <>
+          <Image
+            src={imagePath}
+            alt={alt ?? "Image Component"}
+            fill
+            style={{ objectFit: objectFit || "cover" }}
+            sizes="(max-width: 768px) 100vw,
+                   (max-width: 1200px) 50vw,
+                   33vw"
+            priority={priority}
+            onError={handleError} // Xử lý lỗi khi hình ảnh không tải được
+            onLoadingComplete={handleLoadingComplete} // Đặt isLoading thành false khi hình ảnh đã tải xong
+          />
 
-      {/* Hiển thị Image nếu imagePath tồn tại và không đang tải */}
-      {!isLoading && imagePath ? (
-        <Image
-          src={imagePath}
-          alt={alt ?? "Image Component"}
-          fill
-          style={{ objectFit: objectFit || "cover" }}
-          sizes="(max-width: 768px) 100vw,
-                 (max-width: 1200px) 50vw,
-                 33vw"
-          priority={priority}
-          onError={handleError} // Xử lý lỗi khi hình ảnh không tải được
-        />
+          {/* Hiển thị LoadingFullSize khi đang tải */}
+          {isLoading && (
+            <div className="absolute inset-0">
+              <LoadingFullSize />
+            </div>
+          )}
+        </>
       ) : !isLoading && error ? (
         // Hiển thị thông báo lỗi với biểu tượng
         <div className="absolute inset-0 flex flex-col items-center justify-center text-red-500">

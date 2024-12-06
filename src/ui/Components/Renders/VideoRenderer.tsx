@@ -4,6 +4,7 @@ import { VideoType } from "@/types/layout";
 import _isEmpty from "lodash/isEmpty";
 import { FaExclamationTriangle, FaVideo } from "react-icons/fa";
 import { getTempMediaUrlFromKey } from "@/actions/mediaActions";
+import LoadingFullSize from "@/ui/Shared/LoadingFullSize"; // Import LoadingFullSize
 
 const VideoRenderer: React.FC<RenderComponentProps> = ({
   data,
@@ -79,7 +80,7 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
       setError("Không thể tải video.");
       setVideoPathState(null);
     } finally {
-      setIsLoading(false);
+      // Không đặt setIsLoading(false) ở đây nữa vì chúng ta sẽ đặt nó khi video đã tải xong
     }
   }, [hashName, src]);
 
@@ -97,12 +98,19 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
     if (src && src.trim() !== "") {
       // Nếu src được cung cấp, không thử lại
       setError("Không thể tải video từ URL đã cung cấp.");
+      setIsLoading(false);
     } else if (retryCount < maxRetries) {
       setRetryCount((prev) => prev + 1);
       fetchVideoPath();
     } else {
       setError("Không thể tải video sau nhiều lần thử.");
+      setIsLoading(false);
     }
+  };
+
+  // Hàm xử lý khi video đã tải xong
+  const handleLoaded = () => {
+    setIsLoading(false);
   };
 
   return (
@@ -119,14 +127,8 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
       }}
       className="rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
     >
-      {/* Hiển thị skeleton loading hoặc spinner khi đang tải */}
-      {isLoading && (
-        <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
-          {/* Bạn có thể sử dụng biểu tượng hoặc spinner ở đây */}
-          {/* <FaSpinner className="text-gray-500 text-3xl animate-spin" /> */}
-          {/* <span className="ml-2 text-gray-500">Đang tải...</span> */}
-        </div>
-      )}
+      {/* Hiển thị LoadingFullSize khi đang tải */}
+      {isLoading && <LoadingFullSize />}
 
       {/* Hiển thị Video nếu videoSrc tồn tại và không đang tải */}
       {!isLoading && videoSrc ? (
@@ -143,6 +145,7 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
             height: "100%",
           }}
           onError={handleError} // Xử lý lỗi khi video không tải được
+          onLoadedData={handleLoaded} // Đặt isLoading thành false khi video đã tải xong
           className="w-full h-full"
           preload={priority ? "auto" : "metadata"}
         >
