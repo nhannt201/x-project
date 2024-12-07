@@ -60,6 +60,8 @@ function UpgradeUI({
 
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
+  const [isCancelSuccess, setCancelSuccess] = useState(false);
+
   const [timeRemaining, setTimeRemaining] = useState<{
     days: number;
     hours: number;
@@ -72,12 +74,18 @@ function UpgradeUI({
 
   useEffect(() => {
     setCurrentPackage(plan);
+    setCancelSuccess(false);
   }, [plan, expirationDate]);
 
   useEffect(() => {
     // Cập nhật thời gian còn lại, số tiền hoàn lại và kiểm tra ngày hết hạn mỗi giây
     const updateTimeRefundAndCheckExpiration = () => {
-      if (currentPackage.code !== "free" && expirationDate && startDate) {
+      if (
+        currentPackage.code !== "free" &&
+        expirationDate &&
+        startDate &&
+        !isCancelSuccess
+      ) {
         // Cập nhật thời gian còn lại
         setTimeRemaining(calculateTimeRemaining(expirationDate));
 
@@ -178,19 +186,20 @@ function UpgradeUI({
 
     await cancelPlanAction();
 
+    setCancelSuccess(true);
+
+    router.refresh();
+
     sendGTMEvent({
       event: "btnCancelPackage",
       value: `cancel_package_${currentPackage.code}_success`,
     });
-
-    router.refresh();
 
     if (!isAutoCancel) {
       setMessage({
         shown: true,
         message: `Hủy gói thành công! Bạn đã được hoàn lại ${formatVNPrice(refund)}.`,
         severity: "success",
-        duration: 4000,
         shownBackdrop: false,
       });
     }
