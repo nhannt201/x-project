@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect } from "react";
-import GridLayout from "react-grid-layout";
 import { ComponentType } from "@/types/layout";
 import { PageOption } from "@/types/page";
 
@@ -16,8 +15,8 @@ import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 import { PageSettings } from "@/types/settings";
 import { decryptHook } from "@/utils/clientEncryption";
-import { LayoutPublishWrapper } from "@/styles/publish/styled";
 import { usePathname } from "next/navigation";
+import styled from "styled-components";
 
 const LayoutPublishFooter = dynamic(() => import("@/ui/Publish/Footer"), {
   loading: () => <LoadingFullSize />,
@@ -38,6 +37,53 @@ type PreviewProps = {
   isNoAds: boolean;
   projectId: number;
 };
+
+// Styled Components
+const Wrapper = styled.div`
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+`;
+
+const InnerWrapper = styled.div.withConfig({
+  shouldForwardProp: (prop) =>
+    !["layoutColor", "width", "height", "scale"].includes(prop),
+})<{
+  layoutColor?: string;
+  width: number;
+  height: number;
+  scale: number;
+}>`
+  position: relative;
+  margin: 0 auto;
+  background-color: ${({ layoutColor }) => layoutColor || "transparent"};
+  width: ${({ width }) => width}px;
+  height: ${({ height }) => Math.round(height)}px;
+  zoom: ${({ scale }) => scale};
+`;
+
+const ComponentsContainer = styled.div`
+  position: relative;
+  width: 100%;
+  height: 100%;
+`;
+
+const ComponentItem = styled.div.withConfig({
+  shouldForwardProp: (prop) =>
+    !["transformX", "transformY", "itemWidth", "itemHeight"].includes(prop),
+})<{
+  transformX: number;
+  transformY: number;
+  itemWidth: number;
+  itemHeight: number;
+}>`
+  position: absolute;
+  width: ${({ itemWidth }) => itemWidth}px;
+  height: ${({ itemHeight }) => itemHeight}px;
+  transform: translate(
+    ${({ transformX, transformY }) => `${transformX}px, ${transformY}px`}
+  );
+`;
 
 const LayoutPublish = ({ data }: { data: string }) => {
   const {
@@ -67,56 +113,42 @@ const LayoutPublish = ({ data }: { data: string }) => {
         }
       }, 1000);
 
-      return () => clearTimeout(timeout); // Dọn dẹp timeout nếu hash thay đổi
+      return () => clearTimeout(timeout);
     }
   }, [pathname]);
 
   const { backgroundColor: layoutColor, font: layoutFont } = config;
 
-  const layout = currentComponent.map((comp) => ({
-    i: comp.layout.i,
-    x: comp.layout.x,
-    y: comp.layout.y,
-    w: Math.round(comp.layout.w * DEFAULT_STEP_SCALE),
-    h: Math.round(comp.layout.h * DEFAULT_STEP_SCALE),
-  }));
+  // Tính toán kích thước cho mỗi component
+  const colWidth = width / DEFAULT_COLS;
+  const rowHeight = DEFAULT_ROWS_HEIGHT;
 
   return (
     <>
-      <div
-        className={`obs flex-1 overflow-hidden relative font-${layoutFont ?? "sans"}`}
-      >
-        {/* Chỉ render layout sau khi component đã mount để tránh hydration issues */}
+      <Wrapper className={`font-${layoutFont ?? "sans"}`}>
         {isMounted && (
-          <div
-            className="obs mx-auto relative"
-            style={{
-              backgroundColor: layoutColor,
-              width: `${width}px`,
-              height: `${Math.round(height)}px`,
-              zoom: scale,
-              // transform: `scale(${scale})`,
-              // transformOrigin: "top center",
-            }}
+          <InnerWrapper
+            layoutColor={layoutColor}
+            width={width}
+            height={height}
+            scale={scale}
           >
-            <LayoutPublishWrapper>
-              <GridLayout
-                className="obs layout"
-                layout={layout}
-                cols={DEFAULT_COLS}
-                rowHeight={DEFAULT_ROWS_HEIGHT}
-                width={width}
-                isResizable={false}
-                isDraggable={false}
-                compactType={null} // Cho phép grid items đè lên nhau
-                margin={[0, 0]} // Không có margin giữa các items
-                containerPadding={[0, 0]}
-                allowOverlap={true}
-                autoSize={false}
-                useCSSTransforms={true}
-              >
-                {currentComponent.map((comp) => (
-                  <div key={comp.id}>
+            <ComponentsContainer>
+              {currentComponent.map((comp) => {
+                const transformY = comp.layout.y * rowHeight;
+                const transformX = comp.layout.x * colWidth;
+                const itemWidth = comp.layout.w * colWidth * DEFAULT_STEP_SCALE;
+                const itemHeight =
+                  comp.layout.h * rowHeight * DEFAULT_STEP_SCALE;
+                return (
+                  <ComponentItem
+                    key={comp.id}
+                    itemWidth={itemWidth}
+                    itemHeight={itemHeight}
+                    transformX={transformX}
+                    transformY={transformY}
+                    id={comp.layout.i}
+                  >
                     <ComponentRenderer
                       component={comp}
                       pageOptions={pageOptions}
@@ -124,14 +156,13 @@ const LayoutPublish = ({ data }: { data: string }) => {
                       isMobile={isMobile}
                       isTablet={isTablet}
                     />
-                  </div>
-                ))}
-              </GridLayout>
-            </LayoutPublishWrapper>
-          </div>
+                  </ComponentItem>
+                );
+              })}
+            </ComponentsContainer>
+          </InnerWrapper>
         )}
-      </div>
-
+      </Wrapper>
       {!isNoAds && (
         <LayoutPublishFooter pageBgColor={layoutColor} reportId={projectId} />
       )}

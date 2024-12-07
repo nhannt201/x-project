@@ -47,14 +47,6 @@ const ComponentGroupRenderLazy = dynamic(
   },
 );
 
-const AudioRendererLazy = dynamic(
-  () => import("@/ui/Components/Renders/AudioRenderer"),
-  {
-    loading: () => <LoadingFullSize />,
-    ssr: false,
-  },
-);
-
 // Định nghĩa kiểu cho props
 type ComponentRendererProps = {
   component: ComponentType;

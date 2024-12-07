@@ -1,5 +1,4 @@
-import React, { useMemo } from "react";
-import GridLayout from "react-grid-layout";
+import React from "react";
 import { ComponentOption, ComponentType, GroupItemData } from "@/types/layout";
 import {
   DEFAULT_COLS,
@@ -11,6 +10,7 @@ import ComponentRenderer from "@/ui/Components/ComponentRenderer";
 import dynamic from "next/dynamic";
 import LoadingFullSize from "@/ui/Shared/LoadingFullSize";
 import { useGroupItemStore } from "@/stores/useGroupItemStore";
+import styled from "styled-components";
 
 const ComponentRendererLazy = dynamic(
   () => import("@/ui/Components/ComponentRenderer"),
@@ -20,12 +20,6 @@ const ComponentRendererLazy = dynamic(
   },
 );
 
-const GridLayoutLazy = dynamic(() => import("react-grid-layout"), {
-  loading: () => <LoadingFullSize />,
-  ssr: false,
-});
-
-// Định nghĩa kiểu cho props
 type GroupRenderProps = {
   component: ComponentType;
   pageOptions: PageOption[];
@@ -37,7 +31,35 @@ type GroupRenderProps = {
   isTablet: boolean;
 };
 
-// Component chính
+// Styled Components
+const GroupContainer = styled.div.withConfig({
+  shouldForwardProp: (prop) => prop !== "layoutWidth",
+})<{ layoutWidth: number }>`
+  position: relative;
+  width: ${({ layoutWidth }) => layoutWidth}px;
+`;
+
+const GroupItem = styled.div.withConfig({
+  shouldForwardProp: (prop) =>
+    !["itemWidth", "itemHeight", "translateX", "translateY"].includes(
+      prop as string,
+    ),
+})<{
+  itemWidth: number;
+  itemHeight: number;
+  translateX: number;
+  translateY: number;
+}>`
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: ${({ itemWidth }) => itemWidth}px;
+  height: ${({ itemHeight }) => itemHeight}px;
+  transform: translate(
+    ${({ translateX, translateY }) => `${translateX}px, ${translateY}px`}
+  );
+`;
+
 const ComponentGroupRender: React.FC<GroupRenderProps> = ({
   pageOptions,
   component,
@@ -48,57 +70,45 @@ const ComponentGroupRender: React.FC<GroupRenderProps> = ({
   isTablet = false,
 }) => {
   const layoutWidth = useGroupItemStore((state) => state.layoutWidth);
-
   const { data } = component;
   const { data: currentLayout, layout: fixedLayout } = data as GroupItemData;
   const { x: parentX, y: parentY } = fixedLayout;
 
-  // Sử dụng useMemo để ghi nhớ layout
-  const layout = useMemo(
-    () =>
-      currentLayout.map((comp) => ({
-        i: comp.layout.i,
-        x: comp.layout.x - parentX,
-        y: comp.layout.y - parentY,
-        w: Math.round(comp.layout.w * DEFAULT_STEP_SCALE),
-        h: Math.round(comp.layout.h * DEFAULT_STEP_SCALE),
-      })),
-    [currentLayout, parentX, parentY],
-  );
+  const colWidth = layoutWidth / DEFAULT_COLS;
+  const rowHeight = DEFAULT_ROWS_HEIGHT;
 
   const Render = isEditMode ? ComponentRendererLazy : ComponentRenderer;
-  const Layout = isEditMode ? GridLayoutLazy : GridLayout;
 
   const GroupLayout = (
-    <Layout
-      className="layout"
-      layout={layout}
-      cols={DEFAULT_COLS}
-      rowHeight={DEFAULT_ROWS_HEIGHT}
-      width={layoutWidth}
-      isResizable={false}
-      isDraggable={false}
-      compactType={null}
-      margin={[0, 0]}
-      containerPadding={[0, 0]}
-      allowOverlap={true}
-      autoSize={false}
-      useCSSTransforms={true}
-    >
-      {currentLayout.map((comp) => (
-        <div key={comp.id}>
-          <Render
-            component={comp}
-            pageOptions={pageOptions}
-            baseCDNUrl={baseCDNUrl}
-            isEditMode={isEditMode}
-            isPreview={isPreview}
-            isMobile={isMobile}
-            isTablet={isTablet}
-          />
-        </div>
-      ))}
-    </Layout>
+    <GroupContainer layoutWidth={layoutWidth}>
+      {currentLayout.map((comp) => {
+        const itemWidth = colWidth * comp.layout.w * DEFAULT_STEP_SCALE;
+        const itemHeight = rowHeight * comp.layout.h * DEFAULT_STEP_SCALE;
+        const translateX = (comp.layout.x - parentX) * colWidth;
+        const translateY = (comp.layout.y - parentY) * rowHeight;
+
+        return (
+          <GroupItem
+            key={comp.id}
+            itemWidth={itemWidth}
+            itemHeight={itemHeight}
+            translateX={translateX}
+            translateY={translateY}
+            id={comp.layout.i}
+          >
+            <Render
+              component={comp}
+              pageOptions={pageOptions}
+              baseCDNUrl={baseCDNUrl}
+              isEditMode={isEditMode}
+              isPreview={isPreview}
+              isMobile={isMobile}
+              isTablet={isTablet}
+            />
+          </GroupItem>
+        );
+      })}
+    </GroupContainer>
   );
 
   return component.sectionId ? (
@@ -110,9 +120,7 @@ const ComponentGroupRender: React.FC<GroupRenderProps> = ({
   );
 };
 
-// Hàm so sánh tùy chỉnh để React.memo biết khi nào component nên render lại
 const areEqual = (prevProps: GroupRenderProps, nextProps: GroupRenderProps) => {
-  // So sánh các props không phải 'component'
   if (
     prevProps.pageOptions !== nextProps.pageOptions ||
     prevProps.baseCDNUrl !== nextProps.baseCDNUrl ||
@@ -122,14 +130,7 @@ const areEqual = (prevProps: GroupRenderProps, nextProps: GroupRenderProps) => {
     return false;
   }
 
-  // So sánh 'component.data' bằng cách so sánh các tham chiếu
-  if (prevProps.component.data !== nextProps.component.data) {
-    return false;
-  }
-
-  // Nếu không có sự thay đổi, trả về true để ngăn không cho render lại
-  return true;
+  return prevProps.component.data === nextProps.component.data;
 };
 
-// Sử dụng React.memo với hàm so sánh tùy chỉnh
 export default React.memo(ComponentGroupRender, areEqual);
