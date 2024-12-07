@@ -31,15 +31,23 @@ export default function LoginForm() {
     setMessage(null);
 
     try {
-      await loginUser(form);
-      setMessage({
-        text: "Đăng nhập thành công! Đang chuyển hướng...",
-        type: "success",
-      });
-      route.push("/projects");
+      const { msg, status } = await loginUser(form);
+
+      if (status !== "error") {
+        route.push("/projects");
+        setMessage({
+          text: "Đăng nhập thành công! Đang chuyển hướng...",
+          type: "success",
+        });
+      } else {
+        setMessage({
+          text: msg,
+          type: status,
+        });
+      }
     } catch {
       setMessage({
-        text: "Tài khoản hoặc mật khẩu không đúng hoăc đã xảy ra lỗi. Vui lòng thử lại sau.",
+        text: "Đã xảy ra lỗi. Vui lòng thử lại sau.",
         type: "error",
       });
     } finally {

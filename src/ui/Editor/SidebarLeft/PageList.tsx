@@ -4,7 +4,6 @@ import React, {
   useRef,
   ChangeEvent,
   useMemo,
-  useCallback,
 } from "react";
 import { FiFile, FiMoreVertical } from "react-icons/fi";
 import { Page } from "@/types/page";
@@ -14,7 +13,6 @@ import {
   createPageAction,
   deletePageAction,
   duplicatePageAction,
-  getPageListByProjectId,
 } from "@/actions/pageActions";
 import { deleteAndGetNextItem } from "@/utils/commonUltils";
 import {
@@ -93,9 +91,6 @@ function PageList() {
 
   const actionMenuRef = useRef<HTMLDivElement | null>(null);
 
-  // State để kiểm soát khi nào cần gọi fetchPages
-  const [shouldFetchPages, setShouldFetchPages] = useState<boolean>(true);
-
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -112,34 +107,6 @@ function PageList() {
   }, []);
 
   const isLimitReached = pages.length >= features.pages;
-
-  // Hàm để lấy danh sách trang từ API và giải mã dữ liệu
-  const fetchPages = useCallback(async () => {
-    try {
-      const fetchedPages = await getPageListByProjectId(projectId);
-      const decodeData = JSON.parse(
-        decryptHook(fetchedPages, "pageList_action"),
-      ) as Page[];
-      setPages(decodeData);
-      setPageListOptions(convertPageOptions(decodeData));
-    } catch (error) {
-      console.error("Lỗi khi lấy danh sách trang:", error);
-      setMessage({
-        shown: true,
-        severity: "error",
-        shownBackdrop: false,
-        message: "Không thể lấy danh sách trang. Vui lòng thử lại sau!",
-      });
-    }
-  }, [projectId, setPageListOptions, setMessage]);
-
-  // Lấy danh sách trang khi component mount hoặc khi shouldFetchPages thay đổi
-  useEffect(() => {
-    if (shouldFetchPages) {
-      fetchPages();
-      setShouldFetchPages(false);
-    }
-  }, [fetchPages, shouldFetchPages]);
 
   const addPage = () => {
     if (isEdited) {
@@ -238,7 +205,12 @@ function PageList() {
     try {
       await deletePageAction({ projectId, pageId: page.documentId });
 
-      await fetchPages(); // Cập nhật danh sách trang sau khi xóa
+      // Cập nhật trạng thái pages sau khi xóa
+      const updatedPages = pages.filter(
+        (p) => p.documentId !== page.documentId,
+      );
+      setPages(updatedPages);
+      setPageListOptions(convertPageOptions(updatedPages));
 
       const { nextId } = deleteAndGetNextItem(pages, page.documentId);
       // Sử dụng router.replace để tránh thêm vào history
@@ -310,7 +282,10 @@ function PageList() {
         decryptHook(response, "duplicate_page"),
       ) as Page;
 
-      await fetchPages(); // Cập nhật danh sách trang sau khi nhân bản
+      // Cập nhật trạng thái pages sau khi nhân bản
+      const updatedPages = [...pages, decodePage];
+      setPages(updatedPages);
+      setPageListOptions(convertPageOptions(updatedPages));
 
       setPageToDuplicate(null);
       setMessage({
@@ -385,7 +360,10 @@ function PageList() {
           decryptHook(response, "new_page_created"),
         ) as Page;
 
-        await fetchPages(); // Cập nhật danh sách trang sau khi tạo mới
+        // Cập nhật trạng thái pages sau khi tạo mới
+        const updatedPages = [...pages, decodePage];
+        setPages(updatedPages);
+        setPageListOptions(convertPageOptions(updatedPages));
 
         setMessage({
           shownBackdrop: false,

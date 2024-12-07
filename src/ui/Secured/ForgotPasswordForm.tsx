@@ -31,7 +31,7 @@ export default function ForgotPasswordForm() {
     try {
       await forgotPassword({ email: form.email });
       setMessage({
-        text: "Một liên kết đặt lại mật khẩu đã được gửi.",
+        text: "Một liên kết đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra email.",
         type: "success",
       });
     } catch {

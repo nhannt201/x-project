@@ -668,9 +668,6 @@ export default function LandingPageUI({
                       ) : (
                         <div className="text-lg text-green-500">Miễn phí</div>
                       )}
-                      <div className="text-sm text-gray-500">
-                        Giá đã bao gồm VAT
-                      </div>
                     </th>
                   ))}
                 </tr>

@@ -10,17 +10,17 @@ interface RegisterForm {
 
 // Password validation function
 const validatePassword = (password: string): string | null => {
-  if (password.length < 6) {
-    return "Password must be at least 6 characters long.";
+  if (password.length < 8) {
+    return "Mật khẩu phải có ít nhất 8 ký tự.";
   }
   if (!/[A-Za-z]/.test(password)) {
-    return "Password must contain at least one letter.";
+    return "Mật khẩu phải chứa ít nhất một chữ cái.";
   }
   if (!/[0-9]/.test(password)) {
-    return "Password must contain at least one number.";
+    return "Mật khẩu phải chứa ít nhất một chữ số.";
   }
-  if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
-    return "Password must contain at least one special character.";
+  if (!/[!@#$%^&*(),.?":{}|<>_]/.test(password)) {
+    return "Mật khẩu phải chứa ít nhất một ký tự đặc biệt.";
   }
   return null;
 };
@@ -29,7 +29,10 @@ export const registerUser = async (form: RegisterForm) => {
   // Validate password
   const passwordError = validatePassword(form.password);
   if (passwordError) {
-    throw new Error(passwordError);
+    return {
+      msg: passwordError,
+      status: "error",
+    };
   }
 
   try {
@@ -58,20 +61,26 @@ export const registerUser = async (form: RegisterForm) => {
     });
 
     // Strapi will send confirmation email if configured
-    return { status: true, message: "Đăng ký thành công!" };
+    return { status: "success", msg: "Đăng ký thành công!" };
   } catch (error: unknown) {
     if (error instanceof AxiosError) {
-      console.error(error.response?.data || error.message);
-      throw new Error(
-        error.response?.data?.message ||
-          error.message ||
-          "Registration failed.",
-      );
-    } else if (error instanceof Error) {
-      console.error(error.message);
-      throw new Error(error.message || "Registration failed.");
+      const message = error.response?.data?.error?.message;
+      console.error(message);
+      if (message === "Email or Username are already taken") {
+        return {
+          msg: "Tài khoản đã tồn tại, vui lòng lựa chọn một email khác để đăng ký.",
+          status: "error",
+        };
+      }
+      return {
+        msg: "Đã có lỗi xảy ra trong quá trình đăng ký. Vui lòng thử lại sao.",
+        status: "error",
+      };
     } else {
-      throw new Error("An unknown error occurred during registration.");
+      return {
+        msg: "Đã có lỗi xảy ra trong quá trình đăng ký. Vui lòng thử lại sao.",
+        status: "error",
+      };
     }
   }
 };

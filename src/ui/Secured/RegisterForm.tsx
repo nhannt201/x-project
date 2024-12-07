@@ -58,20 +58,30 @@ export default function RegisterForm() {
     }
 
     try {
-      await registerUser({ email: form.email, password: form.password });
-      setMessage({
-        text: "Đăng ký thành công! Vui lòng kiểm tra email của bạn để xác nhận.",
-        type: "success",
+      const { msg, status } = await registerUser({
+        email: form.email,
+        password: form.password,
       });
-      setForm({
-        email: "",
-        password: "",
-        confirmPassword: "",
-      });
-      setAgreed(false);
+      if (status !== "error") {
+        setMessage({
+          text: "Đăng ký thành công! Vui lòng kiểm tra email của bạn để xác nhận.",
+          type: "success",
+        });
+        setForm({
+          email: "",
+          password: "",
+          confirmPassword: "",
+        });
+        setAgreed(false);
+      } else {
+        setMessage({
+          text: msg,
+          type: "error",
+        });
+      }
     } catch {
       setMessage({
-        text: "Mật khẩu phải có ít nhất 8 ký tự, bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt (ví dụ: @, #, $, %, &, *). Email phải hợp lệ và chưa được đăng ký.\n",
+        text: "Đăng ký không thành công. Vui lòng thử lại sao.",
         type: "error",
       });
     } finally {

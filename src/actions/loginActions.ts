@@ -32,8 +32,9 @@ const translateErrorMessage = (message?: string): string => {
     case "Your account has been blocked by an administrator":
       return "Tài khoản của bạn đã bị chặn do vi phạm chính sách của chúng tôi. Vui lòng liên hệ bộ phận hỗ trợ.";
     case "Your account email is not confirmed":
-      return "Vui lòng xác nhận email của bạn trước khi đăng nhập.";
-    // Thêm các trường hợp khác nếu có
+      return "Vui lòng xác nhận email của bạn trước khi đăng nhập. Nếu bạn không thể xác nhận, vui lòng liên hệ bộ phận hỗ trợ.";
+    case "Invalid identifier or password":
+      return "Tài khoản hoặc mật khẩu không đúng. Vui lòng kiểm tra và thử lại. Nếu không, hãy sử dụng chức năng quên mật khẩu.";
     default:
       return "Đăng nhập không thành công.";
   }
@@ -54,7 +55,10 @@ export const loginUser = async (form: LoginForm) => {
 
     // Kiểm tra xem email đã được xác nhận chưa
     if (!user.confirmed) {
-      throw new Error("Vui lòng xác nhận email của bạn trước khi đăng nhập.");
+      return {
+        msg: "Vui lòng xác nhận email của bạn trước khi đăng nhập.",
+        status: "error",
+      };
     }
 
     // Thiết lập cookie HttpOnly với JWT của Strapi
@@ -77,35 +81,19 @@ export const loginUser = async (form: LoginForm) => {
     if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<APIErrorResponse>;
 
-      // console.error(axiosError.response?.data?.error || axiosError.message);
-
-      // Kiểm tra lỗi cụ thể: status 400 và thông điệp lỗi phù hợp
-      if (
-        axiosError.response?.data?.error?.status === 400 &&
-        axiosError.response.data.error.message ===
-          "Your account has been blocked by an administrator"
-      ) {
-        throw new Error(
-          "Tài khoản của bạn đã bị chặn do vi phạm chính sách của chúng tôi. Vui lòng liên hệ bộ phận hỗ trợ.",
-        );
-      }
-
-      if (
-        axiosError.response?.data?.error?.status === 400 &&
-        axiosError.response.data.error.message ===
-          "Your account email is not confirmed"
-      ) {
-        throw new Error("Vui lòng xác nhận email của bạn trước khi đăng nhập.");
-      }
-
-      // Xử lý các lỗi khác
-      throw new Error(
-        translateErrorMessage(axiosError.response?.data?.error?.message),
-      );
+      console.error(axiosError.response?.data?.error || axiosError.message);
+      // Xử lý các lỗi
+      return {
+        msg: translateErrorMessage(axiosError.response?.data?.error?.message),
+        status: "error",
+      };
     } else {
       // Xử lý các lỗi không phải của Axios
       // console.error("Đã xảy ra lỗi không mong muốn", error);
-      throw new Error("Đăng nhập không thành công.");
+      return {
+        msg: "Đăng nhập không thành công.",
+        status: "error",
+      };
     }
   }
 };

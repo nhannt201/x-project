@@ -28,14 +28,13 @@ import useComponentsStore from "@/stores/useComponentsStore";
 import { encryptData } from "@/utils/rsaClientUtils";
 import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
-import dynamic from "next/dynamic";
-import LayoutEditorSkeleton from "@/ui/Editor/Layout/LayoutEditorSkeleton";
 import { useStorageStore } from "@/stores/useStorageStore";
+import LayoutEditor from "@/ui/Editor/Layout/LayoutEditor";
 
-const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
-  loading: () => <LayoutEditorSkeleton />,
-  ssr: true,
-});
+// const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
+//   loading: () => <LayoutEditorSkeleton />,
+//   ssr: true,
+// });
 
 function EditorPage() {
   const gridRef = useRef<HTMLDivElement>(null);
