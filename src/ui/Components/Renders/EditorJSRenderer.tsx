@@ -6,39 +6,124 @@ import { OutputData } from "@editorjs/editorjs";
 import { RenderComponentProps } from "@/types/editor";
 import { defaultDataEditorJS } from "@/utils/constant";
 
+// Define interfaces for different block types
+interface HeaderBlock {
+  type: "header";
+  data: {
+    text: string;
+    level: number;
+    alignment?: "left" | "center" | "right" | "justify";
+  };
+}
+
+interface ParagraphBlock {
+  type: "paragraph";
+  data: {
+    text: string;
+    alignment?: "left" | "center" | "right" | "justify";
+  };
+}
+
 interface ListItem {
-  text?: string; // Hỗ trợ 'text' cho kiểu dữ liệu 1
-  content?: string; // Hỗ trợ 'content' cho kiểu dữ liệu 2
-  checked?: boolean; // Hỗ trợ 'checked' trực tiếp cho kiểu dữ liệu 1
+  text?: string; // For traditional lists
+  content?: string; // For checklists
+  checked?: boolean; // Direct checked status
   meta?: {
-    checked?: boolean; // Hỗ trợ 'meta.checked' cho kiểu dữ liệu 2
+    checked?: boolean; // Nested checked status
   };
   items?: ListItem[];
 }
 
+interface ListBlock {
+  type: "list";
+  data: {
+    items: ListItem[];
+    style: "unordered" | "ordered" | "checklist";
+  };
+}
+
+interface ChecklistBlock {
+  type: "checklist";
+  data: {
+    items: ListItem[];
+    style: "checklist";
+  };
+}
+
+interface QuoteBlock {
+  type: "quote";
+  data: {
+    text: string;
+    caption?: string;
+    alignment?: "left" | "center" | "right" | "justify";
+  };
+}
+
+interface DelimiterBlock {
+  type: "delimiter";
+  data: {};
+}
+
+interface CodeBlock {
+  type: "code";
+  data: {
+    code: string;
+  };
+}
+
+interface TableBlock {
+  type: "table";
+  data: {
+    content: string[][];
+  };
+}
+
+interface WarningBlockData {
+  title: string;
+  message: string;
+}
+
+interface WarningBlock {
+  type: "warning";
+  data: WarningBlockData;
+}
+
+// Union type for all possible blocks
+type EditorJSBlock =
+  | HeaderBlock
+  | ParagraphBlock
+  | ListBlock
+  | ChecklistBlock
+  | QuoteBlock
+  | DelimiterBlock
+  | CodeBlock
+  | TableBlock
+  | WarningBlock;
+
+// Props interface
 const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   const typedData = data as OutputData;
-  // Sử dụng dữ liệu mặc định nếu blocks trống
-  const blocksToRender =
-    typedData.blocks && typedData.blocks.length > 0
-      ? typedData.blocks
-      : defaultDataEditorJS.blocks;
 
-  // Hàm lấy nội dung text từ item
+  // Use default data if blocks are empty
+  const blocksToRender: EditorJSBlock[] =
+    typedData.blocks && typedData.blocks.length > 0
+      ? (typedData.blocks as EditorJSBlock[])
+      : (defaultDataEditorJS.blocks as EditorJSBlock[]);
+
+  // Function to extract text from ListItem
   const getItemText = (item: ListItem): string => {
     return item.text || item.content || "";
   };
 
-  // Hàm lấy trạng thái checked từ item
+  // Function to extract checked status from ListItem
   const getItemChecked = (item: ListItem): boolean => {
     return item.checked !== undefined
       ? item.checked
       : item.meta?.checked || false;
   };
 
-  // Hàm render danh sách
+  // Recursive function to render lists
   const renderList = (items: ListItem[], style: string) => {
-    // Kiểm tra kiểu danh sách
     if (style === "checklist") {
       return (
         <ul key={Math.random()} className="list-none my-2">
@@ -73,13 +158,13 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     }
   };
 
-  // Component riêng cho Checklist Item
+  // Component for checklist items
   const ChecklistItemComponent: React.FC<{ item: ListItem }> = ({ item }) => {
     const [checked, setChecked] = useState<boolean>(getItemChecked(item));
 
     const handleCheckboxChange = () => {
       setChecked(!checked);
-      // Bạn có thể thêm logic để cập nhật nguồn dữ liệu ở đây nếu cần
+      // Optional: Add logic to update the source data if needed
     };
 
     return (
@@ -103,8 +188,8 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     );
   };
 
-  // Component riêng cho Warning Block
-  const WarningBlock: React.FC<{ title: string; message: string }> = ({
+  // Component for warning blocks
+  const WarningBlockComponent: React.FC<WarningBlockData> = ({
     title,
     message,
   }) => {
@@ -121,17 +206,24 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     );
   };
 
-  // Hàm render các block
-  const renderBlock = (block: OutputData["blocks"][0], index: number) => {
+  // Type guard to check if a block is a list or checklist
+  const isListBlock = (
+    block: EditorJSBlock,
+  ): block is ListBlock | ChecklistBlock => {
+    return block.type === "list" || block.type === "checklist";
+  };
+
+  // Function to render each block
+  const renderBlock = (block: EditorJSBlock, index: number) => {
     switch (block.type) {
       case "header": {
         const { level, text, alignment } = block.data;
 
-        // Giới hạn level từ 1 đến 6
+        // Clamp level between 1 and 6
         const headerLevel = Math.min(Math.max(level, 1), 6);
         const Tag = `h${headerLevel}` as keyof JSX.IntrinsicElements;
 
-        // Định nghĩa kích thước chữ dựa trên cấp độ tiêu đề
+        // Define text size based on header level
         const textSizeMap: { [key: number]: string } = {
           1: "5xl",
           2: "4xl",
@@ -143,11 +235,14 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
 
         const textSize = textSizeMap[headerLevel] || "2xl";
 
-        // Xử lý thuộc tính alignment
-        const validAlignments = ["left", "center", "right", "justify"];
-        const align = validAlignments.includes(alignment) ? alignment : "left";
+        // Handle alignment
+        const validAlignments = ["left", "center", "right", "justify"] as const;
+        const align: (typeof validAlignments)[number] =
+          validAlignments.includes(alignment as any)
+            ? (alignment as (typeof validAlignments)[number])
+            : "left";
 
-        // Map alignment sang các lớp Tailwind CSS
+        // Map alignment to Tailwind CSS classes
         const alignmentClassMap: { [key: string]: string } = {
           left: "text-left",
           center: "text-center",
@@ -167,11 +262,15 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
       }
       case "paragraph": {
         const { text, alignment } = block.data;
-        // Mặc định alignment là "left" nếu không có
-        const validAlignments = ["left", "center", "right", "justify"];
-        const align = validAlignments.includes(alignment) ? alignment : "left";
 
-        // Map alignment sang các lớp Tailwind CSS
+        // Default alignment is "left"
+        const validAlignments = ["left", "center", "right", "justify"] as const;
+        const align: (typeof validAlignments)[number] =
+          validAlignments.includes(alignment as any)
+            ? (alignment as (typeof validAlignments)[number])
+            : "left";
+
+        // Map alignment to Tailwind CSS classes
         const alignmentClassMap: { [key: string]: string } = {
           left: "text-left",
           center: "text-center",
@@ -189,38 +288,22 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
           />
         );
       }
-      case "list": {
-        const { items, style } = block.data;
-        // Kiểm tra xem items có phải là đối tượng với 'text' hoặc 'content' hay không
-        if (
-          typeof items[0] === "object" &&
-          ((items[0] as ListItem).text || (items[0] as ListItem).content)
-        ) {
-          return renderList(items as ListItem[], style);
-        } else {
-          // Fallback cho các danh sách với items là chuỗi
-          const ListTag = style === "ordered" ? "ol" : "ul";
-          const listStyle = style === "ordered" ? "decimal" : "disc";
-          return (
-            <ListTag
-              key={index}
-              className={`list-${listStyle} list-inside my-2`}
-            >
-              {items.map((item: string, idx: number) => (
-                <li
-                  key={idx}
-                  className="text-base"
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
-                />
-              ))}
-            </ListTag>
-          );
+      case "list":
+      case "checklist": {
+        if (isListBlock(block)) {
+          const { items, style } = block.data;
+          return renderList(items, style);
         }
+        return null;
       }
       case "quote": {
         const { text, caption, alignment } = block.data;
-        const validAlignments = ["left", "center", "right", "justify"];
-        const align = validAlignments.includes(alignment) ? alignment : "left";
+
+        const validAlignments = ["left", "center", "right", "justify"] as const;
+        const align: (typeof validAlignments)[number] =
+          validAlignments.includes(alignment as any)
+            ? (alignment as (typeof validAlignments)[number])
+            : "left";
 
         const alignmentClassMap: { [key: string]: string } = {
           left: "text-left",
@@ -249,26 +332,6 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
       }
       case "delimiter":
         return <hr key={index} className="my-4 border-gray-300" />;
-      case "checklist":
-      case "list": {
-        // Hỗ trợ cả 'checklist' và 'list' với style 'checklist'
-        const { items, style } = block.data as {
-          items: ListItem[];
-          style: string;
-        };
-        if (style === "checklist") {
-          return (
-            <ul key={index} className="list-none my-2">
-              {items.map((item: ListItem, idx: number) => (
-                <ChecklistItemComponent key={idx} item={item} />
-              ))}
-            </ul>
-          );
-        } else {
-          // Xử lý list thông thường
-          return renderList(items, style);
-        }
-      }
       case "code": {
         const { code } = block.data;
         return (
@@ -305,9 +368,10 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
         );
       }
       case "warning": {
-        // Xử lý kiểu block 'warning'
         const { title, message } = block.data;
-        return <WarningBlock key={index} title={title} message={message} />;
+        return (
+          <WarningBlockComponent key={index} title={title} message={message} />
+        );
       }
       default:
         return null;

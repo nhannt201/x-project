@@ -47,22 +47,6 @@ const ComponentGroupRenderLazy = dynamic(
   },
 );
 
-const ImageRendererLazy = dynamic(
-  () => import("@/ui/Components/Renders/ImageRenderer"),
-  {
-    loading: () => <LoadingFullSize />,
-    ssr: false,
-  },
-);
-
-const VideoRendererLazy = dynamic(
-  () => import("@/ui/Components/Renders/VideoRenderer"),
-  {
-    loading: () => <LoadingFullSize />,
-    ssr: false,
-  },
-);
-
 const AudioRendererLazy = dynamic(
   () => import("@/ui/Components/Renders/AudioRenderer"),
   {
@@ -108,21 +92,18 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       case "shape":
         return <ShapeRenderer data={data} />;
       case "image":
-        const ImgRender = isEditMode ? ImageRendererLazy : ImageRenderer;
-        return <ImgRender data={data} baseCDNUrl={baseCDNUrl} />;
+        return <ImageRenderer data={data} baseCDNUrl={baseCDNUrl} />;
       case "video":
-        const VideoRender = isEditMode ? VideoRendererLazy : VideoRenderer;
         return (
-          <VideoRender
+          <VideoRenderer
             data={data}
             baseCDNUrl={baseCDNUrl}
             isEditMode={isEditMode}
           />
         );
       case "audio":
-        const AudioRender = isEditMode ? AudioRendererLazy : AudioRenderer;
         return (
-          <AudioRender
+          <AudioRenderer
             data={data}
             baseCDNUrl={baseCDNUrl}
             isEditMode={isEditMode}

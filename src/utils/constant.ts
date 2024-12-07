@@ -217,15 +217,6 @@ export const defaultDataEditorJS: OutputData = {
         text: "Đây là một đoạn văn bản mẫu để hiển thị khi không có dữ liệu nào được cung cấp.",
       },
     },
-    {
-      type: "checklist",
-      data: {
-        items: [
-          { text: "Công việc mẫu 1", checked: false },
-          { text: "Công việc mẫu 2", checked: true },
-        ],
-      },
-    },
   ],
 };
 
