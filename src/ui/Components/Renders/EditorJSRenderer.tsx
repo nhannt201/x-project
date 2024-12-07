@@ -6,13 +6,15 @@ import { OutputData } from "@editorjs/editorjs";
 import { RenderComponentProps } from "@/types/editor";
 import { defaultDataEditorJS } from "@/utils/constant";
 
-// Define interfaces for different block types
+// Định nghĩa kiểu Alignment chung
+type Alignment = "left" | "center" | "right" | "justify";
+
 interface HeaderBlock {
   type: "header";
   data: {
     text: string;
     level: number;
-    alignment?: "left" | "center" | "right" | "justify";
+    alignment?: Alignment;
   };
 }
 
@@ -20,16 +22,16 @@ interface ParagraphBlock {
   type: "paragraph";
   data: {
     text: string;
-    alignment?: "left" | "center" | "right" | "justify";
+    alignment?: Alignment;
   };
 }
 
 interface ListItem {
-  text?: string; // For traditional lists
-  content?: string; // For checklists
-  checked?: boolean; // Direct checked status
+  text?: string; // danh sách thường
+  content?: string; // checklist
+  checked?: boolean;
   meta?: {
-    checked?: boolean; // Nested checked status
+    checked?: boolean;
   };
   items?: ListItem[];
 }
@@ -55,13 +57,13 @@ interface QuoteBlock {
   data: {
     text: string;
     caption?: string;
-    alignment?: "left" | "center" | "right" | "justify";
+    alignment?: Alignment;
   };
 }
 
 interface DelimiterBlock {
   type: "delimiter";
-  data: {};
+  data: Record<string, never>;
 }
 
 interface CodeBlock {
@@ -88,7 +90,6 @@ interface WarningBlock {
   data: WarningBlockData;
 }
 
-// Union type for all possible blocks
 type EditorJSBlock =
   | HeaderBlock
   | ParagraphBlock
@@ -100,29 +101,24 @@ type EditorJSBlock =
   | TableBlock
   | WarningBlock;
 
-// Props interface
 const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   const typedData = data as OutputData;
 
-  // Use default data if blocks are empty
   const blocksToRender: EditorJSBlock[] =
     typedData.blocks && typedData.blocks.length > 0
       ? (typedData.blocks as EditorJSBlock[])
       : (defaultDataEditorJS.blocks as EditorJSBlock[]);
 
-  // Function to extract text from ListItem
   const getItemText = (item: ListItem): string => {
     return item.text || item.content || "";
   };
 
-  // Function to extract checked status from ListItem
   const getItemChecked = (item: ListItem): boolean => {
     return item.checked !== undefined
       ? item.checked
       : item.meta?.checked || false;
   };
 
-  // Recursive function to render lists
   const renderList = (items: ListItem[], style: string) => {
     if (style === "checklist") {
       return (
@@ -158,13 +154,11 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     }
   };
 
-  // Component for checklist items
   const ChecklistItemComponent: React.FC<{ item: ListItem }> = ({ item }) => {
     const [checked, setChecked] = useState<boolean>(getItemChecked(item));
 
     const handleCheckboxChange = () => {
       setChecked(!checked);
-      // Optional: Add logic to update the source data if needed
     };
 
     return (
@@ -188,16 +182,16 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     );
   };
 
-  // Component for warning blocks
   const WarningBlockComponent: React.FC<WarningBlockData> = ({
     title,
     message,
   }) => {
     return (
       <div className="border-l-4 border-yellow-500 bg-yellow-100 p-4 my-4">
-        <h4 className="font-bold text-yellow-700 mb-2">
-          {DOMPurify.sanitize(title)}
-        </h4>
+        <h4
+          className="font-bold text-yellow-700 mb-2"
+          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(title) }}
+        />
         <p
           className="text-yellow-700"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(message) }}
@@ -206,24 +200,27 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     );
   };
 
-  // Type guard to check if a block is a list or checklist
   const isListBlock = (
     block: EditorJSBlock,
   ): block is ListBlock | ChecklistBlock => {
     return block.type === "list" || block.type === "checklist";
   };
 
-  // Function to render each block
+  const validAlignments: Alignment[] = ["left", "center", "right", "justify"];
+
+  const safeAlignment = (alignment?: string): Alignment => {
+    return alignment && validAlignments.includes(alignment as Alignment)
+      ? (alignment as Alignment)
+      : "left";
+  };
+
   const renderBlock = (block: EditorJSBlock, index: number) => {
     switch (block.type) {
       case "header": {
         const { level, text, alignment } = block.data;
-
-        // Clamp level between 1 and 6
         const headerLevel = Math.min(Math.max(level, 1), 6);
         const Tag = `h${headerLevel}` as keyof JSX.IntrinsicElements;
 
-        // Define text size based on header level
         const textSizeMap: { [key: number]: string } = {
           1: "5xl",
           2: "4xl",
@@ -234,23 +231,15 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
         };
 
         const textSize = textSizeMap[headerLevel] || "2xl";
-
-        // Handle alignment
-        const validAlignments = ["left", "center", "right", "justify"] as const;
-        const align: (typeof validAlignments)[number] =
-          validAlignments.includes(alignment as any)
-            ? (alignment as (typeof validAlignments)[number])
-            : "left";
-
-        // Map alignment to Tailwind CSS classes
-        const alignmentClassMap: { [key: string]: string } = {
+        const align = safeAlignment(alignment);
+        const alignmentClassMap: Record<Alignment, string> = {
           left: "text-left",
           center: "text-center",
           right: "text-right",
           justify: "text-justify",
         };
 
-        const alignmentClass = alignmentClassMap[align] || "text-left";
+        const alignmentClass = alignmentClassMap[align];
 
         return (
           <Tag
@@ -262,23 +251,14 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
       }
       case "paragraph": {
         const { text, alignment } = block.data;
-
-        // Default alignment is "left"
-        const validAlignments = ["left", "center", "right", "justify"] as const;
-        const align: (typeof validAlignments)[number] =
-          validAlignments.includes(alignment as any)
-            ? (alignment as (typeof validAlignments)[number])
-            : "left";
-
-        // Map alignment to Tailwind CSS classes
-        const alignmentClassMap: { [key: string]: string } = {
+        const align = safeAlignment(alignment);
+        const alignmentClassMap: Record<Alignment, string> = {
           left: "text-left",
           center: "text-center",
           right: "text-right",
           justify: "text-justify",
         };
-
-        const alignmentClass = alignmentClassMap[align] || "text-left";
+        const alignmentClass = alignmentClassMap[align];
 
         return (
           <p
@@ -292,27 +272,24 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
       case "checklist": {
         if (isListBlock(block)) {
           const { items, style } = block.data;
-          return renderList(items, style);
+          return (
+            <React.Fragment key={index}>
+              {renderList(items, style)}
+            </React.Fragment>
+          );
         }
         return null;
       }
       case "quote": {
         const { text, caption, alignment } = block.data;
-
-        const validAlignments = ["left", "center", "right", "justify"] as const;
-        const align: (typeof validAlignments)[number] =
-          validAlignments.includes(alignment as any)
-            ? (alignment as (typeof validAlignments)[number])
-            : "left";
-
-        const alignmentClassMap: { [key: string]: string } = {
+        const align = safeAlignment(alignment);
+        const alignmentClassMap: Record<Alignment, string> = {
           left: "text-left",
           center: "text-center",
           right: "text-right",
           justify: "text-justify",
         };
-
-        const alignmentClass = alignmentClassMap[align] || "text-left";
+        const alignmentClass = alignmentClassMap[align];
 
         return (
           <blockquote
