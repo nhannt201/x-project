@@ -34,16 +34,15 @@ import Link from "next/link";
 import Image from "next/image";
 import styles from "../styles/ladi/animation.module.css";
 
-// Import GSAP and ScrollTrigger
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { sendGTMEvent } from "@next/third-parties/google";
-import { useRouter } from "next/navigation";
+import { featuresList } from "@/utils/planUpgradeUltils";
+import { formatVNPrice } from "@/utils/paymentUltils";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
-// Interface for DroppedItem
 interface DroppedItem {
   id: number;
   component: "heading" | "image" | "paragraph" | "button";
@@ -54,42 +53,61 @@ interface DroppedItem {
   content?: React.ReactNode;
 }
 
-export default function LandingPageUI() {
-  const router = useRouter();
+interface PlanFeatures {
+  freeDomain: boolean;
+  uyuSubdomain: boolean;
+  unlimitedBandwidth: boolean;
+  storage: number;
+  componentLimit: number;
+  maxWebsites: number;
+  basicComponents: boolean;
+  advancedComponents: boolean;
+  componentReuse: boolean;
+  pages: number;
+  seoTools: boolean;
+  exportMedia: boolean;
+  noAds: boolean;
+  advancedFeatures: boolean;
+  previewFeatures: boolean;
+}
+
+interface PlanUpgradeResponse {
+  code: string;
+  name: string;
+  priceMonthly: number;
+  features: PlanFeatures;
+}
+
+export default function LandingPageUI({
+  servicePackages,
+}: {
+  servicePackages: PlanUpgradeResponse[];
+}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
-  // Toggle mobile menu
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
   };
 
-  // State to manage dropped items
   const [droppedItems, setDroppedItems] = useState<DroppedItem[]>([]);
 
-  // Refs
   const layoutRef = useRef<HTMLDivElement | null>(null);
   const toolbarRef = useRef<HTMLDivElement | null>(null);
-  const backToTopRef = useRef<HTMLButtonElement | null>(null);
+  const placeholderRef = useRef<HTMLDivElement | null>(null);
 
-  // Refs for toolbar components
   const headingRef = useRef<HTMLDivElement | null>(null);
   const imageRef = useRef<HTMLDivElement | null>(null);
   const paragraphRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLDivElement | null>(null);
-  const placeholderRef = useRef<HTMLDivElement | null>(null);
 
-  // State to manage dragging item
   const [draggingItem, setDraggingItem] = useState<
     DroppedItem["component"] | null
   >(null);
-
-  // State to manage hover over layout
   const [isLayoutHovered, setIsLayoutHovered] = useState(false);
 
-  // Handle drop into layout
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
-    setDraggingItem(null); // End dragging
+    setDraggingItem(null);
 
     if (!layoutRef.current) {
       console.error("Layout reference is null.");
@@ -100,12 +118,10 @@ export default function LandingPageUI() {
       "component",
     ) as DroppedItem["component"];
 
-    // Get cursor position relative to layout
     const layoutRect = layoutRef.current.getBoundingClientRect();
     const x = e.clientX - layoutRect.left;
     const y = e.clientY - layoutRect.top;
 
-    // Calculate offsets to center the component
     let offsetX = 0;
     let offsetY = 0;
 
@@ -131,49 +147,42 @@ export default function LandingPageUI() {
     }
 
     const newItem: DroppedItem = {
-      id: Date.now() + Math.random(), // Ensure unique ID
+      id: Date.now() + Math.random(),
       component,
       defaultPosition: {
         x: x + offsetX,
         y: y + offsetY,
       },
-      // Default content for each component
       content: getDefaultContent(component),
     };
     setDroppedItems((prevItems) => [...prevItems, newItem]);
   };
 
-  // Allow drop and highlight layout
   const allowDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsLayoutHovered(true);
   };
 
-  // Handle drag leave
   const handleDragLeave = () => {
     setIsLayoutHovered(false);
   };
 
-  // Handle drag start
   const handleDragStart = (
     e: DragEvent<HTMLDivElement>,
     component: DroppedItem["component"],
   ) => {
     e.dataTransfer.setData("component", component);
-    setDraggingItem(component); // Set dragging item
+    setDraggingItem(component);
   };
 
-  // Handle drag end
   const handleDragEnd = () => {
     setDraggingItem(null);
   };
 
-  // Handle delete component
   const handleDelete = (id: number) => {
     setDroppedItems((items) => items.filter((item) => item.id !== id));
   };
 
-  // Thêm hiệu ứng cho phần placeholder
   useEffect(() => {
     const placeholder = placeholderRef.current;
 
@@ -196,52 +205,31 @@ export default function LandingPageUI() {
     }
   }, []);
 
-  // Back to Top button animation
-  useEffect(() => {
-    const backToTop = backToTopRef.current;
-    if (backToTop) {
-      gsap.fromTo(
-        backToTop,
-        { opacity: 0, display: "none" },
-        {
-          opacity: 1,
-          display: "block",
-          scrollTrigger: {
-            trigger: "#intro",
-            start: "bottom top",
-            toggleActions: "play none reverse none",
-          },
-        },
-      );
-    }
-  }, []);
+  // Back to top button with state
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
-  // Scroll to top function
-  const scrollToTop = () => {
-    gsap.to(window, {
-      scrollTo: { y: 0, autoKill: true },
-      duration: 0,
-      ease: "power2.out",
-    });
+  const handleScroll = () => {
+    if (window.scrollY > 200) {
+      setShowBackToTop(true);
+    } else {
+      setShowBackToTop(false);
+    }
   };
 
   useEffect(() => {
-    router.prefetch("/sign-in");
-    router.prefetch("/sign-up");
-    router.prefetch("/forgot-password");
-    router.prefetch("/terms");
-    router.prefetch("/privacy");
-
-    router.prefetch("/templates/classic-store");
-    router.prefetch("/templates/fortress-company");
-    router.prefetch("/templates/crest-fund");
-    router.prefetch("/templates/danh-muc-ca-nhan-thi-a");
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // State for FAQ accordion
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
   const [activeFAQ, setActiveFAQ] = useState<number | null>(null);
 
-  // Toggle FAQ item
   const toggleFAQ = (index: number) => {
     setActiveFAQ(activeFAQ === index ? null : index);
     sendGTMEvent({
@@ -250,7 +238,6 @@ export default function LandingPageUI() {
     });
   };
 
-  // Default content for components
   const getDefaultContent = (component: DroppedItem["component"]) => {
     switch (component) {
       case "heading":
@@ -288,34 +275,9 @@ export default function LandingPageUI() {
     }
   };
 
-  // Testimonials data
-  // const testimonials = [
-  //   {
-  //     name: "Nguyễn Văn A",
-  //     title: "Chủ doanh nghiệp",
-  //     image: "https://randomuser.me/api/portraits/men/32.jpg",
-  //     quote:
-  //       "UYU đã giúp tôi tạo ra một website chuyên nghiệp trong thời gian ngắn. Giao diện kéo thả rất dễ sử dụng!",
-  //   },
-  //   {
-  //     name: "Trần Thị B",
-  //     title: "Blogger",
-  //     image: "https://randomuser.me/api/portraits/women/44.jpg",
-  //     quote:
-  //       "Tôi không có kiến thức lập trình nhưng với UYU, tôi có thể tự tạo blog cá nhân đẹp mắt và tùy chỉnh theo ý thích.",
-  //   },
-  //   {
-  //     name: "Lê Văn C",
-  //     title: "Nhà thiết kế",
-  //     image: "https://randomuser.me/api/portraits/men/65.jpg",
-  //     quote:
-  //       "Trình tạo website của UYU rất linh hoạt, cho phép tôi tạo ra các thiết kế độc đáo cho khách hàng của mình.",
-  //   },
-  // ];
-
   const examples = [
     {
-      name: "Của hàng cổ điển",
+      name: "Cửa hàng cổ điển",
       path: "classic-store",
       imageUrl: "https://cdn.uyu.vn/template/classic-store/preview.png",
       content: "Trang giới thiệu cửa hàng đơn giản",
@@ -342,19 +304,21 @@ export default function LandingPageUI() {
 
   return (
     <div className="font-sans antialiased text-black bg-gray-50">
-      {/* Navigation Bar */}
+      {/* Thanh điều hướng */}
       <nav className="fixed w-full bg-gray-900 shadow z-50">
         <div className="container mx-auto px-6 py-4 flex justify-between items-center">
-          <Image
-            src="/images/logo.png"
-            alt="Logo UYU"
-            width={60}
-            height={29}
-            priority
-            style={{ width: "80px", height: "auto" }} // Adjust width, height is auto
-          />
+          <Link href="#intro">
+            <Image
+              src="/images/logo.png"
+              alt="Logo UYU"
+              width={60}
+              height={29}
+              priority
+              style={{ width: "80px", height: "auto" }}
+            />
+          </Link>
 
-          <div className="hidden md:flex space-x-6">
+          <div className="hidden md:flex space-x-6 whitespace-nowrap">
             <Link
               href="#intro"
               className="text-white hover:text-blue-400 transition"
@@ -368,11 +332,18 @@ export default function LandingPageUI() {
               Tính Năng
             </Link>
             <Link
+              href="#pricing"
+              className="text-white hover:text-blue-400 transition"
+            >
+              Bảng Giá
+            </Link>
+            <Link
               href="#how-it-works"
               className="text-white hover:text-blue-400 transition"
             >
               Cách Hoạt Động
             </Link>
+            {/* Ẩn Trải nghiệm trên mobile, chỉ hiện từ md trở lên */}
             <Link
               href="#experience"
               className="text-white hover:text-blue-400 transition"
@@ -385,12 +356,6 @@ export default function LandingPageUI() {
             >
               Trang Mẫu
             </Link>
-            {/*<Link*/}
-            {/*  href="#testimonials"*/}
-            {/*  className="text-white hover:text-blue-400 transition"*/}
-            {/*>*/}
-            {/*  Khách Hàng*/}
-            {/*</Link>*/}
             <Link
               href="#faq"
               className="text-white hover:text-blue-400 transition"
@@ -428,7 +393,7 @@ export default function LandingPageUI() {
               </button>
             </Link>
           </div>
-          {/* Mobile Menu Button */}
+          {/* Menu mobile */}
           <div className="md:hidden">
             <button
               onClick={toggleMobileMenu}
@@ -442,7 +407,6 @@ export default function LandingPageUI() {
             </button>
           </div>
         </div>
-        {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-gray-900 shadow">
             <Link
@@ -458,29 +422,24 @@ export default function LandingPageUI() {
               Tính Năng
             </Link>
             <Link
+              href="#pricing"
+              className="block px-4 py-2 text-white hover:bg-gray-700"
+            >
+              Bảng Giá
+            </Link>
+            <Link
               href="#how-it-works"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Cách Hoạt Động
             </Link>
-            <Link
-              href="#experience"
-              className="block px-4 py-2 text-white hover:bg-gray-700"
-            >
-              Trải nghiệm
-            </Link>
+            {/* Không hiện trải nghiệm trên mobile */}
             <Link
               href="#examples"
               className="block px-4 py-2 text-white hover:bg-gray-700"
             >
               Trang Mẫu
             </Link>
-            {/*<Link*/}
-            {/*  href="#testimonials"*/}
-            {/*  className="block px-4 py-2 text-white hover:bg-gray-700"*/}
-            {/*>*/}
-            {/*  Khách Hàng*/}
-            {/*</Link>*/}
             <Link
               href="#faq"
               className="block px-4 py-2 text-white hover:bg-gray-700"
@@ -513,7 +472,7 @@ export default function LandingPageUI() {
                 }
               >
                 <button className="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
-                  Bắt đầu hành trình
+                  Bắt đầu ngay
                 </button>
               </Link>
             </div>
@@ -521,19 +480,17 @@ export default function LandingPageUI() {
         )}
       </nav>
 
-      {/* Intro Section */}
+      {/* Intro */}
       <section
         id="intro"
         className={`relative h-screen flex items-center justify-center ${styles.area}`}
       >
         <ul className={styles.circles}>
-          {/* Background circles */}
           {Array.from({ length: 10 }).map((_, index) => (
             <li key={index}></li>
           ))}
         </ul>
         <div className="container mx-auto px-8 flex flex-col items-center z-10 text-center">
-          {/* Logo or Title */}
           <Image
             src="/images/logo.png"
             alt="Logo UYU"
@@ -543,7 +500,6 @@ export default function LandingPageUI() {
             className="mb-6"
             style={{ width: "300px", height: "auto" }}
           />
-
           <h1 className="text-5xl font-bold mb-4 text-white drop-shadow-lg">
             Trình Tạo Website Tùy Chỉnh
           </h1>
@@ -565,7 +521,6 @@ export default function LandingPageUI() {
             Khởi tạo website
           </Link>
         </div>
-        {/* Down Arrow */}
         <div className="absolute bottom-10">
           <Link
             href="#features"
@@ -593,14 +548,13 @@ export default function LandingPageUI() {
         </div>
       </section>
 
-      {/* Features Section */}
+      {/* Features */}
       <section id="features" className="py-16 bg-gray-100 scroll-mt-20">
         <div className="container mx-auto px-6">
           <h2 className="text-4xl font-bold mb-12 text-center text-black">
             Tính Năng Nổi Bật
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Feature 1 */}
             <div className="p-4">
               <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
                 <div className="flex justify-center mb-4 text-blue-600">
@@ -615,8 +569,6 @@ export default function LandingPageUI() {
                 </p>
               </div>
             </div>
-
-            {/* Feature 2 - URL Tùy Chỉnh Thoải Mái */}
             <div className="p-4">
               <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
                 <div className="flex justify-center mb-4 text-blue-600">
@@ -627,12 +579,10 @@ export default function LandingPageUI() {
                 </h3>
                 <p className="text-gray-600">
                   Dễ dàng tạo và chỉnh sửa đường dẫn website, giúp người dùng dễ
-                  nhớ và tìm kiếm hơn.
+                  nhớ hơn.
                 </p>
               </div>
             </div>
-
-            {/* Feature 3 - Tạo Component */}
             <div className="p-4">
               <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
                 <div className="flex justify-center mb-4 text-blue-600">
@@ -647,8 +597,6 @@ export default function LandingPageUI() {
                 </p>
               </div>
             </div>
-
-            {/* Feature 4 - Thiết Kế Đáp Ứng */}
             <div className="p-4">
               <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
                 <div className="flex justify-center mb-4 text-blue-600">
@@ -658,13 +606,10 @@ export default function LandingPageUI() {
                   Thiết Kế Đáp Ứng
                 </h3>
                 <p className="text-gray-600">
-                  Đảm bảo website của bạn hiển thị tốt trên mọi thiết bị, từ máy
-                  tính để bàn đến di động.
+                  Đảm bảo website hiển thị tốt trên mọi thiết bị.
                 </p>
               </div>
             </div>
-
-            {/* Feature 5 - Tối Ưu SEO */}
             <div className="p-4">
               <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
                 <div className="flex justify-center mb-4 text-blue-600">
@@ -674,13 +619,10 @@ export default function LandingPageUI() {
                   Tối Ưu SEO
                 </h3>
                 <p className="text-gray-600">
-                  Các trang web được tạo ra với trình tạo website tùy chỉnh đều
-                  tối ưu hóa cho công cụ tìm kiếm.
+                  Các trang web tạo ra đều được tối ưu hóa cho công cụ tìm kiếm.
                 </p>
               </div>
             </div>
-
-            {/* Feature 6 - Bảo Mật Cao */}
             <div className="p-4">
               <div className="bg-white p-6 rounded-lg text-center hover:shadow-2xl transition transform hover:-translate-y-1">
                 <div className="flex justify-center mb-4 text-blue-600">
@@ -690,8 +632,7 @@ export default function LandingPageUI() {
                   Bảo Mật Cao
                 </h3>
                 <p className="text-gray-600">
-                  Bảo vệ dữ liệu và thông tin người dùng với các tiêu chuẩn bảo
-                  mật tiên tiến trong trình tạo.
+                  Bảo vệ dữ liệu với các tiêu chuẩn bảo mật tiên tiến.
                 </p>
               </div>
             </div>
@@ -699,80 +640,136 @@ export default function LandingPageUI() {
         </div>
       </section>
 
-      {/* How It Works Section */}
+      {/* Bảng Giá */}
+      <section id="pricing" className="py-16 bg-white scroll-mt-20">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl font-bold mb-12 text-center text-black">
+            Bảng Giá Các Gói Dịch Vụ
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="min-w-full bg-white rounded-lg shadow-lg">
+              <thead>
+                <tr>
+                  <th className="px-6 py-4 border-b-2 border-gray-300 text-left text-gray-700">
+                    Đặc điểm
+                  </th>
+                  {servicePackages.map((pkg) => (
+                    <th
+                      key={pkg.code}
+                      className="px-6 py-4 border-b-2 border-gray-300 text-center bg-gray-50 hover:bg-gray-100 transition-colors duration-300"
+                    >
+                      <div className="text-2xl font-semibold text-blue-600">
+                        {pkg.name}
+                      </div>
+                      {pkg.priceMonthly > 0 ? (
+                        <div className="text-lg text-gray-600">
+                          {formatVNPrice(pkg.priceMonthly)} / tháng
+                        </div>
+                      ) : (
+                        <div className="text-lg text-green-500">Miễn phí</div>
+                      )}
+                      <div className="text-sm text-gray-500">
+                        Giá đã bao gồm VAT
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {featuresList.map((feature) => (
+                  <tr key={feature.key} className="hover:bg-gray-100">
+                    <td className="px-6 py-4 border-b border-gray-200 text-left text-gray-700">
+                      {feature.name}
+                    </td>
+                    {servicePackages.map((pkg) => {
+                      const value = pkg.features[feature.key];
+
+                      let displayValue: React.ReactNode;
+
+                      switch (feature.key) {
+                        case "storage":
+                          const formatValue = Number(value);
+                          displayValue =
+                            formatValue >= 1000
+                              ? `${formatValue / 1000} GB`
+                              : `${formatValue} MB`;
+                          break;
+                        case "pages":
+                        case "componentLimit":
+                        case "maxWebsites":
+                          displayValue = value;
+                          break;
+                        default:
+                          if (typeof value === "boolean") {
+                            displayValue = value ? (
+                              <FaCheckCircle className="text-green-500 inline-block" />
+                            ) : (
+                              <FaTimesCircle className="text-red-500 inline-block" />
+                            );
+                          } else {
+                            displayValue = value;
+                          }
+                          break;
+                      }
+
+                      return (
+                        <td
+                          key={pkg.code}
+                          className="px-6 py-4 border-b border-gray-200 text-center"
+                        >
+                          {displayValue}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* Cách Hoạt Động */}
       <section id="how-it-works" className="py-16 bg-white scroll-mt-20">
         <div className="container mx-auto px-6">
           <h2 className="text-4xl font-bold mb-12 text-center text-black">
             Cách Hoạt Động
           </h2>
           <div className="flex flex-col md:flex-row items-center">
-            {/* Step 1 */}
             <div className="md:w-1/3 p-4 text-center">
               <FaCheckCircle className="text-blue-600 text-6xl mx-auto mb-4" />
               <h3 className="text-2xl font-semibold mb-2">Đăng Ký Tài Khoản</h3>
               <p className="text-gray-700">
-                Tạo tài khoản miễn phí chỉ với vài bước đơn giản để bắt đầu hành
-                trình.
+                Tạo tài khoản miễn phí chỉ với vài bước đơn giản.
               </p>
             </div>
-            {/* Arrow */}
             <div className="hidden md:block md:w-1/12 text-center">
               <FaArrowUp className="text-gray-400 text-4xl transform rotate-90 mt-16" />
             </div>
-            {/* Step 2 */}
             <div className="md:w-1/3 p-4 text-center">
               <FaPalette className="text-blue-600 text-6xl mx-auto mb-4" />
               <h3 className="text-2xl font-semibold mb-2">
                 Chọn Mẫu & Tùy Chỉnh
               </h3>
               <p className="text-gray-700">
-                Lựa chọn từ mẫu đẹp mắt và tùy chỉnh theo phong cách riêng.
+                Lựa chọn từ nhiều mẫu đẹp mắt và tùy chỉnh theo ý thích.
               </p>
             </div>
-            {/* Arrow */}
             <div className="hidden md:block md:w-1/12 text-center">
               <FaArrowUp className="text-gray-400 text-4xl transform rotate-90 mt-16" />
             </div>
-            {/* Step 3 */}
             <div className="md:w-1/3 p-4 text-center">
               <FaRocket className="text-blue-600 text-6xl mx-auto mb-4" />
               <h3 className="text-2xl font-semibold mb-2">Xuất Bản Website</h3>
               <p className="text-gray-700">
-                Xuất bản website của bạn chỉ với một cú nhấp chuột và chia sẻ
-                với thế giới.
+                Xuất bản trang chỉ với một cú nhấp và chia sẻ ngay.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section id="cta" className="py-16 bg-gray-800 text-white">
-        <div className="container mx-auto px-6 text-center">
-          <h2 className="text-4xl font-bold mb-6">
-            Sẵn sàng xây dựng website của bạn?
-          </h2>
-          <p className="text-xl mb-8">
-            Tham gia cùng UYU và bắt đầu hành trình sáng tạo ngay hôm nay.
-          </p>
-          <Link
-            href="/sign-up"
-            prefetch
-            onClick={() =>
-              sendGTMEvent({
-                event: "btnCTA",
-                value: "clicked_cta_first",
-              })
-            }
-          >
-            <button className="px-8 py-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-300">
-              Tạo tài khoản miễn phí
-            </button>
-          </Link>
-        </div>
-      </section>
-
-      {/* Experience Section */}
+      {/* Trải Nghiệm (chỉ hiện trên tablet trở lên) */}
       <section
         id="experience"
         className="py-16 bg-gray-100 scroll-mt-20 relative hidden md:block"
@@ -781,9 +778,7 @@ export default function LandingPageUI() {
           <h2 className="text-4xl font-bold mb-8 text-center text-black">
             Trải Nghiệm Kéo và Thả
           </h2>
-          {/* Drag and Drop Area */}
           <div className="flex justify-center">
-            {/* Toolbar */}
             <div
               ref={toolbarRef}
               className="w-1/6 bg-gray-800 p-4 rounded-l-lg flex flex-col items-center"
@@ -795,25 +790,25 @@ export default function LandingPageUI() {
                 {[
                   {
                     ref: headingRef,
-                    component: "heading",
+                    component: "heading" as const,
                     icon: FaHeading,
                     label: "Tiêu Đề",
                   },
                   {
                     ref: imageRef,
-                    component: "image",
+                    component: "image" as const,
                     icon: FaImage,
                     label: "Hình Ảnh",
                   },
                   {
                     ref: paragraphRef,
-                    component: "paragraph",
+                    component: "paragraph" as const,
                     icon: FaAlignLeft,
                     label: "Nội Dung",
                   },
                   {
                     ref: buttonRef,
-                    component: "button",
+                    component: "button" as const,
                     icon: FaMousePointer,
                     label: "Nút Bấm",
                   },
@@ -822,13 +817,7 @@ export default function LandingPageUI() {
                     <div
                       ref={ref}
                       draggable
-                      key={`id-drop-${index}`}
-                      onDragStart={(e) =>
-                        handleDragStart(
-                          e,
-                          component as DroppedItem["component"],
-                        )
-                      }
+                      onDragStart={(e) => handleDragStart(e, component)}
                       onDragEnd={handleDragEnd}
                       className={`bg-blue-600 text-white p-3 rounded cursor-pointer text-center transition transform ${
                         draggingItem === component ? "scale-105 shadow-2xl" : ""
@@ -840,7 +829,6 @@ export default function LandingPageUI() {
                 ))}
               </div>
             </div>
-            {/* Layout Area */}
             <div
               id="layout"
               ref={layoutRef}
@@ -917,14 +905,13 @@ export default function LandingPageUI() {
         </div>
       </section>
 
-      {/* Examples Section */}
+      {/* Trang Mẫu */}
       <section id="examples" className="py-16 bg-white scroll-mt-20">
         <div className="container mx-auto px-6">
           <h2 className="text-4xl font-bold text-center mb-12 text-black">
             Trang Mẫu Được Tạo Bởi UYU
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-            {/* Mock examples */}
             {examples.map((ex, index) => (
               <Link
                 key={index}
@@ -953,80 +940,43 @@ export default function LandingPageUI() {
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      {/*<section id="testimonials" className="py-16 bg-gray-100 scroll-mt-20">*/}
-      {/*  <div className="container mx-auto px-6">*/}
-      {/*    <h2 className="text-4xl font-bold mb-12 text-center text-black">*/}
-      {/*      Ý Kiến Khách Hàng*/}
-      {/*    </h2>*/}
-      {/*    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">*/}
-      {/*      {testimonials.map((testimonial, index) => (*/}
-      {/*        <div*/}
-      {/*          key={index}*/}
-      {/*          className="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-xl transition transform hover:-translate-y-1"*/}
-      {/*        >*/}
-      {/*          <Image*/}
-      {/*            src={testimonial.image}*/}
-      {/*            alt={testimonial.name}*/}
-      {/*            width={80}*/}
-      {/*            height={80}*/}
-      {/*            className="mx-auto rounded-full mb-4"*/}
-      {/*          />*/}
-      {/*          <p className="text-gray-700 italic mb-4">*/}
-      {/*            &quot;{testimonial.quote}&quot;*/}
-      {/*          </p>*/}
-      {/*          <h3 className="text-lg font-semibold text-gray-800">*/}
-      {/*            {testimonial.name}*/}
-      {/*          </h3>*/}
-      {/*          <p className="text-gray-600">{testimonial.title}</p>*/}
-      {/*        </div>*/}
-      {/*      ))}*/}
-      {/*    </div>*/}
-      {/*  </div>*/}
-      {/*</section>*/}
-
-      {/* FAQ Section */}
+      {/* FAQ */}
       <section id="faq" className="py-16 bg-gray-100 scroll-mt-20">
         <div className="container mx-auto px-6">
           <h2 className="text-4xl font-bold mb-12 text-center text-black">
-            Câu Hỏi Thường Gặp về Trình Tạo Website Tùy Chỉnh UYU
+            Câu Hỏi Thường Gặp về Trình Tạo Website UYU
           </h2>
           <div className="space-y-4">
             {[
               {
                 question: "Trình tạo website UYU có miễn phí không?",
                 answer:
-                  "Vâng, trình tạo website UYU cung cấp gói miễn phí với đầy đủ các tính năng cơ bản, giúp bạn bắt đầu tạo website của mình mà không tốn chi phí.",
+                  "Vâng, UYU cung cấp gói miễn phí với các tính năng cơ bản, giúp bạn bắt đầu tạo website ngay.",
               },
               {
-                question:
-                  "Tôi có thể tạo blog với trình tạo website UYU không?",
+                question: "Tôi có thể tạo blog với UYU không?",
                 answer:
-                  "Chắc chắn rồi! Với UYU, bạn có thể tạo và tùy chỉnh blog theo sở thích thông qua giao diện kéo thả trực quan. Đặc biệt, chúng tôi cung cấp công cụ hỗ trợ SEO giúp blog của bạn dễ dàng tiếp cận độc giả hơn.",
+                  "Chắc chắn! Bạn có thể tạo và tùy chỉnh blog theo sở thích thông qua giao diện kéo thả và công cụ SEO.",
               },
               {
-                question:
-                  "Tôi có thể trình bày online với trình tạo website UYU không?",
+                question: "Tôi có thể trình bày online với UYU không?",
                 answer:
-                  "Vâng, bạn hoàn toàn có thể tạo các trang trình bày chuyên nghiệp và chia sẻ chúng trực tuyến một cách dễ dàng thông qua trình tạo website UYU.",
+                  "Vâng, bạn có thể tạo các trang trình bày chuyên nghiệp và chia sẻ trực tuyến dễ dàng.",
               },
               {
-                question:
-                  "Tôi cần kỹ năng lập trình để sử dụng trình tạo website UYU không?",
+                question: "Tôi cần kỹ năng lập trình để sử dụng UYU không?",
                 answer:
-                  "Không, UYU được thiết kế để mọi người đều có thể sử dụng mà không cần kiến thức lập trình. Giao diện kéo thả trực quan giúp bạn dễ dàng tạo và tùy chỉnh website theo ý muốn.",
+                  "Không cần. UYU thiết kế cho mọi người, không cần kiến thức lập trình.",
               },
               {
-                question:
-                  "Trình tạo website UYU có hỗ trợ trỏ tên miền miễn phí không?",
+                question: "UYU có hỗ trợ trỏ tên miền miễn phí không?",
                 answer:
-                  "Vâng, UYU cung cấp dịch vụ trỏ tên miền miễn phí cho người dùng. Bạn có thể dễ dàng kết nối tên miền cá nhân của mình với website được tạo ra thông qua UYU.",
+                  "Vâng, UYU hỗ trợ trỏ tên miền miễn phí. Bạn có thể dễ dàng kết nối tên miền cá nhân.",
               },
               {
-                question:
-                  "Tôi có thể sử dụng tên miền phụ `.uyu.vn` với trình tạo website UYU không?",
+                question: "Tôi có thể sử dụng tên miền phụ `.uyu.vn` không?",
                 answer:
-                  "Có, UYU hỗ trợ sử dụng tên miền phụ `.uyu.vn` cho các website được tạo ra miễn phí theo mặc định. Tuy nhiên, bạn cần tuân thủ các chính sách sử dụng của chúng tôi.",
+                  "Có, bạn có thể sử dụng tên miền phụ `.uyu.vn` miễn phí, tuân thủ chính sách của chúng tôi.",
               },
             ].map((item, index) => (
               <div
@@ -1058,7 +1008,7 @@ export default function LandingPageUI() {
         </div>
       </section>
 
-      {/* Final CTA Section */}
+      {/* CTA cuối trang */}
       <section id="final-cta" className="py-16 bg-gray-800 text-white">
         <div className="container mx-auto px-6 text-center">
           <h2 className="text-3xl font-bold mb-6">
@@ -1070,7 +1020,7 @@ export default function LandingPageUI() {
             onClick={() => {
               sendGTMEvent({
                 event: "btnCTA",
-                value: `clicked_cta_footer}`,
+                value: `clicked_cta_footer`,
               });
             }}
           >
@@ -1084,7 +1034,6 @@ export default function LandingPageUI() {
       {/* Footer */}
       <footer className="bg-gray-900 py-10">
         <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8 text-gray-400">
-          {/* Company Information */}
           <div className="space-y-4">
             <p className="text-white font-semibold">
               Công ty TNHH Công Nghệ Phần Mềm 5Canh
@@ -1108,8 +1057,6 @@ export default function LandingPageUI() {
               All Rights Reserved.
             </p>
           </div>
-
-          {/* Quick Links */}
           <div>
             <h3 className="text-lg font-semibold mb-4 text-white">
               Liên Kết Nhanh
@@ -1154,18 +1101,12 @@ export default function LandingPageUI() {
                 </Link>
               </li>
               <li className="mb-2">
-                <Link href="#experience" className="hover:text-white">
-                  Trải nghiệm
-                </Link>
-              </li>
-              <li className="mb-2">
-                <Link href="#faq" className="hover:text-white">
-                  FAQ
+                <Link href="#pricing" className="hover:text-white">
+                  Bảng Giá
                 </Link>
               </li>
             </ul>
           </div>
-          {/* Social Media */}
           <div>
             <h3 className="text-lg font-semibold mb-4 text-white">
               Mạng Xã Hội
@@ -1213,7 +1154,7 @@ export default function LandingPageUI() {
               </li>
               <li className="mb-2">
                 <Link
-                  href="https://linkedin.com"
+                  href="https://www.linkedin.com/company/5canh"
                   target="_blank"
                   rel="noreferrer noopener"
                   className="hover:text-white flex items-center"
@@ -1223,15 +1164,10 @@ export default function LandingPageUI() {
               </li>
             </ul>
           </div>
-
-          {/* Chứng nhận */}
           <div className="flex flex-col gap-5">
-            {/* Sử dụng gap-8 để tạo khoảng cách */}
-            {/* Tiêu đề */}
             <h3 className="text-lg font-semibold mb-4 text-white">
               Đăng Ký và Chứng Nhận
             </h3>
-            {/* Logo DMCA */}
             <Link
               href="//www.dmca.com/Protection/Status.aspx?ID=dcde88ce-ff29-4bc0-bf51-d97f46d6ee79"
               title="DMCA.com Protection Status"
@@ -1246,31 +1182,16 @@ export default function LandingPageUI() {
                 priority={true}
               />
             </Link>
-            {/* Logo BCT */}
-            {/*<Link*/}
-            {/*  href="#"*/}
-            {/*  title="Đã thông báo với bộ công thương"*/}
-            {/*  className="dmca-badge"*/}
-            {/*  target="_blank"*/}
-            {/*>*/}
-            {/*  <Image*/}
-            {/*    src="/images/bct.png"*/}
-            {/*    alt="Đã thông báo với bộ công thương"*/}
-            {/*    width={150}*/}
-            {/*    height={40}*/}
-            {/*    className="mt-2" */}
-            {/*    loading="lazy"*/}
-            {/*  />*/}
-            {/*</Link>*/}
           </div>
         </div>
       </footer>
 
-      {/* Back to Top Button */}
+      {/* Nút Back to Top */}
       <button
-        ref={backToTopRef}
         onClick={scrollToTop}
-        className="fixed bottom-8 right-8 bg-blue-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-opacity opacity-0"
+        className={`fixed bottom-8 right-8 bg-blue-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-opacity duration-300 ${
+          showBackToTop ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
       >
         <FaArrowUp />
       </button>

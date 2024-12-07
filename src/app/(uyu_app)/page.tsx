@@ -1,6 +1,7 @@
 import React from "react";
 import { Metadata } from "next";
 import LandingPageUI from "@/ui/LandingUI";
+import { getPlans } from "@/services/planUpgradeServices";
 
 export const metadata: Metadata = {
   title: "UYU - Trình Tạo Website Tùy Chỉnh Miễn Phí",
@@ -57,6 +58,8 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
-export default function LandingPage() {
-  return <LandingPageUI />;
+export default async function LandingPage() {
+  const planData = await getPlans();
+  const { data: servicePackages } = planData;
+  return <LandingPageUI servicePackages={servicePackages} />;
 }
