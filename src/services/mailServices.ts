@@ -3,7 +3,10 @@ import transporter from "@/lib/mail";
 import { getEmailHTML } from "@/utils/emailUltils";
 import dayjs from "dayjs";
 import { PlanUpgradeResponse } from "@/types/user";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 
+dayjs.extend(customParseFormat);
+dayjs.locale("vi");
 export async function sendEmail({
   to,
   subject,
@@ -21,7 +24,6 @@ export async function sendEmail({
       from: `"UYU" ${process.env.DEFAULT_EMAIL}`, // From mặc định
       replyTo: process.env.DEFAULT_EMAIL, // Reply-to mặc định
     });
-
     console.log("Email đã được gửi:", info.messageId);
   } catch (error) {
     console.error("Lỗi khi gửi email:", error);

@@ -32,6 +32,10 @@ import {
 import { DEFAULT_FREE_PLAN } from "@/utils/constant";
 import { decryptData } from "@/utils/rsaServerUtils";
 import { sendEmail } from "@/services/mailServices";
+import customParseFormat from "dayjs/plugin/customParseFormat";
+
+dayjs.extend(customParseFormat);
+dayjs.locale("vi");
 
 export async function checkUserInfo(): Promise<boolean> {
   const user = await getUserBasics();
@@ -149,9 +153,12 @@ export async function upgradePlanAction(dataEncoded: string) {
     newExpirationDate = now.add(formData.selectedMonths, "month");
   }
 
-  const textUpgrade = !dayjs().isAfter(dayjs(expiration_date))
-    ? "Gia hạn"
-    : "Nâng cấp";
+  const isRenewal = !dayjs().isAfter(dayjs(expiration_date));
+  if (isRenewal && !selectedPlan.can_renewal) {
+    throw new Error("Gói này không thể gian hạn!");
+  }
+
+  const textUpgrade = isRenewal ? "Gia hạn" : "Nâng cấp";
 
   await createPlanInvoice(
     total,

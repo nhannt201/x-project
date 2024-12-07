@@ -1,10 +1,9 @@
 import dayjs from "dayjs";
 import { PlanUpgradeResponse } from "@/types/user";
-import utc from "dayjs/plugin/utc";
-import timezone from "dayjs/plugin/timezone";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 
-dayjs.extend(utc);
-dayjs.extend(timezone);
+dayjs.extend(customParseFormat);
+dayjs.locale("vi");
 
 export function generateTransactionCode(): string {
   const prefix = "UYU";
@@ -53,9 +52,9 @@ export const calculateRefund = (
   // Nếu không có ngày hết hạn hoặc gói hiện tại là miễn phí, không hoàn lại tiền
   if (!expirationDate || currentPackage?.code === "free") return 0;
 
-  const now = dayjs().tz("Asia/Ho_Chi_Minh"); // Ngày hiện tại
-  const start = dayjs(startDate).tz("Asia/Ho_Chi_Minh"); // Ngày bắt đầu
-  const expiration = dayjs(expirationDate).tz("Asia/Ho_Chi_Minh"); // Ngày hết hạn
+  const now = dayjs(); // Ngày hiện tại
+  const start = dayjs(startDate); // Ngày bắt đầu
+  const expiration = dayjs(expirationDate); // Ngày hết hạn
 
   // Nếu đã hết hạn thì không có tiền hoàn lại
   if (now.isAfter(expiration)) return 0;

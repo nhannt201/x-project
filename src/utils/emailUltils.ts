@@ -76,6 +76,7 @@ export const getEmailHTML = ({
             <p>Email hỗ trợ: <a href="mailto:hello@5canh.com">hello@5canh.com</a> | Hotline: (+84) 858 449 469</p>
             <p>Địa chỉ: Số 243, Tổ 7 Ấp 4, Xã Bình Hàng Trung, Huyện Cao Lãnh, Tỉnh Đồng Tháp</p>
             <p>Sản phẩm: UYU - Trình Tạo Website Tùy Chỉnh</p>
+            <p>Đây là email tự động. Vui lòng không phản hồi lại email này.</p>
         </div>
     </div>
 </body>
