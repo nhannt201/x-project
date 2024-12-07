@@ -16,6 +16,7 @@ const excludeFilePrefixes = [
   "7295-",
   "c15bf2b0-",
   "f5e865f6-",
+  "8173-",
 ]; // Thay thế bằng các tiền tố bạn muốn bỏ qua
 
 // Hàm kiểm tra xem file có cần bỏ qua hay không

@@ -810,7 +810,7 @@ export default function LandingPageUI({
                     label: "Nút Bấm",
                   },
                 ].map(({ ref, component, icon: Icon, label }, index) => (
-                  <div key={component}>
+                  <div key={`${component}-${index}`}>
                     <div
                       ref={ref}
                       draggable

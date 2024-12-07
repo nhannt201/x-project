@@ -212,9 +212,6 @@ function PageList() {
       setPages(updatedPages);
       setPageListOptions(convertPageOptions(updatedPages));
 
-      const { nextId } = deleteAndGetNextItem(pages, page.documentId);
-      // Sử dụng router.replace để tránh thêm vào history
-      router.replace(`/projects/${projectId}/${nextId}/edit`);
       setPageToDelete(null);
 
       setMessage({
@@ -223,6 +220,14 @@ function PageList() {
         shown: true,
         message: "Đã xóa trang thành công!",
       });
+
+      const { nextId } = deleteAndGetNextItem(pages, page.documentId);
+      // Sử dụng router.replace để tránh thêm vào history
+      setMessage({
+        shownBackdrop: true,
+        backDropMessage: "Đang mở trang, vui lòng đợi trong giây lát...",
+      });
+      router.replace(`/projects/${projectId}/${nextId}/edit`);
     } catch {
       setMessage({
         shownBackdrop: false,
@@ -295,6 +300,10 @@ function PageList() {
         message: "Đã nhân bản trang thành công!",
       });
 
+      setMessage({
+        shownBackdrop: true,
+        backDropMessage: "Đang mở trang, vui lòng đợi trong giây lát...",
+      });
       // Chuyển hướng đến trang mới
       router.push(`/projects/${projectId}/${decodePage.documentId}/edit`);
     } catch {
@@ -372,6 +381,10 @@ function PageList() {
           message: "Đã tạo trang mới thành công!",
         });
 
+        setMessage({
+          shownBackdrop: true,
+          backDropMessage: "Đang mở trang, vui lòng đợi trong giây lát",
+        });
         // Chuyển hướng đến trang mới
         router.push(`/projects/${projectId}/${decodePage.documentId}/edit`);
       } catch {

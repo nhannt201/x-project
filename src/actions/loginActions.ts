@@ -81,7 +81,7 @@ export const loginUser = async (form: LoginForm) => {
     if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<APIErrorResponse>;
 
-      console.error(axiosError.response?.data?.error || axiosError.message);
+      // console.error(axiosError.response?.data?.error || axiosError.message);
       // Xử lý các lỗi
       return {
         msg: translateErrorMessage(axiosError.response?.data?.error?.message),
