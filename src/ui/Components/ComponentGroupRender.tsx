@@ -94,7 +94,6 @@ const ComponentGroupRender: React.FC<GroupRenderProps> = ({
             itemHeight={itemHeight}
             translateX={translateX}
             translateY={translateY}
-            id={comp.layout.i}
           >
             <Render
               component={comp}

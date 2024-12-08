@@ -147,7 +147,6 @@ const LayoutPublish = ({ data }: { data: string }) => {
                     itemHeight={itemHeight}
                     transformX={transformX}
                     transformY={transformY}
-                    id={comp.layout.i}
                   >
                     <ComponentRenderer
                       component={comp}
