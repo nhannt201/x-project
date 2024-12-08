@@ -10,10 +10,6 @@ import { OpenGraphType } from "next/dist/lib/metadata/types/opengraph-types";
 import LayoutPublishWrapper from "@/ui/Publish/LayoutPublishWrapper";
 import { encryptHook } from "@/utils/clientEncryption";
 
-export const revalidate = 3600;
-
-export const dynamicParams = true;
-
 interface SubdomainHandlerProps {
   searchParams: Promise<{ path?: string; subdomain?: string }>;
 }
