@@ -30,6 +30,9 @@ import { Template } from "@/types/template";
 import Link from "next/link";
 import { convertPageOptions } from "@/utils/projectUltils";
 
+import AutoSizer from "react-virtualized-auto-sizer";
+import { FixedSizeList as List, ListChildComponentProps } from "react-window";
+
 type PendingAction =
   | { type: "navigate"; payload: string }
   | { type: "delete"; payload: Page }
@@ -81,7 +84,6 @@ function PageList() {
   const [newPageName, setNewPageName] = useState<string>("");
   const [pageToDuplicate, setPageToDuplicate] = useState<Page | null>(null);
 
-  // State để xử lý các hành động chờ xác nhận
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(
     null,
   );
@@ -137,7 +139,7 @@ function PageList() {
         shownBackdrop: true,
         backDropMessage: "Đang mở trang, vui lòng chờ trong giây lát...",
       });
-      setEdited(false); // Reset isEdited
+      setEdited(false);
       setOpenConfirmDialog(false);
       router.push(`/projects/${projectId}/${targetPageId}/edit`);
       setPendingAction(null);
@@ -154,7 +156,7 @@ function PageList() {
 
   const handleConfirmCreate = () => {
     if (pendingAction?.type === "create") {
-      setEdited(false); // Reset isEdited
+      setEdited(false);
       setOpenConfirmDialog(false);
       setNewPageName("Trang mới");
       setOpenNewPageDialog(true);
@@ -204,8 +206,6 @@ function PageList() {
     });
     try {
       await deletePageAction({ projectId, pageId: page.documentId });
-
-      // Cập nhật trạng thái pages sau khi xóa
       const updatedPages = pages.filter(
         (p) => p.documentId !== page.documentId,
       );
@@ -222,7 +222,6 @@ function PageList() {
       });
 
       const { nextId } = deleteAndGetNextItem(pages, page.documentId);
-      // Sử dụng router.replace để tránh thêm vào history
       setMessage({
         shownBackdrop: true,
         backDropMessage: "Đang mở trang, vui lòng đợi trong giây lát...",
@@ -282,12 +281,10 @@ function PageList() {
         pageId: page.documentId,
       });
 
-      // Giải mã phản hồi để lấy documentId của trang mới
       const decodePage = JSON.parse(
         decryptHook(response, "duplicate_page"),
       ) as Page;
 
-      // Cập nhật trạng thái pages sau khi nhân bản
       const updatedPages = [...pages, decodePage];
       setPages(updatedPages);
       setPageListOptions(convertPageOptions(updatedPages));
@@ -304,7 +301,6 @@ function PageList() {
         shownBackdrop: true,
         backDropMessage: "Đang mở trang, vui lòng đợi trong giây lát...",
       });
-      // Chuyển hướng đến trang mới
       router.push(`/projects/${projectId}/${decodePage.documentId}/edit`);
     } catch {
       setMessage({
@@ -319,10 +315,9 @@ function PageList() {
 
   const handleConfirmDelete = async () => {
     if (pageToDelete === null) return;
-
     await performDelete(pageToDelete);
     setPageToDelete(null);
-    setOpenDialog(false); // Đóng hộp thoại xác nhận sau khi xóa thành công
+    setOpenDialog(false);
   };
 
   const handleCancelDelete = () => {
@@ -364,12 +359,10 @@ function PageList() {
           templateId: selectedTemplate?.id || null,
         });
 
-        // Giải mã phản hồi để lấy documentId của trang mới
         const decodePage = JSON.parse(
           decryptHook(response, "new_page_created"),
         ) as Page;
 
-        // Cập nhật trạng thái pages sau khi tạo mới
         const updatedPages = [...pages, decodePage];
         setPages(updatedPages);
         setPageListOptions(convertPageOptions(updatedPages));
@@ -385,7 +378,6 @@ function PageList() {
           shownBackdrop: true,
           backDropMessage: "Đang mở trang, vui lòng đợi trong giây lát",
         });
-        // Chuyển hướng đến trang mới
         router.push(`/projects/${projectId}/${decodePage.documentId}/edit`);
       } catch {
         setMessage({
@@ -401,7 +393,6 @@ function PageList() {
     setOpenNewPageDialog(false);
   };
 
-  // Lọc các trang dựa trên từ khóa tìm kiếm
   const filteredPages = useMemo(() => {
     const lowerSearchTerm = searchTerm.toLowerCase();
     return filter(
@@ -417,6 +408,88 @@ function PageList() {
       ? openActionMenuPageId === defaultPage.documentId
       : false;
 
+  // Thêm kiểu rõ ràng cho renderRow
+  const renderRow = ({
+    index,
+    style,
+    data,
+  }: ListChildComponentProps<Page[]>) => {
+    const page = data[index];
+    // Thêm khoảng cách giữa các items, ví dụ margin-bottom
+    const itemStyle: React.CSSProperties = {
+      ...style,
+    };
+
+    return (
+      <Link
+        key={page.id}
+        prefetch={true}
+        href={`/projects/${projectId}/${page.documentId}/edit`}
+        onClick={(e) => {
+          if (page.documentId === pageId) {
+            e.preventDefault();
+            return;
+          }
+
+          if (isEdited) {
+            e.preventDefault();
+            setPendingAction({
+              type: "navigate",
+              payload: page.documentId,
+            });
+            setOpenConfirmDialog(true);
+          } else {
+            setMessage({
+              shownBackdrop: true,
+              backDropMessage: "Đang mở trang, vui lòng chờ trong giây lát...",
+            });
+          }
+        }}
+      >
+        <li
+          key={page.id}
+          style={itemStyle}
+          className={`group flex items-center justify-between space-x-3 p-2 hover:bg-gray-300 rounded cursor-pointer relative ${
+            page.documentId === pageId ? "bg-gray-200" : ""
+          }`}
+          title={page.config.title}
+        >
+          <div className="flex items-center space-x-3">
+            <FiFile className="w-6 h-6 flex-shrink-0 text-gray-600 group-hover:text-gray-700" />
+
+            <span className="text-sm font-medium group-hover:text-gray-700 truncate max-w-[140px]">
+              {page.documentId === pageId ? config.title : page.config.title}
+            </span>
+          </div>
+
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+
+              if (openActionMenuPageId === page.documentId) {
+                setOpenActionMenuPageId(null);
+              } else {
+                setOpenActionMenuPageId(page.documentId);
+
+                const buttonRect = (
+                  e.currentTarget as HTMLElement
+                ).getBoundingClientRect();
+                setActionMenuPosition({
+                  top: buttonRect.bottom + window.scrollY,
+                  left: buttonRect.left + window.scrollX,
+                });
+              }
+            }}
+            className="text-gray-600 hover:text-gray-800 focus:outline-none"
+          >
+            <FiMoreVertical className="w-5 h-5" />
+          </button>
+        </li>
+      </Link>
+    );
+  };
+
   return (
     <div className="flex flex-col h-full w-full transition-opacity duration-500 opacity-100">
       <SearchInput
@@ -426,92 +499,31 @@ function PageList() {
       />
 
       <div
-        className="flex-grow overflow-y-auto space-y-2"
+        className="flex-grow overflow-hidden space-y-2"
         style={{ height: "calc(100vh - 300px)" }}
       >
-        <ul>
-          <div className="flex-1 relative">
-            {filteredPages.map((page) => (
-              <Link
-                key={page.id}
-                prefetch={true}
-                href={`/projects/${projectId}/${page.documentId}/edit`}
-                onClick={(e) => {
-                  if (page.documentId === pageId) {
-                    e.preventDefault();
-                    return;
-                  }
-
-                  if (isEdited) {
-                    e.preventDefault();
-                    setPendingAction({
-                      type: "navigate",
-                      payload: page.documentId,
-                    });
-                    setOpenConfirmDialog(true);
-                  } else {
-                    setMessage({
-                      shownBackdrop: true,
-                      backDropMessage:
-                        "Đang mở trang, vui lòng chờ trong giây lát...",
-                    });
-                  }
-                }}
-              >
-                <li
-                  key={page.id}
-                  className={`mt-2 group flex items-center justify-between space-x-3 p-2 hover:bg-gray-300 rounded cursor-pointer relative ${
-                    page.documentId === pageId ? "bg-gray-200" : ""
-                  }`}
-                >
-                  <div className="flex items-center space-x-3">
-                    <FiFile className="w-6 h-6 flex-shrink-0 text-gray-600 group-hover:text-gray-700" />
-
-                    <span className="text-sm font-medium group-hover:text-gray-700 truncate max-w-[125px]">
-                      {page.documentId === pageId
-                        ? config.title
-                        : page.config.title}
-                    </span>
-                  </div>
-
-                  {/* Nút Menu Hành Động */}
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-
-                      if (openActionMenuPageId === page.documentId) {
-                        setOpenActionMenuPageId(null);
-                      } else {
-                        setOpenActionMenuPageId(page.documentId);
-
-                        // Lấy vị trí của nút
-                        const buttonRect = (
-                          e.currentTarget as HTMLElement
-                        ).getBoundingClientRect();
-                        setActionMenuPosition({
-                          top: buttonRect.bottom + window.scrollY,
-                          left: buttonRect.left + window.scrollX,
-                        });
-                      }
-                    }}
-                    className="text-gray-600 hover:text-gray-800 focus:outline-none"
-                  >
-                    <FiMoreVertical className="w-5 h-5" />
-                  </button>
-                </li>
-              </Link>
-            ))}
-            {filteredPages.length === 0 && (
-              <li className="text-center text-gray-500 mt-4">
-                Không tìm thấy trang nào.
-              </li>
-            )}
+        {filteredPages.length === 0 ? (
+          <div className="text-center text-gray-500 mt-4">
+            Không tìm thấy trang nào.
           </div>
-        </ul>
+        ) : (
+          <AutoSizer>
+            {({ width, height }) => (
+              <List
+                height={height}
+                width={width}
+                itemCount={filteredPages.length}
+                itemSize={40} // Chiều cao mỗi item tăng lên một chút
+                itemData={filteredPages}
+                style={{ overflowX: "hidden" }}
+              >
+                {renderRow}
+              </List>
+            )}
+          </AutoSizer>
+        )}
       </div>
 
-      {/* Nút "Tạo trang mới" */}
       <button
         onClick={addPage}
         className={`mt-4 p-2 text-white rounded bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 disabled:cursor-not-allowed`}
@@ -520,7 +532,6 @@ function PageList() {
         + Tạo trang mới
       </button>
 
-      {/* Menu Hành Động */}
       {openActionMenuPageId !== null && (
         <div
           ref={actionMenuRef}
@@ -575,7 +586,6 @@ function PageList() {
         </div>
       )}
 
-      {/* Hộp thoại xác nhận các hành động chờ */}
       {openConfirmDialog && pendingAction && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6">
@@ -592,7 +602,7 @@ function PageList() {
             </h2>
             <p className="mb-6">
               {pendingAction.type === "delete" && pageToDelete
-                ? `Bạn có chắc chắn muốn xóa "${pageToDelete.config.title}" không? Hành động này không thể hoàn tác.`
+                ? `Bạn có chắc chắn muốn xóa <b>"${pageToDelete.config.title}"</b> không? Hành động này không thể hoàn tác.`
                 : pendingAction.type === "navigate"
                   ? "Bạn đang có thay đổi chưa lưu. Bạn có chắc chắn muốn chuyển trang không?"
                   : pendingAction.type === "duplicate"
@@ -631,13 +641,13 @@ function PageList() {
         </div>
       )}
 
-      {/* Hộp thoại xác nhận xóa (nếu không ở chế độ chỉnh sửa) */}
       {openDialog && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6">
             <h2 className="text-xl font-semibold mb-4">Xác nhận xóa</h2>
             <p className="mb-6">
-              Bạn có chắc chắn muốn xóa &quot;{pageToDelete?.config.title}&quot;
+              Bạn có chắc chắn muốn xóa{" "}
+              <b>&quot;{pageToDelete?.config.title}&quot;</b>
               không? Hành động này không thể hoàn tác.
             </p>
             <div className="flex justify-end space-x-4">
@@ -658,7 +668,6 @@ function PageList() {
         </div>
       )}
 
-      {/* Hộp thoại tạo hoặc nhân bản trang */}
       {openNewPageDialog && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6">

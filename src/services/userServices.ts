@@ -225,7 +225,7 @@ export const updateUserPlan = async (
   userData: {
     plan_upgrade: number;
     expiration_date: string;
-    start_plan_date: string;
+    start_plan_date?: string;
   },
 ) => {
   try {

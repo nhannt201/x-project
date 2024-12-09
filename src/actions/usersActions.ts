@@ -128,8 +128,8 @@ export async function upgradePlanAction(dataEncoded: string) {
     throw new Error("Người dùng không tồn tại!");
   }
 
-  const plan = await getPlans();
-  const selectedPlan = plan.data.find((p) => p.code === planCode);
+  const plans = await getPlans();
+  const selectedPlan = plans.data.find((p) => p.code === planCode);
   if (!selectedPlan || !selectedPlan.id) {
     throw new Error("Gói đăng ký không tồn tại!");
   }
@@ -140,22 +140,47 @@ export async function upgradePlanAction(dataEncoded: string) {
     throw new Error("Số dư không đủ để thực hiện giao dịch này!");
   }
 
-  const { expiration_date } = userInfo;
+  const { expiration_date, start_plan_date } = userInfo;
 
   const now = dayjs();
-  let newExpirationDate: dayjs.Dayjs | undefined;
-  if (expiration_date && selectedPlan.code !== "free") {
-    newExpirationDate = dayjs(expiration_date).add(
-      formData.selectedMonths,
-      "month",
-    );
+  let newExpirationDate: dayjs.Dayjs;
+  let startDay: dayjs.Dayjs;
+
+  const isRenewal = expiration_date
+    ? !dayjs().isAfter(dayjs(expiration_date))
+    : false;
+
+  if (isRenewal && selectedPlan.code !== "free") {
+    // **Gia hạn**: Cộng thêm tháng vào expiration_date hiện tại
+    newExpirationDate = dayjs(expiration_date).add(selectedMonths, "month");
+
+    // Thiết lập lại thời gian của newExpirationDate để trùng với expiration_date hiện tại
+    const existingExpirationDate = dayjs(expiration_date);
+    newExpirationDate = newExpirationDate
+      .hour(existingExpirationDate.hour())
+      .minute(existingExpirationDate.minute())
+      .second(existingExpirationDate.second())
+      .millisecond(existingExpirationDate.millisecond());
+
+    // Giữ nguyên start_day
+    startDay = dayjs(start_plan_date);
   } else {
-    newExpirationDate = now.add(formData.selectedMonths, "month");
+    // **Nâng cấp mới**: Cộng thêm tháng vào ngày hiện tại
+    newExpirationDate = now.add(selectedMonths, "month");
+
+    // Thiết lập lại thời gian của newExpirationDate để trùng với now
+    newExpirationDate = newExpirationDate
+      .hour(now.hour())
+      .minute(now.minute())
+      .second(now.second())
+      .millisecond(now.millisecond());
+
+    // Thiết lập start_day là now
+    startDay = now;
   }
 
-  const isRenewal = !dayjs().isAfter(dayjs(expiration_date));
   if (isRenewal && !selectedPlan.can_renewal) {
-    throw new Error("Gói này không thể gian hạn!");
+    throw new Error("Gói này không thể gia hạn!");
   }
 
   const textUpgrade = isRenewal ? "Gia hạn" : "Nâng cấp";
@@ -166,8 +191,8 @@ export async function upgradePlanAction(dataEncoded: string) {
     `${textUpgrade} gói ${selectedPlan.name} ${selectedMonths} tháng`,
   );
 
-  const startDay = now.toISOString();
-  const endDay = newExpirationDate.toISOString();
+  const startDayISO = startDay.toISOString();
+  const endDayISO = newExpirationDate.toISOString();
 
   await deleteUserProjectCache();
 
@@ -179,8 +204,8 @@ export async function upgradePlanAction(dataEncoded: string) {
 <p>Chi tiết gói dịch vụ của bạn:</p>
 <ul>
     <li><strong>Số tháng ${textUpgrade.toLowerCase()}:</strong> ${selectedMonths} tháng</li>
-    <li><strong>Ngày bắt đầu:</strong> ${dayjs(startDay).format("DD/MM/YYYY")}</li>
-    <li><strong>Hạn sử dụng:</strong> ${dayjs(endDay).format("DD/MM/YYYY")}</li>
+    <li><strong>Ngày bắt đầu:</strong> ${dayjs(startDayISO).format("DD/MM/YYYY HH:mm:ss")}</li>
+    <li><strong>Hạn sử dụng:</strong> ${dayjs(endDayISO).format("DD/MM/YYYY HH:mm:ss")}</li>
 </ul>
 <p>Chúng tôi hy vọng bạn sẽ hài lòng với các tính năng của gói <strong>${selectedPlan.name}</strong>. Nếu có bất kỳ câu hỏi hoặc vấn đề gì, đừng ngần ngại liên hệ với chúng tôi.</p>
 <p>Trân trọng,</p>
@@ -188,11 +213,22 @@ export async function upgradePlanAction(dataEncoded: string) {
 `,
   });
 
-  await updateUserPlan(userInfo.id, {
+  // Chuẩn bị dữ liệu để cập nhật
+  const updateData: {
+    plan_upgrade: number;
+    expiration_date: string;
+    start_plan_date?: string; // Tùy chọn, chỉ cập nhật nếu không phải gia hạn
+  } = {
     plan_upgrade: selectedPlan.id,
-    expiration_date: endDay,
-    start_plan_date: startDay,
-  });
+    expiration_date: endDayISO,
+  };
+
+  if (!isRenewal) {
+    // Chỉ cập nhật start_plan_date nếu là nâng cấp mới
+    updateData.start_plan_date = startDayISO;
+  }
+
+  await updateUserPlan(userInfo.id, updateData);
 }
 
 export async function createDefaultPlanAction() {

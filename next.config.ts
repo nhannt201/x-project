@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   // assetPrefix:
   //   process.env.NODE_ENV === "production" ? "https://cdn.uyu.vn/cache/" : "",
   experimental: {
-    ppr: "incremental",
+    // ppr: "incremental",
     // how many times Next.js will retry failed page generation attempts
     // before failing the build
     staticGenerationRetryCount: 1,
