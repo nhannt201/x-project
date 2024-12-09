@@ -58,8 +58,8 @@ export async function POST(request: Request) {
     const { documentId = "", amount, paymentId } = await getInvoice(code);
 
     // Số tiền được tính 10% VAT.
-    const amountVAT = amount + (amount * 10) / 100;
-    const validate = paymentId === code && transferAmount === amountVAT;
+    // const amountVAT = amount + (amount * 10) / 100;
+    const validate = paymentId === code && transferAmount === amount;
     if (validate) {
       await paidInvoice(documentId, paymentId, transactionDate);
     }

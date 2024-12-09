@@ -17,6 +17,10 @@ function RechargePage({ config }: { config: PaymentConfig }) {
     amounts,
     countdown_seconds,
   } = config;
+
+  // Thêm hằng số để bật/tắt tính thuế
+  const includeTax = false; // true: tính thuế, false: không tính thuế
+
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
   const [transactionCode, setTransactionCode] = useState<string>("");
   const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
@@ -29,8 +33,11 @@ function RechargePage({ config }: { config: PaymentConfig }) {
 
   const router = useRouter();
 
+  // Cập nhật số tiền cần thanh toán dựa trên việc tính thuế hay không
   const payNeedAmount = selectedAmount
-    ? selectedAmount + (selectedAmount * 10) / 100
+    ? includeTax
+      ? selectedAmount + (selectedAmount * 10) / 100
+      : selectedAmount
     : null;
 
   const handleTopUp = async () => {
@@ -233,9 +240,12 @@ function RechargePage({ config }: { config: PaymentConfig }) {
                   currency: "VND",
                 })}{" "}
               </p>
-              <p>
-                <strong>VAT:</strong> Đã bao gồm thuế VAT 10%
-              </p>
+              {/* Hiển thị thông tin VAT chỉ khi tính thuế */}
+              {includeTax && (
+                <p>
+                  <strong>VAT:</strong> Đã bao gồm thuế VAT 10%
+                </p>
+              )}
               <div className="mt-4">
                 {countdown <= 1 ? (
                   <p>

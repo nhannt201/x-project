@@ -72,9 +72,15 @@ const PaymentHistoryPage = ({
       ];
     });
 
-    const csvContent = [headers, ...rows]
-      .map((e) => e.map((field) => `"${field}"`).join(","))
-      .join("\n");
+    // Thêm BOM vào đầu nội dung CSV để hỗ trợ tiếng Việt trong Excel
+    const BOM = "\uFEFF";
+    const csvContent =
+      BOM +
+      [headers, ...rows]
+        .map((e) =>
+          e.map((field) => `"${field.replace(/"/g, '""')}"`).join(","),
+        )
+        .join("\n");
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
@@ -115,6 +121,9 @@ const PaymentHistoryPage = ({
     link.click();
     document.body.removeChild(link);
   };
+
+  // Thêm hằng số để ẩn/hiển thị cột VAT
+  const includeTax = false; // true: hiển thị VAT, false: ẩn VAT
 
   return (
     <div className="min-h-screen bg-gray-100 p-8 pr-20">
@@ -169,9 +178,11 @@ const PaymentHistoryPage = ({
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                   Số Tiền
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  VAT
-                </th>
+                {includeTax && (
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    VAT
+                  </th>
+                )}
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                   Trạng Thái
                 </th>
@@ -229,9 +240,11 @@ const PaymentHistoryPage = ({
                     <td className="px-6 py-4 text-sm text-gray-900">
                       {amountFormatted}
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-900">
-                      {VATFormatted}
-                    </td>
+                    {includeTax && (
+                      <td className="px-6 py-4 text-sm text-gray-900">
+                        {VATFormatted}
+                      </td>
+                    )}
                     <td className="px-6 py-4 text-sm">{statusDisplay}</td>
                     <td className="px-6 py-4 text-sm text-gray-900">
                       {createdAtFormatted}

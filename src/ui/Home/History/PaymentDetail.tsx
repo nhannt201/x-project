@@ -19,6 +19,9 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
     );
   }
 
+  // Thêm hằng số để ẩn/hiển thị hàng VAT
+  const includeTax = false; // true: hiển thị VAT, false: ẩn VAT
+
   const amountFormatted = formatVNPrice(payment.amount);
   const createdAtFormatted = new Date(payment.createdAt).toLocaleString(
     "vi-VN",
@@ -30,9 +33,9 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
 
   const VAT = payment.amount * 0.1; // Tính VAT 10%
   const totalWithVAT =
-    payment.types === "in" && !payment.isRefund
+    includeTax && payment.types === "in" && !payment.isRefund
       ? payment.amount + VAT
-      : payment.amount; // Tổng cộng sau khi thêm VAT
+      : payment.amount; // Tổng cộng sau khi thêm VAT nếu includeTax là true
   const VATFormatted = formatVNPrice(VAT);
   const totalWithVATFormatted = formatVNPrice(totalWithVAT);
 
@@ -87,7 +90,7 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                 Đồng Tháp
               </p>
               <p>
-                Điện thoại: 0858449469 | Email:{" "}
+                Email:{" "}
                 <a
                   href="mailto:hello@5canh.com"
                   className="text-blue-500 underline"
@@ -157,7 +160,7 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                   </td>
                 </tr>
                 {/* Hàng VAT */}
-                {payment.types === "in" && !payment.isRefund && (
+                {includeTax && payment.types === "in" && !payment.isRefund && (
                   <tr>
                     <td className="py-2 px-4 border text-center">2</td>
                     <td className="py-2 px-4 border">VAT (10%)</td>
@@ -210,7 +213,7 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                 >
                   Nạp thêm
                 </Link>
-                {payment.hasPaid &&
+                {/*{payment.hasPaid &&
                   payment.types === "in" &&
                   !payment.isRefund && (
                     <Link
@@ -220,7 +223,7 @@ const PaymentDetailPage = ({ payment }: { payment: PaymentInvoice }) => {
                     >
                       Xem và tải xuống hóa đơn
                     </Link>
-                  )}
+                  )}*/}
               </>
             )}
           </div>
