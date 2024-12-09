@@ -405,6 +405,14 @@ export const basicComponents: ComponentInitType[] = [
     width: 4,
     height: 2,
   },
+  {
+    type: "accordion",
+    name: "Accordion - Đàn xếp",
+    data: {},
+    icon: TfiLayoutAccordionMerged,
+    width: 4,
+    height: 2,
+  },
 ];
 
 export const advancedComponents: ComponentInitType[] = [
@@ -421,14 +429,6 @@ export const advancedComponents: ComponentInitType[] = [
     name: "Shape - Hiệu ứng chạm",
     data: {},
     icon: MdTouchApp,
-    width: 4,
-    height: 2,
-  },
-  {
-    type: "accordion",
-    name: "Accordion - Đàn xếp",
-    data: {},
-    icon: TfiLayoutAccordionMerged,
     width: 4,
     height: 2,
   },

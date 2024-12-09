@@ -589,10 +589,10 @@ export default function LandingPageUI({
                   <FaCubes size={48} />
                 </div>
                 <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                  Tạo Component
+                  Tạo thành phần
                 </h3>
                 <p className="text-gray-600">
-                  Tự do xây dựng và tái sử dụng các component tùy chỉnh cho
+                  Tự do xây dựng và tái sử dụng các thành phần tùy chỉnh cho
                   website của bạn.
                 </p>
               </div>
