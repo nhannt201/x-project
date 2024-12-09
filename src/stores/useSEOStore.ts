@@ -27,38 +27,23 @@ const defaultDataSEO = {
 };
 
 function extractContent(data: unknown): string[] {
+  const keysToExtract = ["title", "content", "text", "message"];
   let strings: string[] = [];
 
-  if (typeof data === "string") {
-    strings.push(data);
-  } else if (Array.isArray(data)) {
+  if (Array.isArray(data)) {
     data.forEach((item) => {
       strings = strings.concat(extractContent(item));
     });
   } else if (typeof data === "object" && data !== null) {
     const dataObj = data as Record<string, unknown>;
-
-    if ("title" in dataObj && typeof dataObj["title"] === "string") {
-      strings.push(dataObj["title"]);
-    }
-    if ("content" in dataObj && typeof dataObj["content"] === "string") {
-      strings.push(dataObj["content"]);
-    }
-    if ("text" in dataObj && typeof dataObj["text"] === "string") {
-      strings.push(dataObj["text"]);
-    }
-    if ("message" in dataObj && typeof dataObj["message"] === "string") {
-      strings.push(dataObj["message"]);
-    }
-
-    _forOwn(dataObj, (value) => {
-      if (
-        value !== dataObj["title"] &&
-        value !== dataObj["content"] &&
-        value !== dataObj["text"] &&
-        value !== dataObj["message"]
-      ) {
-        strings = strings.concat(extractContent(value));
+    _forOwn(dataObj, (value, key) => {
+      if (keysToExtract.includes(key) && typeof value === "string") {
+        strings.push(value);
+      } else {
+        // Đệ quy nếu value là object hoặc array
+        if (typeof value === "object" && value !== null) {
+          strings = strings.concat(extractContent(value));
+        }
       }
     });
   }
