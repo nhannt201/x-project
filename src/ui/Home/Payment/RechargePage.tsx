@@ -288,7 +288,7 @@ function RechargePage({ config }: { config: PaymentConfig }) {
                 )}
 
                 <button
-                  onClick={() => route.push("/support")}
+                  onClick={() => route.push("https://m.me/5canh")}
                   className="px-4 py-2 bg-blue-500 text-white rounded flex items-center space-x-2"
                 >
                   <FaHeadset />

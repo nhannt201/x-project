@@ -9,6 +9,8 @@ import { determineDomainInfo, fetchProject } from "@/utils/subdomainUltils";
 import { OpenGraphType } from "next/dist/lib/metadata/types/opengraph-types";
 import LayoutPublishWrapper from "@/ui/Publish/LayoutPublishWrapper";
 import { encryptHook } from "@/utils/clientEncryption";
+import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
+import React from "react";
 
 interface SubdomainHandlerProps {
   searchParams: Promise<{ path?: string; subdomain?: string }>;
@@ -130,7 +132,7 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
   }
 
   const {
-    project: { page_layouts, default_page, id },
+    project: { page_layouts, default_page, id, gtmId },
     isNoAds,
   } = await fetchProject(subdomain, isSubdomain, path);
 
@@ -163,7 +165,15 @@ const SubdomainHandler = async ({ searchParams }: SubdomainHandlerProps) => {
 
   const dataEncoded = encryptHook(JSON.stringify(value), "public_domain");
 
-  return <LayoutPublishWrapper value={dataEncoded} />;
+  return (
+    <>
+      {gtmId && gtmId.startsWith("GTM-") && <GoogleTagManager gtmId={gtmId} />}
+
+      {gtmId && gtmId.startsWith("G-") && <GoogleAnalytics gaId={gtmId} />}
+
+      <LayoutPublishWrapper value={dataEncoded} />
+    </>
+  );
 };
 
 export default SubdomainHandler;
