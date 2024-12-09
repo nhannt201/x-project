@@ -70,7 +70,7 @@ export const loginUser = async (form: LoginForm) => {
       secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 24 * 7, // 7 ngày
-      sameSite: "strict",
+      sameSite: "lax",
     });
 
     if (user.start_plan_date === null && user.expiration_date === null) {
