@@ -62,7 +62,11 @@ import { usePageStore } from "@/stores/usePageStore";
 import { useGroupItemStore } from "@/stores/useGroupItemStore";
 import { useCompSectionStore } from "@/stores/useCompSectionStore";
 import { useTour } from "@reactour/tour";
-import { groupCompSteps, touchCompSteps } from "@/utils/guideSteps";
+import {
+  groupCompSteps,
+  publishPage,
+  touchCompSteps,
+} from "@/utils/guideSteps";
 
 const ComponentRenderer = dynamic(
   () => import("@/ui/Components/ComponentRenderer"),
@@ -87,7 +91,13 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   gridRef,
   isPreview = false,
 }) => {
-  const { setIsOpen, setSteps, setCurrentStep } = useTour();
+  const {
+    setIsOpen,
+    setSteps,
+    setCurrentStep,
+    currentStep,
+    isOpen: isOpenTour,
+  } = useTour();
 
   const pageOptions = usePageStore((state) => state.pageListOptions);
 
@@ -149,15 +159,45 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   useEffect(() => {
     const tourCompleted = localStorage.getItem("tourCompletedTouchComp");
-    if (!tourCompleted && components.length > 0) {
+
+    if (currentStep + 1 === touchCompSteps.length) {
+      localStorage.setItem("tourCompletedTouchComp", "true");
+    }
+
+    if (!tourCompleted && components.length > 0 && !isOpenTour) {
       if (setSteps) {
         setSteps(touchCompSteps);
+        setCurrentStep(0);
+        setIsOpen(true);
+      }
+    }
+  }, [
+    setIsOpen,
+    setSteps,
+    setCurrentStep,
+    components,
+    currentStep,
+    isOpenTour,
+  ]);
+
+  const isEdited = usePageStore((state) => state.edited);
+  useEffect(() => {
+    const tourCompletedTouchComp = localStorage.getItem(
+      "tourCompletedTouchComp",
+    );
+
+    if (!tourCompletedTouchComp) return;
+
+    const tourCompleted = localStorage.getItem("tourCompletedDraftEditor");
+    if (!tourCompleted && isEdited && components.length > 0) {
+      if (setSteps) {
+        setSteps(publishPage);
       }
       setCurrentStep(0);
       setIsOpen(true);
-      localStorage.setItem("tourCompletedTouchComp", "true");
+      localStorage.setItem("tourCompletedDraftEditor", "true");
     }
-  }, [setIsOpen, setSteps, setCurrentStep]);
+  }, [setIsOpen, setSteps, setCurrentStep, isEdited, components]);
 
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -809,7 +849,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const gridItems = components.map((comp, index) => {
     const className = isPreview
       ? ""
-      : `grid-item ${index === 0 ? "" : "step-touch1"} ${multiSelectedComponents.includes(comp.id) ? "step-group1" : ""} hover:outline hover:outline-2 hover:outline-blue-600 cursor-pointer bg-transparent ${
+      : `grid-item ${index === 0 ? "step-touch1" : ""} ${multiSelectedComponents.includes(comp.id) ? "step-group1" : ""} hover:outline hover:outline-2 hover:outline-blue-600 cursor-pointer bg-transparent ${
           comp.id === clickComp || multiSelectedComponents.includes(comp.id)
             ? "outline outline-2  outline-blue-600 show-arrow-resizable"
             : ""

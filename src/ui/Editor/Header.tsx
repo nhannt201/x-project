@@ -32,7 +32,7 @@ import StorageIconBar from "@/ui/Shared/StorageIconBar";
 import { useShallow } from "zustand/react/shallow";
 import { HiQuestionMarkCircle } from "react-icons/hi";
 import { useTour } from "@reactour/tour";
-import { editorSteps, publishPage, saveSteps } from "@/utils/guideSteps";
+import { editorSteps } from "@/utils/guideSteps";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -261,37 +261,6 @@ const Header: FC<HeaderProps> = ({
       localStorage.setItem("tourCompletedEditor", "true");
     }
   }, [setIsOpen, setSteps, setCurrentStep]);
-
-  useEffect(() => {
-    const tourCompleted = localStorage.getItem("tourCompletedDraftEditor");
-    if (!tourCompleted && isEdited) {
-      if (setSteps) {
-        setSteps(saveSteps);
-      }
-      setCurrentStep(0);
-      setIsOpen(true);
-      localStorage.setItem("tourCompletedDraftEditor", "true");
-    }
-  }, [setIsOpen, setSteps, setCurrentStep, isEdited]);
-
-  useEffect(() => {
-    const tourCompletedDraftEditor = localStorage.getItem(
-      "tourCompletedDraftEditor",
-    );
-    if (!tourCompletedDraftEditor) return;
-
-    const tourCompleted = localStorage.getItem(
-      "tourCompletedPublishPageEditor",
-    );
-    if (!tourCompleted && !isEdited) {
-      if (setSteps) {
-        setSteps(publishPage);
-      }
-      setCurrentStep(0);
-      setIsOpen(true);
-      localStorage.setItem("tourCompletedPublishPageEditor", "true");
-    }
-  }, [setIsOpen, setSteps, setCurrentStep, isEdited]);
 
   return (
     <>

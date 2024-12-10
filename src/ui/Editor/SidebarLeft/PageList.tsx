@@ -134,6 +134,7 @@ function PageList() {
 
   const handleConfirmNavigation = () => {
     if (pendingAction?.type === "navigate" && pendingAction.payload) {
+      setEdited(false);
       const targetPageId = pendingAction.payload;
       setMessage({
         shownBackdrop: true,
@@ -268,6 +269,7 @@ function PageList() {
       });
       return;
     }
+    setEdited(false);
 
     setMessage({
       shownBackdrop: true,
@@ -352,6 +354,7 @@ function PageList() {
         shownBackdrop: true,
         backDropMessage: "Đang tạo trang mới...",
       });
+      setEdited(false);
       try {
         const response = await createPageAction({
           projectId,

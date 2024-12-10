@@ -236,20 +236,17 @@ export const previewSteps = [
   },
 ];
 
-export const saveSteps = [
-  {
-    selector: ".step-saveStepWhenChange",
-    content: "Nhấn vào đây lưu trang khi chỉnh sửa, có thể dùng phím tắt.",
-  },
-];
-
 export const publishPage = [
+  {
+    selector: ".step-publishPage",
+    content: "Nhấn vào đây để xuất bản hoặc hủy xuất bản trang này.",
+  },
   {
     selector: ".step-publishNewPage",
     content: "Nhấn vào đây để xuất bản các thay đổi mới đã lưu.",
   },
   {
-    selector: ".step-publishPage",
-    content: "Nhấn vào đây để xuất bản hoặc hủy xuất bản trang này.",
+    selector: ".step-saveStepWhenChange",
+    content: "Nhấn vào đây lưu trang khi chỉnh sửa, có thể dùng phím tắt.",
   },
 ];
