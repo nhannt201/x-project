@@ -86,7 +86,6 @@ export default function HomeLayoutWrapper({
           }}
           disableInteraction={true}
           showBadge={false}
-          // showCloseButton={false}
           showPrevNextButtons={true}
           showDots={false}
         >

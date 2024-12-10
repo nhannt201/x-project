@@ -65,13 +65,14 @@ const Profile: React.FC = () => {
   }, [isAvatarPopoverOpen, isNotificationPopoverOpen]);
 
   const handleLogout = async () => {
+    localStorage.clear();
+
     setIsLoading(true);
     sendGTMEvent({
       event: "btnLogout",
       value: `clicked_logout_on_header`,
     });
     await logoutUser();
-    localStorage.clear();
     setIsLoading(false);
     router.push("/login"); // Điều hướng sau khi đăng xuất
   };

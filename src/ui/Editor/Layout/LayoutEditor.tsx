@@ -62,7 +62,7 @@ import { usePageStore } from "@/stores/usePageStore";
 import { useGroupItemStore } from "@/stores/useGroupItemStore";
 import { useCompSectionStore } from "@/stores/useCompSectionStore";
 import { useTour } from "@reactour/tour";
-import { touchCompSteps } from "@/utils/guideSteps";
+import { groupCompSteps, touchCompSteps } from "@/utils/guideSteps";
 
 const ComponentRenderer = dynamic(
   () => import("@/ui/Components/ComponentRenderer"),
@@ -164,6 +164,19 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const [multiSelectedComponents, setMultiSelectedComponents] = useState<
     string[]
   >([]);
+
+  useEffect(() => {
+    const tourCompleted = localStorage.getItem("tourCompletedGroup");
+    if (!tourCompleted && multiSelectedComponents.length > 1) {
+      if (setSteps) {
+        setSteps(groupCompSteps);
+      }
+      setCurrentStep(0);
+      setIsOpen(true);
+      localStorage.setItem("tourCompletedGroup", "true");
+    }
+  }, [setIsOpen, setSteps, setCurrentStep, multiSelectedComponents]);
+
   const [isSelecting, setIsSelecting] = useState(false);
 
   const [gridWidth, setGridWidth] = useState<number>(
@@ -796,7 +809,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const gridItems = components.map((comp, index) => {
     const className = isPreview
       ? ""
-      : `grid-item ${index === 0 ? "" : "step-touch1"} hover:outline hover:outline-2 hover:outline-blue-600 cursor-pointer bg-transparent ${
+      : `grid-item ${index === 0 ? "" : "step-touch1"} ${multiSelectedComponents.includes(comp.id) ? "step-group1" : ""} hover:outline hover:outline-2 hover:outline-blue-600 cursor-pointer bg-transparent ${
           comp.id === clickComp || multiSelectedComponents.includes(comp.id)
             ? "outline outline-2  outline-blue-600 show-arrow-resizable"
             : ""

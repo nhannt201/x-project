@@ -17,6 +17,8 @@ import { PageOption } from "@/types/page";
 import { NONE_COMPS } from "@/utils/constant";
 import { usePageStore } from "@/stores/usePageStore";
 import { useCommonState } from "@/stores/useCommonState";
+import { useTour } from "@reactour/tour";
+import { compEditSteps } from "@/utils/guideSteps";
 
 interface PopupProps {
   isPopupOpen: boolean;
@@ -44,6 +46,7 @@ const Popup: React.FC<PopupProps> = ({
     ComponentType | undefined
   >(selectedComp);
   const { font } = usePageStore((state) => state.config);
+  const { setIsOpen, setSteps, setCurrentStep, isOpen: isOpenTour } = useTour();
 
   const [isVerticalLayout, setIsVerticalLayout] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -72,6 +75,8 @@ const Popup: React.FC<PopupProps> = ({
 
   // Close popup when clicking outside
   useEffect(() => {
+    if (isOpenTour) return;
+
     function handleClickOutside(event: MouseEvent) {
       if (
         popupRef.current &&
@@ -90,6 +95,18 @@ const Popup: React.FC<PopupProps> = ({
   useEffect(() => {
     setComponentTemp(selectedComp);
   }, [selectedComp]);
+
+  useEffect(() => {
+    const tourCompleted = localStorage.getItem("tourCompletedEditComp");
+    if (!tourCompleted && isPopupOpen) {
+      if (setSteps) {
+        setSteps(compEditSteps);
+      }
+      setCurrentStep(0);
+      setIsOpen(true);
+      localStorage.setItem("tourCompletedEditComp", "true");
+    }
+  }, [setIsOpen, setSteps, setCurrentStep, isOpenTour]);
 
   if (!isPopupOpen || !selectedCompTemp) return null;
 
@@ -136,7 +153,7 @@ const Popup: React.FC<PopupProps> = ({
         {/* Header with Controls */}
         <div className="sticky top-0 bg-white z-10 flex justify-between items-center p-4 border-b border-gray-200">
           <h2 className="text-xl font-semibold">Chỉnh sửa thành phần</h2>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 step-compEdit0">
             {/* Layout Toggle Button */}
             <button
               className="text-gray-500 hover:text-gray-700 focus:outline-none"
@@ -186,7 +203,7 @@ const Popup: React.FC<PopupProps> = ({
                 !isVerticalLayout ? "min-h-[70vh]" : ""
               }`}
             >
-              <div className="flex items-center p-4 bg-gray-100 space-x-4">
+              <div className="flex items-center p-4 bg-gray-100 space-x-4 step-compEdit1">
                 {/* Chọn màu nền */}
                 <div className="flex items-center">
                   <input
@@ -262,7 +279,7 @@ const Popup: React.FC<PopupProps> = ({
                       </button>
                     )}
                     <button
-                      className={`px-3 py-2 font-medium text-sm ${
+                      className={`step-compEdit2 px-3 py-2 font-medium text-sm ${
                         activeTab === "flow"
                           ? "border-b-2 border-blue-500 text-blue-600"
                           : "text-gray-500 hover:text-gray-700"
@@ -272,7 +289,7 @@ const Popup: React.FC<PopupProps> = ({
                       Luồng
                     </button>
                     <button
-                      className={`px-3 py-2 font-medium text-sm ${
+                      className={`step-compEdit3 px-3 py-2 font-medium text-sm ${
                         activeTab === "effect"
                           ? "border-b-2 border-blue-500 text-blue-600"
                           : "text-gray-500 hover:text-gray-700"
@@ -282,7 +299,7 @@ const Popup: React.FC<PopupProps> = ({
                       Hiệu ứng
                     </button>
                     <button
-                      className={`px-3 py-2 font-medium text-sm ${
+                      className={`step-compEdit4 px-3 py-2 font-medium text-sm ${
                         activeTab === "advanced"
                           ? "border-b-2 border-blue-500 text-blue-600"
                           : "text-gray-500 hover:text-gray-700"

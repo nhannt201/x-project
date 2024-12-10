@@ -43,6 +43,8 @@ import { useShallow } from "zustand/react/shallow";
 import { usePageStore } from "@/stores/usePageStore";
 import HintKeysIconBar from "@/ui/Shared/HintKeysIconBar";
 import { MdGridOn, MdGridOff } from "react-icons/md";
+import { useTour } from "@reactour/tour";
+import { zoomSteps } from "@/utils/guideSteps";
 
 interface LayoutToolbarProps {
   onFit: () => void;
@@ -97,6 +99,19 @@ export default function LayoutToolbar({
       zoom: state.zoom,
     })),
   );
+
+  const { setIsOpen, setSteps, setCurrentStep } = useTour();
+  useEffect(() => {
+    const tourCompleted = localStorage.getItem("tourCompletedZoom");
+    if (!tourCompleted && (zoom > 1.2 || zoom < 0.8)) {
+      if (setSteps) {
+        setSteps(zoomSteps);
+      }
+      setCurrentStep(0);
+      setIsOpen(true);
+      localStorage.setItem("tourCompletedZoom", "true");
+    }
+  }, [setIsOpen, setSteps, setCurrentStep, zoom]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -343,7 +358,7 @@ export default function LayoutToolbar({
             <TooltipButton
               title="Đặt lại (Ctrl/Cmd + 0)"
               onClick={resetZoom}
-              className="step-zoomReset p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
+              className="step-zoom1 step-zoomReset p-1.5 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center bg-gray-600"
               aria-label="Đặt lại"
             >
               <TbZoomReset size={16} />

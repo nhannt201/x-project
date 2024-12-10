@@ -174,6 +174,49 @@ export const touchCompSteps = [
   {
     selector: ".step-touch2",
     content:
-      "Nhấp phải vào nền để hiển thị menu quay lại, tiến tới các bước đã sửa.",
+      "Nhấp phải vào nền để hiển thị menu quay lại, tiến tới các bước đã sửa. Đóng hướng dẫn này để thử.",
+  },
+];
+
+export const compEditSteps = [
+  {
+    selector: ".step-compEdit0",
+    content:
+      "Thu nhỏ hoặc phóng to trình sửa này, đồng thời có thể thay đổi cách hiển thị theo chiều ngang hoặc dọc.",
+  },
+  {
+    selector: ".step-compEdit1",
+    content: "Thay đổi màu nền xem trước để dễ sửa chữa thành phần",
+  },
+  {
+    selector: ".step-compEdit2",
+    content:
+      "Chỉnh sửa luồng thao tác với thành phần này, ví dụ nhấn vào để mở trang web A và ẩn thành phần B.",
+  },
+  {
+    selector: ".step-compEdit3",
+    content:
+      "Thêm hiệu ứng cho thành phần này, ví dụ khi xuất hiện hay chạm vào.",
+  },
+  {
+    selector: ".step-compEdit4",
+    content:
+      "Đặt tên cho thành phần này hoặc tên một nhóm cho nhóm thành phần (nếu có).",
+  },
+];
+
+export const groupCompSteps = [
+  {
+    selector: ".step-group1",
+    content:
+      "Nhấp phải vào một trong các thành phần đã chọn để nhóm các thành phần này. Sau đó, có thể di chuyển chúng, tái sử dụng hoặc tách nhóm. Đóng hướng dẫn này để thử.",
+  },
+];
+
+export const zoomSteps = [
+  {
+    selector: ".step-zoom1",
+    content:
+      "Khi phóng trang quá to hoặc quá nhỏ có thể click vào đây để đặt trang về kích thước mặc định, có thể sử dụng phím tắt.",
   },
 ];

@@ -30,10 +30,7 @@ const MediaComponent: React.FC = () => {
     const tourCompleted = localStorage.getItem("tourCompletedMedia");
     if (!tourCompleted) {
       if (setSteps) {
-        const validSteps = mediaSteps.filter((step) =>
-          document.querySelector(step.selector),
-        );
-        setSteps(validSteps);
+        setSteps(mediaSteps);
       }
       setCurrentStep(0);
       setIsOpen(true);
@@ -165,7 +162,7 @@ const MediaComponent: React.FC = () => {
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4">
-            {displayedMedia.map((media, index) => (
+            {displayedMedia.map((media) => (
               <div
                 key={media.id}
                 className="relative cursor-pointer"
