@@ -32,7 +32,7 @@ import StorageIconBar from "@/ui/Shared/StorageIconBar";
 import { useShallow } from "zustand/react/shallow";
 import { HiQuestionMarkCircle } from "react-icons/hi";
 import { useTour } from "@reactour/tour";
-import { editorSteps } from "@/utils/guideSteps";
+import { editorSteps, publishPage, saveSteps } from "@/utils/guideSteps";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -250,20 +250,48 @@ const Header: FC<HeaderProps> = ({
     router.push("/projects"); // Chuyển hướng đến danh sách web
   };
 
-  // Thêm useEffect để kiểm tra và lưu trạng thái tour
   useEffect(() => {
     const tourCompleted = localStorage.getItem("tourCompletedEditor");
     if (!tourCompleted) {
-      // Nếu chưa lưu trạng thái, gọi các hàm hướng dẫn
       if (setSteps) {
         setSteps(editorSteps);
       }
       setCurrentStep(0);
       setIsOpen(true);
-      // Lưu trạng thái vào localStorage
       localStorage.setItem("tourCompletedEditor", "true");
     }
   }, [setIsOpen, setSteps, setCurrentStep]);
+
+  useEffect(() => {
+    const tourCompleted = localStorage.getItem("tourCompletedDraftEditor");
+    if (!tourCompleted && isEdited) {
+      if (setSteps) {
+        setSteps(saveSteps);
+      }
+      setCurrentStep(0);
+      setIsOpen(true);
+      localStorage.setItem("tourCompletedDraftEditor", "true");
+    }
+  }, [setIsOpen, setSteps, setCurrentStep, isEdited]);
+
+  useEffect(() => {
+    const tourCompletedDraftEditor = localStorage.getItem(
+      "tourCompletedDraftEditor",
+    );
+    if (!tourCompletedDraftEditor) return;
+
+    const tourCompleted = localStorage.getItem(
+      "tourCompletedPublishPageEditor",
+    );
+    if (!tourCompleted && !isEdited) {
+      if (setSteps) {
+        setSteps(publishPage);
+      }
+      setCurrentStep(0);
+      setIsOpen(true);
+      localStorage.setItem("tourCompletedPublishPageEditor", "true");
+    }
+  }, [setIsOpen, setSteps, setCurrentStep, isEdited]);
 
   return (
     <>
@@ -378,7 +406,7 @@ const Header: FC<HeaderProps> = ({
                         "page",
                       )
                     }
-                    className={`w-7 h-7 rounded flex items-center justify-center ${
+                    className={`step-publishPage w-7 h-7 rounded flex items-center justify-center ${
                       isPublishedPage
                         ? "bg-blue-500 text-white hover:bg-blue-600"
                         : "bg-gray-700 text-white hover:bg-gray-600"
@@ -403,7 +431,7 @@ const Header: FC<HeaderProps> = ({
                   }
                   placement="bottom"
                 >
-                  <span className="inline-block">
+                  <span className="step-publishNewPage inline-block">
                     <button
                       onClick={handlePublishButtonClick}
                       className={`w-7 h-7 rounded flex items-center justify-center ${
@@ -439,7 +467,7 @@ const Header: FC<HeaderProps> = ({
                     value: `clicked_btn_save`,
                   });
                 }}
-                className={`step-save-page w-7 h-7 rounded flex items-center justify-center ${
+                className={`step-saveStepWhenChange step-save-page w-7 h-7 rounded flex items-center justify-center ${
                   isEdited
                     ? "bg-gray-700 text-white hover:bg-gray-600"
                     : "bg-gray-500 text-gray-300 cursor-not-allowed"

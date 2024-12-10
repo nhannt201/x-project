@@ -44,7 +44,7 @@ import { usePageStore } from "@/stores/usePageStore";
 import HintKeysIconBar from "@/ui/Shared/HintKeysIconBar";
 import { MdGridOn, MdGridOff } from "react-icons/md";
 import { useTour } from "@reactour/tour";
-import { zoomSteps } from "@/utils/guideSteps";
+import { previewSteps, zoomSteps } from "@/utils/guideSteps";
 
 interface LayoutToolbarProps {
   onFit: () => void;
@@ -112,6 +112,20 @@ export default function LayoutToolbar({
       localStorage.setItem("tourCompletedZoom", "true");
     }
   }, [setIsOpen, setSteps, setCurrentStep, zoom]);
+
+  useEffect(() => {
+    if (!isPreview) return;
+
+    const tourCompleted = localStorage.getItem("tourCompletedPreview");
+    if (!tourCompleted) {
+      if (setSteps) {
+        setSteps(previewSteps);
+      }
+      setCurrentStep(0);
+      setIsOpen(true);
+      localStorage.setItem("tourCompletedPreview", "true");
+    }
+  }, [setIsOpen, setSteps, setCurrentStep, isPreview]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -510,7 +524,7 @@ export default function LayoutToolbar({
               disableInteractive
             >
               <button
-                className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+                className="step-preview1 p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
                 aria-label={"Xuất trang ra PDF"}
                 onClick={exportPDF}
               >
@@ -523,7 +537,7 @@ export default function LayoutToolbar({
               disableInteractive
             >
               <button
-                className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+                className="step-preview2 p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
                 aria-label={"Xuất trang ra PNG"}
                 onClick={exportPNG}
               >
@@ -554,7 +568,7 @@ export default function LayoutToolbar({
             }
             target={"_blank"}
             rel="noopener noreferrer"
-            className="p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
+            className="step-preview3 p-1.5 bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors duration-200 flex items-center"
             aria-label={"Mở trang trong tab mới"}
             onClick={() => {
               sendGTMEvent({

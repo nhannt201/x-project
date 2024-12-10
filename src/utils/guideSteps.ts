@@ -220,3 +220,36 @@ export const zoomSteps = [
       "Khi phóng trang quá to hoặc quá nhỏ có thể click vào đây để đặt trang về kích thước mặc định, có thể sử dụng phím tắt.",
   },
 ];
+
+export const previewSteps = [
+  {
+    selector: ".step-preview1",
+    content: "Nhấn vào đây để xuất trang ra tệp PDF",
+  },
+  {
+    selector: ".step-preview2",
+    content: "Nhấn vào đây để xuất trang ra ảnh PNG",
+  },
+  {
+    selector: ".step-preview3",
+    content: "Nhấn vào đây để mở trang trong tab mới.",
+  },
+];
+
+export const saveSteps = [
+  {
+    selector: ".step-saveStepWhenChange",
+    content: "Nhấn vào đây lưu trang khi chỉnh sửa, có thể dùng phím tắt.",
+  },
+];
+
+export const publishPage = [
+  {
+    selector: ".step-publishNewPage",
+    content: "Nhấn vào đây để xuất bản các thay đổi mới đã lưu.",
+  },
+  {
+    selector: ".step-publishPage",
+    content: "Nhấn vào đây để xuất bản hoặc hủy xuất bản trang này.",
+  },
+];
