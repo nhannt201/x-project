@@ -243,9 +243,9 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     return (
       <div
         style={{
-          width: `${width}px`,
+          width: `100%`,
           maxWidth: `${width}px`,
-          height: `${height}px`,
+          height: `100%`,
           padding: 8,
         }}
         className="w-full h-full mt-8"
@@ -257,21 +257,11 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
           id={id}
           isPreview={isPreview}
         >
-          <div
-            className="w-full h-full"
-            style={{
-              width: `${width}px`,
-              maxWidth: `${width}px`,
-              height: `${height}px`,
-              padding: 8,
-            }}
-          >
-            <ErrorBoundary errorComponent={ErrorFallback}>
-              <RotateRender data={data} type={type}>
-                {renderedComponent}
-              </RotateRender>
-            </ErrorBoundary>
-          </div>
+          <ErrorBoundary errorComponent={ErrorFallback}>
+            <RotateRender data={data} type={type}>
+              {renderedComponent}
+            </RotateRender>
+          </ErrorBoundary>
         </AnimatedFlowRender>
       </div>
     );

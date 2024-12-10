@@ -6,6 +6,7 @@ import {
   MdFullscreen,
   MdFullscreenExit,
 } from "react-icons/md";
+import Tooltip from "@mui/material/Tooltip";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ComponentEditor from "@/ui/Components/ComponentEditor";
 import { ComponentData, ComponentOption, ComponentType } from "@/types/layout";
@@ -155,29 +156,33 @@ const Popup: React.FC<PopupProps> = ({
           <h2 className="text-xl font-semibold">Chỉnh sửa thành phần</h2>
           <div className="flex items-center space-x-2 step-compEdit0">
             {/* Layout Toggle Button */}
-            <button
-              className="text-gray-500 hover:text-gray-700 focus:outline-none"
-              onClick={() => setIsVerticalLayout(!isVerticalLayout)}
-              aria-label="Chuyển đổi bố cục"
-            >
-              {isVerticalLayout ? (
-                <MdViewColumn size={24} />
-              ) : (
-                <MdViewStream size={24} />
-              )}
-            </button>
+            <Tooltip title={"Chuyển đổi bố cục"} disableInteractive>
+              <button
+                className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                onClick={() => setIsVerticalLayout(!isVerticalLayout)}
+                aria-label="Chuyển đổi bố cục"
+              >
+                {isVerticalLayout ? (
+                  <MdViewColumn size={24} />
+                ) : (
+                  <MdViewStream size={24} />
+                )}
+              </button>
+            </Tooltip>
             {/* Fullscreen Toggle Button */}
-            <button
-              className="text-gray-500 hover:text-gray-700 focus:outline-none"
-              onClick={() => setIsFullScreen(!isFullScreen)}
-              aria-label="Chuyển đổi toàn màn hình"
-            >
-              {isFullScreen ? (
-                <MdFullscreenExit size={24} />
-              ) : (
-                <MdFullscreen size={24} />
-              )}
-            </button>
+            <Tooltip title={"Chuyển đổi toàn màn hình"} disableInteractive>
+              <button
+                className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                onClick={() => setIsFullScreen(!isFullScreen)}
+                aria-label="Chuyển đổi toàn màn hình"
+              >
+                {isFullScreen ? (
+                  <MdFullscreenExit size={24} />
+                ) : (
+                  <MdFullscreen size={24} />
+                )}
+              </button>
+            </Tooltip>
             {/* Close Button */}
             <button
               className="text-gray-500 hover:text-gray-700 focus:outline-none"
