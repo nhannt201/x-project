@@ -130,7 +130,7 @@ export const componentSteps = [
   {
     selector: ".step-comp3",
     content:
-      "Nắm và kéo thành phần này vào bố cục bên phải để sử dụng, sau đó nhấp đôi chuột trái để chỉnh sửa.",
+      "Nắm và kéo thành phần này vào trang bên phải để sử dụng, sau đó nhấp đôi chuột trái để chỉnh sửa.",
   },
 ];
 
@@ -156,12 +156,12 @@ export const mediaSteps = [
   },
   {
     selector: ".step-media2",
-    content: "Nhấp vào đây để tải lên thêm ảnh, đoạn phim, đoạn nhạc mới.",
+    content: "Nhấp vào đây để tải lên ảnh, đoạn phim, đoạn nhạc mới.",
   },
   {
     selector: ".step-media3",
     content:
-      "Khu vực hiển thị các phương tiện đã tải lên. Kéo thả các phương tiện đã tải lên sang bố cục bên phải để sử dụng. Nhấp trái để sửa phương tiện",
+      "Khu vực hiển thị các phương tiện đã tải lên. Kéo thả các phương tiện đã tải lên sang trang bên phải để sử dụng. Nhấp trái để sửa phương tiện",
   },
 ];
 
