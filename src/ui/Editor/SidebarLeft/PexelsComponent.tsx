@@ -5,6 +5,8 @@ import { PexelsImageFile, PexelsImages } from "@/types/media";
 import { getPexelsImages, getPexelsCurated } from "@/services/pexelsServices";
 import SearchInput from "@/ui/Shared/SearchInput";
 import { sendGTMEvent } from "@next/third-parties/google";
+import { pexelSteps } from "@/utils/guideSteps";
+import { useTour } from "@reactour/tour";
 
 const PexelsComponent: React.FC = () => {
   const [images, setImages] = useState<PexelsImageFile[]>([]);
@@ -13,6 +15,19 @@ const PexelsComponent: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalResults, setTotalResults] = useState<number | null>(null);
   const [mode, setMode] = useState<"curated" | "search">("curated");
+  const { setIsOpen, setSteps, setCurrentStep } = useTour();
+
+  useEffect(() => {
+    const tourCompleted = localStorage.getItem("tourCompletedPexels");
+    if (!tourCompleted) {
+      if (setSteps) {
+        setSteps(pexelSteps);
+      }
+      setCurrentStep(0);
+      setIsOpen(true);
+      localStorage.setItem("tourCompletedPexels", "true");
+    }
+  }, [setIsOpen, setSteps, setCurrentStep]);
 
   // Số lượng ảnh mỗi lần lấy
   const PER_PAGE = 8;
@@ -125,6 +140,7 @@ const PexelsComponent: React.FC = () => {
         handleSearch={(e) => setSearchQuery(e.target.value)}
         searchQuery={searchQuery}
         placeholder="Tìm kiếm ảnh từ Pexels..."
+        className={"step-pexel1"}
       />
 
       {/* Tiêu đề */}
@@ -175,10 +191,10 @@ const PexelsComponent: React.FC = () => {
           <p className="text-center text-gray-500">Không có ảnh để hiển thị.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {images.map((img) => (
+            {images.map((img, index) => (
               <div
                 key={img.id}
-                className="relative group cursor-pointer"
+                className={`relative group cursor-pointer ${index === 0 ? "step-pexel2" : ""}`}
                 onDragStart={(e) =>
                   handleDragStart(e, {
                     type: "image",
@@ -216,7 +232,7 @@ const PexelsComponent: React.FC = () => {
 
         {/* Nút Hiện thêm */}
         {images.length > 0 && images.length < (totalResults || Infinity) && (
-          <div className="flex justify-center mt-6">
+          <div className="flex justify-center mt-6 step-pexel3">
             <button
               onClick={handleLoadMore}
               className={`px-4 py-2 bg-blue-600 text-white rounded-md text-sm ${

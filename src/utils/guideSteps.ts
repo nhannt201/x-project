@@ -116,3 +116,64 @@ export const editorSteps = [
     content: "Nhấn vào để xem trước trang.",
   },
 ];
+
+export const componentSteps = [
+  {
+    selector: ".step-comp1",
+    content: "Nhập tên thành phần để tìm kiếm tại đây",
+  },
+  {
+    selector: ".step-comp2",
+    content:
+      "Các thành phần tái sử dụng sau khi nhóm nhiều thành phần lại với nhau, các thành phần này có thể xem trước, đổi tên và dùng được ở nhiều website khác trên tài khoản của bạn.",
+  },
+  {
+    selector: ".step-comp3",
+    content:
+      "Nắm và kéo thành phần này vào bố cục bên phải để sử dụng, sau đó nhấp đôi chuột trái để chỉnh sửa.",
+  },
+];
+
+export const pexelSteps = [
+  {
+    selector: ".step-pexel1",
+    content: "Nhập tên ảnh cần tìm kiếm tại đây",
+  },
+  {
+    selector: ".step-pexel2",
+    content: "Nắm và kéo ảnh vừa ý vào trang bên phải để sử dụng",
+  },
+  {
+    selector: ".step-pexel3",
+    content: "Nhấn vào đây để tải thêm ảnh.",
+  },
+];
+
+export const mediaSteps = [
+  {
+    selector: ".step-media1",
+    content: "Nhập tên ảnh cần tìm kiếm tại đây",
+  },
+  {
+    selector: ".step-media2",
+    content: "Nhấp vào đây để tải lên thêm ảnh, đoạn phim, đoạn nhạc mới.",
+  },
+  {
+    selector: ".step-media3",
+    content:
+      "Khu vực hiển thị các phương tiện đã tải lên. Kéo thả các phương tiện đã tải lên sang bố cục bên phải để sử dụng. Nhấp trái để sửa phương tiện",
+  },
+];
+
+export const touchCompSteps = [
+  {
+    selector: ".step-touch1",
+    content:
+      "Nhấp đôi chuột trái để sửa thành phần và nhấp chuột phải để xem danh sách menu. Nhấp trái bên ngoài thành phần để bỏ chọn.",
+  },
+  {
+    selector: ".step-touch2",
+    content:
+      "Nhấp phải vào nền để hiển thị menu quay lại, tiến tới các bước đã sửa.",
+  },
+];

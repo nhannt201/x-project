@@ -250,6 +250,21 @@ const Header: FC<HeaderProps> = ({
     router.push("/projects"); // Chuyển hướng đến danh sách web
   };
 
+  // Thêm useEffect để kiểm tra và lưu trạng thái tour
+  useEffect(() => {
+    const tourCompleted = localStorage.getItem("tourCompletedEditor");
+    if (!tourCompleted) {
+      // Nếu chưa lưu trạng thái, gọi các hàm hướng dẫn
+      if (setSteps) {
+        setSteps(editorSteps);
+      }
+      setCurrentStep(0);
+      setIsOpen(true);
+      // Lưu trạng thái vào localStorage
+      localStorage.setItem("tourCompletedEditor", "true");
+    }
+  }, [setIsOpen, setSteps, setCurrentStep]);
+
   return (
     <>
       <header className="flex justify-between items-center bg-gray-900 text-white px-3 py-2 relative">
@@ -299,9 +314,11 @@ const Header: FC<HeaderProps> = ({
                   }
                   setCurrentStep(0);
                   setIsOpen(true);
+                  // Lưu trạng thái vào localStorage nếu cần (tùy chọn)
+                  // localStorage.setItem("tourCompletedHeader", "true");
                 }}
                 className={`w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center`}
-                aria-label="Cài đặt web"
+                aria-label="Hướng dẫn sử dụng"
               >
                 <HiQuestionMarkCircle size={16} />
               </button>

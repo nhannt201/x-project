@@ -61,6 +61,8 @@ import CustomGridItem from "@/ui/Editor/Layout/CustomGridItem";
 import { usePageStore } from "@/stores/usePageStore";
 import { useGroupItemStore } from "@/stores/useGroupItemStore";
 import { useCompSectionStore } from "@/stores/useCompSectionStore";
+import { useTour } from "@reactour/tour";
+import { touchCompSteps } from "@/utils/guideSteps";
 
 const ComponentRenderer = dynamic(
   () => import("@/ui/Components/ComponentRenderer"),
@@ -85,6 +87,8 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   gridRef,
   isPreview = false,
 }) => {
+  const { setIsOpen, setSteps, setCurrentStep } = useTour();
+
   const pageOptions = usePageStore((state) => state.pageListOptions);
 
   const setActiveView = useActiveViewStore((state) => state.setActiveView);
@@ -142,6 +146,18 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     setCompState(compState);
     setSectionIds(extractSectionIds(components));
   }, [components, isPreview]);
+
+  useEffect(() => {
+    const tourCompleted = localStorage.getItem("tourCompletedTouchComp");
+    if (!tourCompleted && components.length > 0) {
+      if (setSteps) {
+        setSteps(touchCompSteps);
+      }
+      setCurrentStep(0);
+      setIsOpen(true);
+      localStorage.setItem("tourCompletedTouchComp", "true");
+    }
+  }, [setIsOpen, setSteps, setCurrentStep]);
 
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -640,19 +656,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const onDragStop = (newListLayout: Layout[]) => {
     if (isPreview) return;
     setIsDragging(false);
-
-    // const layoutConverted = newListLayout.map((l) => {
-    //   const currentLay = layout.find((item) => item.i === l.i);
-    //
-    //   if (!currentLay) return l;
-    //   return {
-    //     ...l,
-    //     x: isFractionOdd(currentLay.x) ? currentLay.x : l.x,
-    //     y: isFractionOdd(currentLay.y) ? currentLay.y : l.y,
-    //   };
-    // });
-    //
-    // console.log(layoutConverted, "layoutConvertedzz");
     onLayoutChange(newListLayout);
   };
 
@@ -790,78 +793,83 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
   const [isLeave, setLeave] = React.useState(false);
 
-  const gridItems = components.map((comp) => (
-    <CustomGridItem
-      title={comp.name}
-      aria-label={comp.name}
-      key={comp.id}
-      id={`grid-item-${comp.id}`}
-      onMouseLeave={() => setLeave(true)}
-      onMouseEnter={() => setLeave(false)}
-      className={
-        isPreview
-          ? ""
-          : `grid-item hover:outline hover:outline-2 hover:outline-blue-600 cursor-pointer bg-transparent ${
-              comp.id === clickComp || multiSelectedComponents.includes(comp.id)
-                ? "outline outline-2  outline-blue-600 show-arrow-resizable"
-                : ""
-            }`
-      }
-      onDoubleClick={(e) => {
-        e.stopPropagation();
+  const gridItems = components.map((comp, index) => {
+    const className = isPreview
+      ? ""
+      : `grid-item ${index === 0 ? "" : "step-touch1"} hover:outline hover:outline-2 hover:outline-blue-600 cursor-pointer bg-transparent ${
+          comp.id === clickComp || multiSelectedComponents.includes(comp.id)
+            ? "outline outline-2  outline-blue-600 show-arrow-resizable"
+            : ""
+        }`;
 
-        if (advancedTypes.includes(comp.type) && !features.advancedComponents) {
-          setMessage({
-            shown: true,
-            message:
-              "Đây là thành phần trả phí, vui lòng nâng cấp lên gói cao hơn để sử dụng.",
-            severity: "warning",
-            duration: 5000,
-          });
-          return;
-        }
-        if (isPreview) return;
+    return (
+      <CustomGridItem
+        title={comp.name}
+        aria-label={comp.name}
+        key={comp.id}
+        id={`grid-item-${comp.id}`}
+        onMouseLeave={() => setLeave(true)}
+        onMouseEnter={() => setLeave(false)}
+        className={className}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
 
-        if (!isDragging) {
-          setSelectedComponent(comp.id);
+          if (
+            advancedTypes.includes(comp.type) &&
+            !features.advancedComponents
+          ) {
+            setMessage({
+              shown: true,
+              message:
+                "Đây là thành phần trả phí, vui lòng nâng cấp lên gói cao hơn để sử dụng.",
+              severity: "warning",
+              duration: 5000,
+            });
+            return;
+          }
+          if (isPreview) return;
+
+          if (!isDragging) {
+            setSelectedComponent(comp.id);
+            setClickComp(comp.id);
+          }
+        }}
+        onContextMenu={(e) => {
+          e.stopPropagation();
+          if (isPreview) return;
+          handleContextMenu(e, comp.id);
           setClickComp(comp.id);
-        }
-      }}
-      onContextMenu={(e) => {
-        e.stopPropagation();
-        if (isPreview) return;
-        handleContextMenu(e, comp.id);
-        setClickComp(comp.id);
-        if (
-          !multiSelectedComponents.includes(comp.id) ||
-          multiSelectedComponents.length === 1
-        ) {
-          setMultiSelectedComponents([]);
-        }
-        setSelectedComponent(null);
-      }}
-      onClick={() => {
-        setSelectedComponent(null);
-        setClickComp(comp.id);
-      }}
-    >
-      <ComponentRenderer
-        component={comp}
-        isEditMode={!isPreview}
-        isPreview={isPreview}
-        pageOptions={pageOptions}
-        isMobile={activeView === "mobile"}
-        isTablet={activeView === "tablet"}
-      />
-    </CustomGridItem>
-  ));
+          if (
+            !multiSelectedComponents.includes(comp.id) ||
+            multiSelectedComponents.length === 1
+          ) {
+            setMultiSelectedComponents([]);
+          }
+          setSelectedComponent(null);
+        }}
+        onClick={() => {
+          setSelectedComponent(null);
+          setClickComp(comp.id);
+        }}
+      >
+        <ComponentRenderer
+          component={comp}
+          isEditMode={!isPreview}
+          isPreview={isPreview}
+          pageOptions={pageOptions}
+          isMobile={activeView === "mobile"}
+          isTablet={activeView === "tablet"}
+        />
+      </CustomGridItem>
+    );
+  });
 
   const transformScale = isPreview ? (gridWidth ?? 1) / DEFAULT_LG_WIDTH : zoom;
 
   const selectedComp = components.find((comp) => comp.id === selectedComponent);
 
   return (
-    <div className={`flex flex-col flex-1 overflow-hidden`}>
+    <div className={`flex flex-col flex-1 overflow-hidden step-touch2`}>
       <GridContainer
         isPreview={isPreview}
         handleBgContext={handleBgContext}

@@ -71,6 +71,7 @@ const Profile: React.FC = () => {
       value: `clicked_logout_on_header`,
     });
     await logoutUser();
+    localStorage.clear();
     setIsLoading(false);
     router.push("/login"); // Điều hướng sau khi đăng xuất
   };
@@ -80,6 +81,21 @@ const Profile: React.FC = () => {
     if (text.length <= maxLength) return text;
     return text.slice(0, maxLength) + "...";
   };
+
+  // Thêm useEffect để kiểm tra và lưu trạng thái tour
+  React.useEffect(() => {
+    const tourCompleted = localStorage.getItem("tourCompleted");
+    if (!tourCompleted) {
+      // Nếu chưa lưu trạng thái, gọi các hàm hướng dẫn
+      if (setSteps) {
+        setSteps(homeSteps);
+      }
+      setIsOpen(true);
+      setCurrentStep(0);
+      // Lưu trạng thái vào localStorage
+      localStorage.setItem("tourCompleted", "true");
+    }
+  }, [setIsOpen, setSteps, setCurrentStep]);
 
   return (
     <div className="flex items-center space-x-3">

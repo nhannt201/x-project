@@ -21,8 +21,11 @@ import { decryptHook } from "@/utils/clientEncryption";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { useStateActionsStore } from "@/stores/useStateActionsStore";
 import { getReuseComponent } from "@/actions/componentActions";
+import { componentSteps } from "@/utils/guideSteps";
+import { useTour } from "@reactour/tour";
 
 function ListComponent() {
+  const { setIsOpen, setSteps, setCurrentStep } = useTour();
   const { publicKey } = useUserContext();
   const { data } = useProjectContext();
   const { reuseComponents: defaultReuse } = useMemo(() => {
@@ -58,6 +61,18 @@ function ListComponent() {
       setRenewReuseAPI(false);
     })();
   }, [isRenewReuseAPI]);
+
+  useEffect(() => {
+    const tourCompleted = localStorage.getItem("tourCompletedComponents");
+    if (!tourCompleted) {
+      if (setSteps) {
+        setSteps(componentSteps);
+      }
+      setCurrentStep(0);
+      setIsOpen(true);
+      localStorage.setItem("tourCompletedComponents", "true");
+    }
+  }, [setIsOpen, setSteps, setCurrentStep]);
 
   const reusableComponents = useMemo(
     () => convertReuseList(reuseItems),
@@ -147,6 +162,7 @@ function ListComponent() {
         handleSearch={(e) => setSearchQuery(e.target.value)}
         searchQuery={searchQuery}
         placeholder="Tìm kiếm thành phần..."
+        className={"step-comp1"}
       />
 
       <div
@@ -165,7 +181,9 @@ function ListComponent() {
                 ) : (
                   <FiChevronRight className="mr-2" />
                 )}
-                <h2 className="text-base font-semibold">
+                <h2
+                  className={`"text-base font-semibold" ${groupName === "Tái sử dụng" ? "step-comp2" : ""}`}
+                >
                   {groupName} ({groups[groupName].length})
                 </h2>
               </div>
@@ -179,7 +197,7 @@ function ListComponent() {
                       key={`${groupName}-${index}`}
                       draggable
                       onDragStart={(e) => handleDragStart(e, comp)}
-                      className="group flex items-center p-2 bg-gray-200 hover:bg-gray-300 rounded cursor-grab transition-colors duration-200 ease-in-out w-full"
+                      className={`group flex items-center p-2 bg-gray-200 hover:bg-gray-300 rounded cursor-grab transition-colors duration-200 ease-in-out w-full ${index === 0 && groupName !== "Tái sử dụng" ? "step-comp3" : ""}`}
                     >
                       <div className="flex items-center space-x-3 w-full">
                         <div className="flex items-center justify-center w-6 h-6 text-gray-600 group-hover:text-gray-800 flex-shrink-0">

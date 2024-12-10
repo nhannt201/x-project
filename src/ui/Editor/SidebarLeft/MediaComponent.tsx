@@ -13,6 +13,8 @@ import UploadModal from "@/ui/Editor/Modal/UploadModal";
 import EditMediaPopup from "@/ui/Editor/Modal/EditMediaPopup";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { useStorageStore } from "@/stores/useStorageStore";
+import { useTour } from "@reactour/tour";
+import { mediaSteps } from "@/utils/guideSteps";
 
 const MediaComponent: React.FC = () => {
   const { plan } = useUserContext();
@@ -23,6 +25,21 @@ const MediaComponent: React.FC = () => {
   const [usedStorage, setUsedStorage] = useState<number>(0); // MB
   const totalStorage = plan.features.storage;
   const itemsPerLoad = 8;
+  const { setIsOpen, setSteps, setCurrentStep } = useTour();
+  useEffect(() => {
+    const tourCompleted = localStorage.getItem("tourCompletedMedia");
+    if (!tourCompleted) {
+      if (setSteps) {
+        const validSteps = mediaSteps.filter((step) =>
+          document.querySelector(step.selector),
+        );
+        setSteps(validSteps);
+      }
+      setCurrentStep(0);
+      setIsOpen(true);
+      localStorage.setItem("tourCompletedMedia", "true");
+    }
+  }, [setIsOpen, setSteps, setCurrentStep]);
 
   const projectMediaStore = useStorageStore((state) => state.projectMedia);
   const projectStorage = useStorageStore((state) => state.projectStorage);
@@ -116,10 +133,11 @@ const MediaComponent: React.FC = () => {
         handleSearch={handleSearch}
         searchQuery={searchQuery}
         placeholder="Tìm kiếm đa phương tiện..."
+        className={"step-media1"}
       />
 
       {/* Nút Tải Lên */}
-      <div className="w-full mb-6">
+      <div className="w-full mb-6 step-media2">
         <button
           onClick={openUploadModal}
           className="w-full flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -138,7 +156,7 @@ const MediaComponent: React.FC = () => {
 
       {/* Danh Sách Media */}
       <div
-        className="flex-grow overflow-y-auto"
+        className="flex-grow overflow-y-auto step-media3"
         style={{ height: "calc(100vh - 300px)" }}
       >
         {filteredMedia.length === 0 ? (
@@ -147,7 +165,7 @@ const MediaComponent: React.FC = () => {
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4">
-            {displayedMedia.map((media) => (
+            {displayedMedia.map((media, index) => (
               <div
                 key={media.id}
                 className="relative cursor-pointer"
@@ -211,7 +229,7 @@ const MediaComponent: React.FC = () => {
                 </div>
 
                 {/* Biểu tượng trạng thái công khai */}
-                <div className="absolute top-2 right-2">
+                <div className={`absolute top-2 right-2`}>
                   {media.isPublic ? (
                     <Tooltip title="Đã công khai" arrow>
                       <FiCheckCircle className="text-green-500" size={20} />

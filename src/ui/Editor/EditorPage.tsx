@@ -30,11 +30,7 @@ import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
 import { useStorageStore } from "@/stores/useStorageStore";
 import LayoutEditor from "@/ui/Editor/Layout/LayoutEditor";
-
-// const LayoutEditor = dynamic(() => import("@/ui/Editor/Layout/LayoutEditor"), {
-//   loading: () => <LayoutEditorSkeleton />,
-//   ssr: true,
-// });
+import { useTour } from "@reactour/tour";
 
 function EditorPage() {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -125,10 +121,18 @@ function EditorPage() {
       ? currentComponents.find((comp) => comp.id === selectedComponent) || null
       : null;
 
+  const { setIsOpen } = useTour();
+
   const handleToggleTab = (tab: ActiveEditorTab) => {
     setActiveTab((prev) => (prev === tab ? null : tab));
     setSelectedComponent(null);
   };
+
+  useEffect(() => {
+    if (activeTab === null) {
+      setIsOpen(false);
+    }
+  }, [activeTab]);
 
   // Hàm lưu dữ liệu với kiểm tra trạng thái isSaving
   const handleSave = async () => {
