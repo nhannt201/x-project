@@ -16,18 +16,22 @@ export const confirmEmail = async (form: ConfirmEmailForm) => {
     return {
       message:
         "Email đã được xác minh thành công. Bây giờ bạn có thể đăng nhập.",
+      status: "success",
     };
   } catch (error: unknown) {
     if (error instanceof AxiosError) {
       console.error(error.response?.data || error.message);
-      throw new Error(
-        "Xác minh email không thành công. Liên kết có thể đã hết hạn hoặc không hợp lệ.",
-      );
+      return {
+        message:
+          "Xác minh email không thành công. Liên kết có thể đã hết hạn hoặc không hợp lệ.",
+        status: "error",
+      };
     } else if (error instanceof Error) {
-      console.error(error.message);
-      throw new Error("An unknown error occurred.");
-    } else {
-      throw new Error("An unexpected error occurred.");
+      return {
+        message:
+          "Đã xảy ra lỗi không xác định. Không thể xác thực email vào lúc này.",
+        status: "error",
+      };
     }
   }
 };

@@ -29,14 +29,21 @@ export default function ConfirmEmailComponent() {
       }
 
       try {
-        await confirmEmail({ confirmation });
-        setMessage({
-          text: "Xác nhận email thành công. Đang chuyển hướng...",
-          type: "success",
-        });
-        setTimeout(() => {
-          router.push("/projects");
-        }, 2000);
+        const repo = await confirmEmail({ confirmation });
+        if (repo) {
+          const { message, status } = repo || {};
+          if (status === "error") {
+            setMessage({ text: message, type: "error" });
+          } else {
+            setMessage({
+              text: "Xác nhận email thành công. Đang chuyển hướng...",
+              type: "success",
+            });
+            setTimeout(() => {
+              router.push("/projects");
+            }, 2000);
+          }
+        }
       } catch {
         setMessage({ text: "Xác nhận email thất bại.", type: "error" });
       } finally {
