@@ -169,7 +169,7 @@ export const touchCompSteps = [
   {
     selector: ".step-touch1",
     content:
-      "Nhấp đôi chuột trái để sửa thành phần và nhấp chuột phải để xem danh sách menu. Nhấp trái bên ngoài thành phần để bỏ chọn.",
+      "Nhấp đôi chuột trái để sửa thành phần này và nhấp chuột phải để xem danh sách menu. Nhấp trái bên ngoài thành phần để bỏ chọn. Nắm giữ thành phần để kéo và di chuyển đến vị trí mong muốn.",
   },
   {
     selector: ".step-touch2",
@@ -186,12 +186,12 @@ export const compEditSteps = [
   },
   {
     selector: ".step-compEdit1",
-    content: "Thay đổi màu nền xem trước để dễ sửa chữa thành phần",
+    content: "Thay đổi màu nền phần xem trước để dễ sửa chữa thành phần",
   },
   {
     selector: ".step-compEdit2",
     content:
-      "Chỉnh sửa luồng thao tác với thành phần này, ví dụ nhấn vào để mở trang web A và ẩn thành phần B.",
+      "Chỉnh sửa luồng thao tác với thành phần này, ví dụ nhấn vào thành phần này để mở trang web A và ẩn thành phần B.",
   },
   {
     selector: ".step-compEdit3",
@@ -201,7 +201,11 @@ export const compEditSteps = [
   {
     selector: ".step-compEdit4",
     content:
-      "Đặt tên cho thành phần này hoặc tên một nhóm cho nhóm thành phần (nếu có).",
+      "Đặt tên cho thành phần này hoặc tên một nhóm thành phần (nếu có).",
+  },
+  {
+    selector: ".step-compEdit5",
+    content: "Nắm và kéo để mở rộng hoặc thu nhỏ thành phần.",
   },
 ];
 

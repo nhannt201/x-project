@@ -253,7 +253,7 @@ const Popup: React.FC<PopupProps> = ({
 
             {/* Gutter */}
             <PanelResizeHandle
-              className={`flex items-center justify-center bg-gray-300 ${
+              className={`step-compEdit5 flex items-center justify-center bg-gray-300 ${
                 isVerticalLayout
                   ? "h-2 cursor-row-resize"
                   : "w-2 cursor-col-resize"
