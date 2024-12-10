@@ -158,6 +158,9 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   }, [components, isPreview]);
 
   useEffect(() => {
+    const tourCompletedEditor = localStorage.getItem("tourCompletedEditor");
+    if (!tourCompletedEditor) return;
+
     const tourCompleted = localStorage.getItem("tourCompletedTouchComp");
 
     if (currentStep + 1 === touchCompSteps.length) {
@@ -166,7 +169,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
 
     if (!tourCompleted && components.length > 0 && !isOpenTour) {
       if (setSteps) {
-        setSteps(touchCompSteps);
+        const filteredSteps = touchCompSteps.filter((step) =>
+          document.querySelector(step.selector),
+        );
+        setSteps(filteredSteps);
         setCurrentStep(0);
         setIsOpen(true);
       }

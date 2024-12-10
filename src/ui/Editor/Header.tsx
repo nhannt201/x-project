@@ -49,7 +49,7 @@ const Header: FC<HeaderProps> = ({
 }) => {
   const router = useRouter();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const { setIsOpen, setSteps, setCurrentStep } = useTour();
+  const { setIsOpen, setSteps, setCurrentStep, isOpen: isOpenTour } = useTour();
 
   const { publicKey } = useUserContext();
   const { data } = useProjectContext();
@@ -250,6 +250,10 @@ const Header: FC<HeaderProps> = ({
     router.push("/projects"); // Chuyển hướng đến danh sách web
   };
 
+  // Thêm state để theo dõi tour editor đang chạy
+  const [isEditorTourRunning, setIsEditorTourRunning] = useState(false);
+
+  // Khởi tạo tour editorSteps
   useEffect(() => {
     const tourCompleted = localStorage.getItem("tourCompletedEditor");
     if (!tourCompleted) {
@@ -258,9 +262,17 @@ const Header: FC<HeaderProps> = ({
       }
       setCurrentStep(0);
       setIsOpen(true);
-      localStorage.setItem("tourCompletedEditor", "true");
+      setIsEditorTourRunning(true); // Đánh dấu rằng tour editor đang chạy
     }
   }, [setIsOpen, setSteps, setCurrentStep]);
+
+  // Theo dõi khi tour đóng lại
+  useEffect(() => {
+    if (isEditorTourRunning && !isOpenTour) {
+      localStorage.setItem("tourCompletedEditor", "true");
+      setIsEditorTourRunning(false); // Đặt lại trạng thái sau khi tour kết thúc
+    }
+  }, [isOpenTour, isEditorTourRunning]);
 
   return (
     <>
