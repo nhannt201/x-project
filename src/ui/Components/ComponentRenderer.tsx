@@ -203,7 +203,7 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       case "accordion":
         return <AccordionRenderer data={data} />;
       case "textRotator":
-        return <TextRotatorRenderer data={data} />;
+        return <TextRotatorRenderer data={data} isEditMode={isEditMode} />;
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }

@@ -51,7 +51,10 @@ const AnimatedText = styled.div<{
     `};
 `;
 
-const TextRotatorRenderer: React.FC<RenderComponentProps> = ({ data }) => {
+const TextRotatorRenderer: React.FC<RenderComponentProps> = ({
+  data,
+  isEditMode,
+}) => {
   const {
     texts = [],
     interval = 2,
@@ -69,6 +72,8 @@ const TextRotatorRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   const [currentIndex, setCurrentIndex] = useState<number>(0);
 
   useEffect(() => {
+    if (isEditMode) return;
+
     if (texts.length <= 1 && !loop) return;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => {
