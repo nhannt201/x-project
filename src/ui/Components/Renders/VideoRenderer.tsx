@@ -14,7 +14,7 @@ const VideoRenderer: React.FC<RenderComponentProps> = ({
   const {
     hashName,
     src, // Thêm trường src
-    borderColor,
+    borderColor = "#000000",
     borderThickness,
     customWidth,
     customHeight,

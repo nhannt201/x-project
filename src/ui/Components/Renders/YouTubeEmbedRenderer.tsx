@@ -10,7 +10,7 @@ const YouTubeEmbedRenderer: React.FC<RenderComponentProps> = ({ data }) => {
     customWidth,
     customHeight,
     borderThickness,
-    borderColor,
+    borderColor = "#000000",
   } = data as YouTubeEmbedType;
 
   // Hàm để xác định và lấy mã video từ URL YouTube

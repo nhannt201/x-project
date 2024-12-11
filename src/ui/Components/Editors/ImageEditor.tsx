@@ -12,7 +12,7 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
     borderRadius,
     borderThickness,
     hoverBackgroundColor,
-    borderColor = "#fff",
+    borderColor = "#000000",
     backgroundColor,
     priority,
     objectFit,
@@ -202,7 +202,7 @@ const ImageEditor: React.FC<EditorComponentProps> = ({ data, updateData }) => {
         <input
           type="color"
           name="borderColor"
-          value={borderColor || "#fff"}
+          value={borderColor || "#000000"}
           onChange={(e) => {
             debounceChange("borderColor", e.target.value);
           }}

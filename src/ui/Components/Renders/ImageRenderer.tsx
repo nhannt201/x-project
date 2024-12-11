@@ -16,7 +16,7 @@ const ImageRenderer: React.FC<RenderComponentProps> = ({
     alt,
     hashName,
     objectFit,
-    borderColor,
+    borderColor = "#000000",
     borderThickness,
     customWidth,
     customHeight,
