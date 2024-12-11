@@ -1,5 +1,9 @@
 import React, { useEffect, useCallback } from "react";
-import { ShapeBorderEffectType, ShapeNameType } from "@/types/layout";
+import {
+  ShapeBorderEffectType,
+  ShapeNameType,
+  BorderEffectType,
+} from "@/types/layout";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
 
@@ -14,6 +18,7 @@ const ShapeBorderEffectEditor: React.FC<EditorComponentProps> = ({
     backgroundColor = "#ffffff",
     isTransparent = false,
     padding = 10,
+    borderEffect = "solid",
   } = data as ShapeBorderEffectType;
 
   const debounceUpdate = useCallback(
@@ -46,6 +51,24 @@ const ShapeBorderEffectEditor: React.FC<EditorComponentProps> = ({
           <option value="rectangle">Hình chữ nhật</option>
           <option value="circle">Hình tròn</option>
           <option value="triangle">Hình tam giác</option>
+        </select>
+      </div>
+
+      {/* Hiệu ứng border */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Hiệu ứng viền:
+        </label>
+        <select
+          value={borderEffect}
+          onChange={(e) =>
+            updateData({ borderEffect: e.target.value as BorderEffectType })
+          }
+          className="mt-1 block w-full border border-gray-300 rounded-md p-2"
+        >
+          <option value="solid">Liền</option>
+          <option value="dashed">Nét đứt</option>
+          <option value="dotted">Chấm</option>
         </select>
       </div>
 

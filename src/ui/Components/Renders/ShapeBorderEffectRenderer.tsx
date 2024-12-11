@@ -1,7 +1,62 @@
-// components/ShapeBorderEffectRenderer.tsx
 import React, { useEffect, useRef, useState } from "react";
 import { ShapeBorderEffectType } from "@/types/layout";
 import { RenderComponentProps } from "@/types/editor";
+import styled from "styled-components";
+
+// Xác định stroke-dasharray dựa trên hiệu ứng viền
+const getStrokeDasharray = (
+  borderEffect: string,
+  perimeter: number,
+): string => {
+  switch (borderEffect) {
+    case "dashed":
+      return `${perimeter / 10} ${perimeter / 10}`;
+    case "dotted":
+      return `1 ${perimeter / 30}`;
+    case "solid":
+    default:
+      return `${perimeter}`;
+  }
+};
+
+const StyledSVG = styled.svg`
+  width: 100%;
+  height: 100%;
+`;
+
+type ShapeProps = {
+  isTransparent: boolean;
+  backgroundColor: string;
+  borderColor: string;
+  borderWidth: number;
+  strokeDashoffset: number;
+  strokeDasharray: string;
+  transitionTime: number;
+};
+
+const StyledGroup = styled.g.withConfig({
+  shouldForwardProp: (prop) =>
+    ![
+      "isTransparent",
+      "backgroundColor",
+      "borderColor",
+      "borderWidth",
+      "strokeDashoffset",
+      "strokeDasharray",
+      "transitionTime",
+    ].includes(prop),
+})<ShapeProps>`
+  & > * {
+    fill: ${({ isTransparent, backgroundColor }) =>
+      isTransparent ? "none" : backgroundColor};
+    stroke: ${({ borderColor }) => borderColor};
+    stroke-width: ${({ borderWidth }) => borderWidth};
+    stroke-dasharray: ${({ strokeDasharray }) => strokeDasharray};
+    stroke-dashoffset: ${({ strokeDashoffset }) => strokeDashoffset};
+    transition: stroke-dashoffset ${({ transitionTime }) => transitionTime}s
+      linear;
+  }
+`;
 
 const ShapeBorderEffectRenderer: React.FC<RenderComponentProps> = ({
   data,
@@ -14,6 +69,7 @@ const ShapeBorderEffectRenderer: React.FC<RenderComponentProps> = ({
     backgroundColor = "#ffffff",
     isTransparent = false,
     padding = 10,
+    borderEffect = "solid",
   } = data as ShapeBorderEffectType;
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -21,7 +77,7 @@ const ShapeBorderEffectRenderer: React.FC<RenderComponentProps> = ({
 
   useEffect(() => {
     if (isEditMode) {
-      // Nếu đang ở chế độ chỉnh sửa, hiển thị đầy đủ
+      // Nếu đang ở chế độ chỉnh sửa, hiển thị đầy đủ ngay
       setHasAppeared(true);
       return;
     }
@@ -37,8 +93,8 @@ const ShapeBorderEffectRenderer: React.FC<RenderComponentProps> = ({
         }
       },
       {
-        root: null, // Sử dụng viewport
-        threshold: 0.1, // Kích hoạt khi 10% phần tử xuất hiện
+        root: null,
+        threshold: 0.1,
       },
     );
 
@@ -49,34 +105,30 @@ const ShapeBorderEffectRenderer: React.FC<RenderComponentProps> = ({
     };
   }, [hasAppeared, isEditMode]);
 
-  // Tính toán chu vi hoặc độ dài đường viền của hình dạng
+  // Tính chu vi
   const getPerimeter = () => {
     switch (shapeType) {
-      case "circle":
-        const radius = 50 - borderWidth / 2; // Điều chỉnh bán kính cho borderWidth
+      case "circle": {
+        const radius = 50 - borderWidth / 2;
         return 2 * Math.PI * radius;
-      case "triangle":
+      }
+      case "triangle": {
+        // Tam giác đều (vẽ theo points 50,0 100,100 0,100)
+        // Chiều dài cạnh:
         const sideLength = Math.sqrt(Math.pow(100, 2) + Math.pow(100, 2));
         return 100 + sideLength * 2;
+      }
       case "rectangle":
       default:
-        return 2 * (100 + 100); // Chu vi hình chữ nhật 100x100
+        return 2 * (100 + 100);
     }
   };
 
   const perimeter = getPerimeter();
-
   const strokeDashoffset = hasAppeared ? 0 : perimeter;
+  const strokeDasharray = getStrokeDasharray(borderEffect, perimeter);
 
-  const shapeStyle: React.CSSProperties = {
-    fill: isTransparent ? "none" : backgroundColor,
-    stroke: borderColor,
-    strokeWidth: borderWidth,
-    strokeDasharray: perimeter,
-    strokeDashoffset: strokeDashoffset,
-    transition: "stroke-dashoffset 2s linear",
-  };
-
+  // Các transform xoay để hiệu ứng chạy từ góc 90 độ
   const transformStyle = {
     circle: "rotate(-90 50 50)",
     triangle: "rotate(-90 50 50)",
@@ -89,40 +141,45 @@ const ShapeBorderEffectRenderer: React.FC<RenderComponentProps> = ({
       className="flex items-center justify-center w-full h-full"
       style={{ padding: `${padding}px`, position: "relative" }}
     >
-      <svg
-        width="100%"
-        height="100%"
+      <StyledSVG
         viewBox="0 0 100 100"
-        preserveAspectRatio="none" // Thêm thuộc tính này
+        preserveAspectRatio="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {shapeType === "circle" && (
-          <circle
-            cx="50"
-            cy="50"
-            r={50 - borderWidth / 2}
-            style={shapeStyle}
-            transform={transformStyle.circle}
-          />
-        )}
-        {shapeType === "triangle" && (
-          <polygon
-            points="50,0 100,100 0,100"
-            style={shapeStyle}
-            transform={transformStyle.triangle}
-          />
-        )}
-        {shapeType === "rectangle" && (
-          <rect
-            x={borderWidth / 2}
-            y={borderWidth / 2}
-            width={100 - borderWidth}
-            height={100 - borderWidth}
-            style={shapeStyle}
-            transform={transformStyle.rectangle}
-          />
-        )}
-      </svg>
+        <StyledGroup
+          isTransparent={isTransparent}
+          backgroundColor={backgroundColor}
+          borderColor={borderColor}
+          borderWidth={borderWidth}
+          strokeDashoffset={strokeDashoffset}
+          strokeDasharray={strokeDasharray}
+          transitionTime={2}
+        >
+          {shapeType === "circle" && (
+            <circle
+              cx="50"
+              cy="50"
+              r={50 - borderWidth / 2}
+              transform={transformStyle.circle}
+            />
+          )}
+          {shapeType === "triangle" && (
+            <polygon
+              points="50,0 100,100 0,100"
+              transform={transformStyle.triangle}
+            />
+          )}
+          {shapeType === "rectangle" && (
+            <rect
+              x={borderWidth / 2}
+              y={borderWidth / 2}
+              width={100 - borderWidth}
+              height={100 - borderWidth}
+              transform={transformStyle.rectangle}
+            />
+          )}
+        </StyledGroup>
+      </StyledSVG>
     </div>
   );
 };

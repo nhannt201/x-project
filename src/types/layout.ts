@@ -138,6 +138,7 @@ export type ShapeHoverEffectType = {
 // Shape Border Effect
 
 export type ShapeNameType = "circle" | "rectangle" | "triangle";
+export type BorderEffectType = "solid" | "dashed" | "dotted";
 
 export type ShapeBorderEffectType = {
   shapeType?: ShapeNameType;
@@ -146,6 +147,7 @@ export type ShapeBorderEffectType = {
   backgroundColor?: string;
   isTransparent?: boolean;
   padding?: number;
+  borderEffect?: BorderEffectType;
 };
 
 // Link
