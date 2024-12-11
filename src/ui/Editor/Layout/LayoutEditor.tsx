@@ -197,7 +197,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
     const tourCompleted = localStorage.getItem("tourCompletedDraftEditor");
     if (!tourCompleted && isEdited && components.length > 0) {
       if (setSteps) {
-        setSteps(publishPage);
+        const filteredSteps = publishPage.filter((step) =>
+          document.querySelector(step.selector),
+        );
+        setSteps(filteredSteps);
       }
       setCurrentStep(0);
       setIsOpen(true);

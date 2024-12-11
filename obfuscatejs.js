@@ -6,7 +6,7 @@ const javascriptObfuscator = require("javascript-obfuscator");
 const buildDir = path.join(__dirname, "/.next"); // hoặc thư mục build của bạn
 
 // Danh sách các thư mục cần bỏ qua
-const excludeDirs = ["cache", "server"]; // Thay thế bằng tên các thư mục bạn muốn bỏ qua
+const excludeDirs = ["cache", "server", "standalone"]; // Thay thế bằng tên các thư mục bạn muốn bỏ qua
 
 // Danh sách các tiền tố của file cần bỏ qua
 const excludeFilePrefixes = ["8044", "polyfills", "webpack"]; // Thay thế bằng các tiền tố bạn muốn bỏ qua
