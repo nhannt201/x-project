@@ -3,6 +3,8 @@ import { IconType } from "react-icons";
 import { Property } from "csstype";
 import { OutputData } from "@editorjs/editorjs";
 
+export type FontWeight = "normal" | "bold" | "bolder" | "lighter" | number;
+
 export interface LayoutResponsive {
   lg: ComponentType[];
   sm: ComponentType[];
@@ -35,7 +37,8 @@ export type ComponentData =
   | ShapeBorderEffectType
   | ShapeHoverEffectType
   | OutputData
-  | AccordionType;
+  | AccordionType
+  | TextRotatorType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -60,6 +63,27 @@ export type ComponentType = {
   layout: Layout;
   data: ComponentData;
 };
+
+// Text Rotator
+
+export interface TextRotatorType {
+  texts?: string[];
+  interval?: number; // giây
+  transitionEffect?:
+    | "none"
+    | "slide-up"
+    | "slide-down"
+    | "slide-left"
+    | "slide-right";
+  fontSize?: number;
+  fontWeight?: FontWeight;
+  color?: string;
+  italic?: boolean;
+  underline?: boolean;
+  lineThrough?: boolean;
+  textAlign?: "left" | "center" | "right";
+  loop?: boolean;
+}
 
 // Accordion Type
 
@@ -461,7 +485,6 @@ export type TextType = {
   letterSpacing?: number; // Thuộc tính khoảng cách giữa các chữ cái (px)
 };
 
-export type FontWeight = "normal" | "bold" | "bolder" | "lighter" | number;
 export type ButtonType = {
   content?: string;
   backgroundColor?: string;

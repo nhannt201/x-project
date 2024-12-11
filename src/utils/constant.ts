@@ -28,6 +28,7 @@ import { FaBars } from "react-icons/fa6";
 import { CgBorderRight } from "react-icons/cg";
 import { OutputData } from "@editorjs/editorjs";
 import { LiaEditSolid } from "react-icons/lia";
+import { RiRepeatLine } from "react-icons/ri";
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
@@ -429,6 +430,14 @@ export const advancedComponents: ComponentInitType[] = [
     name: "Shape - Hiệu ứng chạm",
     data: {},
     icon: MdTouchApp,
+    width: 4,
+    height: 2,
+  },
+  {
+    type: "textRotator",
+    name: "Text - Danh sách lặp lại",
+    data: {},
+    icon: RiRepeatLine,
     width: 4,
     height: 2,
   },

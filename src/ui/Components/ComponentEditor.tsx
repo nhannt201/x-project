@@ -28,11 +28,12 @@ import ShapeBorderEffectEditor from "@/ui/Components/Editors/ShapeBorderEffectEd
 import ShapeHoverEffectEditor from "@/ui/Components/Editors/ShapeHoverEffectEditor";
 import AccordionEditor from "@/ui/Components/Editors/AccordionEditor";
 import dynamic from "next/dynamic";
+import TextRotatorEditor from "@/ui/Components/Editors/TextRotatorEditor";
 
 // Sử dụng dynamic import với ssr: false cho EditorJSEditor
 const EditorJSEditor = dynamic(
   () => import("@/ui/Components/Editors/EditorJSEditor"),
-  { ssr: false, loading: () => <p>Loading Editor...</p> },
+  { ssr: false, loading: () => <p>Đang tải trình soạn văn bản...</p> },
 );
 
 type ComponentEditorProps = {
@@ -152,6 +153,8 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
         return <EditorJSEditor data={data} updateData={updateData} />;
       case "accordion":
         return <AccordionEditor data={data} updateData={updateData} />;
+      case "textRotator":
+        return <TextRotatorEditor data={data} updateData={updateData} />;
       default:
         return <div>Bạn không thể chỉnh sửa thành phần này!</div>;
     }
