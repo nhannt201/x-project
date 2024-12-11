@@ -7,11 +7,7 @@ import ImageRenderer from "./Renders/ImageRenderer";
 import VideoRenderer from "./Renders/VideoRenderer";
 import LineRenderer from "./Renders/LineRenderer";
 import AudioRenderer from "./Renders/AudioRenderer";
-import {
-  DEFAULT_COLS,
-  DEFAULT_ROWS_HEIGHT,
-  DEFAULT_STEP_SCALE,
-} from "@/utils/constant";
+import { DEFAULT_COLS, DEFAULT_STEP_SCALE } from "@/utils/constant";
 import AnimatedFlowRender from "./AnimatedFlowRender";
 import { PageOption } from "@/types/page";
 import ComponentGroupRender from "@/ui/Components/ComponentGroupRender";
@@ -232,19 +228,12 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     return (containerWidth / DEFAULT_COLS) * layout.w * DEFAULT_STEP_SCALE;
   }, [containerWidth, layout.w]);
 
-  const computedHeight = useMemo(() => {
-    return DEFAULT_ROWS_HEIGHT * layout.h * DEFAULT_STEP_SCALE;
-  }, [layout.h]);
-
   if (isEditPopup) {
-    const width = computedWidth;
-    const height = computedHeight;
-
     return (
       <div
         style={{
           width: `100%`,
-          maxWidth: `${width}px`,
+          maxWidth: `${computedWidth}px`,
           height: `100%`,
           padding: 8,
         }}
