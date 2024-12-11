@@ -25,6 +25,27 @@ export const homeSteps = [
 
 export const editorSteps = [
   {
+    selector: ".step-storage",
+    content: "Hiển thị dung lượng lưu trữ.",
+  },
+  {
+    selector: ".step-project-settings",
+    content:
+      "Cài đặt thông tin website như tùy chỉnh tên miền, tên website, .v.v",
+  },
+  {
+    selector: ".step-publish-web",
+    content: "Nhấn vào để hủy hoặc xuất bản toàn bộ trang web.",
+  },
+  {
+    selector: ".step-save-page",
+    content: "Nhấn vào để lưu trang khi có thay đổi, có thể sử dụng phím tắt.",
+  },
+  {
+    selector: ".step-preview-page",
+    content: "Nhấn vào để xem trước trang.",
+  },
+  {
     selector: ".step-page-list",
     content: "Danh sách trang, tạo trang, nhân bản hoặc xóa trang.",
   },
@@ -93,27 +114,6 @@ export const editorSteps = [
   {
     selector: ".step-total-components",
     content: "Hiển thị tổng số thành phần đang có trên trang.",
-  },
-  {
-    selector: ".step-storage",
-    content: "Hiển thị dung lượng lưu trữ.",
-  },
-  {
-    selector: ".step-project-settings",
-    content:
-      "Cài đặt thông tin website như tùy chỉnh tên miền, tên website, .v.v",
-  },
-  {
-    selector: ".step-publish-web",
-    content: "Nhấn vào để hủy hoặc xuất bản toàn bộ trang web.",
-  },
-  {
-    selector: ".step-save-page",
-    content: "Nhấn vào để lưu trang khi có thay đổi, có thể sử dụng phím tắt.",
-  },
-  {
-    selector: ".step-preview-page",
-    content: "Nhấn vào để xem trước trang.",
   },
 ];
 
