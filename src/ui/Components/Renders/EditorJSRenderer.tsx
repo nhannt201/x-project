@@ -356,7 +356,7 @@ const EditorJSRenderer: React.FC<RenderComponentProps> = ({ data }) => {
   };
 
   return (
-    <div className="prose mx-auto p-4 w-full h-full">
+    <div className="prose mx-auto w-full h-full">
       {blocksToRender.map((block, index) => renderBlock(block, index))}
     </div>
   );
