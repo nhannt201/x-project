@@ -64,7 +64,7 @@ export default function RegisterForm() {
       });
       if (status !== "error") {
         setMessage({
-          text: "Đăng ký thành công! Vui lòng kiểm tra email của bạn để xác nhận.",
+          text: "Đăng ký thành công! Vui lòng kiểm tra hộp thư đến trong email của bạn để xác nhận.",
           type: "success",
         });
         setForm({

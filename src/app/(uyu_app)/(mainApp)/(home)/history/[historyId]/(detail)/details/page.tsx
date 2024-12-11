@@ -3,7 +3,7 @@ import PaymentDetailPage from "@/ui/Home/History/PaymentDetail";
 import PaymentDetailSkeleton from "@/ui/Home/History/PaymentDetailSkeleton";
 import { Suspense } from "react";
 
-export const experimental_ppr = true;
+// export const experimental_ppr = true;
 
 const fetchPayment = async (historyId: string) => {
   return await getPaymentOrder(historyId);

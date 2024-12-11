@@ -14,6 +14,7 @@ import { checkIsValidMyFile } from "@/actions/mediaActions";
 
 import { checkUrlExist } from "@/utils/commonUltils";
 
+const DEFAULT_MEDIA_URL = "https://cdn.uyu.vn/cache/image_unvailable.png";
 // Khởi tạo S3Client một lần để tái sử dụng
 const s3Client = new S3Client({
   region: process.env.S3_REGION,
@@ -21,8 +22,8 @@ const s3Client = new S3Client({
   forcePathStyle: true,
   maxAttempts: 3, // Giảm số lần thử lại để tránh làm quá tải
   requestHandler: new NodeHttpHandler({
-    connectionTimeout: 5000,
-    requestTimeout: 5000,
+    connectionTimeout: 10000,
+    requestTimeout: 30000,
   }),
 });
 
@@ -67,12 +68,12 @@ export const getSignedUrlForPrivateFile = async (
   const token = cookieStore.get("token")?.value;
 
   if (!token) {
-    return null;
+    return DEFAULT_MEDIA_URL;
   }
 
   const isValidFile = await checkIsValidMyFile(fileKey);
   if (!isValidFile && !fileKey.startsWith("cover_thumbnail_")) {
-    return null;
+    return DEFAULT_MEDIA_URL;
   }
 
   const params = {
@@ -108,7 +109,7 @@ export const getSignedUrlForPrivateFile = async (
   });
 
   // Đảm bảo signedUrl được làm mới trước khi cache hết hạn.
-  await setKey(cacheKey, { signedUrl }, Math.round((3600 * 90) / 100));
+  await setKey(cacheKey, { signedUrl }, Math.round((expiresIn * 90) / 100));
 
   return signedUrl;
 };

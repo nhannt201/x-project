@@ -4,7 +4,7 @@ import { PaymentConfig } from "@/types/payment";
 import RechargePage from "@/ui/Home/Payment/RechargePage";
 import { redirect } from "next/navigation";
 
-export const experimental_ppr = true;
+// export const experimental_ppr = true;
 
 const fetchConfig = async () => {
   "use server";

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import ProjectsPageSkeleton from "@/ui/Home/Projects/ProjectsPageSkeleton";
 import { getProjectsByUser } from "@/actions/projectActions";
 
-export const experimental_ppr = true;
+// export const experimental_ppr = true;
 
 const fetchProjects = async () => {
   "use server";

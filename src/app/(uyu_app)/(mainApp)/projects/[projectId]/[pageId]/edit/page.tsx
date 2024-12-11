@@ -10,7 +10,7 @@ import { encryptHook } from "@/utils/clientEncryption";
 import { getPublicKey } from "@/actions/rsaActions";
 import { createProjectValues } from "@/utils/createProjectValues";
 
-export const experimental_ppr = true;
+// export const experimental_ppr = true;
 
 async function Editor({
   params,
