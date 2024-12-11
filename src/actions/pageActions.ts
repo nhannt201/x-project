@@ -114,6 +114,7 @@ export async function createPageAction({
         : DEFAULT_PAGE_CONFIG),
       title,
       path: toSlug(title) + "-" + generateRandomString(),
+      keywords: "",
     },
     data: template
       ? template.data
