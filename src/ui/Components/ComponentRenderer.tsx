@@ -7,7 +7,11 @@ import ImageRenderer from "./Renders/ImageRenderer";
 import VideoRenderer from "./Renders/VideoRenderer";
 import LineRenderer from "./Renders/LineRenderer";
 import AudioRenderer from "./Renders/AudioRenderer";
-import { DEFAULT_COLS, DEFAULT_STEP_SCALE } from "@/utils/constant";
+import {
+  DEFAULT_COLS,
+  DEFAULT_ROWS_HEIGHT,
+  DEFAULT_STEP_SCALE,
+} from "@/utils/constant";
 import AnimatedFlowRender from "./AnimatedFlowRender";
 import { PageOption } from "@/types/page";
 import ComponentGroupRender from "@/ui/Components/ComponentGroupRender";
@@ -228,7 +232,13 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     return (containerWidth / DEFAULT_COLS) * layout.w * DEFAULT_STEP_SCALE;
   }, [containerWidth, layout.w]);
 
+  const computedHeight = useMemo(() => {
+    return DEFAULT_ROWS_HEIGHT * layout.h * DEFAULT_STEP_SCALE;
+  }, [layout.h]);
+
   if (isEditPopup) {
+    const width = computedWidth;
+    const height = computedHeight;
     return (
       <div
         style={{
@@ -246,11 +256,21 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
           id={id}
           isPreview={isPreview}
         >
-          <ErrorBoundary errorComponent={ErrorFallback}>
-            <RotateRender data={data} type={type}>
-              {renderedComponent}
-            </RotateRender>
-          </ErrorBoundary>
+          <div
+            className="w-full h-full"
+            style={{
+              width: `${width}px`,
+              maxWidth: `${width}px`,
+              height: `${height}px`,
+              padding: 8,
+            }}
+          >
+            <ErrorBoundary errorComponent={ErrorFallback}>
+              <RotateRender data={data} type={type}>
+                {renderedComponent}
+              </RotateRender>
+            </ErrorBoundary>
+          </div>
         </AnimatedFlowRender>
       </div>
     );
