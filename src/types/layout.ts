@@ -148,6 +148,7 @@ export type ShapeBorderEffectType = {
   isTransparent?: boolean;
   padding?: number;
   borderEffect?: BorderEffectType;
+  repeatEffect?: boolean;
 };
 
 // Link

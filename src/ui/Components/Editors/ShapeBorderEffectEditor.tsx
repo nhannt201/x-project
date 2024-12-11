@@ -19,6 +19,7 @@ const ShapeBorderEffectEditor: React.FC<EditorComponentProps> = ({
     isTransparent = false,
     padding = 10,
     borderEffect = "solid",
+    repeatEffect = false,
   } = data as ShapeBorderEffectType;
 
   const debounceUpdate = useCallback(
@@ -93,9 +94,13 @@ const ShapeBorderEffectEditor: React.FC<EditorComponentProps> = ({
         <input
           type="number"
           value={borderWidth ?? 0.1}
-          onChange={(e) =>
-            updateData({ borderWidth: parseFloat(e.target.value) })
-          }
+          onChange={(e) => {
+            if (parseFloat(e.target.value) <= 0) {
+              updateData({ borderWidth: 0 });
+              return;
+            }
+            updateData({ borderWidth: parseFloat(e.target.value) });
+          }}
           className="mt-1 block w-full border border-gray-300 rounded-md p-2"
           min={0}
           max={20}
@@ -147,6 +152,22 @@ const ShapeBorderEffectEditor: React.FC<EditorComponentProps> = ({
           min={0}
           max={100}
         />
+      </div>
+
+      <div className="flex items-center">
+        <input
+          id="repeatEffect"
+          type="checkbox"
+          checked={repeatEffect}
+          onChange={(e) => updateData({ repeatEffect: e.target.checked })}
+          className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+        />
+        <label
+          htmlFor="repeatEffect"
+          className="ml-2 block text-sm text-gray-700"
+        >
+          Lặp lại hiệu ứng
+        </label>
       </div>
     </div>
   );

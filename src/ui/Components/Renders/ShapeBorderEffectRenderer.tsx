@@ -1,7 +1,16 @@
+// src/components/ShapeBorderEffectRenderer.tsx
+
 import React, { useEffect, useRef, useState } from "react";
 import { ShapeBorderEffectType } from "@/types/layout";
 import { RenderComponentProps } from "@/types/editor";
-import styled from "styled-components";
+import styled, { keyframes, css } from "styled-components";
+
+// Định nghĩa keyframes cho hiệu ứng di chuyển viền
+const dashMove = (perimeter: number) => keyframes`
+  to {
+    stroke-dashoffset: -${perimeter};
+  }
+`;
 
 // Xác định stroke-dasharray dựa trên hiệu ứng viền
 const getStrokeDasharray = (
@@ -32,8 +41,11 @@ type ShapeProps = {
   strokeDashoffset: number;
   strokeDasharray: string;
   transitionTime: number;
+  repeatEffect: boolean;
+  perimeter: number;
 };
 
+// Thêm animation nếu repeatEffect là true
 const StyledGroup = styled.g.withConfig({
   shouldForwardProp: (prop) =>
     ![
@@ -44,6 +56,8 @@ const StyledGroup = styled.g.withConfig({
       "strokeDashoffset",
       "strokeDasharray",
       "transitionTime",
+      "repeatEffect",
+      "perimeter",
     ].includes(prop),
 })<ShapeProps>`
   & > * {
@@ -55,6 +69,11 @@ const StyledGroup = styled.g.withConfig({
     stroke-dashoffset: ${({ strokeDashoffset }) => strokeDashoffset};
     transition: stroke-dashoffset ${({ transitionTime }) => transitionTime}s
       linear;
+    ${({ repeatEffect, perimeter }) =>
+      repeatEffect &&
+      css`
+        animation: ${dashMove(perimeter)} ${perimeter / 100}s linear infinite;
+      `}
   }
 `;
 
@@ -70,6 +89,7 @@ const ShapeBorderEffectRenderer: React.FC<RenderComponentProps> = ({
     isTransparent = false,
     padding = 10,
     borderEffect = "solid",
+    repeatEffect = false, // Lấy giá trị từ dữ liệu
   } = data as ShapeBorderEffectType;
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -154,6 +174,8 @@ const ShapeBorderEffectRenderer: React.FC<RenderComponentProps> = ({
           strokeDashoffset={strokeDashoffset}
           strokeDasharray={strokeDasharray}
           transitionTime={2}
+          repeatEffect={repeatEffect} // Truyền giá trị repeatEffect
+          perimeter={perimeter} // Truyền giá trị perimeter để sử dụng trong animation
         >
           {shapeType === "circle" && (
             <circle
