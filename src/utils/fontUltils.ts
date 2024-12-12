@@ -270,7 +270,7 @@ export const getFontClass = (fontName: string | undefined) => {
     sourceCodePro: sourceCodePro.className,
     playwriteVN: playwriteVN.className,
     leagueGothic: leagueGothic.className,
-    robotoSlab: leagueGothic.className,
+    robotoSlab: robotoSlab.className,
     robotoFlex: robotoFlex.className,
     robotoSerif: robotoSerif.className,
     kanit: kanit.className,
