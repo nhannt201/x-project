@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, ChangeEvent, FormEvent } from "react";
+import { useState, ChangeEvent, FormEvent, useEffect } from "react";
 import Link from "next/link";
 import { registerUser } from "@/actions/registerActions";
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
 import Footer from "./Footer";
 import Image from "next/image";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 interface Message {
   text: string;
@@ -13,6 +14,13 @@ interface Message {
 }
 
 export default function RegisterForm() {
+  useEffect(() => {
+    sendGTMEvent({
+      event: "conversion",
+      value: { send_to: "AW-987654583/w255CJak-fUZELfT-dYD" },
+    });
+  }, []);
+
   const [form, setForm] = useState<{
     email: string;
     password: string;

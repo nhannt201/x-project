@@ -39,6 +39,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { featuresList } from "@/utils/planUpgradeUltils";
 import { formatVNPrice } from "@/utils/paymentUltils";
+import { sendGTMEvent } from "@next/third-parties/google";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
@@ -82,6 +83,17 @@ export default function LandingPageUI({
 }: {
   servicePackages: PlanUpgradeResponse[];
 }) {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      sendGTMEvent({
+        event: "conversion",
+        value: { send_to: "AW-987654583/w255CJak-fUZELfT-dYD" },
+      });
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   const toggleMobileMenu = () => {
