@@ -20,6 +20,15 @@ import {
   Roboto_Condensed,
   Roboto_Mono,
   Source_Code_Pro,
+  Playwrite_VN,
+  League_Gothic,
+  Roboto_Slab,
+  Roboto_Flex,
+  Roboto_Serif,
+  Kanit,
+  Qwigley,
+  Fira_Sans,
+  Pacifico,
 } from "next/font/google";
 
 export const LIST_FONTS = [
@@ -44,6 +53,15 @@ export const LIST_FONTS = [
   { label: "Roboto Condensed", value: "robotoCondensed" },
   { label: "Roboto Mono", value: "robotoMono" },
   { label: "Source Code Pro", value: "sourceCodePro" },
+  { label: "Playwrite VN", value: "playwriteVN" },
+  { label: "League Gothic", value: "leagueGothic" },
+  { label: "Roboto Slab", value: "robotoSlab" },
+  { label: "Roboto Flex", value: "robotoFlex" },
+  { label: "Roboto Serif", value: "robotoSerif" },
+  { label: "Kanit", value: "kanit" },
+  { label: "Qwigley", value: "qwigley" },
+  { label: "Fira Sans", value: "firaSans" },
+  { label: "Pacifico", value: "pacifico" },
 ];
 
 const roboto = Roboto({
@@ -172,6 +190,59 @@ const sourceCodePro = Source_Code_Pro({
   display: "swap",
 });
 
+const playwriteVN = Playwrite_VN({
+  weight: ["100", "200", "300", "400"],
+  display: "swap",
+});
+
+const leagueGothic = League_Gothic({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400"],
+  display: "swap",
+});
+
+const robotoSlab = Roboto_Slab({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "700"],
+  display: "swap",
+});
+
+const robotoFlex = Roboto_Flex({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "700"],
+  display: "swap",
+});
+
+const robotoSerif = Roboto_Serif({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "700"],
+  display: "swap",
+});
+
+const kanit = Kanit({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "700"],
+  display: "swap",
+});
+
+const qwigley = Qwigley({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400"],
+  display: "swap",
+});
+
+const firaSans = Fira_Sans({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "700"],
+  display: "swap",
+});
+
+const pacifico = Pacifico({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400"],
+  display: "swap",
+});
+
 export const getFontClass = (fontName: string | undefined) => {
   if (!fontName) return "font-sans";
 
@@ -197,6 +268,15 @@ export const getFontClass = (fontName: string | undefined) => {
     robotoCondensed: robotoCondensed.className,
     robotoMono: robotoMono.className,
     sourceCodePro: sourceCodePro.className,
+    playwriteVN: playwriteVN.className,
+    leagueGothic: leagueGothic.className,
+    robotoSlab: leagueGothic.className,
+    robotoFlex: robotoFlex.className,
+    robotoSerif: robotoSerif.className,
+    kanit: kanit.className,
+    qwigley: qwigley.className,
+    firaSans: firaSans.className,
+    pacifico: pacifico.className,
   };
   return selectClass[fontName] || `font-${fontName}`;
 };
