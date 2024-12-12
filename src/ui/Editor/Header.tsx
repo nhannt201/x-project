@@ -32,6 +32,9 @@ import { useShallow } from "zustand/react/shallow";
 import { HiQuestionMarkCircle } from "react-icons/hi";
 import { useTour } from "@reactour/tour";
 import { editorSteps } from "@/utils/guideSteps";
+import { useStorageStore } from "@/stores/useStorageStore";
+import { getMediaClient } from "@/actions/mediaActions";
+import { MyMediaType } from "@/types/media";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -62,6 +65,10 @@ const Header: FC<HeaderProps> = ({
   const setShowPopup = useCommonState((state) => state.setShowPopup);
   const isShowPopup = useCommonState((state) => state.isShowPopup);
   const config = usePageStore((state) => state.config);
+
+  const setProjectMediaStore = useStorageStore(
+    (state) => state.setProjectMedia,
+  );
 
   const {
     setIsSaveDraft: setSaveDraftStore,
@@ -145,6 +152,7 @@ const Header: FC<HeaderProps> = ({
           dataId.projectId,
           action === "publish",
         );
+
         setMessage({
           shown: true,
           shownBackdrop: false,
@@ -181,6 +189,13 @@ const Header: FC<HeaderProps> = ({
 
     try {
       await publishPageAction(dataId.pageId, dataId.projectId, true); // Tham số 'true' để chỉ xuất bản
+
+      const mediaEncoded = await getMediaClient();
+      const newMyMedia = JSON.parse(
+        decryptHook(mediaEncoded, "my_media_client"),
+      ) as MyMediaType;
+      setProjectMediaStore(newMyMedia);
+
       setMessage({
         shown: true,
         shownBackdrop: false,
