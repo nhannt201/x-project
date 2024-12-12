@@ -12,7 +12,6 @@ import { useMessageStore } from "@/stores/useMessageStore";
 import debounce from "lodash/debounce";
 import { useUserContext } from "@/contexts/UserContext";
 import { encryptData } from "@/utils/rsaClientUtils";
-import { sendGTMEvent } from "@next/third-parties/google";
 import { decryptHook } from "@/utils/clientEncryption";
 import {
   ProjectContextProps,
@@ -229,11 +228,6 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose }) => {
     if (valid) {
       setMessage({ shownBackdrop: true, backDropMessage: "Đang lưu..." });
       try {
-        sendGTMEvent({
-          event: "editProject",
-          value: `clicked_save_project_success`,
-        });
-
         const payload = {
           name: projectName,
           subdomain: customSubdomain,
@@ -398,10 +392,6 @@ const ProjectSettingsModal: FC<ProjectSettingsModalProps> = ({ onClose }) => {
           onCancel={() => {
             onClose();
             reset();
-            sendGTMEvent({
-              event: "editProject",
-              value: `clicked_close_edit_project`,
-            });
           }}
           onSave={handleSave}
           isDisabled={isSaveDisabled}

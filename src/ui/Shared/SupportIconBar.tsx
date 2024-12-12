@@ -5,7 +5,6 @@ import { BiSupport } from "react-icons/bi";
 
 import Image from "next/image";
 import Link from "next/link";
-import { sendGTMEvent } from "@next/third-parties/google";
 
 const SupportIconBar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -13,12 +12,10 @@ const SupportIconBar: React.FC = () => {
 
   const openPopup = () => {
     setIsOpen(true);
-    sendGTMEvent({ event: "btnSidebarRightSupport", value: "open_support" });
   };
 
   const closePopup = () => {
     setIsOpen(false);
-    sendGTMEvent({ event: "btnSidebarRightSupport", value: "close_support" });
   };
 
   return (
@@ -75,12 +72,6 @@ const SupportIconBar: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-600 hover:underline"
-                  onClick={() => {
-                    sendGTMEvent({
-                      event: "btnSupportFacebook",
-                      value: "facebook",
-                    });
-                  }}
                 >
                   Liên hệ qua Facebook
                 </Link>
@@ -101,9 +92,6 @@ const SupportIconBar: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-600 hover:underline"
-                  onClick={() => {
-                    sendGTMEvent({ event: "btnSupportZalo", value: "zalo" });
-                  }}
                 >
                   Liên hệ qua Zalo
                 </Link>

@@ -6,7 +6,6 @@ import { LuComponent } from "react-icons/lu";
 import { CgPexels } from "react-icons/cg";
 import Tooltip from "@mui/material/Tooltip";
 import { ActiveEditorTab } from "@/types/editor";
-import { sendGTMEvent } from "@next/third-parties/google";
 import { MdAnimation } from "react-icons/md";
 import { useMessageStore } from "@/stores/useMessageStore";
 
@@ -28,10 +27,6 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
         <button
           onClick={() => {
             onToggleTab("pageList");
-            sendGTMEvent({
-              event: "btnSidebarLeft",
-              value: `clicked_page_list`,
-            });
           }}
           className={`step-page-list p-1.5 rounded ${
             activeTab === "pageList"
@@ -49,10 +44,6 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
         <button
           onClick={() => {
             onToggleTab("components");
-            sendGTMEvent({
-              event: "btnSidebarLeft",
-              value: `clicked_components`,
-            });
           }}
           className={`step-components p-1.5 rounded ${
             activeTab === "components"
@@ -69,10 +60,6 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
         <button
           onClick={() => {
             onToggleTab("pexels");
-            sendGTMEvent({
-              event: "btnSidebarLeft",
-              value: `clicked_pexels`,
-            });
           }}
           className={`step-pexels p-1.5 rounded ${
             activeTab === "pexels"
@@ -89,10 +76,6 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
         <button
           onClick={() => {
             onToggleTab("media");
-            sendGTMEvent({
-              event: "btnSidebarLeft",
-              value: `clicked_media`,
-            });
           }}
           className={`step-media p-1.5 rounded ${
             activeTab === "media"
@@ -114,10 +97,6 @@ const FixedIconSidebar: React.FC<FixedIconSidebarProps> = ({
                 "Tính năng hoạt ảnh sẽ sớm ra mắt. Cảm ơn bạn đã tương tác!",
               severity: "info",
               shown: true,
-            });
-            sendGTMEvent({
-              event: "btnSidebarLeft",
-              value: `clicked_animation`,
             });
           }}
           className={`p-1.5 rounded bg-gray-700 text-white hover:bg-gray-600`}

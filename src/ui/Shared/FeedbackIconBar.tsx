@@ -3,7 +3,6 @@ import Tooltip from "@mui/material/Tooltip";
 import React, { useRef, useState } from "react";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { sendUserFeedback } from "@/actions/usersActions";
-import { sendGTMEvent } from "@next/third-parties/google";
 
 const FeedbackIconBar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -15,13 +14,11 @@ const FeedbackIconBar: React.FC = () => {
   // Hàm mở Popup
   const openPopup = () => {
     setIsOpen(true);
-    sendGTMEvent({ event: "btnSidebarRightFeedback", value: "open_feedback" });
   };
 
   // Hàm đóng Popup
   const closePopup = () => {
     setIsOpen(false);
-    sendGTMEvent({ event: "btnSidebarRightFeedback", value: "close_feedback" });
   };
 
   // Hàm xử lý gửi phản hồi
@@ -33,10 +30,6 @@ const FeedbackIconBar: React.FC = () => {
         message: "Góp ý/báo lỗi quá dài, vui lòng viết ngắn gọn hơn.",
         shownBackdrop: false,
       });
-      sendGTMEvent({
-        event: "btnSidebarRightFeedback",
-        value: "feedback_too_long",
-      });
       return;
     }
 
@@ -46,10 +39,6 @@ const FeedbackIconBar: React.FC = () => {
         severity: "warning",
         message: "Góp ý/báo lỗi quá ngắn, vui lòng viết đầy đủ hơn.",
         shownBackdrop: false,
-      });
-      sendGTMEvent({
-        event: "btnSidebarRightFeedback",
-        value: "feedback_too_short",
       });
       return;
     }
@@ -71,10 +60,6 @@ const FeedbackIconBar: React.FC = () => {
         message:
           "Góp ý/Báo lỗi đã được gửi thành công. Cảm ơn bạn đã phản hồi!",
         shownBackdrop: false,
-      });
-      sendGTMEvent({
-        event: "btnSidebarRightFeedback",
-        value: "feedback_send",
       });
     } catch {
       setMessage({

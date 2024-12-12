@@ -6,8 +6,6 @@ import { usePathname } from "next/navigation";
 import { FaProjectDiagram, FaCog, FaHistory, FaBoxOpen } from "react-icons/fa";
 import { MdPayments } from "react-icons/md";
 
-import { sendGTMEvent } from "@next/third-parties/google";
-
 import Tooltip from "@mui/material/Tooltip";
 
 const SidebarLeft: React.FC = () => {
@@ -71,9 +69,6 @@ const SidebarLeft: React.FC = () => {
               }`}
               aria-label={item.name}
               prefetch
-              onClick={() =>
-                sendGTMEvent({ event: "btnSidebarLeftHome", value: item.name })
-              }
             >
               {item.icon}
             </Link>

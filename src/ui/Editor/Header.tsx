@@ -27,7 +27,6 @@ import ConfirmLeavePage from "@/ui/Editor/Modal/ConfirmLeavePage";
 import { usePageStore } from "@/stores/usePageStore";
 import { useUserContext } from "@/contexts/UserContext";
 import { decryptHook } from "@/utils/clientEncryption";
-import { sendGTMEvent } from "@next/third-parties/google";
 import StorageIconBar from "@/ui/Shared/StorageIconBar";
 import { useShallow } from "zustand/react/shallow";
 import { HiQuestionMarkCircle } from "react-icons/hi";
@@ -89,10 +88,6 @@ const Header: FC<HeaderProps> = ({
   const toggleSettings = () => {
     setIsSettingsOpen(!isSettingsOpen);
     setShowPopup(!isSettingsOpen);
-    sendGTMEvent({
-      event: "header_editor",
-      value: `clicked_${isSettingsOpen ? "open" : "close"}_project_setting`,
-    });
   };
 
   const handleKeyDown = useCallback(
@@ -101,10 +96,6 @@ const Header: FC<HeaderProps> = ({
         switch (event.key) {
           case "s":
             handleSave();
-            sendGTMEvent({
-              event: "header_editor",
-              value: `clicked_ctrl_s_to_save_page`,
-            });
             event.preventDefault();
             break;
           default:
@@ -147,10 +138,6 @@ const Header: FC<HeaderProps> = ({
             action === "publish" ? "Đã xuất bản web!" : "Đã hủy xuất bản web!",
           severity: "success",
         });
-        sendGTMEvent({
-          event: "header_editor",
-          value: `clicked_${action}_web`,
-        });
         setWebPublishedStore(action === "publish");
       } else if (type === "page") {
         await publishPageAction(
@@ -166,10 +153,6 @@ const Header: FC<HeaderProps> = ({
               ? "Đã xuất bản trang mới nhất!"
               : "Đã hủy xuất bản trang!",
           severity: "success",
-        });
-        sendGTMEvent({
-          event: "header_editor",
-          value: `clicked_${action}_page`,
         });
         setPagePublishedStore(action === "publish");
       }
@@ -223,10 +206,6 @@ const Header: FC<HeaderProps> = ({
   // Hàm xử lý cho nút "Xuất bản phiên bản mới nhất"
   const handlePublishButtonClick = async () => {
     if (isDraftPage) {
-      sendGTMEvent({
-        event: "header_editor",
-        value: `clicked_publish_new_version_page`,
-      });
       await handlePublishLatestVersion();
     }
   };
@@ -443,10 +422,6 @@ const Header: FC<HeaderProps> = ({
               <button
                 onClick={() => {
                   handleSave();
-                  sendGTMEvent({
-                    event: "header_editor",
-                    value: `clicked_btn_save`,
-                  });
                 }}
                 className={`step-saveStepWhenChange step-save-page w-7 h-7 rounded flex items-center justify-center ${
                   isEdited
@@ -468,10 +443,6 @@ const Header: FC<HeaderProps> = ({
                 <button
                   onClick={() => {
                     handleEdit();
-                    sendGTMEvent({
-                      event: "header_editor",
-                      value: `clicked_edit_page_mode`,
-                    });
                   }}
                   className="w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center transition-colors duration-200"
                   aria-label="Chỉnh sửa"
@@ -484,10 +455,6 @@ const Header: FC<HeaderProps> = ({
                 <button
                   onClick={() => {
                     handlePreview();
-                    sendGTMEvent({
-                      event: "header_editor",
-                      value: `clicked_preview_page_mode`,
-                    });
                   }}
                   className="step-preview-page w-7 h-7 rounded bg-gray-700 text-white hover:bg-gray-600 flex items-center justify-center transition-colors duration-200"
                   aria-label="Xem trước"

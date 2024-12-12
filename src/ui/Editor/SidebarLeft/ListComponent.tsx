@@ -18,7 +18,6 @@ import { useCommonState } from "@/stores/useCommonState";
 import { useUserContext } from "@/contexts/UserContext";
 import { useMessageStore } from "@/stores/useMessageStore";
 import { decryptHook } from "@/utils/clientEncryption";
-import { sendGTMEvent } from "@next/third-parties/google";
 import { useStateActionsStore } from "@/stores/useStateActionsStore";
 import { getReuseComponent } from "@/actions/componentActions";
 import { componentSteps } from "@/utils/guideSteps";
@@ -89,10 +88,6 @@ function ListComponent() {
       !isAdvancedFeature &&
       (advancedTypes.includes(component.type) || component.type === "group")
     ) {
-      sendGTMEvent({
-        event: "dragComponent",
-        value: `dragged_type_${component.type}_advanced_on_free`,
-      });
       setMessage({
         shown: true,
         message:
@@ -102,11 +97,6 @@ function ListComponent() {
       });
       return;
     }
-
-    sendGTMEvent({
-      event: "dragComponent",
-      value: `dragged_type_${component.type}`,
-    });
 
     const { type, data, name, height, width } = component;
     event.dataTransfer.setData(

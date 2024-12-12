@@ -9,7 +9,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { DEFAULT_FREE_PLAN } from "@/utils/constant";
 import { useUserContext } from "@/contexts/UserContext";
-import { sendGTMEvent } from "@next/third-parties/google";
 import { HiQuestionMarkCircle } from "react-icons/hi";
 import { useTour } from "@reactour/tour";
 import { homeSteps } from "@/utils/guideSteps";
@@ -68,10 +67,6 @@ const Profile: React.FC = () => {
     localStorage.clear();
 
     setIsLoading(true);
-    sendGTMEvent({
-      event: "btnLogout",
-      value: `clicked_logout_on_header`,
-    });
     await logoutUser();
     setIsLoading(false);
     router.push("/login"); // Điều hướng sau khi đăng xuất
@@ -109,10 +104,6 @@ const Profile: React.FC = () => {
               }
               setIsOpen(true);
               setCurrentStep(0);
-              sendGTMEvent({
-                event: "btnGuide",
-                value: `clicked_open_guide_on_header`,
-              });
             }}
             className="relative focus:outline-none"
           >
@@ -124,17 +115,7 @@ const Profile: React.FC = () => {
       </div>
 
       {/* Nút cài đặt */}
-      <Link
-        href="/account"
-        className="focus:outline-none"
-        prefetch
-        onClick={() => {
-          sendGTMEvent({
-            event: "btnAccount",
-            value: `clicked_setting_account_on_header`,
-          });
-        }}
-      >
+      <Link href="/account" className="focus:outline-none" prefetch>
         <div
           className={`flex items-center justify-center w-7 h-7 rounded bg-gray-700 hover:bg-gray-600`}
         >
@@ -148,10 +129,6 @@ const Profile: React.FC = () => {
           ref={notificationRef}
           onClick={() => {
             setIsNotificationPopoverOpen(!isNotificationPopoverOpen);
-            sendGTMEvent({
-              event: "btnNotify",
-              value: `clicked_open_notify_on_header`,
-            });
           }}
           className="relative focus:outline-none"
         >
@@ -203,10 +180,6 @@ const Profile: React.FC = () => {
           ref={avatarRef}
           onClick={() => {
             setIsAvatarPopoverOpen(!isAvatarPopoverOpen);
-            sendGTMEvent({
-              event: "btnAvatar",
-              value: `clicked_open_avatar_on_header`,
-            });
           }}
           className="w-7 h-7 bg-blue-500 rounded-full flex items-center justify-center focus:outline-none hover:bg-blue-600"
         >
@@ -268,10 +241,6 @@ const Profile: React.FC = () => {
             <div className="p-1">
               <button
                 onClick={() => {
-                  sendGTMEvent({
-                    event: "btnUpgrade",
-                    value: `clicked_upgrade_on_header`,
-                  });
                   router.push("/upgrades");
                 }}
                 className="flex items-center w-full px-3 py-2 text-sm hover:bg-gray-100 rounded"

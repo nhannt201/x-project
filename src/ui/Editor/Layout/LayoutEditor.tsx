@@ -54,7 +54,6 @@ import { addGroupComponent } from "@/actions/componentActions";
 import useComponentsStore from "@/stores/useComponentsStore";
 import { useShallow } from "zustand/react/shallow";
 import { useUserContext } from "@/contexts/UserContext";
-import { sendGTMEvent } from "@next/third-parties/google";
 import { useZoomStore } from "@/stores/useZoomStore";
 import { useStateActionsStore } from "@/stores/useStateActionsStore";
 import CustomGridItem from "@/ui/Editor/Layout/CustomGridItem";
@@ -724,10 +723,6 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const handleChangeViewType = (activeType: ViewType) => {
     setActiveView(activeType);
     resetZoom();
-    sendGTMEvent({
-      event: "toolbar",
-      value: `clicked_change_device_view_${activeView}`,
-    });
   };
 
   const handleGroup = () => {

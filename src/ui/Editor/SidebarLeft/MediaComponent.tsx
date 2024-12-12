@@ -11,7 +11,6 @@ import { getMediaNameDefault, getMediaType } from "@/utils/commonUltils";
 import Tooltip from "@mui/material/Tooltip";
 import UploadModal from "@/ui/Editor/Modal/UploadModal";
 import EditMediaPopup from "@/ui/Editor/Modal/EditMediaPopup";
-import { sendGTMEvent } from "@next/third-parties/google";
 import { useStorageStore } from "@/stores/useStorageStore";
 import { useTour } from "@reactour/tour";
 import { mediaSteps } from "@/utils/guideSteps";
@@ -64,18 +63,10 @@ const MediaComponent: React.FC = () => {
 
   const openUploadModal = () => {
     setIsUploadOpen(true);
-    sendGTMEvent({
-      event: "btnUploadMedia",
-      value: `clicked_open_modal_upload_media`,
-    });
   };
 
   const closeUploadModal = () => {
     setIsUploadOpen(false);
-    sendGTMEvent({
-      event: "btnUploadMedia",
-      value: `clicked_close_modal_upload_media`,
-    });
   };
 
   const loadMore = () => {
@@ -106,10 +97,6 @@ const MediaComponent: React.FC = () => {
     component: ComponentInitType,
   ) => {
     const { type, data, name, width, height } = component;
-    sendGTMEvent({
-      event: "dragComponent",
-      value: `dragged_type_${type}_on_media`,
-    });
     event.dataTransfer.setData(
       "componentData",
       JSON.stringify({

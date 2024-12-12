@@ -21,7 +21,6 @@ import _isEmpty from "lodash/isEmpty";
 import useLocalStorage from "@/hooks/useLocalStorage";
 import { useUserContext } from "@/contexts/UserContext";
 import { useMessageStore } from "@/stores/useMessageStore";
-import { sendGTMEvent } from "@next/third-parties/google"; // Import custom hook
 
 interface ProjectsProps {
   data: ListProject[];
@@ -116,10 +115,6 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
       try {
         await deleteProjectAction(isDeleteModalOpen.projectId);
         setIsDeleteModalOpen({ isOpen: false, projectId: null });
-        sendGTMEvent({
-          event: "btnDeleteProjectWeb",
-          value: `clicked_delete_project_${isDeleteModalOpen.projectId}`,
-        });
         router.refresh();
       } catch (error) {
         console.error("Error deleting project:", error);
@@ -227,10 +222,6 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                   className="flex items-center h-10 px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                   onClick={() => {
                     setIsFilterMenuOpen(!isFilterMenuOpen);
-                    sendGTMEvent({
-                      event: "btnFilterMenu",
-                      value: `clicked_project_filter`,
-                    });
                   }}
                 >
                   Lọc
@@ -290,10 +281,6 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                   className="flex items-center h-10 px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                   onClick={() => {
                     setIsSortMenuOpen(!isSortMenuOpen);
-                    sendGTMEvent({
-                      event: "btnSortMenu",
-                      value: `clicked_project_sort`,
-                    });
                   }}
                 >
                   Sắp xếp
@@ -388,10 +375,6 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                 className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                 onClick={() => {
                   setIsModalOpen(true);
-                  sendGTMEvent({
-                    event: "btnCreateNewWebsite",
-                    value: "clicked_create_project",
-                  });
                 }}
               >
                 <FaPlus className="mr-2" />
@@ -424,10 +407,6 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                         shownBackdrop: true,
                         backDropMessage:
                           "Đang mở website, vui lòng đợi trong giây lát...",
-                      });
-                      sendGTMEvent({
-                        event: "linkOpenWebProject",
-                        value: `clicked_open_project_${project.documentId}`,
                       });
                     }}
                   >
@@ -487,10 +466,6 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
                         shownBackdrop: true,
                         backDropMessage:
                           "Đang mở website, vui lòng đợi trong giây lát...",
-                      });
-                      sendGTMEvent({
-                        event: "linkOpenWebProject",
-                        value: `clicked_open_project_${project.documentId}`,
                       });
                     }}
                   >
@@ -566,10 +541,6 @@ export default function ProjectsPage({ data: projects }: ProjectsProps) {
             project={isEditModalOpen.project}
             onSave={() => {
               setIsEditModalOpen({ isOpen: false, project: null });
-              sendGTMEvent({
-                event: "btnSaveEditProjectWeb",
-                value: `clicked_save_project_in_home`,
-              });
               router.refresh();
             }}
           />

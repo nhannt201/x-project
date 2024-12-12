@@ -37,7 +37,6 @@ import styles from "../styles/ladi/animation.module.css";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
-import { sendGTMEvent } from "@next/third-parties/google";
 import { featuresList } from "@/utils/planUpgradeUltils";
 import { formatVNPrice } from "@/utils/paymentUltils";
 
@@ -232,10 +231,6 @@ export default function LandingPageUI({
 
   const toggleFAQ = (index: number) => {
     setActiveFAQ(activeFAQ === index ? null : index);
-    sendGTMEvent({
-      event: "toggleFAQ",
-      value: `clicked_toggle_index_${index}`,
-    });
   };
 
   const getDefaultContent = (component: DroppedItem["component"]) => {
@@ -364,30 +359,12 @@ export default function LandingPageUI({
             </Link>
           </div>
           <div className="hidden md:flex space-x-4">
-            <Link
-              href="/sign-in"
-              prefetch
-              onClick={() =>
-                sendGTMEvent({
-                  event: "btnSignIn",
-                  value: "clicked_sign_in_desk",
-                })
-              }
-            >
+            <Link href="/sign-in" prefetch>
               <button className="px-4 py-2 border border-white text-white rounded hover:bg-white hover:text-black transition">
                 Đăng nhập
               </button>
             </Link>
-            <Link
-              href="/sign-up"
-              prefetch
-              onClick={() =>
-                sendGTMEvent({
-                  event: "btnSignUp",
-                  value: "clicked_sign_up_desk",
-                })
-              }
-            >
+            <Link href="/sign-up" prefetch>
               <button className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
                 Bắt đầu ngay
               </button>
@@ -447,30 +424,12 @@ export default function LandingPageUI({
               FAQ
             </Link>
             <div className="px-4 py-2 border-t border-gray-700">
-              <Link
-                href="/sign-in"
-                prefetch
-                onClick={() =>
-                  sendGTMEvent({
-                    event: "btnSignIn",
-                    value: "clicked_sign_in_mobile",
-                  })
-                }
-              >
+              <Link href="/sign-in" prefetch>
                 <button className="w-full mb-2 px-4 py-2 border border-white text-white rounded hover:bg-white hover:text-black transition">
                   Đăng nhập
                 </button>
               </Link>
-              <Link
-                href="/sign-up"
-                prefetch
-                onClick={() =>
-                  sendGTMEvent({
-                    event: "btnSignUp",
-                    value: "clicked_sign_up_mobile",
-                  })
-                }
-              >
+              <Link href="/sign-up" prefetch>
                 <button className="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
                   Bắt đầu ngay
                 </button>
@@ -511,26 +470,12 @@ export default function LandingPageUI({
           <Link
             href="/sign-up"
             className="inline-block px-6 py-3 bg-white hover:bg-gray-200 text-blue-600 rounded-lg transition text-lg cursor-pointer font-semibold"
-            onClick={() =>
-              sendGTMEvent({
-                event: "btnSignUp",
-                value: "clicked_sign_up_intro",
-              })
-            }
           >
             Khởi tạo website
           </Link>
         </div>
         <div className="absolute bottom-10">
-          <Link
-            href="#features"
-            onClick={() =>
-              sendGTMEvent({
-                event: "btnArrowDown",
-                value: "clicked_arrow_down_intro",
-              })
-            }
-          >
+          <Link href="#features">
             <svg
               className="w-8 h-8 text-white animate-bounce cursor-pointer"
               fill="none"
@@ -1011,16 +956,7 @@ export default function LandingPageUI({
           <h2 className="text-3xl font-bold mb-6">
             Đừng chần chừ, hãy bắt đầu với UYU ngay!
           </h2>
-          <Link
-            href="/sign-up"
-            prefetch
-            onClick={() => {
-              sendGTMEvent({
-                event: "btnCTA",
-                value: `clicked_cta_footer`,
-              });
-            }}
-          >
+          <Link href="/sign-up" prefetch>
             <button className="px-8 py-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-300">
               Thử ngay miễn phí
             </button>
@@ -1060,30 +996,12 @@ export default function LandingPageUI({
             </h3>
             <ul>
               <li className="mb-2">
-                <Link
-                  href="/terms"
-                  className="hover:text-white"
-                  onClick={() => {
-                    sendGTMEvent({
-                      event: "linkTerms",
-                      value: `clicked_link_terms`,
-                    });
-                  }}
-                >
+                <Link href="/terms" className="hover:text-white">
                   Điều khoản dịch vụ
                 </Link>
               </li>
               <li className="mb-2">
-                <Link
-                  href="/privacy"
-                  className="hover:text-white"
-                  onClick={() => {
-                    sendGTMEvent({
-                      event: "linkPrivacy",
-                      value: `clicked_link_private`,
-                    });
-                  }}
-                >
+                <Link href="/privacy" className="hover:text-white">
                   Chính sách quyền riêng tư
                 </Link>
               </li>

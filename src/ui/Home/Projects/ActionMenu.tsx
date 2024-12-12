@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import { FaChevronDown, FaEdit, FaTrash } from "react-icons/fa";
-import { sendGTMEvent } from "@next/third-parties/google";
 
 interface ActionMenuProps {
   onDelete: () => void;
@@ -32,10 +31,6 @@ const ActionMenu: React.FC<ActionMenuProps> = ({ onDelete, onEdit }) => {
         className="p-2 bg-gray-200 rounded-md hover:bg-gray-300 focus:outline-none"
         onClick={() => {
           setIsMenuOpen(!isMenuOpen);
-          sendGTMEvent({
-            event: "btnOpenActionMenu",
-            value: `clicked_open_project_action_menu`,
-          });
         }}
         aria-haspopup="true"
         aria-expanded={isMenuOpen}
@@ -66,10 +61,6 @@ const ActionMenu: React.FC<ActionMenuProps> = ({ onDelete, onEdit }) => {
             onClick={() => {
               onEdit();
               setIsMenuOpen(false);
-              sendGTMEvent({
-                event: "btnOpenActionMenu",
-                value: `clicked_open_project_action_edit`,
-              });
             }}
           >
             <FaEdit className="mr-2 text-gray-950" /> Chỉnh sửa
@@ -79,10 +70,6 @@ const ActionMenu: React.FC<ActionMenuProps> = ({ onDelete, onEdit }) => {
             onClick={() => {
               onDelete();
               setIsMenuOpen(false);
-              sendGTMEvent({
-                event: "btnOpenActionMenu",
-                value: `clicked_open_project_action_delete`,
-              });
             }}
           >
             <FaTrash className="mr-2 text-red-600" /> Xóa
