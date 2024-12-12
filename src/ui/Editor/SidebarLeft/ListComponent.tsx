@@ -186,6 +186,7 @@ function ListComponent() {
                     <li
                       key={`${groupName}-${index}`}
                       draggable
+                      title={name}
                       onDragStart={(e) => handleDragStart(e, comp)}
                       className={`group flex items-center p-2 bg-gray-200 hover:bg-gray-300 rounded cursor-grab transition-colors duration-200 ease-in-out w-full ${index === 0 && groupName !== "Tái sử dụng" ? "step-comp3" : ""}`}
                     >

@@ -441,6 +441,14 @@ export const advancedComponents: ComponentInitType[] = [
     width: 4,
     height: 2,
   },
+  {
+    type: "imageRotator",
+    name: "Ảnh - Danh sách lặp lại",
+    data: {},
+    icon: RiRepeatLine,
+    width: 4,
+    height: 2,
+  },
 ];
 
 export const advancedTypes = [...advancedComponents.map((c) => c.type)];

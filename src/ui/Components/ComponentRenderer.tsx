@@ -39,6 +39,7 @@ import ShapeHoverEffectRender from "@/ui/Components/Renders/ShapeHoverEffectRend
 import EditorJSRenderer from "@/ui/Components/Renders/EditorJSRenderer";
 import AccordionRenderer from "@/ui/Components/Renders/AccordionRenderer";
 import TextRotatorRenderer from "@/ui/Components/Renders/TextRotatorRenderer";
+import ImageRotatorRenderer from "@/ui/Components/Renders/ImageRotatorRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Components/ComponentGroupRender"),
@@ -204,6 +205,14 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         return <AccordionRenderer data={data} />;
       case "textRotator":
         return <TextRotatorRenderer data={data} isEditMode={isEditMode} />;
+      case "imageRotator":
+        return (
+          <ImageRotatorRenderer
+            data={data}
+            isEditMode={isEditMode}
+            baseCDNUrl={baseCDNUrl}
+          />
+        );
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }

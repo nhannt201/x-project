@@ -38,7 +38,8 @@ export type ComponentData =
   | ShapeHoverEffectType
   | OutputData
   | AccordionType
-  | TextRotatorType;
+  | TextRotatorType
+  | ImageRotatorType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -64,9 +65,26 @@ export type ComponentType = {
   data: ComponentData;
 };
 
+// Image Rotator
+
+export interface ImageRotatorType {
+  images?: ImageType[]; // Mảng hình ảnh
+  interval?: number; // Thời gian hiển thị mỗi hình ảnh (giây)
+  transitionEffect?:
+    | "none"
+    | "fade"
+    | "slide-up"
+    | "slide-down"
+    | "slide-left"
+    | "slide-right";
+  transitionDuration?: number; // Thời gian hiệu ứng chuyển đổi (giây)
+  xDistance?: number; // Khoảng cách X cho hiệu ứng
+  yDistance?: number; // Khoảng cách Y cho hiệu ứng
+  loop?: boolean; // Lặp vô hạn
+}
+
 // Text Rotator
 
-// types/layout.d.ts (hoặc nơi bạn định nghĩa TextRotatorType)
 export interface TextRotatorType {
   texts?: string[];
   textColors?: string[]; // Mảng màu cho mỗi văn bản
