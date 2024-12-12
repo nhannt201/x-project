@@ -66,15 +66,21 @@ export type ComponentType = {
 
 // Text Rotator
 
+// types/layout.d.ts (hoặc nơi bạn định nghĩa TextRotatorType)
 export interface TextRotatorType {
   texts?: string[];
-  interval?: number; // giây
+  textColors?: string[]; // Mảng màu cho mỗi văn bản
+  defaultColor?: string; // Màu mặc định
+  interval?: number; // Thời gian hiển thị mỗi văn bản (giây)
   transitionEffect?:
     | "none"
     | "slide-up"
     | "slide-down"
     | "slide-left"
     | "slide-right";
+  transitionDuration?: number; // Thời gian hiệu ứng chuyển đổi (giây)
+  xDistance?: number; // Khoảng cách X cho hiệu ứng
+  yDistance?: number; // Khoảng cách Y cho hiệu ứng
   fontSize?: number;
   fontWeight?: FontWeight;
   color?: string;

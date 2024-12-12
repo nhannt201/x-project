@@ -1,3 +1,4 @@
+// components/TextRotatorEditor.tsx
 import React, { useCallback, useEffect } from "react";
 import { TextRotatorType, FontWeight } from "@/types/layout";
 import { EditorComponentProps } from "@/types/editor";
@@ -9,8 +10,13 @@ const TextRotatorEditor: React.FC<EditorComponentProps> = ({
 }) => {
   const {
     texts,
+    textColors,
+    defaultColor,
     interval,
     transitionEffect,
+    transitionDuration,
+    xDistance,
+    yDistance,
     fontSize,
     fontWeight,
     color,
@@ -27,11 +33,34 @@ const TextRotatorEditor: React.FC<EditorComponentProps> = ({
     if (!texts || texts.length === 0) {
       defaultValues.texts = ["Văn bản 1", "Văn bản 2", "Văn bản 3"];
     }
+    if (textColors && texts && textColors.length < texts.length) {
+      defaultValues.textColors = [
+        ...(textColors || []),
+        ...Array(texts.length - (textColors?.length || 0)).fill(
+          defaultColor || "#000000",
+        ),
+      ];
+    }
+    if (!textColors) {
+      defaultValues.textColors = texts?.map(() => defaultColor || "#000000");
+    }
+    if (defaultColor === undefined || defaultColor === null) {
+      defaultValues.defaultColor = "#000000";
+    }
     if (interval === undefined || interval === null) {
       defaultValues.interval = 2; // giây
     }
     if (!transitionEffect) {
       defaultValues.transitionEffect = "none";
+    }
+    if (transitionDuration === undefined || transitionDuration === null) {
+      defaultValues.transitionDuration = 1; // giây
+    }
+    if (xDistance === undefined || xDistance === null) {
+      defaultValues.xDistance = 50; // default x distance
+    }
+    if (yDistance === undefined || yDistance === null) {
+      defaultValues.yDistance = 50; // default y distance
     }
     if (fontSize === undefined || fontSize === null) {
       defaultValues.fontSize = 16;
@@ -63,8 +92,13 @@ const TextRotatorEditor: React.FC<EditorComponentProps> = ({
     }
   }, [
     texts,
+    textColors,
+    defaultColor,
     interval,
     transitionEffect,
+    transitionDuration,
+    xDistance,
+    yDistance,
     fontSize,
     fontWeight,
     color,
@@ -112,6 +146,27 @@ const TextRotatorEditor: React.FC<EditorComponentProps> = ({
     });
   };
 
+  const handleTransitionDurationChange = (value: string | number) => {
+    const numericValue = typeof value === "string" ? parseFloat(value) : value;
+    updateData({
+      transitionDuration: isNaN(numericValue) ? 1 : numericValue,
+    });
+  };
+
+  const handleXDistanceChange = (value: string | number) => {
+    const numericValue = typeof value === "string" ? parseInt(value) : value;
+    updateData({
+      xDistance: isNaN(numericValue) ? 50 : numericValue,
+    });
+  };
+
+  const handleYDistanceChange = (value: string | number) => {
+    const numericValue = typeof value === "string" ? parseInt(value) : value;
+    updateData({
+      yDistance: isNaN(numericValue) ? 50 : numericValue,
+    });
+  };
+
   const handleTextsChange = (index: number, val: string) => {
     const currentTexts = texts || [];
     const newTexts = [...currentTexts];
@@ -119,18 +174,38 @@ const TextRotatorEditor: React.FC<EditorComponentProps> = ({
     updateData({ texts: newTexts });
   };
 
+  const handleTextColorChange = (index: number, val: string) => {
+    const currentTextColors = textColors || [];
+    const newTextColors = [...currentTextColors];
+    newTextColors[index] = val;
+    debounceUpdate("textColors", newTextColors);
+  };
+
+  const handleDefaultColorChange = (val: string) => {
+    debounceUpdate("defaultColor", val);
+    // Cập nhật màu cho các văn bản chưa có màu
+    if (!textColors || textColors.length < (texts?.length || 0)) {
+      const updatedTextColors = (textColors || []).map((tc) => tc || val);
+      updateData({ textColors: updatedTextColors });
+    }
+  };
+
   const addText = () => {
     const currentTexts = texts || [];
+    const currentTextColors = textColors || [];
     updateData({
       texts: [...currentTexts, `Văn bản ${currentTexts.length + 1}`],
+      textColors: [...currentTextColors, defaultColor || "#000000"],
     });
   };
 
   const removeText = (index: number) => {
     const currentTexts = texts || [];
+    const currentTextColors = textColors || [];
     if (currentTexts.length > 1) {
       const newTexts = currentTexts.filter((_, i) => i !== index);
-      updateData({ texts: newTexts });
+      const newTextColors = currentTextColors.filter((_, i) => i !== index);
+      updateData({ texts: newTexts, textColors: newTextColors });
     }
   };
 
@@ -149,6 +224,17 @@ const TextRotatorEditor: React.FC<EditorComponentProps> = ({
                 value={txt}
                 onChange={(e) => handleTextsChange(idx, e.target.value)}
                 className="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none"
+              />
+              <input
+                type="color"
+                value={
+                  textColors && textColors[idx]
+                    ? textColors[idx]
+                    : defaultColor || "#000000"
+                }
+                onChange={(e) => handleTextColorChange(idx, e.target.value)}
+                className="w-10 h-10 p-0 border-none"
+                title="Chọn màu văn bản"
               />
               {texts.length > 1 && (
                 <button
@@ -170,10 +256,23 @@ const TextRotatorEditor: React.FC<EditorComponentProps> = ({
         </button>
       </div>
 
-      {/* Thời gian chuyển (giây) */}
+      {/* Màu mặc định */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
-          Thời gian chuyển (giây):
+          Màu mặc định:
+        </label>
+        <input
+          type="color"
+          value={defaultColor || "#000000"}
+          onChange={(e) => handleDefaultColorChange(e.target.value)}
+          className="mt-1 block w-full"
+        />
+      </div>
+
+      {/* Thời gian hiển thị (giây) */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Thời gian hiển thị (giây):
         </label>
         <input
           type="number"
@@ -182,6 +281,51 @@ const TextRotatorEditor: React.FC<EditorComponentProps> = ({
           onChange={(e) => handleIntervalChange(e.target.value)}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none"
           min={0.1}
+        />
+      </div>
+
+      {/* Thời gian hiệu ứng chuyển đổi (giây) */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Thời gian hiệu ứng chuyển đổi (giây):
+        </label>
+        <input
+          type="number"
+          step="0.1"
+          value={transitionDuration || 1}
+          onChange={(e) => handleTransitionDurationChange(e.target.value)}
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none"
+          min={0.1}
+        />
+      </div>
+
+      {/* Khoảng cách X */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Khoảng cách X (px):
+        </label>
+        <input
+          type="number"
+          step="1"
+          value={xDistance || 50}
+          onChange={(e) => handleXDistanceChange(e.target.value)}
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none"
+          min={0}
+        />
+      </div>
+
+      {/* Khoảng cách Y */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Khoảng cách Y (px):
+        </label>
+        <input
+          type="number"
+          step="1"
+          value={yDistance || 50}
+          onChange={(e) => handleYDistanceChange(e.target.value)}
+          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none"
+          min={0}
         />
       </div>
 
@@ -210,19 +354,6 @@ const TextRotatorEditor: React.FC<EditorComponentProps> = ({
           <option value="slide-left">Trượt sang trái</option>
           <option value="slide-right">Trượt sang phải</option>
         </select>
-      </div>
-
-      {/* Màu chữ */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700">
-          Màu chữ:
-        </label>
-        <input
-          type="color"
-          value={color || "#000000"}
-          onChange={(e) => debounceUpdate("color", e.target.value)}
-          className="mt-1 block w-full"
-        />
       </div>
 
       {/* Cỡ chữ */}
