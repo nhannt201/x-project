@@ -86,7 +86,7 @@ const getAnimationVariants = (
 const ImageRotatorRenderer: React.FC<RenderComponentProps> = ({
   data,
   isEditMode,
-  baseCDNUrl,
+  baseCDNUrl, // Đảm bảo baseCDNUrl được truyền vào từ props
 }) => {
   const {
     images = [],
@@ -108,15 +108,15 @@ const ImageRotatorRenderer: React.FC<RenderComponentProps> = ({
   const fetchImagePath = useCallback(
     async (image: ImageType) => {
       try {
-        if (image.hashName) {
-          // Lấy URL đã ký từ S3 hoặc CDN nếu có hashName
+        if (image.hashName && baseCDNUrl) {
+          // Nếu có cả hashName và baseCDNUrl, sử dụng baseCDNUrl + hashName
+          return `${baseCDNUrl}/${image.hashName}`;
+        } else if (image.hashName) {
+          // Nếu chỉ có hashName, sử dụng getTempMediaUrlFromKey
           const signedUrl = await getTempMediaUrlFromKey(image.hashName);
           return signedUrl;
         } else if (image.src) {
-          // Nếu src là đường dẫn tuyệt đối, sử dụng trực tiếp
-          // Nếu là đường dẫn tương đối, thêm baseCDNUrl
-          const isExternal = /^https?:\/\//.test(image.src);
-          return isExternal ? image.src : `${baseCDNUrl}${image.src}`;
+          return image.src;
         } else {
           return null;
         }
@@ -220,21 +220,21 @@ const ImageRotatorRenderer: React.FC<RenderComponentProps> = ({
             animate="animate"
             exit="exit"
             transition={{ duration: transitionDuration }}
-            objectFit={currentImage.objectFit || "cover"}
-            borderRadius={currentImage.borderRadius || 0}
-            borderColor={currentImage.borderColor || "#000000"}
-            borderThickness={currentImage.borderThickness || 0}
-            backgroundColor={currentImage.backgroundColor || "transparent"}
+            objectFit={currentImage?.objectFit || "cover"}
+            borderRadius={currentImage?.borderRadius || 0}
+            borderColor={currentImage?.borderColor || "#000000"}
+            borderThickness={currentImage?.borderThickness || 0}
+            backgroundColor={currentImage?.backgroundColor || "transparent"}
           >
             <Image
               src={imagePath}
-              alt={currentImage.alt || "Image Rotator"}
+              alt={currentImage?.alt || "Image Rotator"}
               fill
-              style={{ objectFit: currentImage.objectFit || "cover" }}
+              style={{ objectFit: currentImage?.objectFit || "cover" }}
               sizes="(max-width: 768px) 100vw,
                      (max-width: 1200px) 50vw,
                      33vw"
-              priority={currentImage.priority || false}
+              priority={currentImage?.priority || false}
               onError={handleError}
               onLoadingComplete={() => setIsLoading(false)}
             />
