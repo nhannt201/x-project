@@ -16,6 +16,7 @@ import HighlightLines from "@/ui/Editor/Layout/HighlightLines";
 import DistanceLines from "@/ui/Editor/Layout/DistanceLines";
 import Margins from "@/ui/Editor/Layout/Margins";
 import GridLines from "@/ui/Editor/Layout/GridLines";
+import { getFontClass } from "@/utils/fontUltils";
 
 const GridLayout = WidthProvider(RGL);
 
@@ -416,9 +417,9 @@ function GridContainer({
 
   return (
     <div
-      className={`flex-1 overflow-auto relative mr-12 bg-gray-200 layout-editor-detect font-${
-        font || "sans"
-      }`}
+      className={`flex-1 overflow-auto relative mr-12 bg-gray-200 layout-editor-detect ${getFontClass(
+        font,
+      )}`}
       onClick={handleBackgroundClick}
       onContextMenu={handleBgContext}
       ref={gridRef}

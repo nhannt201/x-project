@@ -17,6 +17,7 @@ import { PageSettings } from "@/types/settings";
 import { decryptHook } from "@/utils/clientEncryption";
 import { usePathname } from "next/navigation";
 import styled from "styled-components";
+import { getFontClass } from "@/utils/fontUltils";
 
 const LayoutPublishFooter = dynamic(() => import("@/ui/Publish/Footer"), {
   loading: () => <LoadingFullSize />,
@@ -125,7 +126,7 @@ const LayoutPublish = ({ data }: { data: string }) => {
 
   return (
     <>
-      <Wrapper className={`font-${layoutFont ?? "sans"}`}>
+      <Wrapper className={`${getFontClass(layoutFont)}`}>
         {isMounted && (
           <InnerWrapper
             layoutColor={layoutColor}

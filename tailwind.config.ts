@@ -8,9 +8,13 @@ const config: Config = {
         background: "var(--background)",
         foreground: "var(--foreground)",
       },
-    },
-    fontFamily: {
-      // sans: ["system-ui", "ui-sans-serif", "sans-serif", "DejaVu Sans"],
+      fontFamily: {
+        // roboto: ["var(--font-roboto)"],
+        // inter: ["var(--font-inter)"],
+        // lora: ["var(--font-lora)"],
+        // playfairDisplay: ["var(--font-playfairDisplay)"],
+        // Oswald: ["Oswald, ui-serif"],
+      },
     },
   },
   plugins: [require("tailwind-scrollbar")],

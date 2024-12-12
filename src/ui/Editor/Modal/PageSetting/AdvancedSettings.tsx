@@ -6,11 +6,8 @@ import {
   GridPage,
   PageSettings,
 } from "@/types/settings";
-import {
-  LIST_FONTS,
-  MAX_LAYOUT_HEIGHT,
-  MIN_LAYOUT_HEIGHT,
-} from "@/utils/constant";
+import { MAX_LAYOUT_HEIGHT, MIN_LAYOUT_HEIGHT } from "@/utils/constant";
+import { getFontClass, LIST_FONTS } from "@/utils/fontUltils";
 
 interface AdvancedSettingsProps {
   settings: PageSettings;
@@ -155,7 +152,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
               <option
                 key={font.value}
                 value={font.value}
-                className={`font-${font.value}`}
+                className={`${getFontClass(font.value)}`}
               >
                 {font.label}
               </option>
