@@ -1,17 +1,5 @@
 import "server-only";
-import { ComponentType, LayoutResponsive } from "@/types/layout";
-
-type HashDataType = {
-  hashName?: string;
-};
-
-function isImageComponent(item: ComponentType) {
-  return (
-    (item.type === "image" && item.data) ||
-    (item.type === "video" && item.data) ||
-    (item.type === "audio" && item.data)
-  );
-}
+import { LayoutResponsive } from "@/types/layout";
 
 export function extractHashNames(obj: LayoutResponsive): string[] {
   const hashNames: string[] = [];
@@ -20,7 +8,7 @@ export function extractHashNames(obj: LayoutResponsive): string[] {
     if (Array.isArray(item)) {
       item.forEach(traverse);
     } else if (typeof item === "object" && item !== null) {
-      const obj = item as Record<string, any>;
+      const obj = item as Record<string, unknown>;
 
       // Kiểm tra nếu đối tượng có thuộc tính 'hashName' và nó là chuỗi không rỗng
       if (
