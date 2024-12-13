@@ -10,8 +10,8 @@ interface AdvancedTabProps {
   domainExists: boolean;
   onRestrictAccessChange: (value: boolean) => void;
   restrictAccess: boolean;
-  isPublic: boolean; // Thêm thuộc tính mới
-  onVisibilityChange: (value: boolean) => void; // Thêm hàm xử lý mới
+  isPublic: boolean;
+  onVisibilityChange: (value: boolean) => void;
   showSiteNameInTitle: boolean;
   onShowSiteNameInTitleChange: (value: boolean) => void;
   projectName: string;
@@ -117,7 +117,12 @@ const AdvancedTab: React.FC<AdvancedTabProps> = ({
           } rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
           placeholder="Nhập tên miền tùy chỉnh (vd: example.com)"
           value={customDomain}
-          onChange={(e) => onCustomDomainChange(e.target.value.toLowerCase())}
+          onChange={(e) => {
+            onCustomDomainChange(e.target.value.toLowerCase());
+            if (customDomain.length <= 0) {
+              onRestrictAccessChange(false);
+            }
+          }}
           required
           maxLength={253}
         />

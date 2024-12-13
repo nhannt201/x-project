@@ -44,6 +44,7 @@ import HintKeysIconBar from "@/ui/Shared/HintKeysIconBar";
 import { MdGridOn, MdGridOff } from "react-icons/md";
 import { useTour } from "@reactour/tour";
 import { previewSteps, zoomSteps } from "@/utils/guideSteps";
+import useProjectSettingsStore from "@/stores/useProjectSettingsStore";
 
 interface LayoutToolbarProps {
   onFit: () => void;
@@ -83,6 +84,8 @@ export default function LayoutToolbar({
 
   const showGrids = usePageStore((state) => state.showGrids);
   const setShowGrids = usePageStore((state) => state.setShowGrids);
+
+  const { customDomain } = useProjectSettingsStore();
 
   const {
     plan: { features },
@@ -517,7 +520,9 @@ export default function LayoutToolbar({
         >
           <Link
             href={
-              currentDomain.fullPath.domain || currentDomain.fullPath.subdomain
+              customDomain.length > 0
+                ? `https://${customDomain}`
+                : currentDomain.fullPath.subdomain
             }
             target={"_blank"}
             rel="noopener noreferrer"
