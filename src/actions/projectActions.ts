@@ -186,7 +186,9 @@ export async function updateCoverAction(projectId: string, blob: Blob) {
     blob,
     currentProject?.coverId,
   )) as ImageData;
-  await updateProject(projectId, { cover: imageData.id });
+  if (imageData?.id) {
+    await updateProject(projectId, { cover: imageData.id });
+  }
 }
 
 export async function deleteProjectAction(projectId: string) {
