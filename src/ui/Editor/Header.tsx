@@ -35,6 +35,7 @@ import { editorSteps } from "@/utils/guideSteps";
 import { useStorageStore } from "@/stores/useStorageStore";
 import { getMediaClient } from "@/actions/mediaActions";
 import { MyMediaType } from "@/types/media";
+import SharePageModal from "@/ui/Editor/Modal/SharePageModal";
 
 interface HeaderProps {
   showPreview: boolean;
@@ -307,6 +308,8 @@ const Header: FC<HeaderProps> = ({
             }`}
           >
             <StorageIconBar />
+
+            <SharePageModal />
 
             {/* Hướng dẫn */}
             <Tooltip title="Hướng dẫn sử dụng" placement="bottom">

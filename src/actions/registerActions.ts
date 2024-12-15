@@ -72,6 +72,14 @@ export const registerUser = async (form: RegisterForm) => {
           status: "error",
         };
       }
+
+      if (message.toLowerCase() === "email must be a valid email") {
+        return {
+          msg: "Email không hợp lệ, vui lòng nhập email đúng định dạng hỗ trợ.",
+          status: "error",
+        };
+      }
+
       return {
         msg: "Đã có lỗi xảy ra trong quá trình đăng ký. Vui lòng thử lại sao.",
         status: "error",
