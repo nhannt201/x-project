@@ -2,6 +2,13 @@
 
 import ErrorUI from "@/ui/ErrorUI";
 
-export default function GlobalError({ reset }: { reset: () => void }) {
+export default function GlobalError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  console.error(error);
   return <ErrorUI reset={reset} />;
 }

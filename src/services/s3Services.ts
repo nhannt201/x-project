@@ -20,7 +20,7 @@ const s3Client = new S3Client({
   region: process.env.S3_REGION,
   endpoint: process.env.S3_ENDPOINT,
   forcePathStyle: true,
-  maxAttempts: 3, // Giảm số lần thử lại để tránh làm quá tải
+  maxAttempts: 3,
   requestHandler: new NodeHttpHandler({
     connectionTimeout: 10000,
     requestTimeout: 30000,
