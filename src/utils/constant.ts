@@ -200,7 +200,6 @@ export const defaultDataEditorJS: OutputData = {
   ],
 };
 
-// Tách các nhóm component ra thành mảng riêng
 export const basicComponents: ComponentInitType[] = [
   {
     type: "text",
@@ -209,14 +208,6 @@ export const basicComponents: ComponentInitType[] = [
       content: "Văn bản mới",
     },
     icon: FiFileText,
-    width: 3,
-    height: 2,
-  },
-  {
-    type: "editorJS",
-    name: "Soạn văn bản",
-    data: defaultDataEditorJS,
-    icon: LiaEditSolid,
     width: 3,
     height: 2,
   },
@@ -232,38 +223,12 @@ export const basicComponents: ComponentInitType[] = [
     height: 2,
   },
   {
-    type: "shape",
-    name: "Hình dạng",
-    data: {
-      backgroundColor: "#000",
-    },
-    icon: LuShapes,
-    width: 3,
-    height: 3,
-  },
-  {
-    type: "emptySpace",
-    name: "Vùng trống",
-    data: {},
-    icon: TfiLayoutSidebarNone,
-    width: 3,
-    height: 3,
-  },
-  {
     type: "image",
     name: "Hình ảnh",
     data: { borderColor: "#fff" },
     icon: FiImage,
     width: 4,
     height: 3,
-  },
-  {
-    type: "line",
-    name: "Đường kẻ",
-    data: {},
-    icon: MdLineWeight,
-    width: 3,
-    height: 1,
   },
   {
     type: "video",
@@ -378,14 +343,6 @@ export const basicComponents: ComponentInitType[] = [
     height: 2,
   },
   {
-    type: "slideShow",
-    name: "Trình chiếu ảnh",
-    data: {},
-    icon: TbSlideshow,
-    width: 6,
-    height: 8,
-  },
-  {
     type: "searchBar",
     name: "Thanh tìm kiếm",
     data: {},
@@ -404,6 +361,24 @@ export const basicComponents: ComponentInitType[] = [
 ];
 
 export const advancedComponents: ComponentInitType[] = [
+  {
+    type: "editorJS",
+    name: "Soạn văn bản",
+    data: defaultDataEditorJS,
+    icon: LiaEditSolid,
+    width: 3,
+    height: 2,
+  },
+  {
+    type: "shape",
+    name: "Hình dạng",
+    data: {
+      backgroundColor: "#000",
+    },
+    icon: LuShapes,
+    width: 3,
+    height: 3,
+  },
   {
     type: "shapeBorderEffect",
     name: "Shape - Hiệu ứng viền",
@@ -451,6 +426,14 @@ export const advancedComponents: ComponentInitType[] = [
     icon: VscWholeWord,
     width: 4,
     height: 2,
+  },
+  {
+    type: "slideShow",
+    name: "Trình chiếu ảnh",
+    data: {},
+    icon: TbSlideshow,
+    width: 6,
+    height: 8,
   },
 ];
 
