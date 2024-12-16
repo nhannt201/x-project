@@ -29,6 +29,7 @@ import { CgBorderRight } from "react-icons/cg";
 import { OutputData } from "@editorjs/editorjs";
 import { LiaEditSolid } from "react-icons/lia";
 import { RiRepeatLine } from "react-icons/ri";
+import { VscWholeWord } from "react-icons/vsc";
 
 export const DEFAULT_PAGE_CONFIG: PageSettings = {
   title: "Trang chủ",
@@ -440,6 +441,14 @@ export const advancedComponents: ComponentInitType[] = [
     name: "Văn bản cuộn lặp lại",
     data: {},
     icon: LuRepeat1,
+    width: 4,
+    height: 2,
+  },
+  {
+    type: "typewriterEffect",
+    name: "Hiệu ứng gõ chữ",
+    data: {},
+    icon: VscWholeWord,
     width: 4,
     height: 2,
   },

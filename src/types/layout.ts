@@ -41,7 +41,8 @@ export type ComponentData =
   | TextRotatorType
   | ImageRotatorType
   | CounterType
-  | ContinuousScrollingBannerType;
+  | ContinuousScrollingBannerType
+  | TypewriterEffectType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -65,6 +66,19 @@ export type ComponentType = {
   sectionId?: string;
   layout: Layout;
   data: ComponentData;
+};
+
+// Typewriter Effect
+
+export type TypewriterEffectType = {
+  texts: string[];
+  typingSpeed?: number;
+  deletingSpeed?: number;
+  pauseTime?: number;
+  textColor?: string;
+  backgroundColor?: string;
+  fontSize?: number;
+  fontWeight?: FontWeight;
 };
 
 // Continuous Scrolling Banner

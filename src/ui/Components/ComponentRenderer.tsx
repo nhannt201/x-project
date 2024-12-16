@@ -42,6 +42,7 @@ import TextRotatorRenderer from "@/ui/Components/Renders/TextRotatorRenderer";
 import ImageRotatorRenderer from "@/ui/Components/Renders/ImageRotatorRenderer";
 import CounterRenderer from "@/ui/Components/Renders/CounterRenderer";
 import ContinuousScrollingBannerRenderer from "@/ui/Components/Renders/ContinuousScrollingBannerRenderer";
+import TypewriterEffectRender from "@/ui/Components/Renders/TypewriterEffectRender";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Components/ComponentGroupRender"),
@@ -224,6 +225,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             isEditMode={isEditMode}
           />
         );
+      case "typewriterEffect":
+        return <TypewriterEffectRender data={data} isEditMode={isEditMode} />;
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }
