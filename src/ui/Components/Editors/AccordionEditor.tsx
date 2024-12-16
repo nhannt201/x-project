@@ -1,7 +1,7 @@
 // src/components/AccordionEditor.tsx
 
 import React, { useCallback, useEffect, useState } from "react";
-import { AccordionType, AccordionItem } from "@/types/layout";
+import { AccordionType, AccordionItem, FontWeight } from "@/types/layout";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
 import { v4 as uuidv4 } from "uuid";
@@ -29,28 +29,28 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
     isBorderRadiusAuto ?? false, // Sử dụng giá trị mặc định nếu undefined
   );
 
-  // Hàm debounce để cập nhật dữ liệu
-  const debounceUpdate = useCallback(
+  // Tạo hàm debounce riêng cho các trường màu với độ trễ 200ms
+  const debounceColorUpdate = useCallback(
     debounce((property: keyof AccordionType, value: unknown) => {
       updateData({ [property]: value });
     }, 200),
     [updateData],
   );
 
-  // Dọn dẹp debounce khi component bị unmount
+  // Dọn dẹp debounceColorUpdate khi component bị unmount
   useEffect(() => {
     return () => {
-      debounceUpdate.cancel();
+      debounceColorUpdate.cancel();
     };
-  }, [debounceUpdate]);
+  }, [debounceColorUpdate]);
 
   // Cập nhật giá trị tự động cho borderRadius
   useEffect(() => {
     if (autoBorderRadius) {
-      // Nếu tự động, có thể đặt giá trị borderRadius mặc định hoặc tính toán
-      debounceUpdate("borderRadius", 8); // Ví dụ: đặt borderRadius mặc định là 8px
+      // Nếu tự động, đặt giá trị borderRadius mặc định hoặc tính toán
+      updateData({ borderRadius: 8 }); // Cập nhật ngay lập tức không dùng debounce
     }
-  }, [autoBorderRadius, debounceUpdate]);
+  }, [autoBorderRadius, updateData]);
 
   // Cập nhật các thuộc tính mặc định
   useEffect(() => {
@@ -95,7 +95,7 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
       item.id === id ? { ...item, [field]: value } : item,
     );
     setAccordionItems(updatedItems);
-    updateData({ items: updatedItems });
+    updateData({ items: updatedItems }); // Cập nhật ngay lập tức
   };
 
   const addItem = () => {
@@ -106,13 +106,13 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
     };
     const updatedItems = [...accordionItems, newItem];
     setAccordionItems(updatedItems);
-    updateData({ items: updatedItems });
+    updateData({ items: updatedItems }); // Cập nhật ngay lập tức
   };
 
   const removeItem = (id: string) => {
     const updatedItems = accordionItems.filter((item) => item.id !== id);
     setAccordionItems(updatedItems);
-    updateData({ items: updatedItems });
+    updateData({ items: updatedItems }); // Cập nhật ngay lập tức
   };
 
   return (
@@ -127,12 +127,11 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
           name="backgroundColor"
           value={backgroundColor || "#ffffff"}
           onChange={(e) => {
-            debounceUpdate("backgroundColor", e.target.value);
+            debounceColorUpdate("backgroundColor", e.target.value); // Sử dụng debounce cho màu nền
           }}
           className="mt-1 block w-full"
         />
       </div>
-
       {/* Chỉnh sửa Màu Chữ */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
@@ -143,12 +142,11 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
           name="textColor"
           value={textColor || "#000000"}
           onChange={(e) => {
-            debounceUpdate("textColor", e.target.value);
+            debounceColorUpdate("textColor", e.target.value); // Sử dụng debounce cho màu chữ
           }}
           className="mt-1 block w-full"
         />
       </div>
-
       {/* Toggle Bo Góc Tự Động */}
       <div className="flex items-center">
         <input
@@ -157,7 +155,7 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
           checked={autoBorderRadius}
           onChange={(e) => {
             setAutoBorderRadius(e.target.checked);
-            debounceUpdate("isBorderRadiusAuto", e.target.checked);
+            updateData({ isBorderRadiusAuto: e.target.checked }); // Cập nhật ngay lập tức
           }}
           className="h-4 w-4 text-indigo-600 border-gray-300 rounded"
         />
@@ -168,7 +166,6 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
           Bo Góc Tự Động
         </label>
       </div>
-
       {/* Chỉnh sửa Bo Tròn */}
       {!autoBorderRadius && (
         <div>
@@ -182,9 +179,9 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
             onChange={(e) => {
               const value = parseInt(e.target.value);
               if (!isNaN(value)) {
-                debounceUpdate("borderRadius", value);
+                updateData({ borderRadius: value }); // Cập nhật ngay lập tức
               } else {
-                debounceUpdate("borderRadius", 0);
+                updateData({ borderRadius: 0 }); // Cập nhật ngay lập tức
               }
             }}
             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
@@ -192,7 +189,6 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
           />
         </div>
       )}
-
       {/* Chỉnh sửa Độ dày đường viền */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
@@ -205,16 +201,15 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
           onChange={(e) => {
             const value = parseInt(e.target.value);
             if (!isNaN(value)) {
-              debounceUpdate("borderThickness", value);
+              updateData({ borderThickness: value }); // Cập nhật ngay lập tức
             } else {
-              debounceUpdate("borderThickness", 0);
+              updateData({ borderThickness: 0 }); // Cập nhật ngay lập tức
             }
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
           min={0}
         />
       </div>
-
       {/* Chỉnh sửa Màu Viền */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
@@ -225,12 +220,11 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
           name="borderColor"
           value={borderColor || "#000000"}
           onChange={(e) => {
-            debounceUpdate("borderColor", e.target.value);
+            debounceColorUpdate("borderColor", e.target.value); // Sử dụng debounce cho màu viền
           }}
           className="mt-1 block w-full"
         />
       </div>
-
       {/* Chỉnh sửa Kích Thước Font */}
       <div>
         <label className="block text-sm font-medium text-gray-700">
@@ -243,9 +237,9 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
           onChange={(e) => {
             const value = parseInt(e.target.value);
             if (!isNaN(value)) {
-              debounceUpdate("fontSize", value);
+              updateData({ fontSize: value }); // Cập nhật ngay lập tức
             } else {
-              debounceUpdate("fontSize", 16);
+              updateData({ fontSize: 16 }); // Cập nhật ngay lập tức
             }
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
@@ -253,7 +247,7 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
         />
       </div>
 
-      {/* Chỉnh sửa Trọng Lượng Font */}
+      {/*Chỉnh sửa Trọng Lượng Font*/}
       <div>
         <label className="block text-sm font-medium text-gray-700">
           Trọng Lượng Font:
@@ -264,17 +258,35 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
           onChange={(e) => {
             const value = e.target.value;
             const numericValue = Number(value);
-            const validWeights = ["normal", "bold", "bolder", "lighter"];
-            if (
-              validWeights.includes(value) ||
-              (!isNaN(numericValue) &&
-                numericValue >= 100 &&
-                numericValue <= 900)
+            const validWeights = [
+              "normal",
+              "bold",
+              "bolder",
+              "lighter",
+            ] as const;
+
+            // Kiểm tra xem giá trị có phải là một trong các giá trị chuỗi hợp lệ hay không
+            if (validWeights.includes(value as (typeof validWeights)[number])) {
+              updateData({
+                fontWeight: value as FontWeight,
+              });
+            }
+            // Kiểm tra xem giá trị có phải là một số hợp lệ trong khoảng từ 100 đến 900 hay không
+            else if (
+              !isNaN(numericValue) &&
+              numericValue >= 100 &&
+              numericValue <= 900
             ) {
-              debounceUpdate(
-                "fontWeight",
-                validWeights.includes(value) ? value : numericValue,
-              );
+              updateData({
+                fontWeight: numericValue as FontWeight,
+              });
+            }
+            // Nếu không hợp lệ, có thể đặt một giá trị mặc định hoặc không làm gì
+            else {
+              // Ví dụ: Đặt lại về 'normal' nếu giá trị không hợp lệ
+              updateData({
+                fontWeight: "normal" as FontWeight,
+              });
             }
           }}
           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
@@ -294,7 +306,6 @@ const AccordionEditor: React.FC<EditorComponentProps> = ({
           <option value="900">900</option>
         </select>
       </div>
-
       {/* Quản lý các mục Accordion */}
       <div className="space-y-4">
         <h3 className="text-lg font-medium text-gray-700">

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { EditorComponentProps } from "@/types/editor";
 import { SlideshowItem, SlideshowType, ObjectFitType } from "@/types/layout";
 import { v4 as uuidv4 } from "uuid";
-import debounce from "lodash/debounce";
 import PopupSelectMedia from "@/ui/Editor/Modal/PopupSelectMedia";
 import { getTempMediaUrlFromKey } from "@/actions/mediaActions";
 import Image from "next/image";
@@ -39,19 +38,9 @@ const SlideshowEditor: React.FC<
     updateData({ slideshowItems: localSlideshowItems });
   }, [localSlideshowItems]);
 
-  const debounceUpdate = debounce(
-    (property: keyof SlideshowType, value: unknown) => {
-      updateData({ [property]: value });
-    },
-    200,
-  );
-
-  // Dọn dẹp debounce khi component bị unmount
-  useEffect(() => {
-    return () => {
-      debounceUpdate.cancel();
-    };
-  }, [debounceUpdate]);
+  const debounceUpdate = (property: keyof SlideshowType, value: unknown) => {
+    updateData({ [property]: value });
+  };
 
   // Cập nhật ảnh trong slideshow
   const updateSlideshowItem = (
