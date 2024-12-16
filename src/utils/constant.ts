@@ -13,13 +13,10 @@ import { SiGooglemaps } from "react-icons/si";
 import { FaClock, FaLink, FaRegClock } from "react-icons/fa";
 import { CiCalendarDate } from "react-icons/ci";
 import { FaTags } from "react-icons/fa";
-import {
-  TfiLayoutAccordionMerged,
-  TfiLayoutSidebarNone,
-} from "react-icons/tfi";
+import { TfiLayoutAccordionMerged } from "react-icons/tfi";
 import { FiSearch } from "react-icons/fi";
 import { LuRepeat1, LuShapes } from "react-icons/lu";
-import { MdLineWeight, MdTouchApp, MdWebAsset } from "react-icons/md";
+import { MdTouchApp, MdWebAsset } from "react-icons/md";
 import { FaYoutube } from "react-icons/fa";
 import { TbListDetails } from "react-icons/tb";
 import { TbSlideshow } from "react-icons/tb";
