@@ -13,10 +13,13 @@ import { SiGooglemaps } from "react-icons/si";
 import { FaClock, FaLink, FaRegClock } from "react-icons/fa";
 import { CiCalendarDate } from "react-icons/ci";
 import { FaTags } from "react-icons/fa";
-import { TfiLayoutAccordionMerged } from "react-icons/tfi";
+import {
+  TfiLayoutAccordionMerged,
+  TfiLayoutSidebarNone,
+} from "react-icons/tfi";
 import { FiSearch } from "react-icons/fi";
 import { LuRepeat1, LuShapes } from "react-icons/lu";
-import { MdTouchApp, MdWebAsset } from "react-icons/md";
+import { MdLineWeight, MdTouchApp, MdWebAsset } from "react-icons/md";
 import { FaYoutube } from "react-icons/fa";
 import { TbListDetails } from "react-icons/tb";
 import { TbSlideshow } from "react-icons/tb";
@@ -220,12 +223,28 @@ export const basicComponents: ComponentInitType[] = [
     height: 2,
   },
   {
+    type: "emptySpace",
+    name: "Vùng trống",
+    data: {},
+    icon: TfiLayoutSidebarNone,
+    width: 3,
+    height: 3,
+  },
+  {
     type: "image",
     name: "Hình ảnh",
     data: { borderColor: "#fff" },
     icon: FiImage,
     width: 4,
     height: 3,
+  },
+  {
+    type: "line",
+    name: "Đường kẻ",
+    data: {},
+    icon: MdLineWeight,
+    width: 3,
+    height: 1,
   },
   {
     type: "video",
