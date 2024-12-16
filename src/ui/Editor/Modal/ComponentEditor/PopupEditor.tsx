@@ -20,6 +20,7 @@ import { usePageStore } from "@/stores/usePageStore";
 import { useCommonState } from "@/stores/useCommonState";
 import { useTour } from "@reactour/tour";
 import { compEditSteps } from "@/utils/guideSteps";
+import { getFontClass } from "@/utils/fontUltils";
 
 interface PopupProps {
   isPopupOpen: boolean;
@@ -239,7 +240,7 @@ const Popup: React.FC<PopupProps> = ({
 
               {/* Nội dung chính */}
               <div
-                className={`p-4 h-full overflow-y-auto font-${font || "sans"} flex justify-center`}
+                className={`p-4 h-full overflow-y-auto ${getFontClass(font)} flex justify-center`}
                 style={{ backgroundColor }}
               >
                 <ComponentRenderer
