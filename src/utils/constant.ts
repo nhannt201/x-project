@@ -10,7 +10,7 @@ import {
   FiVideo,
 } from "react-icons/fi";
 import { SiGooglemaps } from "react-icons/si";
-import { FaLink, FaRegClock } from "react-icons/fa";
+import { FaClock, FaLink, FaRegClock } from "react-icons/fa";
 import { CiCalendarDate } from "react-icons/ci";
 import { FaTags } from "react-icons/fa";
 import {
@@ -303,6 +303,14 @@ export const basicComponents: ComponentInitType[] = [
     icon: FaRegClock,
     width: 4,
     height: 3,
+  },
+  {
+    type: "counterNumber",
+    name: "Đếm số 0 - N",
+    data: {},
+    icon: FaClock,
+    width: 4,
+    height: 2,
   },
   {
     type: "linkType",

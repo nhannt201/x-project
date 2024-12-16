@@ -39,7 +39,8 @@ export type ComponentData =
   | OutputData
   | AccordionType
   | TextRotatorType
-  | ImageRotatorType;
+  | ImageRotatorType
+  | CounterType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -63,6 +64,17 @@ export type ComponentType = {
   sectionId?: string;
   layout: Layout;
   data: ComponentData;
+};
+
+// Counter Type
+
+export type CounterType = {
+  targetNumber?: number; // Số cần đếm đến
+  duration?: number; // Thời gian đếm (ms)
+  textColor?: string; // Màu chữ
+  backgroundColor?: string; // Màu nền
+  fontSize?: number; // Kích thước font
+  fontWeight?: FontWeight; // Trọng lượng font
 };
 
 // Image Rotator

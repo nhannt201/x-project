@@ -40,6 +40,7 @@ import EditorJSRenderer from "@/ui/Components/Renders/EditorJSRenderer";
 import AccordionRenderer from "@/ui/Components/Renders/AccordionRenderer";
 import TextRotatorRenderer from "@/ui/Components/Renders/TextRotatorRenderer";
 import ImageRotatorRenderer from "@/ui/Components/Renders/ImageRotatorRenderer";
+import CounterRenderer from "@/ui/Components/Renders/CounterRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Components/ComponentGroupRender"),
@@ -213,6 +214,8 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
             baseCDNUrl={baseCDNUrl}
           />
         );
+      case "counterNumber":
+        return <CounterRenderer data={data} isEditMode={isEditMode} />;
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }
