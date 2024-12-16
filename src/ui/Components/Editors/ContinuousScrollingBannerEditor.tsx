@@ -1,8 +1,6 @@
-// src/components/ContinuousScrollingBannerEditor.tsx
-
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect } from "react";
 import { ContinuousScrollingBannerType, FontWeight } from "@/types/layout";
 import debounce from "lodash/debounce";
 import { EditorComponentProps } from "@/types/editor";
