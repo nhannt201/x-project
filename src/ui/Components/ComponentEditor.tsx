@@ -31,6 +31,7 @@ import dynamic from "next/dynamic";
 import TextRotatorEditor from "@/ui/Components/Editors/TextRotatorEditor";
 import ImageRotatorEditor from "@/ui/Components/Editors/ImageRotatorEditor";
 import CounterEditor from "@/ui/Components/Editors/CounterEditor";
+import ContinuousScrollingBannerEditor from "@/ui/Components/Editors/ContinuousScrollingBannerEditor";
 
 // Sử dụng dynamic import với ssr: false cho EditorJSEditor
 const EditorJSEditor = dynamic(
@@ -161,6 +162,13 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
         return <ImageRotatorEditor data={data} updateData={updateData} />;
       case "counterNumber":
         return <CounterEditor data={data} updateData={updateData} />;
+      case "continuousScrollingBanner":
+        return (
+          <ContinuousScrollingBannerEditor
+            data={data}
+            updateData={updateData}
+          />
+        );
       default:
         return <div>Bạn không thể chỉnh sửa thành phần này!</div>;
     }

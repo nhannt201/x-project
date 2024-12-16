@@ -41,6 +41,7 @@ import AccordionRenderer from "@/ui/Components/Renders/AccordionRenderer";
 import TextRotatorRenderer from "@/ui/Components/Renders/TextRotatorRenderer";
 import ImageRotatorRenderer from "@/ui/Components/Renders/ImageRotatorRenderer";
 import CounterRenderer from "@/ui/Components/Renders/CounterRenderer";
+import ContinuousScrollingBannerRenderer from "@/ui/Components/Renders/ContinuousScrollingBannerRenderer";
 
 const ComponentGroupRenderLazy = dynamic(
   () => import("@/ui/Components/ComponentGroupRender"),
@@ -216,6 +217,13 @@ const ComponentRenderer: React.FC<ComponentRendererProps> = ({
         );
       case "counterNumber":
         return <CounterRenderer data={data} isEditMode={isEditMode} />;
+      case "continuousScrollingBanner":
+        return (
+          <ContinuousScrollingBannerRenderer
+            data={data}
+            isEditMode={isEditMode}
+          />
+        );
       default:
         return <div>Thành phần này không được hỗ trợ để hiển thị</div>;
     }

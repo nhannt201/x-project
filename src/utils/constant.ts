@@ -18,7 +18,7 @@ import {
   TfiLayoutSidebarNone,
 } from "react-icons/tfi";
 import { FiSearch } from "react-icons/fi";
-import { LuShapes } from "react-icons/lu";
+import { LuRepeat1, LuShapes } from "react-icons/lu";
 import { MdLineWeight, MdTouchApp, MdWebAsset } from "react-icons/md";
 import { FaYoutube } from "react-icons/fa";
 import { TbListDetails } from "react-icons/tb";
@@ -432,6 +432,14 @@ export const advancedComponents: ComponentInitType[] = [
     name: "Ảnh - Danh sách lặp lại",
     data: {},
     icon: RiRepeatLine,
+    width: 4,
+    height: 2,
+  },
+  {
+    type: "continuousScrollingBanner",
+    name: "Văn bản cuộn lặp lại",
+    data: {},
+    icon: LuRepeat1,
     width: 4,
     height: 2,
   },

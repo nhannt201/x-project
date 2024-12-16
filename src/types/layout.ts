@@ -40,7 +40,8 @@ export type ComponentData =
   | AccordionType
   | TextRotatorType
   | ImageRotatorType
-  | CounterType;
+  | CounterType
+  | ContinuousScrollingBannerType;
 
 export type GroupItemData = {
   data: ComponentType[];
@@ -64,6 +65,19 @@ export type ComponentType = {
   sectionId?: string;
   layout: Layout;
   data: ComponentData;
+};
+
+// Continuous Scrolling Banner
+
+export type ContinuousScrollingBannerType = {
+  text?: string;
+  backgroundOption?: "gradient" | "solid"; // Lựa chọn nền
+  backgroundGradient?: string;
+  backgroundColor?: string;
+  textColor?: string;
+  fontSize?: number;
+  fontWeight?: FontWeight;
+  scrollDuration?: number;
 };
 
 // Counter Type
