@@ -1,16 +1,13 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { MediaType, PexelsImageFile, PexelsImages } from "@/types/media";
 import { FiCheck, FiPlay } from "react-icons/fi";
 import { useMessageStore } from "@/stores/useMessageStore";
-import {
-  ProjectContextProps,
-  useProjectContext,
-} from "@/contexts/ProjectContext";
+
 import { getPexelsImages, getPexelsCurated } from "@/services/pexelsServices";
 import SearchInput from "@/ui/Shared/SearchInput";
-import { useUserContext } from "@/contexts/UserContext";
-import { decryptHook } from "@/utils/clientEncryption";
+
+import { useStorageStore } from "@/stores/useStorageStore";
 
 interface PopupSelectMediaProps {
   isOpen: boolean;
@@ -28,14 +25,7 @@ const PopupSelectMedia: React.FC<PopupSelectMediaProps> = ({
   // Cấu hình cho phép hiển thị tab "URL"
   const ALLOW_URL_TAB = false; // Đặt là true để hiển thị tab "URL", false để ẩn
 
-  const { publicKey } = useUserContext();
-  const { data } = useProjectContext();
-
-  const { mediaData } = useMemo(() => {
-    return JSON.parse(
-      decryptHook(data as string, publicKey),
-    ) as ProjectContextProps;
-  }, [data, publicKey]);
+  const mediaData = useStorageStore((state) => state.projectMedia);
 
   const [internalMediaList, setInternalMediaList] = useState<MediaType[]>([]);
   const [pexelsImages, setPexelsImages] = useState<PexelsImageFile[]>([]);
