@@ -3,7 +3,6 @@
 
 import React from "react";
 import { FaCoins } from "react-icons/fa";
-import Link from "next/link";
 import { formatVNPrice } from "@/utils/paymentUltils";
 import { useUserContext } from "@/contexts/UserContext";
 
@@ -17,11 +16,11 @@ const Balance: React.FC = () => {
       <p className="text-sm font-semibold text-green-500">
         {formatVNPrice(typeof balance === "object" ? 0 : balance)}
       </p>
-      <Link href="/payment" prefetch>
-        <button className="ml-2 px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">
-          Nạp thêm
-        </button>
-      </Link>
+      {/*<Link href="/payment" prefetch>*/}
+      {/*  <button className="ml-2 px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">*/}
+      {/*    Nạp thêm*/}
+      {/*  </button>*/}
+      {/*</Link>*/}
     </div>
   );
 };

@@ -1,11 +1,10 @@
 "use client";
 
 import React from "react";
-import { FaBell, FaCog, FaSignOutAlt, FaArrowUp } from "react-icons/fa";
+import { FaBell, FaSignOutAlt, FaArrowUp } from "react-icons/fa";
 import Tooltip from "@mui/material/Tooltip";
 import { logoutUser } from "@/actions/logoutActions";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import Image from "next/image";
 import { DEFAULT_FREE_PLAN } from "@/utils/constant";
 import { useUserContext } from "@/contexts/UserContext";
@@ -115,13 +114,13 @@ const Profile: React.FC = () => {
       </div>
 
       {/* Nút cài đặt */}
-      <Link href="/account" className="focus:outline-none" prefetch>
-        <div
-          className={`flex items-center justify-center w-7 h-7 rounded bg-gray-700 hover:bg-gray-600`}
-        >
-          <FaCog size={16} />
-        </div>
-      </Link>
+      {/*<Link href="/account" className="focus:outline-none" prefetch>*/}
+      {/*  <div*/}
+      {/*    className={`flex items-center justify-center w-7 h-7 rounded bg-gray-700 hover:bg-gray-600`}*/}
+      {/*  >*/}
+      {/*    <FaCog size={16} />*/}
+      {/*  </div>*/}
+      {/*</Link>*/}
 
       {/* Nút thông báo */}
       <div className="relative">

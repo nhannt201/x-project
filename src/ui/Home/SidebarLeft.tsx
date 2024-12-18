@@ -30,21 +30,21 @@ const SidebarLeft: React.FC = () => {
       name: "Lịch sử giao dịch",
       icon: <FaHistory />,
       href: "/history",
-      comingSoon: false,
+      comingSoon: true,
       step: "step-history",
     },
     {
       name: "Nạp tiền",
       icon: <MdPayments />,
       href: "/payment",
-      comingSoon: false,
+      comingSoon: true,
       step: "step-payment",
     },
     {
       name: "Thiết lập tài khoản",
       icon: <FaCog />,
       href: "/account",
-      comingSoon: false,
+      comingSoon: true,
       step: "step-account",
     },
   ];
@@ -54,7 +54,7 @@ const SidebarLeft: React.FC = () => {
       {navItems.map((item) => (
         <Tooltip
           key={item.href}
-          title={item.comingSoon ? `${item.name} (Coming Soon)` : item.name}
+          title={item.comingSoon ? `${item.name} (Bảo trì)` : item.name}
           placement="right"
         >
           <div className={`relative ${item.step}`}>

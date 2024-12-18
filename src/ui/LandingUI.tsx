@@ -37,8 +37,6 @@ import styles from "../styles/ladi/animation.module.css";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
-import { featuresList } from "@/utils/planUpgradeUltils";
-import { formatVNPrice } from "@/utils/paymentUltils";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
@@ -52,36 +50,32 @@ interface DroppedItem {
   content?: React.ReactNode;
 }
 
-interface PlanFeatures {
-  freeDomain: boolean;
-  uyuSubdomain: boolean;
-  unlimitedBandwidth: boolean;
-  storage: number;
-  componentLimit: number;
-  maxWebsites: number;
-  basicComponents: boolean;
-  advancedComponents: boolean;
-  componentReuse: boolean;
-  pages: number;
-  seoTools: boolean;
-  exportMedia: boolean;
-  noAds: boolean;
-  advancedFeatures: boolean;
-  previewFeatures: boolean;
-}
+// interface PlanFeatures {
+//   freeDomain: boolean;
+//   uyuSubdomain: boolean;
+//   unlimitedBandwidth: boolean;
+//   storage: number;
+//   componentLimit: number;
+//   maxWebsites: number;
+//   basicComponents: boolean;
+//   advancedComponents: boolean;
+//   componentReuse: boolean;
+//   pages: number;
+//   seoTools: boolean;
+//   exportMedia: boolean;
+//   noAds: boolean;
+//   advancedFeatures: boolean;
+//   previewFeatures: boolean;
+// }
+//
+// interface PlanUpgradeResponse {
+//   code: string;
+//   name: string;
+//   priceMonthly: number;
+//   features: PlanFeatures;
+// }
 
-interface PlanUpgradeResponse {
-  code: string;
-  name: string;
-  priceMonthly: number;
-  features: PlanFeatures;
-}
-
-export default function LandingPageUI({
-  servicePackages,
-}: {
-  servicePackages: PlanUpgradeResponse[];
-}) {
+export default function LandingPageUI() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   const toggleMobileMenu = () => {
@@ -326,12 +320,12 @@ export default function LandingPageUI({
             >
               Tính Năng
             </Link>
-            <Link
-              href="#pricing"
-              className="text-white hover:text-blue-400 transition"
-            >
-              Bảng Giá
-            </Link>
+            {/*<Link*/}
+            {/*  href="#pricing"*/}
+            {/*  className="text-white hover:text-blue-400 transition"*/}
+            {/*>*/}
+            {/*  Bảng Giá*/}
+            {/*</Link>*/}
             <Link
               href="#how-it-works"
               className="text-white hover:text-blue-400 transition"
@@ -398,12 +392,12 @@ export default function LandingPageUI({
             >
               Tính Năng
             </Link>
-            <Link
-              href="#pricing"
-              className="block px-4 py-2 text-white hover:bg-gray-700"
-            >
-              Bảng Giá
-            </Link>
+            {/*<Link*/}
+            {/*  href="#pricing"*/}
+            {/*  className="block px-4 py-2 text-white hover:bg-gray-700"*/}
+            {/*>*/}
+            {/*  Bảng Giá*/}
+            {/*</Link>*/}
             <Link
               href="#how-it-works"
               className="block px-4 py-2 text-white hover:bg-gray-700"
@@ -586,90 +580,90 @@ export default function LandingPageUI({
       </section>
 
       {/* Bảng Giá */}
-      <section id="pricing" className="py-16 bg-white scroll-mt-20">
-        <div className="container mx-auto px-6">
-          <h2 className="text-4xl font-bold mb-12 text-center text-black">
-            Bảng Giá Các Gói Dịch Vụ
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="min-w-full bg-white rounded-lg shadow-lg">
-              <thead>
-                <tr>
-                  <th className="px-6 py-4 border-b-2 border-gray-300 text-left text-gray-700">
-                    Đặc điểm
-                  </th>
-                  {servicePackages.map((pkg) => (
-                    <th
-                      key={pkg.code}
-                      className="px-6 py-4 border-b-2 border-gray-300 text-center bg-gray-50 hover:bg-gray-100 transition-colors duration-300"
-                    >
-                      <div className="text-2xl font-semibold text-blue-600">
-                        {pkg.name}
-                      </div>
-                      {pkg.priceMonthly > 0 ? (
-                        <div className="text-lg text-gray-600">
-                          {formatVNPrice(pkg.priceMonthly)} / tháng
-                        </div>
-                      ) : (
-                        <div className="text-lg text-green-500">Miễn phí</div>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {featuresList.map((feature) => (
-                  <tr key={feature.key} className="hover:bg-gray-100">
-                    <td className="px-6 py-4 border-b border-gray-200 text-left text-gray-700">
-                      {feature.name}
-                    </td>
-                    {servicePackages.map((pkg) => {
-                      const value = pkg.features[feature.key];
+      {/*<section id="pricing" className="py-16 bg-white scroll-mt-20">*/}
+      {/*  <div className="container mx-auto px-6">*/}
+      {/*    <h2 className="text-4xl font-bold mb-12 text-center text-black">*/}
+      {/*      Bảng Giá Các Gói Dịch Vụ*/}
+      {/*    </h2>*/}
+      {/*    <div className="overflow-x-auto">*/}
+      {/*      <table className="min-w-full bg-white rounded-lg shadow-lg">*/}
+      {/*        <thead>*/}
+      {/*          <tr>*/}
+      {/*            <th className="px-6 py-4 border-b-2 border-gray-300 text-left text-gray-700">*/}
+      {/*              Đặc điểm*/}
+      {/*            </th>*/}
+      {/*            {servicePackages.map((pkg) => (*/}
+      {/*              <th*/}
+      {/*                key={pkg.code}*/}
+      {/*                className="px-6 py-4 border-b-2 border-gray-300 text-center bg-gray-50 hover:bg-gray-100 transition-colors duration-300"*/}
+      {/*              >*/}
+      {/*                <div className="text-2xl font-semibold text-blue-600">*/}
+      {/*                  {pkg.name}*/}
+      {/*                </div>*/}
+      {/*                {pkg.priceMonthly > 0 ? (*/}
+      {/*                  <div className="text-lg text-gray-600">*/}
+      {/*                    {formatVNPrice(pkg.priceMonthly)} / tháng*/}
+      {/*                  </div>*/}
+      {/*                ) : (*/}
+      {/*                  <div className="text-lg text-green-500">Miễn phí</div>*/}
+      {/*                )}*/}
+      {/*              </th>*/}
+      {/*            ))}*/}
+      {/*          </tr>*/}
+      {/*        </thead>*/}
+      {/*        <tbody>*/}
+      {/*          {featuresList.map((feature) => (*/}
+      {/*            <tr key={feature.key} className="hover:bg-gray-100">*/}
+      {/*              <td className="px-6 py-4 border-b border-gray-200 text-left text-gray-700">*/}
+      {/*                {feature.name}*/}
+      {/*              </td>*/}
+      {/*              {servicePackages.map((pkg) => {*/}
+      {/*                const value = pkg.features[feature.key];*/}
 
-                      let displayValue: React.ReactNode;
+      {/*                let displayValue: React.ReactNode;*/}
 
-                      switch (feature.key) {
-                        case "storage":
-                          const formatValue = Number(value);
-                          displayValue =
-                            formatValue >= 1000
-                              ? `${formatValue / 1000} GB`
-                              : `${formatValue} MB`;
-                          break;
-                        case "pages":
-                        case "componentLimit":
-                        case "maxWebsites":
-                          displayValue = value;
-                          break;
-                        default:
-                          if (typeof value === "boolean") {
-                            displayValue = value ? (
-                              <FaCheckCircle className="text-green-500 inline-block" />
-                            ) : (
-                              <FaTimesCircle className="text-red-500 inline-block" />
-                            );
-                          } else {
-                            displayValue = value;
-                          }
-                          break;
-                      }
+      {/*                switch (feature.key) {*/}
+      {/*                  case "storage":*/}
+      {/*                    const formatValue = Number(value);*/}
+      {/*                    displayValue =*/}
+      {/*                      formatValue >= 1000*/}
+      {/*                        ? `${formatValue / 1000} GB`*/}
+      {/*                        : `${formatValue} MB`;*/}
+      {/*                    break;*/}
+      {/*                  case "pages":*/}
+      {/*                  case "componentLimit":*/}
+      {/*                  case "maxWebsites":*/}
+      {/*                    displayValue = value;*/}
+      {/*                    break;*/}
+      {/*                  default:*/}
+      {/*                    if (typeof value === "boolean") {*/}
+      {/*                      displayValue = value ? (*/}
+      {/*                        <FaCheckCircle className="text-green-500 inline-block" />*/}
+      {/*                      ) : (*/}
+      {/*                        <FaTimesCircle className="text-red-500 inline-block" />*/}
+      {/*                      );*/}
+      {/*                    } else {*/}
+      {/*                      displayValue = value;*/}
+      {/*                    }*/}
+      {/*                    break;*/}
+      {/*                }*/}
 
-                      return (
-                        <td
-                          key={pkg.code}
-                          className="px-6 py-4 border-b border-gray-200 text-center"
-                        >
-                          {displayValue}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+      {/*                return (*/}
+      {/*                  <td*/}
+      {/*                    key={pkg.code}*/}
+      {/*                    className="px-6 py-4 border-b border-gray-200 text-center"*/}
+      {/*                  >*/}
+      {/*                    {displayValue}*/}
+      {/*                  </td>*/}
+      {/*                );*/}
+      {/*              })}*/}
+      {/*            </tr>*/}
+      {/*          ))}*/}
+      {/*        </tbody>*/}
+      {/*      </table>*/}
+      {/*    </div>*/}
+      {/*  </div>*/}
+      {/*</section>*/}
 
       {/* Cách Hoạt Động */}
       <section id="how-it-works" className="py-16 bg-white scroll-mt-20">
@@ -1015,11 +1009,11 @@ export default function LandingPageUI({
                   Tính Năng
                 </Link>
               </li>
-              <li className="mb-2">
-                <Link href="#pricing" className="hover:text-white">
-                  Bảng Giá
-                </Link>
-              </li>
+              {/*<li className="mb-2">*/}
+              {/*  <Link href="#pricing" className="hover:text-white">*/}
+              {/*    Bảng Giá*/}
+              {/*  </Link>*/}
+              {/*</li>*/}
             </ul>
           </div>
           <div>
