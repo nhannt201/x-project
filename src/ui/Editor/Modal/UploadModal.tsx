@@ -8,11 +8,11 @@ import {
   allowedFileTypes,
   MAX_FILE_SIZE_UPLOAD,
 } from "@/utils/constant";
-import { uploadFiles } from "@/actions/uploadActions";
 import { getMediaClient } from "@/actions/mediaActions";
 import { decryptHook } from "@/utils/clientEncryption";
 import { MyMediaType } from "@/types/media";
 import { useStorageStore } from "@/stores/useStorageStore";
+import { uploadMediaFiles } from "@/lib/uploadMedia";
 
 interface UploadModalProps {
   isOpen: boolean;
@@ -258,7 +258,7 @@ const UploadModal: React.FC<UploadModalProps> = ({
         backDropMessage: `Đang tải lên ${selectedFiles.length} tệp tin mới. Vui lòng chờ trong giây lát...`,
       });
 
-      await uploadFiles(selectedFiles);
+      await uploadMediaFiles(selectedFiles);
 
       const mediaEncoded = await getMediaClient();
       const newMyMedia = JSON.parse(
