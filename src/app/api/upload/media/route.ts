@@ -30,10 +30,7 @@ export async function POST(req: Request) {
 
     const result = await uploadFilesStrapi(files, { references });
     return NextResponse.json({ success: true, data: result });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message || "Đã xảy ra lỗi" },
-      { status: 500 },
-    );
+  } catch {
+    return NextResponse.json({ error: "Đã xảy ra lỗi" }, { status: 500 });
   }
 }
