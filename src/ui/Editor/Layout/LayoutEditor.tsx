@@ -154,7 +154,7 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   useEffect(() => {
     setCompState(compState);
     setSectionIds(extractSectionIds(components));
-  }, [components, isPreview]);
+  }, [components, isPreview, activeView]);
 
   useEffect(() => {
     const tourCompletedEditor = localStorage.getItem("tourCompletedEditor");
@@ -723,6 +723,10 @@ const LayoutEditor: React.FC<LayoutProps> = ({
   const handleChangeViewType = (activeType: ViewType) => {
     setActiveView(activeType);
     resetZoom();
+    if (window.location.hash) {
+      const urlWithoutHash = window.location.href.split("#")[0];
+      window.history.replaceState(null, document.title, urlWithoutHash);
+    }
   };
 
   const handleGroup = () => {

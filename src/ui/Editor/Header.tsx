@@ -413,7 +413,7 @@ const Header: FC<HeaderProps> = ({
                     <button
                       onClick={handlePublishButtonClick}
                       className={`w-7 h-7 rounded flex items-center justify-center ${
-                        isDraftPage && isPublishedPage
+                        isDraftPage || !isPublishedPage
                           ? "bg-gray-700 text-white hover:bg-gray-600"
                           : "bg-gray-500 text-gray-300 cursor-not-allowed"
                       } transition-colors duration-200`}
